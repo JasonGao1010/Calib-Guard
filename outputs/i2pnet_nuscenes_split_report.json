@@ -1,0 +1,21 @@
+{
+  "ready": true,
+  "source": "local_openpcdet_nuscenes_10sweeps_infos",
+  "i2pnet_source_dir": "/home/jasongao/Study/CalibGuard/external/I2PNet",
+  "i2pnet_data_root": "/home/jasongao/Data/CalibGuard/I2PNet/nuscenes_root",
+  "train_rows": 28130,
+  "val_rows": 6019,
+  "test_rows": 6019,
+  "test_source": "val",
+  "test_rows_are_nuscenes_val": true,
+  "test_rows_are_nuscenes_trainval": false,
+  "link_state": {
+    "trainval": "ok",
+    "test": "ok"
+  },
+  "files": {
+    "train": "/home/jasongao/Study/CalibGuard/external/I2PNet/nuScenes_datasplit/train_dataset_randominfo_proj_day.list",
+    "val": "/home/jasongao/Study/CalibGuard/external/I2PNet/nuScenes_datasplit/val_dataset_randominfo_proj_day.list",
+    "test": "/home/jasongao/Study/CalibGuard/external/I2PNet/nuScenes_datasplit/test_dataset_randominfo_proj_day.list"
+  }
+}

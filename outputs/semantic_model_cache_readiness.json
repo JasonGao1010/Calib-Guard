@@ -1,0 +1,38 @@
+{
+  "schema_version": "calibguard.semantic_model_cache_readiness.v1",
+  "ready": true,
+  "model": "nvidia/segformer-b0-finetuned-cityscapes-1024-1024",
+  "model_source": "/home/jasongao/Data/CalibGuard/models/segformer_cityscapes_b0",
+  "local_model_dir": {
+    "path": "/home/jasongao/Data/CalibGuard/models/segformer_cityscapes_b0",
+    "exists": true,
+    "required_files": {
+      "preprocessor_config.json": true,
+      "config.json": true
+    },
+    "weight_files": {
+      "model.safetensors": false,
+      "pytorch_model.bin": true
+    },
+    "ready": true,
+    "missing": []
+  },
+  "status": "local_cache_ready",
+  "claim_boundary": "cache preflight only; no evaluation labels, GT boxes, or downstream detector outputs are loaded",
+  "network_probe": {
+    "huggingface.co": {
+      "resolved_ips": [
+        "198.18.0.85"
+      ],
+      "fake_ip_detected": true
+    },
+    "hf-mirror.com": {
+      "resolved_ips": [
+        "198.18.0.86"
+      ],
+      "fake_ip_detected": true
+    }
+  },
+  "next_action": "run_target_semantic_temporal_evidence_smoke_offline",
+  "class_count": 19
+}

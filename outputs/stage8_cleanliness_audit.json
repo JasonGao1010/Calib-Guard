@@ -1,0 +1,37 @@
+{
+  "schema_version": "calibguard.stage8_cleanliness.v1",
+  "ready": true,
+  "claim": "Stage 8 route text is clean, current-facing, and bounded to temporal data support.",
+  "checked_scopes": [
+    "README.md:stage8",
+    "artifact_index.md:stage8",
+    "docs/README.md:stage8",
+    "docs/nuscenes_route.md:stage8",
+    "task_plan.md:stage8"
+  ],
+  "required_phrases": [
+    "3 帧窗口覆盖 95.0218% 候选",
+    "同一场景序列",
+    "只证明时序数据基础",
+    "不证明方法效果"
+  ],
+  "forbidden_patterns": [
+    "\\bsmoke\\b",
+    "\\bordinary\\b",
+    "\\bkeyframe\\b",
+    "\\bscene\\b",
+    "临时",
+    "暂定",
+    "TODO",
+    "FIXME",
+    "debug",
+    "\\bpartial\\b",
+    "\\bblocked\\b",
+    "方法效果已经变强",
+    "已降低有害候选接收率",
+    "已提高有益候选保留率"
+  ],
+  "stage8_freeze_audit": "outputs/stage8_temporal_window_freeze_audit.json",
+  "hits": [],
+  "failures": []
+}

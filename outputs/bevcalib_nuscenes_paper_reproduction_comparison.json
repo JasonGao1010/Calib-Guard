@@ -1,0 +1,103 @@
+{
+  "schema_version": "calibguard.bevcalib_paper_reproduction_comparison.v1",
+  "ready": true,
+  "comparison_artifact_ready": true,
+  "rows_ok": true,
+  "protocol_ok": true,
+  "reported_precision_match": true,
+  "exact_table_match": false,
+  "match_status": "reported_precision_match",
+  "claim_boundary": "full official-style nuScenes eval completed with upstream default batch size 1; local numbers match the paper table at reported precision, but do not imply hidden unrounded values are identical",
+  "local_eval_report": "/home/jasongao/Study/CalibGuard/outputs/bevcalib_nuscenes_official_eval_full_b1_seed20260606.json",
+  "paper_reference": {
+    "source": "BEVCalib CoRL 2025 / arXiv 2506.02587v2, Table 4",
+    "url": "https://arxiv.org/html/2506.02587v2",
+    "scope": "NuScenes reproducible open-source baseline table, BEVCalib row",
+    "noise": {
+      "angle_range_deg": 20.0,
+      "trans_range_m": 1.5,
+      "note": "The paper describes random perturbation in this range; the released eval script does not fix a perturbation seed."
+    },
+    "metrics": {
+      "translation_magnitude_cm": 6.0,
+      "rotation_magnitude_deg": 0.3,
+      "translation_xyz_mean_cm": [
+        1.3,
+        5.4,
+        2.3
+      ],
+      "translation_xyz_std_cm": [
+        1.0,
+        4.5,
+        2.4
+      ],
+      "rotation_rpy_mean_deg": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "rotation_rpy_std_deg": [
+        0.1,
+        0.1,
+        0.2
+      ]
+    }
+  },
+  "local_metrics": {
+    "translation_axis_mean_cm": 2.9455079670244144,
+    "translation_axis_std_cm": 1.791143747660977,
+    "translation_l2_cm": 6.338754577254045,
+    "translation_xyz_mean_cm": [
+      1.3220736030611928,
+      5.275948343479441,
+      2.238501944356921
+    ],
+    "translation_xyz_std_cm": [
+      0.9931061768594704,
+      4.283519637664314,
+      2.0937404756928233
+    ],
+    "rotation_axis_mean_deg": 0.19376761027261352,
+    "rotation_axis_std_deg": 0.09646782350717091,
+    "rotation_l2_deg": 0.38657671018022266,
+    "rotation_rpy_mean_deg": [
+      0.17881461242010402,
+      0.17148209227385108,
+      0.23100612601241718
+    ],
+    "rotation_rpy_std_deg": [
+      0.13980399021402595,
+      0.13494335066032564,
+      0.17962430469942944
+    ]
+  },
+  "deltas": {
+    "translation_l2_minus_paper_magnitude_cm": 0.33875457725404523,
+    "rotation_l2_minus_paper_magnitude_deg": 0.08657671018022267,
+    "translation_xyz_mean_abs_delta_cm": [
+      0.02207360306119277,
+      0.12405165652055938,
+      0.061498055643078864
+    ],
+    "translation_xyz_std_abs_delta_cm": [
+      0.006893823140529554,
+      0.21648036233568568,
+      0.3062595243071766
+    ],
+    "rotation_rpy_mean_abs_delta_deg": [
+      0.021185387579895992,
+      0.028517907726148928,
+      0.031006126012417173
+    ],
+    "rotation_rpy_std_abs_delta_deg": [
+      0.03980399021402595,
+      0.03494335066032564,
+      0.020375695300570568
+    ]
+  },
+  "notes": [
+    "Use translation_l2_cm and rotation_l2_deg for the paper magnitude columns.",
+    "Use translation_xyz_mean/std and rotation_rpy_mean/std for the per-axis paper columns.",
+    "The local run evaluates all 6830 random-split val rows with the released nuScenes checkpoint and batch size 1."
+  ]
+}

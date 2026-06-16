@@ -1,0 +1,57 @@
+{
+  "schema_version": "calibguard.stage3_freeze.v1",
+  "ready": true,
+  "frozen": true,
+  "freeze_label": "stage3_downstream_evaluation_frozen_2026_06_15",
+  "claim": "Stage 3 is frozen as a downstream evaluation foundation using OpenPCDet-BEVFusion and OpenPCDet-TransFusion-Lidar official 10-sweep full-val public-checkpoint metrics.",
+  "boundary": [
+    "These downstream results are evaluation-only and must not enter pre-writeback CalibGuard inputs.",
+    "Do not claim MV2D or SparseLIF has been reproduced in this workspace.",
+    "Do not claim detector training-from-scratch reproduction; this is released-checkpoint evaluation."
+  ],
+  "checks": {
+    "downstream_ready": true,
+    "runtime_assets_ready": true,
+    "official_10sweep_data_ready": true,
+    "official_10sweep_eval_ready": true,
+    "downstream_two_route_ready": true,
+    "selected_models": [
+      "OpenPCDet-BEVFusion",
+      "OpenPCDet-TransFusion-Lidar"
+    ],
+    "reproduced_downstream_routes": [
+      "OpenPCDet-BEVFusion-official-10sweep",
+      "OpenPCDet-TransFusion-Lidar-official-10sweep"
+    ],
+    "blockers": [],
+    "non_selected_route_gaps": [
+      "MV2D route is not selected because local code/config assets are incomplete",
+      "SparseLIF route is not selected because code is not present locally"
+    ],
+    "gate_status": "ready",
+    "gate_next_action": "lock_downstream_models"
+  },
+  "metrics": {
+    "openpcdet_bevfusion": {
+      "mean_ap": 0.6775394035550371,
+      "nd_score": 0.7097998604167182,
+      "val_samples": 6019,
+      "max_sweeps": 10,
+      "path": "/home/jasongao/Study/CalibGuard/external/OpenPCDet/output/nuscenes_models/bevfusion/calibguard_trainval/eval/epoch_no_number/val/official_10sweep_fullval_20260607/final_result/data/metrics_summary.json",
+      "claim_boundary": "released_checkpoint_openpcdet_bevfusion_10sweep_val_reproduction_not_training_from_scratch"
+    },
+    "openpcdet_transfusion_lidar": {
+      "mean_ap": 0.6456352684759985,
+      "nd_score": 0.6943506434922179,
+      "val_samples": 6019,
+      "max_sweeps": 10,
+      "path": "/home/jasongao/Study/CalibGuard/external/OpenPCDet/output/nuscenes_models/transfusion_lidar/calibguard_trainval/eval/epoch_no_number/val/official_10sweep_fullval_20260607/final_result/data/metrics_summary.json",
+      "claim_boundary": "released_checkpoint_openpcdet_transfusion_lidar_10sweep_val_reproduction_not_training_from_scratch"
+    }
+  },
+  "canonical_artifacts": {
+    "downstream_route": "outputs/nuscenes_downstream_sota_reproduction.json",
+    "reproduction_gates": "outputs/reproduction_gate_readiness.json"
+  },
+  "failures": []
+}

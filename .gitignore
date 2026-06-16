@@ -1,0 +1,16 @@
+.venvs/
+.vscode/
+__pycache__/
+*.py[cod]
+*.threshold_backup
+*.bak
+*.log
+*.tmp
+*:Zone.Identifier
+
+# Generated evidence, cloned upstream repos, and local caches are indexed in
+# docs/artifacts but should not become source-control noise.
+outputs/
+external/
+data/
+logs/

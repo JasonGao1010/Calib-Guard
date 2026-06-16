@@ -1,0 +1,172 @@
+{
+  "schema_version": "calibguard.opening.semantic_temporal.v1",
+  "gate": {
+    "opening_docs_present": true,
+    "opening_core_patterns_present": true,
+    "active_docs_clean": true,
+    "code_entries_present": true,
+    "temporal_window_ready": true,
+    "smoke_evidence_ready": true,
+    "ordinary_2048_ready": true,
+    "semantic_quality_ready": true,
+    "stage7_semantic_regions_ready": true,
+    "stage8_temporal_window_ready": true,
+    "stage8_text_clean": true,
+    "stage10_policy_ready": true,
+    "ready_for_next_stage": true,
+    "current_stage": "canonical_semantic_temporal_stage10_ready_weak_positive_retention",
+    "next_phase": "strengthen_canonical_semantic_temporal_beneficial_retention"
+  },
+  "state": {
+    "schema_version": "calibguard.semantic_temporal_route_state.v1",
+    "ready": true,
+    "current_stage": "canonical_semantic_temporal_stage10_ready_weak_positive_retention",
+    "next_phase": "strengthen_canonical_semantic_temporal_beneficial_retention",
+    "active_mainline": "semantic segmentation plus LiDAR projection plus temporal stability tri-head gate",
+    "docs": {
+      "ready": true,
+      "active_docs": [
+        "README.md",
+        "task_plan.md",
+        "artifact_index.md",
+        "worklog.md",
+        "docs/README.md",
+        "docs/nuscenes_route.md"
+      ],
+      "missing_docs": [],
+      "missing_phrases": {},
+      "forbidden_hits": {}
+    },
+    "code": {
+      "ready": true,
+      "required_code_entries": [
+        "calibguard/schemas.py",
+        "calibguard/leakage.py",
+        "calibguard/policy.py",
+        "scripts/run_target_semantic_temporal_evidence.py",
+        "scripts/audit_local_pair_safety_gate.py",
+        "scripts/audit_semantic_segmentation_quality.py",
+        "scripts/audit_stage6_prewriteback_boundary.py",
+        "scripts/audit_stage0_7_cleanliness.py",
+        "scripts/audit_stage7_semantic_regions_freeze.py",
+        "scripts/audit_stage8_temporal_window_freeze.py",
+        "scripts/audit_stage8_cleanliness.py",
+        "scripts/audit_temporal_window_readiness.py",
+        "scripts/tune_stage10_trihead_policy.py",
+        "scripts/visualize_target_semantic_temporal_examples.py",
+        "scripts/visualize_readme_stage_real_scene_examples.py"
+      ],
+      "missing_code_entries": []
+    },
+    "temporal_window": {
+      "path": "outputs/temporal_window_readiness.json",
+      "ready": true,
+      "window_radius_summary": {
+        "1": {
+          "window_size_frames": 3,
+          "sample_count": 32449,
+          "sample_fraction": 0.950218,
+          "candidate_sample_count": 32449,
+          "candidate_sample_fraction": 0.950218,
+          "dropped_endpoint_samples": 1700
+        },
+        "2": {
+          "window_size_frames": 5,
+          "sample_count": 30749,
+          "sample_fraction": 0.900436,
+          "candidate_sample_count": 30749,
+          "candidate_sample_fraction": 0.900436,
+          "dropped_endpoint_samples": 3400
+        },
+        "3": {
+          "window_size_frames": 7,
+          "sample_count": 29049,
+          "sample_fraction": 0.850654,
+          "candidate_sample_count": 29049,
+          "candidate_sample_fraction": 0.850654,
+          "dropped_endpoint_samples": 5100
+        }
+      },
+      "next_action": "build_target_semantic_temporal_evidence_smoke"
+    },
+    "smoke_evidence": {
+      "evidence": "outputs/target_semantic_temporal_evidence_smoke.jsonl",
+      "report": "outputs/target_semantic_temporal_evidence_smoke_report.json",
+      "pairwise_audit": "outputs/target_semantic_temporal_pairwise_audit_smoke.json",
+      "safety_audit": "outputs/target_semantic_temporal_safety_audit_smoke.json",
+      "rows_written": 216,
+      "evidence_rows": 216,
+      "report_ready": true,
+      "pairwise_ready": true,
+      "safety_ready": true,
+      "best_pairwise_profile": "gain_minus_hazard"
+    },
+    "ordinary_evidence": {
+      "evidence": "outputs/target_semantic_temporal_evidence_ordinary_2048.jsonl",
+      "report": "outputs/target_semantic_temporal_evidence_ordinary_2048_report.json",
+      "safety_audit": "outputs/target_semantic_temporal_safety_audit_ordinary_2048.json",
+      "rows_written": 1950,
+      "evidence_rows": 1950,
+      "report_ready": true,
+      "safety_ready": true
+    },
+    "semantic_quality": {
+      "smoke_audit": "outputs/semantic_segmentation_quality_audit.json",
+      "ordinary_audit": "outputs/semantic_segmentation_quality_audit_ordinary_256.json",
+      "smoke_ready": true,
+      "ordinary_ready": true,
+      "smoke_frames": 318,
+      "ordinary_frames": 256
+    },
+    "stage6_boundary": {
+      "audit": "outputs/stage6_prewriteback_boundary_audit.json",
+      "ready": true,
+      "allowed_inputs": [
+        "current extrinsic",
+        "candidate extrinsic",
+        "raw image",
+        "raw LiDAR point cloud",
+        "frozen semantic segmentation output",
+        "high-confidence semantic connected components",
+        "LiDAR-to-image projection geometry",
+        "same-scene temporal keyframes"
+      ],
+      "forbidden_inputs": [
+        "downstream detection metrics after writeback",
+        "Stage 5 effect labels",
+        "GT boxes or sample annotations as guard inputs",
+        "downstream detector internal features",
+        "upstream confidence score as guard evidence"
+      ]
+    },
+    "stage7_semantic_regions": {
+      "audit": "outputs/stage7_semantic_regions_freeze_audit.json",
+      "ready": true,
+      "smoke_frames": 318,
+      "ordinary_frames": 256,
+      "smoke_semantic_component_tokens": 2579,
+      "ordinary_semantic_component_tokens": 23164
+    },
+    "stage8_temporal_window": {
+      "audit": "outputs/stage8_temporal_window_freeze_audit.json",
+      "cleanliness_audit": "outputs/stage8_cleanliness_audit.json",
+      "ready": true,
+      "clean": true,
+      "radius1_candidate_coverage": 0.950218,
+      "candidate_rows": 68298,
+      "ordinary_complete_window_rows": 1950,
+      "boundary": "Stage 8 only proves temporal data support and same-scene window coverage. It does not prove that the Stage 10 policy improves harmful accept rate or beneficial retention."
+    },
+    "stage10_policy": {
+      "tuning_report": "outputs/stage10_trihead_policy_tuning.json",
+      "decision_file": "outputs/stage10_trihead_policy_decisions_ordinary_2048.jsonl",
+      "ready": true,
+      "selected_profile": "low_hazard_gain_ratio",
+      "target_accept_fraction": 0.02,
+      "harmful_accept_rate": 0.009615,
+      "beneficial_retention": 0.02963,
+      "hard_pair_pairwise_accuracy": 0.514563
+    },
+    "failures": []
+  }
+}

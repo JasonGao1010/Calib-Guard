@@ -1,0 +1,31 @@
+{
+  "schema_version": "calibguard.nuscenes_trainval_80gb_feasibility.v1",
+  "ready_for_full_trainval": true,
+  "new_data_cap_gb": 130.0,
+  "current_data_root_size_gb": 277.1745150014758,
+  "current_nuscenes_size_gb": 249.77502039913088,
+  "local_state": {
+    "nuscenes_root": "/home/jasongao/Data/CalibGuard/nuscenes",
+    "v1_0_mini_sample_json": true,
+    "v1_0_trainval_sample_json": true,
+    "train_info_rows": 28130,
+    "val_info_rows": 6019,
+    "total_info_rows": 34149,
+    "train_path_coverage_sample": {
+      "checked": 400,
+      "exists": 400,
+      "missing": 0,
+      "first_missing": null
+    },
+    "val_path_coverage_sample": {
+      "checked": 400,
+      "exists": 400,
+      "missing": 0,
+      "first_missing": null
+    }
+  },
+  "official_structure_requirement": "The nuScenes devkit expects samples, sweeps, maps, and v1.0-* metadata consolidated under one dataroot for trainval loading.",
+  "decision": "full_trainval_local_evidence_available",
+  "recommended_next_action": "Run nuScenes upstream SOTA selection and candidate generation.",
+  "blockers": []
+}

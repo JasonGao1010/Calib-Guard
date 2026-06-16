@@ -1,0 +1,228 @@
+{
+  "schema_version": "calibguard.workspace_hygiene.v1",
+  "ready": true,
+  "core_files": [
+    "README.md",
+    "task_plan.md",
+    "artifact_index.md",
+    "worklog.md",
+    "docs/README.md",
+    "docs/nuscenes_route.md"
+  ],
+  "missing_core_files": [],
+  "gitignore_required_entries": [
+    ".venvs/",
+    ".vscode/",
+    "__pycache__/",
+    "*.py[cod]",
+    "*.bak",
+    "*.log",
+    "outputs/",
+    "external/"
+  ],
+  "missing_gitignore_entries": [],
+  "unexpected_root_entries": [],
+  "canonical_outputs": {
+    "outputs/opening_readiness.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/reproduction_gate_readiness.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/workspace_consistency_audit.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/local_pair_workspace_readiness.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/workspace_data_governance_audit.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/nuscenes_trainval_80gb_feasibility.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/nuscenes_10sweep_blob_requirement_audit.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/nuscenes_upstream_sota_reproduction.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/bevcalib_nuscenes_official_eval_smoke.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/bevcalib_nuscenes_official_eval_full_b1_seed20260606.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/bevcalib_nuscenes_paper_reproduction_comparison.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/i2pnet_nuscenes_split_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/nuscenes_downstream_sota_reproduction.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/nuscenes_bevfusion_metric_harm_audit.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/nuscenes_direct_pairing_no_calibguard_summary.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage4_freeze_audit.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage5_freeze_audit.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage6_prewriteback_boundary_audit.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage0_7_cleanliness_audit.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage7_semantic_regions_freeze_audit.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage8_temporal_window_freeze_audit.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage8_cleanliness_audit.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage5_risk_optimal_effect_labels.jsonl": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage5_risk_optimal_effect_labels_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/temporal_window_readiness.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/semantic_model_cache_readiness.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/semantic_segmentation_quality_audit.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/semantic_segmentation_quality_audit_ordinary_256.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/target_semantic_temporal_evidence_smoke.jsonl": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/target_semantic_temporal_evidence_smoke_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/target_semantic_temporal_safety_audit_smoke.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/target_semantic_temporal_pairwise_audit_smoke.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/target_semantic_temporal_evidence_ordinary_2048.jsonl": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/target_semantic_temporal_evidence_ordinary_2048_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/target_semantic_temporal_safety_audit_ordinary_2048.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/pre_stage10_evidence_failure_audit.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_trihead_policy_tuning.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_trihead_policy_decisions_ordinary_2048.jsonl": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/readme_visualization_integrity_audit.json": {
+      "exists": true,
+      "valid_json": true
+    }
+  },
+  "missing_canonical_outputs": [],
+  "generated_tree_stats": [
+    {
+      "path": "outputs",
+      "exists": true,
+      "file_count": 67,
+      "size_bytes": 535660630
+    },
+    {
+      "path": "external",
+      "exists": true,
+      "file_count": 801,
+      "size_bytes": 2115525914
+    },
+    {
+      "path": "scripts/__pycache__",
+      "exists": true,
+      "file_count": 1,
+      "size_bytes": 85462
+    },
+    {
+      "path": "calibguard/__pycache__",
+      "exists": true,
+      "file_count": 4,
+      "size_bytes": 13099
+    },
+    {
+      "path": "/home/jasongao/Study/CalibGuard/calibguard/prewriteback/__pycache__",
+      "exists": false,
+      "file_count": 0,
+      "size_bytes": 0
+    }
+  ],
+  "output_root_file_count": 47,
+  "output_chunk_dirs": [],
+  "output_backup_or_log_files": [],
+  "retired_output_files": [],
+  "retired_output_dirs": [],
+  "retired_scripts": [],
+  "nonblocking_cleanup_candidates": [
+    "scripts/__pycache__",
+    "calibguard/__pycache__"
+  ],
+  "cleanup_policy": "generated caches are ignored by git and can be removed later, but they are not evidence blockers",
+  "failures": []
+}

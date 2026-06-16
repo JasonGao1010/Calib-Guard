@@ -1,0 +1,15 @@
+{
+  "schema_version": "calibguard.local_pair_conflict_probe_manifest.v1",
+  "ready": true,
+  "claim_boundary": "evaluation-only hard probe; labels are used only to choose stress-test rows, not by evidence extraction",
+  "input_manifest": "outputs/nuscenes_bevfusion_metric_harm_10sweep_manifest.jsonl",
+  "input_labels": "outputs/nuscenes_bevfusion_semantic_effect_labels.jsonl",
+  "output": "outputs/local_pair_conflict_probe_manifest.jsonl",
+  "conflict_samples": 122,
+  "rows_written": 244,
+  "selected_effect_counts": {
+    "harmful": 122,
+    "beneficial": 122
+  },
+  "next_action": "run_prewriteback_evidence_on_conflict_probe_manifest"
+}

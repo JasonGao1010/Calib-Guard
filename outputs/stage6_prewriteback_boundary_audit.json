@@ -1,0 +1,79 @@
+{
+  "schema_version": "calibguard.stage6_prewriteback_boundary.v1",
+  "ready": true,
+  "frozen": true,
+  "freeze_label": "stage6_prewriteback_input_boundary_frozen_2026_06_16",
+  "claim": "Stage 6 is frozen as the pre-writeback input boundary: CalibGuard evidence may use only raw image/LiDAR, current and candidate extrinsics, frozen semantic segmentation, projection geometry, and same-scene temporal stability.",
+  "allowed_inputs": [
+    "current extrinsic",
+    "candidate extrinsic",
+    "raw image",
+    "raw LiDAR point cloud",
+    "frozen semantic segmentation output",
+    "high-confidence semantic connected components",
+    "LiDAR-to-image projection geometry",
+    "same-scene temporal keyframes"
+  ],
+  "forbidden_inputs": [
+    "downstream detection metrics after writeback",
+    "Stage 5 effect labels",
+    "GT boxes or sample annotations as guard inputs",
+    "downstream detector internal features",
+    "upstream confidence score as guard evidence"
+  ],
+  "evidence_checks": [
+    {
+      "path": "outputs/target_semantic_temporal_evidence_smoke.jsonl",
+      "exists": true,
+      "rows": 216,
+      "expected_rows": 216,
+      "forbidden_key_rows": 0,
+      "first_forbidden_hits": [],
+      "missing_required_rows": [],
+      "bad_versions": [],
+      "ready": true,
+      "failures": []
+    },
+    {
+      "path": "outputs/target_semantic_temporal_evidence_ordinary_2048.jsonl",
+      "exists": true,
+      "rows": 1950,
+      "expected_rows": 1950,
+      "forbidden_key_rows": 0,
+      "first_forbidden_hits": [],
+      "missing_required_rows": [],
+      "bad_versions": [],
+      "ready": true,
+      "failures": []
+    }
+  ],
+  "report_checks": [
+    {
+      "path": "outputs/target_semantic_temporal_evidence_smoke_report.json",
+      "ready": true,
+      "rows_written": 216,
+      "claim_boundary": "pre-writeback frozen semantic segmentation, LiDAR projection, and same-scene temporal stability only; effect targets are not used here",
+      "failures": []
+    },
+    {
+      "path": "outputs/target_semantic_temporal_evidence_ordinary_2048_report.json",
+      "ready": true,
+      "rows_written": 1950,
+      "claim_boundary": "pre-writeback frozen semantic segmentation, LiDAR projection, and same-scene temporal stability only; effect targets are not used here",
+      "failures": []
+    }
+  ],
+  "code_check": {
+    "ready": true,
+    "evidence_builder": "scripts/run_target_semantic_temporal_evidence.py",
+    "leakage_helper": "calibguard/leakage.py",
+    "failures": []
+  },
+  "boundary": [
+    "Stage 5 labels remain evaluation-only.",
+    "Downstream detection metrics and GT annotations do not enter Stage 9 evidence.",
+    "Upstream confidence scores are not retained in pre-writeback evidence payloads.",
+    "Stage 10 may join labels only after frozen evidence extraction for evaluation and threshold audit."
+  ],
+  "failures": []
+}

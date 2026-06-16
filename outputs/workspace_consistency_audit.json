@@ -1,0 +1,26 @@
+{
+  "schema_version": "calibguard.workspace_consistency.target_temporal_trihead.v1",
+  "ready": true,
+  "checked_files": [
+    "README.md",
+    "task_plan.md",
+    "worklog.md",
+    "artifact_index.md",
+    "docs/README.md",
+    "docs/nuscenes_route.md"
+  ],
+  "script_reference_count": 80,
+  "output_json_reference_count": 52,
+  "hygiene_audit": "outputs/workspace_hygiene_audit.json",
+  "visualization_integrity_audit": "outputs/readme_visualization_integrity_audit.json",
+  "stage0_2_freeze_audit": "outputs/stage0_2_freeze_audit.json",
+  "stage3_freeze_audit": "outputs/stage3_freeze_audit.json",
+  "stage4_freeze_audit": "outputs/stage4_freeze_audit.json",
+  "stage5_freeze_audit": "outputs/stage5_freeze_audit.json",
+  "stage6_boundary_audit": "outputs/stage6_prewriteback_boundary_audit.json",
+  "stage0_7_cleanliness_audit": "outputs/stage0_7_cleanliness_audit.json",
+  "stage7_semantic_regions_audit": "outputs/stage7_semantic_regions_freeze_audit.json",
+  "stage8_temporal_window_audit": "outputs/stage8_temporal_window_freeze_audit.json",
+  "stage8_cleanliness_audit": "outputs/stage8_cleanliness_audit.json",
+  "failures": []
+}

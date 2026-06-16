@@ -1,0 +1,642 @@
+{
+  "schema_version": "calibguard.semantic_segmentation_quality_audit.v1",
+  "ready": true,
+  "active_mainline": "target semantic temporal tri-head safety gate",
+  "claim_boundary": "pre-writeback frozen semantic segmentation quality audit only; no effect targets, GT boxes, detector outputs, or downstream metrics are loaded",
+  "input_evidence": "outputs/target_semantic_temporal_evidence_ordinary_2048.jsonl",
+  "semantic_model": "nvidia/segformer-b0-finetuned-cityscapes-1024-1024",
+  "semantic_model_source": "/home/jasongao/Data/CalibGuard/models/segformer_cityscapes_b0",
+  "semantic_model_dir": "/home/jasongao/Data/CalibGuard/models/segformer_cityscapes_b0",
+  "semantic_model_dir_ready": true,
+  "semantic_cache_dir": "/home/jasongao/Data/CalibGuard/cache/semantic_segmentation/segformer_cityscapes_b0",
+  "semantic_min_confidence": 0.35,
+  "confidence_gating": {
+    "low_confidence_pixels_route_to": "uncertain",
+    "high_confidence_pixels_keep_class_names": true
+  },
+  "samples_requested": 256,
+  "frames_analyzed": 256,
+  "missing_samples": [],
+  "failure_count": 0,
+  "failures": [],
+  "aggregate": {
+    "frames_analyzed": 256,
+    "low_confidence_ratio_mean": 0.007327,
+    "low_confidence_ratio_p90": 0.013109,
+    "low_confidence_ratio_max": 0.074214,
+    "target_area_ratio_mean": 0.051434,
+    "target_area_ratio_p10": 0.001244,
+    "target_area_ratio_p90": 0.125669,
+    "target_component_count_mean": 6.816406,
+    "target_component_count_p90": 13.0,
+    "target_tiny_component_ratio_mean": 0.238293,
+    "group_ratio_means": {
+      "target_object": 0.051434,
+      "target_adjacent_geometry": 0.070364,
+      "background_low_value": 0.870874,
+      "uncertain": 0.007327
+    },
+    "warning_counts": {
+      "many_tiny_target_components": 10,
+      "target_fragmentation_risk": 4,
+      "weak_or_absent_target_semantics": 35
+    }
+  },
+  "risk_examples": {
+    "high_low_confidence_ratio": [],
+    "target_fragmentation_risk": [
+      {
+        "sample_token": "04647f5563b7475f8842f38d3f2388b7",
+        "low_confidence_ratio": 0.074214,
+        "target_area_ratio": 0.093133,
+        "target_component_count": 80,
+        "target_tiny_component_ratio": 0.625,
+        "top_class_names": [
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.417899
+          },
+          {
+            "class_name": "building",
+            "group": "background_low_value",
+            "pixel_ratio": 0.369922
+          },
+          {
+            "class_name": "car",
+            "group": "target_object",
+            "pixel_ratio": 0.063191
+          },
+          {
+            "class_name": "vegetation",
+            "group": "background_low_value",
+            "pixel_ratio": 0.042045
+          }
+        ]
+      },
+      {
+        "sample_token": "0071906763494aef82491ed907d62644",
+        "low_confidence_ratio": 0.030092,
+        "target_area_ratio": 0.086664,
+        "target_component_count": 26,
+        "target_tiny_component_ratio": 0.269231,
+        "top_class_names": [
+          {
+            "class_name": "building",
+            "group": "background_low_value",
+            "pixel_ratio": 0.431324
+          },
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.336922
+          },
+          {
+            "class_name": "vegetation",
+            "group": "background_low_value",
+            "pixel_ratio": 0.084217
+          },
+          {
+            "class_name": "car",
+            "group": "target_object",
+            "pixel_ratio": 0.03459
+          }
+        ]
+      },
+      {
+        "sample_token": "00859ab032cb4f44b4e5f2f6e24fd609",
+        "low_confidence_ratio": 0.015516,
+        "target_area_ratio": 0.018936,
+        "target_component_count": 26,
+        "target_tiny_component_ratio": 0.461538,
+        "top_class_names": [
+          {
+            "class_name": "building",
+            "group": "background_low_value",
+            "pixel_ratio": 0.383174
+          },
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.294613
+          },
+          {
+            "class_name": "vegetation",
+            "group": "background_low_value",
+            "pixel_ratio": 0.124197
+          },
+          {
+            "class_name": "fence",
+            "group": "target_adjacent_geometry",
+            "pixel_ratio": 0.081624
+          }
+        ]
+      },
+      {
+        "sample_token": "04fc5b7f2596405b8abfe222b2d8a8b5",
+        "low_confidence_ratio": 0.020031,
+        "target_area_ratio": 0.078872,
+        "target_component_count": 26,
+        "target_tiny_component_ratio": 0.461538,
+        "top_class_names": [
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.321012
+          },
+          {
+            "class_name": "building",
+            "group": "background_low_value",
+            "pixel_ratio": 0.228242
+          },
+          {
+            "class_name": "sky",
+            "group": "background_low_value",
+            "pixel_ratio": 0.175853
+          },
+          {
+            "class_name": "vegetation",
+            "group": "background_low_value",
+            "pixel_ratio": 0.10618
+          }
+        ]
+      }
+    ],
+    "weak_or_absent_target_semantics": [
+      {
+        "sample_token": "004181f2c1d94571be52c51df1ff5274",
+        "low_confidence_ratio": 0.002377,
+        "target_area_ratio": 0.0,
+        "target_component_count": 0,
+        "target_tiny_component_ratio": 0.0,
+        "top_class_names": [
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.411382
+          },
+          {
+            "class_name": "vegetation",
+            "group": "background_low_value",
+            "pixel_ratio": 0.261186
+          },
+          {
+            "class_name": "building",
+            "group": "background_low_value",
+            "pixel_ratio": 0.163225
+          },
+          {
+            "class_name": "sky",
+            "group": "background_low_value",
+            "pixel_ratio": 0.133717
+          }
+        ]
+      },
+      {
+        "sample_token": "02b64c010ed84f8b87c4546571e4796d",
+        "low_confidence_ratio": 0.003047,
+        "target_area_ratio": 0.0,
+        "target_component_count": 0,
+        "target_tiny_component_ratio": 0.0,
+        "top_class_names": [
+          {
+            "class_name": "vegetation",
+            "group": "background_low_value",
+            "pixel_ratio": 0.457221
+          },
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.448684
+          },
+          {
+            "class_name": "sidewalk",
+            "group": "target_adjacent_geometry",
+            "pixel_ratio": 0.032031
+          },
+          {
+            "class_name": "terrain",
+            "group": "background_low_value",
+            "pixel_ratio": 0.030382
+          }
+        ]
+      },
+      {
+        "sample_token": "02d22569e8b2448599c5546ebf42430f",
+        "low_confidence_ratio": 0.003132,
+        "target_area_ratio": 0.0,
+        "target_component_count": 0,
+        "target_tiny_component_ratio": 0.0,
+        "top_class_names": [
+          {
+            "class_name": "vegetation",
+            "group": "background_low_value",
+            "pixel_ratio": 0.58324
+          },
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.35529
+          },
+          {
+            "class_name": "sky",
+            "group": "background_low_value",
+            "pixel_ratio": 0.032628
+          },
+          {
+            "class_name": "terrain",
+            "group": "background_low_value",
+            "pixel_ratio": 0.025707
+          }
+        ]
+      },
+      {
+        "sample_token": "03e1fa4ec2664a34987dcc8c2898d94d",
+        "low_confidence_ratio": 0.000292,
+        "target_area_ratio": 0.0,
+        "target_component_count": 0,
+        "target_tiny_component_ratio": 0.0,
+        "top_class_names": [
+          {
+            "class_name": "vegetation",
+            "group": "background_low_value",
+            "pixel_ratio": 0.470335
+          },
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.332292
+          },
+          {
+            "class_name": "sky",
+            "group": "background_low_value",
+            "pixel_ratio": 0.088519
+          },
+          {
+            "class_name": "terrain",
+            "group": "background_low_value",
+            "pixel_ratio": 0.079482
+          }
+        ]
+      },
+      {
+        "sample_token": "0461193789904377aa06c405eca8b119",
+        "low_confidence_ratio": 0.003567,
+        "target_area_ratio": 0.0,
+        "target_component_count": 0,
+        "target_tiny_component_ratio": 0.0,
+        "top_class_names": [
+          {
+            "class_name": "vegetation",
+            "group": "background_low_value",
+            "pixel_ratio": 0.415149
+          },
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.347174
+          },
+          {
+            "class_name": "building",
+            "group": "background_low_value",
+            "pixel_ratio": 0.118879
+          },
+          {
+            "class_name": "fence",
+            "group": "target_adjacent_geometry",
+            "pixel_ratio": 0.058534
+          }
+        ]
+      },
+      {
+        "sample_token": "04f815386c4d422fb68255ceabf91e7d",
+        "low_confidence_ratio": 0.000299,
+        "target_area_ratio": 0.0,
+        "target_component_count": 0,
+        "target_tiny_component_ratio": 0.0,
+        "top_class_names": [
+          {
+            "class_name": "vegetation",
+            "group": "background_low_value",
+            "pixel_ratio": 0.526495
+          },
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.215537
+          },
+          {
+            "class_name": "terrain",
+            "group": "background_low_value",
+            "pixel_ratio": 0.188989
+          },
+          {
+            "class_name": "sidewalk",
+            "group": "target_adjacent_geometry",
+            "pixel_ratio": 0.034171
+          }
+        ]
+      },
+      {
+        "sample_token": "06152bc24fc34797a13fe8e5cc1d4813",
+        "low_confidence_ratio": 0.00531,
+        "target_area_ratio": 0.0,
+        "target_component_count": 0,
+        "target_tiny_component_ratio": 0.0,
+        "top_class_names": [
+          {
+            "class_name": "building",
+            "group": "background_low_value",
+            "pixel_ratio": 0.35801
+          },
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.293593
+          },
+          {
+            "class_name": "vegetation",
+            "group": "background_low_value",
+            "pixel_ratio": 0.125442
+          },
+          {
+            "class_name": "sidewalk",
+            "group": "target_adjacent_geometry",
+            "pixel_ratio": 0.076358
+          }
+        ]
+      },
+      {
+        "sample_token": "065808e9e91545b5ab78901cc2a941b7",
+        "low_confidence_ratio": 0.000147,
+        "target_area_ratio": 0.0,
+        "target_component_count": 0,
+        "target_tiny_component_ratio": 0.0,
+        "top_class_names": [
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.800633
+          },
+          {
+            "class_name": "vegetation",
+            "group": "background_low_value",
+            "pixel_ratio": 0.187837
+          },
+          {
+            "class_name": "fence",
+            "group": "target_adjacent_geometry",
+            "pixel_ratio": 0.011239
+          },
+          {
+            "class_name": "building",
+            "group": "background_low_value",
+            "pixel_ratio": 0.000143
+          }
+        ]
+      }
+    ],
+    "many_tiny_target_components": [
+      {
+        "sample_token": "00eb7ba565d744e197dc7e8e2067be52",
+        "low_confidence_ratio": 0.004428,
+        "target_area_ratio": 0.003158,
+        "target_component_count": 9,
+        "target_tiny_component_ratio": 0.555556,
+        "top_class_names": [
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.29414
+          },
+          {
+            "class_name": "sky",
+            "group": "background_low_value",
+            "pixel_ratio": 0.261901
+          },
+          {
+            "class_name": "fence",
+            "group": "target_adjacent_geometry",
+            "pixel_ratio": 0.145803
+          },
+          {
+            "class_name": "building",
+            "group": "background_low_value",
+            "pixel_ratio": 0.141679
+          }
+        ]
+      },
+      {
+        "sample_token": "072a217f2f3042bc98ac7cc63afa1a00",
+        "low_confidence_ratio": 0.00464,
+        "target_area_ratio": 0.014711,
+        "target_component_count": 8,
+        "target_tiny_component_ratio": 0.5,
+        "top_class_names": [
+          {
+            "class_name": "building",
+            "group": "background_low_value",
+            "pixel_ratio": 0.336681
+          },
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.278315
+          },
+          {
+            "class_name": "fence",
+            "group": "target_adjacent_geometry",
+            "pixel_ratio": 0.206552
+          },
+          {
+            "class_name": "vegetation",
+            "group": "background_low_value",
+            "pixel_ratio": 0.120699
+          }
+        ]
+      },
+      {
+        "sample_token": "03af19f7ac854e5ab43d2c4456418828",
+        "low_confidence_ratio": 0.006603,
+        "target_area_ratio": 0.03629,
+        "target_component_count": 15,
+        "target_tiny_component_ratio": 0.6,
+        "top_class_names": [
+          {
+            "class_name": "building",
+            "group": "background_low_value",
+            "pixel_ratio": 0.576614
+          },
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.310785
+          },
+          {
+            "class_name": "sidewalk",
+            "group": "target_adjacent_geometry",
+            "pixel_ratio": 0.057551
+          },
+          {
+            "class_name": "car",
+            "group": "target_object",
+            "pixel_ratio": 0.03629
+          }
+        ]
+      },
+      {
+        "sample_token": "004a1226cb914b9bb58bfdd38d180434",
+        "low_confidence_ratio": 0.015072,
+        "target_area_ratio": 0.037549,
+        "target_component_count": 12,
+        "target_tiny_component_ratio": 0.5,
+        "top_class_names": [
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.385806
+          },
+          {
+            "class_name": "sky",
+            "group": "background_low_value",
+            "pixel_ratio": 0.30913
+          },
+          {
+            "class_name": "building",
+            "group": "background_low_value",
+            "pixel_ratio": 0.147862
+          },
+          {
+            "class_name": "car",
+            "group": "target_object",
+            "pixel_ratio": 0.036904
+          }
+        ]
+      },
+      {
+        "sample_token": "02470faab9fd4eebadfaaa6e6383c7ef",
+        "low_confidence_ratio": 0.009672,
+        "target_area_ratio": 0.054689,
+        "target_component_count": 22,
+        "target_tiny_component_ratio": 0.727273,
+        "top_class_names": [
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.386454
+          },
+          {
+            "class_name": "building",
+            "group": "background_low_value",
+            "pixel_ratio": 0.386122
+          },
+          {
+            "class_name": "vegetation",
+            "group": "background_low_value",
+            "pixel_ratio": 0.135412
+          },
+          {
+            "class_name": "car",
+            "group": "target_object",
+            "pixel_ratio": 0.053389
+          }
+        ]
+      },
+      {
+        "sample_token": "05acb546bdb541ac9cbff08010eada5e",
+        "low_confidence_ratio": 0.004981,
+        "target_area_ratio": 0.070248,
+        "target_component_count": 20,
+        "target_tiny_component_ratio": 0.5,
+        "top_class_names": [
+          {
+            "class_name": "vegetation",
+            "group": "background_low_value",
+            "pixel_ratio": 0.395298
+          },
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.317517
+          },
+          {
+            "class_name": "building",
+            "group": "background_low_value",
+            "pixel_ratio": 0.118185
+          },
+          {
+            "class_name": "car",
+            "group": "target_object",
+            "pixel_ratio": 0.070248
+          }
+        ]
+      },
+      {
+        "sample_token": "04647f5563b7475f8842f38d3f2388b7",
+        "low_confidence_ratio": 0.074214,
+        "target_area_ratio": 0.093133,
+        "target_component_count": 80,
+        "target_tiny_component_ratio": 0.625,
+        "top_class_names": [
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.417899
+          },
+          {
+            "class_name": "building",
+            "group": "background_low_value",
+            "pixel_ratio": 0.369922
+          },
+          {
+            "class_name": "car",
+            "group": "target_object",
+            "pixel_ratio": 0.063191
+          },
+          {
+            "class_name": "vegetation",
+            "group": "background_low_value",
+            "pixel_ratio": 0.042045
+          }
+        ]
+      },
+      {
+        "sample_token": "07a0b07dc5d74ad3b6f529da213eff87",
+        "low_confidence_ratio": 0.009907,
+        "target_area_ratio": 0.09396,
+        "target_component_count": 13,
+        "target_tiny_component_ratio": 0.692308,
+        "top_class_names": [
+          {
+            "class_name": "building",
+            "group": "background_low_value",
+            "pixel_ratio": 0.429755
+          },
+          {
+            "class_name": "road",
+            "group": "background_low_value",
+            "pixel_ratio": 0.300819
+          },
+          {
+            "class_name": "vegetation",
+            "group": "background_low_value",
+            "pixel_ratio": 0.133385
+          },
+          {
+            "class_name": "person",
+            "group": "target_object",
+            "pixel_ratio": 0.093877
+          }
+        ]
+      }
+    ]
+  },
+  "fusion_readiness": {
+    "ready_for_fusion_with_visible_warnings": true,
+    "high_low_confidence_frame_fraction": 0.0,
+    "target_fragmentation_frame_fraction": 0.015625,
+    "weak_target_frame_fraction": 0.136719,
+    "standalone_decision_status": "not_claimed_by_this_audit"
+  },
+  "next_action": "use_confidence_gated_semantics_inside_canonical_temporal_gate"
+}

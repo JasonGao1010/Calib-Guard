@@ -1,0 +1,105 @@
+{
+  "schema_version": "calibguard.stage0_2_freeze.v2",
+  "ready": true,
+  "frozen": true,
+  "split_freeze": true,
+  "freeze_label": "stage0_2_foundation_frozen_2026_06_15",
+  "stages": {
+    "stage0": {
+      "claim": "CalibGuard is frozen as the pre-writeback safety gate for candidate extrinsic updates.",
+      "evidence": [
+        "README and route docs keep CalibGuard at the pre-writeback decision point.",
+        "The fixed output actions are accept, defer, and reject."
+      ],
+      "boundary": [
+        "Do not turn CalibGuard into a new calibration network.",
+        "Do not turn CalibGuard into a new detector.",
+        "Do not use downstream metrics, effect labels, or GT boxes as pre-writeback inputs."
+      ],
+      "checks": {
+        "stage0_position_frozen": true
+      }
+    },
+    "stage1": {
+      "claim": "nuScenes trainval, official 10-sweep inputs, candidate cache, and 3-frame windows are ready.",
+      "evidence": [
+        "nuScenes trainval is ready.",
+        "Official 10-sweep inputs are ready.",
+        "3-frame same-scene windows are ready."
+      ],
+      "boundary": [
+        "Do not claim cross-dataset generalization from this data gate.",
+        "Do not reopen single-keyframe, low-sweep, or diagnostic batches as the current data foundation."
+      ],
+      "checks": {
+        "stage1_trainval_ready": true,
+        "stage1_official_10sweep_ready": true,
+        "stage1_temporal_window_ready": true,
+        "data_gate_status": "ready"
+      }
+    },
+    "stage2": {
+      "claim": "Selected upstream candidate sources are reproduced and auditable at paper-table reported precision.",
+      "evidence": [
+        "BEVCalib candidate cache has 68,298 rows.",
+        "BEVCalib full-val evaluation has 6,830 rows and matches the paper table at reported precision.",
+        "I2PNet val split has 6,019 rows and is retained as the second upstream axis."
+      ],
+      "boundary": [
+        "Do not claim hidden unrounded BEVCalib numbers are bit-identical to the paper.",
+        "Do not claim every upstream calibration method has been fully reproduced.",
+        "Do not reopen batch=16 or diagnostic artifacts as active Stage 2 evidence."
+      ],
+      "checks": {
+        "stage2_candidate_rows": 68298,
+        "stage2_bevcalib_full_eval_ready": true,
+        "stage2_bevcalib_eval_rows": 6830,
+        "stage2_bevcalib_batch_size": 1,
+        "stage2_bevcalib_reported_precision_match": true,
+        "stage2_bevcalib_exact_hidden_values_claimed": false,
+        "stage2_i2pnet_split_ready": true,
+        "stage2_i2pnet_val_rows": 6019,
+        "stage2_i2pnet_second_axis_ready": true,
+        "upstream_gate_status": "ready",
+        "all_candidate_upstreams_reproduced": false
+      }
+    }
+  },
+  "claim": {
+    "stage0": "CalibGuard is the pre-writeback safety gate for candidate extrinsic updates.",
+    "stage1": "nuScenes trainval, official 10-sweep inputs, candidate cache, and 3-frame windows are ready.",
+    "stage2": "Selected upstream candidate sources are reproduced and auditable at paper-table reported precision."
+  },
+  "boundary": [
+    "Do not claim hidden unrounded BEVCalib numbers are bit-identical to the paper.",
+    "Do not claim every upstream calibration method has been fully reproduced.",
+    "Do not reopen batch=16 or diagnostic artifacts as active Stage 2 evidence."
+  ],
+  "checks": {
+    "stage0_position_frozen": true,
+    "stage1_trainval_ready": true,
+    "stage1_official_10sweep_ready": true,
+    "stage1_temporal_window_ready": true,
+    "stage2_candidate_rows": 68298,
+    "stage2_bevcalib_full_eval_ready": true,
+    "stage2_bevcalib_eval_rows": 6830,
+    "stage2_bevcalib_batch_size": 1,
+    "stage2_bevcalib_reported_precision_match": true,
+    "stage2_bevcalib_exact_hidden_values_claimed": false,
+    "stage2_i2pnet_split_ready": true,
+    "stage2_i2pnet_val_rows": 6019,
+    "stage2_i2pnet_second_axis_ready": true,
+    "data_gate_status": "ready",
+    "upstream_gate_status": "ready",
+    "workspace_data_governance_ready": true,
+    "all_candidate_upstreams_reproduced": false
+  },
+  "canonical_artifacts": {
+    "bevcalib_full_eval": "outputs/bevcalib_nuscenes_official_eval_full_b1_seed20260606.json",
+    "bevcalib_paper_comparison": "outputs/bevcalib_nuscenes_paper_reproduction_comparison.json",
+    "i2pnet_split": "outputs/i2pnet_nuscenes_split_report.json",
+    "upstream_route": "outputs/nuscenes_upstream_sota_reproduction.json",
+    "reproduction_gates": "outputs/reproduction_gate_readiness.json"
+  },
+  "failures": []
+}

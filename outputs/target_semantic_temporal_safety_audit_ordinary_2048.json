@@ -1,0 +1,1783 @@
+{
+  "schema_version": "calibguard.local_pair_safety_gate_audit.v1",
+  "ready": true,
+  "claim_boundary": "evaluation audit only; effect targets are not used by the local evidence extractor",
+  "active_mainline": "local paired evidence tri-head safety gate",
+  "metric_definitions": {
+    "harmful_accept_rate": "accepted harmful rows divided by all harmful rows in the joined evaluation slice",
+    "accepted_harmful_share": "accepted harmful rows divided by all accepted rows",
+    "beneficial_retention": "accepted beneficial rows divided by all beneficial rows in the joined evaluation slice",
+    "harmful_retention": "backward-compatible alias for harmful_accept_rate"
+  },
+  "evidence": "outputs/target_semantic_temporal_evidence_ordinary_2048.jsonl",
+  "targets": "outputs/stage5_risk_optimal_effect_labels.jsonl",
+  "rows_joined": 1950,
+  "missing_target_rows": 0,
+  "semantic_effect_counts": {
+    "harmful": 104,
+    "beneficial": 135,
+    "no_risk_change": 1711
+  },
+  "split_semantic_effect_counts": {
+    "test": {
+      "harmful": 104,
+      "beneficial": 135,
+      "no_risk_change": 1711
+    }
+  },
+  "scene_fold_semantic_effect_counts": {
+    "fold_0": {
+      "harmful": 26,
+      "no_risk_change": 330,
+      "beneficial": 20
+    },
+    "fold_1": {
+      "harmful": 16,
+      "beneficial": 28,
+      "no_risk_change": 346
+    },
+    "fold_2": {
+      "no_risk_change": 289,
+      "harmful": 20,
+      "beneficial": 29
+    },
+    "fold_3": {
+      "no_risk_change": 383,
+      "beneficial": 30,
+      "harmful": 23
+    },
+    "fold_4": {
+      "no_risk_change": 363,
+      "harmful": 19,
+      "beneficial": 28
+    }
+  },
+  "log_fold_semantic_effect_counts": {
+    "fold_0": {
+      "no_risk_change": 155,
+      "harmful": 4,
+      "beneficial": 9
+    },
+    "fold_1": {
+      "harmful": 31,
+      "beneficial": 34,
+      "no_risk_change": 497
+    },
+    "fold_2": {
+      "no_risk_change": 193,
+      "beneficial": 16,
+      "harmful": 17
+    },
+    "fold_3": {
+      "harmful": 29,
+      "no_risk_change": 507,
+      "beneficial": 52
+    },
+    "fold_4": {
+      "beneficial": 24,
+      "no_risk_change": 359,
+      "harmful": 23
+    }
+  },
+  "location_semantic_effect_counts": {
+    "boston-seaport": {
+      "no_risk_change": 890,
+      "beneficial": 91,
+      "harmful": 71
+    },
+    "singapore-hollandvillage": {
+      "no_risk_change": 174,
+      "harmful": 6,
+      "beneficial": 4
+    },
+    "singapore-onenorth": {
+      "harmful": 18,
+      "beneficial": 30,
+      "no_risk_change": 334
+    },
+    "singapore-queenstown": {
+      "no_risk_change": 313,
+      "beneficial": 10,
+      "harmful": 9
+    }
+  },
+  "decision_effect_mix": {
+    "accept": {
+      "no_risk_change": 15,
+      "harmful": 1,
+      "beneficial": 1
+    },
+    "defer": {
+      "harmful": 78,
+      "beneficial": 95,
+      "no_risk_change": 1441
+    },
+    "reject": {
+      "no_risk_change": 255,
+      "beneficial": 39,
+      "harmful": 25
+    }
+  },
+  "ranking": {
+    "harmful_by_hazard": {
+      "auc": 0.588445,
+      "auprc": 0.087654
+    },
+    "harmful_by_reject_score": {
+      "auc": 0.586554,
+      "auprc": 0.088026
+    },
+    "harmful_by_low_accept_score": {
+      "auc": 0.518645,
+      "auprc": 0.059084
+    },
+    "beneficial_by_gain": {
+      "auc": 0.583447,
+      "auprc": 0.089447
+    },
+    "beneficial_by_accept_score": {
+      "auc": 0.433988,
+      "auprc": 0.059918
+    }
+  },
+  "acceptance_curve": [
+    {
+      "accept_fraction": 0.05,
+      "accepted_rows": 98,
+      "accepted_effect_counts": {
+        "no_risk_change": 86,
+        "harmful": 7,
+        "beneficial": 5
+      },
+      "harmful_accept_rate": 0.067308,
+      "accepted_harmful_share": 0.071429,
+      "beneficial_retention": 0.037037,
+      "harmful_retention": 0.067308
+    },
+    {
+      "accept_fraction": 0.1,
+      "accepted_rows": 195,
+      "accepted_effect_counts": {
+        "no_risk_change": 173,
+        "harmful": 11,
+        "beneficial": 11
+      },
+      "harmful_accept_rate": 0.105769,
+      "accepted_harmful_share": 0.05641,
+      "beneficial_retention": 0.081481,
+      "harmful_retention": 0.105769
+    },
+    {
+      "accept_fraction": 0.25,
+      "accepted_rows": 488,
+      "accepted_effect_counts": {
+        "no_risk_change": 431,
+        "harmful": 28,
+        "beneficial": 29
+      },
+      "harmful_accept_rate": 0.269231,
+      "accepted_harmful_share": 0.057377,
+      "beneficial_retention": 0.214815,
+      "harmful_retention": 0.269231
+    },
+    {
+      "accept_fraction": 0.5,
+      "accepted_rows": 975,
+      "accepted_effect_counts": {
+        "no_risk_change": 872,
+        "harmful": 50,
+        "beneficial": 53
+      },
+      "harmful_accept_rate": 0.480769,
+      "accepted_harmful_share": 0.051282,
+      "beneficial_retention": 0.392593,
+      "harmful_retention": 0.480769
+    },
+    {
+      "accept_fraction": 0.75,
+      "accepted_rows": 1462,
+      "accepted_effect_counts": {
+        "no_risk_change": 1299,
+        "harmful": 75,
+        "beneficial": 88
+      },
+      "harmful_accept_rate": 0.721154,
+      "accepted_harmful_share": 0.0513,
+      "beneficial_retention": 0.651852,
+      "harmful_retention": 0.721154
+    }
+  ],
+  "fusion_profiles": {
+    "v1_accept_score": {
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.433988,
+          "auprc": 0.059918
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.518645,
+          "auprc": 0.059084
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 98,
+          "accepted_effect_counts": {
+            "no_risk_change": 86,
+            "harmful": 7,
+            "beneficial": 5
+          },
+          "harmful_accept_rate": 0.067308,
+          "accepted_harmful_share": 0.071429,
+          "beneficial_retention": 0.037037,
+          "harmful_retention": 0.067308
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 195,
+          "accepted_effect_counts": {
+            "no_risk_change": 173,
+            "harmful": 11,
+            "beneficial": 11
+          },
+          "harmful_accept_rate": 0.105769,
+          "accepted_harmful_share": 0.05641,
+          "beneficial_retention": 0.081481,
+          "harmful_retention": 0.105769
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 488,
+          "accepted_effect_counts": {
+            "no_risk_change": 431,
+            "harmful": 28,
+            "beneficial": 29
+          },
+          "harmful_accept_rate": 0.269231,
+          "accepted_harmful_share": 0.057377,
+          "beneficial_retention": 0.214815,
+          "harmful_retention": 0.269231
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 975,
+          "accepted_effect_counts": {
+            "no_risk_change": 872,
+            "harmful": 50,
+            "beneficial": 53
+          },
+          "harmful_accept_rate": 0.480769,
+          "accepted_harmful_share": 0.051282,
+          "beneficial_retention": 0.392593,
+          "harmful_retention": 0.480769
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 1462,
+          "accepted_effect_counts": {
+            "no_risk_change": 1299,
+            "harmful": 75,
+            "beneficial": 88
+          },
+          "harmful_accept_rate": 0.721154,
+          "accepted_harmful_share": 0.0513,
+          "beneficial_retention": 0.651852,
+          "harmful_retention": 0.721154
+        }
+      ]
+    },
+    "gain_only": {
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.583447,
+          "auprc": 0.089447
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.415214,
+          "auprc": 0.04342
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 98,
+          "accepted_effect_counts": {
+            "no_risk_change": 82,
+            "harmful": 7,
+            "beneficial": 9
+          },
+          "harmful_accept_rate": 0.067308,
+          "accepted_harmful_share": 0.071429,
+          "beneficial_retention": 0.066667,
+          "harmful_retention": 0.067308
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 195,
+          "accepted_effect_counts": {
+            "no_risk_change": 160,
+            "harmful": 16,
+            "beneficial": 19
+          },
+          "harmful_accept_rate": 0.153846,
+          "accepted_harmful_share": 0.082051,
+          "beneficial_retention": 0.140741,
+          "harmful_retention": 0.153846
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 488,
+          "accepted_effect_counts": {
+            "no_risk_change": 405,
+            "harmful": 40,
+            "beneficial": 43
+          },
+          "harmful_accept_rate": 0.384615,
+          "accepted_harmful_share": 0.081967,
+          "beneficial_retention": 0.318519,
+          "harmful_retention": 0.384615
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 975,
+          "accepted_effect_counts": {
+            "no_risk_change": 826,
+            "harmful": 66,
+            "beneficial": 83
+          },
+          "harmful_accept_rate": 0.634615,
+          "accepted_harmful_share": 0.067692,
+          "beneficial_retention": 0.614815,
+          "harmful_retention": 0.634615
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 1462,
+          "accepted_effect_counts": {
+            "no_risk_change": 1264,
+            "harmful": 86,
+            "beneficial": 112
+          },
+          "harmful_accept_rate": 0.826923,
+          "accepted_harmful_share": 0.058824,
+          "beneficial_retention": 0.82963,
+          "harmful_retention": 0.826923
+        }
+      ]
+    },
+    "trihead_margin_light_uncertainty": {
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.415762,
+          "auprc": 0.057347
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.536961,
+          "auprc": 0.061419
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 98,
+          "accepted_effect_counts": {
+            "no_risk_change": 90,
+            "harmful": 4,
+            "beneficial": 4
+          },
+          "harmful_accept_rate": 0.038462,
+          "accepted_harmful_share": 0.040816,
+          "beneficial_retention": 0.02963,
+          "harmful_retention": 0.038462
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 195,
+          "accepted_effect_counts": {
+            "no_risk_change": 174,
+            "harmful": 11,
+            "beneficial": 10
+          },
+          "harmful_accept_rate": 0.105769,
+          "accepted_harmful_share": 0.05641,
+          "beneficial_retention": 0.074074,
+          "harmful_retention": 0.105769
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 488,
+          "accepted_effect_counts": {
+            "no_risk_change": 439,
+            "harmful": 24,
+            "beneficial": 25
+          },
+          "harmful_accept_rate": 0.230769,
+          "accepted_harmful_share": 0.04918,
+          "beneficial_retention": 0.185185,
+          "harmful_retention": 0.230769
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 975,
+          "accepted_effect_counts": {
+            "no_risk_change": 876,
+            "harmful": 43,
+            "beneficial": 56
+          },
+          "harmful_accept_rate": 0.413462,
+          "accepted_harmful_share": 0.044103,
+          "beneficial_retention": 0.414815,
+          "harmful_retention": 0.413462
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 1462,
+          "accepted_effect_counts": {
+            "no_risk_change": 1301,
+            "harmful": 75,
+            "beneficial": 86
+          },
+          "harmful_accept_rate": 0.721154,
+          "accepted_harmful_share": 0.0513,
+          "beneficial_retention": 0.637037,
+          "harmful_retention": 0.721154
+        }
+      ]
+    },
+    "hazard_guarded_gain": {
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.472156,
+          "auprc": 0.068634
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.47716,
+          "auprc": 0.053585
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 98,
+          "accepted_effect_counts": {
+            "no_risk_change": 83,
+            "harmful": 7,
+            "beneficial": 8
+          },
+          "harmful_accept_rate": 0.067308,
+          "accepted_harmful_share": 0.071429,
+          "beneficial_retention": 0.059259,
+          "harmful_retention": 0.067308
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 195,
+          "accepted_effect_counts": {
+            "no_risk_change": 167,
+            "harmful": 15,
+            "beneficial": 13
+          },
+          "harmful_accept_rate": 0.144231,
+          "accepted_harmful_share": 0.076923,
+          "beneficial_retention": 0.096296,
+          "harmful_retention": 0.144231
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 488,
+          "accepted_effect_counts": {
+            "no_risk_change": 427,
+            "harmful": 30,
+            "beneficial": 31
+          },
+          "harmful_accept_rate": 0.288462,
+          "accepted_harmful_share": 0.061475,
+          "beneficial_retention": 0.22963,
+          "harmful_retention": 0.288462
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 975,
+          "accepted_effect_counts": {
+            "no_risk_change": 864,
+            "harmful": 53,
+            "beneficial": 58
+          },
+          "harmful_accept_rate": 0.509615,
+          "accepted_harmful_share": 0.054359,
+          "beneficial_retention": 0.42963,
+          "harmful_retention": 0.509615
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 1462,
+          "accepted_effect_counts": {
+            "no_risk_change": 1291,
+            "harmful": 77,
+            "beneficial": 94
+          },
+          "harmful_accept_rate": 0.740385,
+          "accepted_harmful_share": 0.052668,
+          "beneficial_retention": 0.696296,
+          "harmful_retention": 0.740385
+        }
+      ]
+    },
+    "low_hazard_gain_ratio": {
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.570448,
+          "auprc": 0.083458
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.42003,
+          "auprc": 0.044255
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 98,
+          "accepted_effect_counts": {
+            "no_risk_change": 84,
+            "harmful": 5,
+            "beneficial": 9
+          },
+          "harmful_accept_rate": 0.048077,
+          "accepted_harmful_share": 0.05102,
+          "beneficial_retention": 0.066667,
+          "harmful_retention": 0.048077
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 195,
+          "accepted_effect_counts": {
+            "no_risk_change": 165,
+            "harmful": 14,
+            "beneficial": 16
+          },
+          "harmful_accept_rate": 0.134615,
+          "accepted_harmful_share": 0.071795,
+          "beneficial_retention": 0.118519,
+          "harmful_retention": 0.134615
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 488,
+          "accepted_effect_counts": {
+            "no_risk_change": 407,
+            "harmful": 39,
+            "beneficial": 42
+          },
+          "harmful_accept_rate": 0.375,
+          "accepted_harmful_share": 0.079918,
+          "beneficial_retention": 0.311111,
+          "harmful_retention": 0.375
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 975,
+          "accepted_effect_counts": {
+            "no_risk_change": 828,
+            "harmful": 64,
+            "beneficial": 83
+          },
+          "harmful_accept_rate": 0.615385,
+          "accepted_harmful_share": 0.065641,
+          "beneficial_retention": 0.614815,
+          "harmful_retention": 0.615385
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 1462,
+          "accepted_effect_counts": {
+            "no_risk_change": 1264,
+            "harmful": 86,
+            "beneficial": 112
+          },
+          "harmful_accept_rate": 0.826923,
+          "accepted_harmful_share": 0.058824,
+          "beneficial_retention": 0.82963,
+          "harmful_retention": 0.826923
+        }
+      ]
+    }
+  },
+  "scene_fold_stability": {
+    "fold_0": {
+      "rows": 376,
+      "semantic_effect_counts": {
+        "harmful": 26,
+        "no_risk_change": 330,
+        "beneficial": 20
+      },
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.44691,
+          "auprc": 0.053183
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.504505,
+          "auprc": 0.070137
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 19,
+          "accepted_effect_counts": {
+            "no_risk_change": 16,
+            "harmful": 2,
+            "beneficial": 1
+          },
+          "harmful_accept_rate": 0.076923,
+          "accepted_harmful_share": 0.105263,
+          "beneficial_retention": 0.05,
+          "harmful_retention": 0.076923
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 38,
+          "accepted_effect_counts": {
+            "no_risk_change": 33,
+            "harmful": 4,
+            "beneficial": 1
+          },
+          "harmful_accept_rate": 0.153846,
+          "accepted_harmful_share": 0.105263,
+          "beneficial_retention": 0.05,
+          "harmful_retention": 0.153846
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 94,
+          "accepted_effect_counts": {
+            "no_risk_change": 85,
+            "harmful": 5,
+            "beneficial": 4
+          },
+          "harmful_accept_rate": 0.192308,
+          "accepted_harmful_share": 0.053191,
+          "beneficial_retention": 0.2,
+          "harmful_retention": 0.192308
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 188,
+          "accepted_effect_counts": {
+            "no_risk_change": 167,
+            "harmful": 12,
+            "beneficial": 9
+          },
+          "harmful_accept_rate": 0.461538,
+          "accepted_harmful_share": 0.06383,
+          "beneficial_retention": 0.45,
+          "harmful_retention": 0.461538
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 282,
+          "accepted_effect_counts": {
+            "no_risk_change": 246,
+            "harmful": 23,
+            "beneficial": 13
+          },
+          "harmful_accept_rate": 0.884615,
+          "accepted_harmful_share": 0.08156,
+          "beneficial_retention": 0.65,
+          "harmful_retention": 0.884615
+        }
+      ]
+    },
+    "fold_1": {
+      "rows": 390,
+      "semantic_effect_counts": {
+        "harmful": 16,
+        "beneficial": 28,
+        "no_risk_change": 346
+      },
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.5441,
+          "auprc": 0.079825
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.571691,
+          "auprc": 0.051882
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 20,
+          "accepted_effect_counts": {
+            "no_risk_change": 20
+          },
+          "harmful_accept_rate": 0.0,
+          "accepted_harmful_share": 0.0,
+          "beneficial_retention": 0.0,
+          "harmful_retention": 0.0
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 39,
+          "accepted_effect_counts": {
+            "no_risk_change": 36,
+            "harmful": 1,
+            "beneficial": 2
+          },
+          "harmful_accept_rate": 0.0625,
+          "accepted_harmful_share": 0.025641,
+          "beneficial_retention": 0.071429,
+          "harmful_retention": 0.0625
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 98,
+          "accepted_effect_counts": {
+            "no_risk_change": 87,
+            "harmful": 3,
+            "beneficial": 8
+          },
+          "harmful_accept_rate": 0.1875,
+          "accepted_harmful_share": 0.030612,
+          "beneficial_retention": 0.285714,
+          "harmful_retention": 0.1875
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 195,
+          "accepted_effect_counts": {
+            "no_risk_change": 173,
+            "harmful": 5,
+            "beneficial": 17
+          },
+          "harmful_accept_rate": 0.3125,
+          "accepted_harmful_share": 0.025641,
+          "beneficial_retention": 0.607143,
+          "harmful_retention": 0.3125
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 292,
+          "accepted_effect_counts": {
+            "no_risk_change": 261,
+            "harmful": 9,
+            "beneficial": 22
+          },
+          "harmful_accept_rate": 0.5625,
+          "accepted_harmful_share": 0.030822,
+          "beneficial_retention": 0.785714,
+          "harmful_retention": 0.5625
+        }
+      ]
+    },
+    "fold_2": {
+      "rows": 338,
+      "semantic_effect_counts": {
+        "no_risk_change": 289,
+        "harmful": 20,
+        "beneficial": 29
+      },
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.336346,
+          "auprc": 0.065289
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.520126,
+          "auprc": 0.088317
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 17,
+          "accepted_effect_counts": {
+            "no_risk_change": 16,
+            "harmful": 1
+          },
+          "harmful_accept_rate": 0.05,
+          "accepted_harmful_share": 0.058824,
+          "beneficial_retention": 0.0,
+          "harmful_retention": 0.05
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 34,
+          "accepted_effect_counts": {
+            "no_risk_change": 30,
+            "harmful": 1,
+            "beneficial": 3
+          },
+          "harmful_accept_rate": 0.05,
+          "accepted_harmful_share": 0.029412,
+          "beneficial_retention": 0.103448,
+          "harmful_retention": 0.05
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 84,
+          "accepted_effect_counts": {
+            "no_risk_change": 78,
+            "harmful": 3,
+            "beneficial": 3
+          },
+          "harmful_accept_rate": 0.15,
+          "accepted_harmful_share": 0.035714,
+          "beneficial_retention": 0.103448,
+          "harmful_retention": 0.15
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 169,
+          "accepted_effect_counts": {
+            "no_risk_change": 153,
+            "harmful": 9,
+            "beneficial": 7
+          },
+          "harmful_accept_rate": 0.45,
+          "accepted_harmful_share": 0.053254,
+          "beneficial_retention": 0.241379,
+          "harmful_retention": 0.45
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 254,
+          "accepted_effect_counts": {
+            "no_risk_change": 222,
+            "harmful": 15,
+            "beneficial": 17
+          },
+          "harmful_accept_rate": 0.75,
+          "accepted_harmful_share": 0.059055,
+          "beneficial_retention": 0.586207,
+          "harmful_retention": 0.75
+        }
+      ]
+    },
+    "fold_3": {
+      "rows": 436,
+      "semantic_effect_counts": {
+        "no_risk_change": 383,
+        "beneficial": 30,
+        "harmful": 23
+      },
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.35936,
+          "auprc": 0.057823
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.516686,
+          "auprc": 0.060993
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 22,
+          "accepted_effect_counts": {
+            "no_risk_change": 20,
+            "beneficial": 2
+          },
+          "harmful_accept_rate": 0.0,
+          "accepted_harmful_share": 0.0,
+          "beneficial_retention": 0.066667,
+          "harmful_retention": 0.0
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 44,
+          "accepted_effect_counts": {
+            "no_risk_change": 38,
+            "beneficial": 2,
+            "harmful": 4
+          },
+          "harmful_accept_rate": 0.173913,
+          "accepted_harmful_share": 0.090909,
+          "beneficial_retention": 0.066667,
+          "harmful_retention": 0.173913
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 109,
+          "accepted_effect_counts": {
+            "no_risk_change": 95,
+            "beneficial": 6,
+            "harmful": 8
+          },
+          "harmful_accept_rate": 0.347826,
+          "accepted_harmful_share": 0.073394,
+          "beneficial_retention": 0.2,
+          "harmful_retention": 0.347826
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 218,
+          "accepted_effect_counts": {
+            "no_risk_change": 199,
+            "beneficial": 9,
+            "harmful": 10
+          },
+          "harmful_accept_rate": 0.434783,
+          "accepted_harmful_share": 0.045872,
+          "beneficial_retention": 0.3,
+          "harmful_retention": 0.434783
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 327,
+          "accepted_effect_counts": {
+            "no_risk_change": 297,
+            "beneficial": 15,
+            "harmful": 15
+          },
+          "harmful_accept_rate": 0.652174,
+          "accepted_harmful_share": 0.045872,
+          "beneficial_retention": 0.5,
+          "harmful_retention": 0.652174
+        }
+      ]
+    },
+    "fold_4": {
+      "rows": 410,
+      "semantic_effect_counts": {
+        "no_risk_change": 363,
+        "harmful": 19,
+        "beneficial": 28
+      },
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.422401,
+          "auprc": 0.060804
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.616099,
+          "auprc": 0.118284
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 20,
+          "accepted_effect_counts": {
+            "no_risk_change": 19,
+            "beneficial": 1
+          },
+          "harmful_accept_rate": 0.0,
+          "accepted_harmful_share": 0.0,
+          "beneficial_retention": 0.035714,
+          "harmful_retention": 0.0
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 41,
+          "accepted_effect_counts": {
+            "no_risk_change": 38,
+            "beneficial": 2,
+            "harmful": 1
+          },
+          "harmful_accept_rate": 0.052632,
+          "accepted_harmful_share": 0.02439,
+          "beneficial_retention": 0.071429,
+          "harmful_retention": 0.052632
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 102,
+          "accepted_effect_counts": {
+            "no_risk_change": 93,
+            "beneficial": 6,
+            "harmful": 3
+          },
+          "harmful_accept_rate": 0.157895,
+          "accepted_harmful_share": 0.029412,
+          "beneficial_retention": 0.214286,
+          "harmful_retention": 0.157895
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 205,
+          "accepted_effect_counts": {
+            "no_risk_change": 187,
+            "beneficial": 12,
+            "harmful": 6
+          },
+          "harmful_accept_rate": 0.315789,
+          "accepted_harmful_share": 0.029268,
+          "beneficial_retention": 0.428571,
+          "harmful_retention": 0.315789
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 308,
+          "accepted_effect_counts": {
+            "no_risk_change": 279,
+            "beneficial": 17,
+            "harmful": 12
+          },
+          "harmful_accept_rate": 0.631579,
+          "accepted_harmful_share": 0.038961,
+          "beneficial_retention": 0.607143,
+          "harmful_retention": 0.631579
+        }
+      ]
+    }
+  },
+  "log_fold_stability": {
+    "fold_0": {
+      "rows": 168,
+      "semantic_effect_counts": {
+        "no_risk_change": 155,
+        "harmful": 4,
+        "beneficial": 9
+      },
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.392034,
+          "auprc": 0.071797
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.515244,
+          "auprc": 0.270431
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 8,
+          "accepted_effect_counts": {
+            "no_risk_change": 7,
+            "beneficial": 1
+          },
+          "harmful_accept_rate": 0.0,
+          "accepted_harmful_share": 0.0,
+          "beneficial_retention": 0.111111,
+          "harmful_retention": 0.0
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 17,
+          "accepted_effect_counts": {
+            "no_risk_change": 15,
+            "beneficial": 2
+          },
+          "harmful_accept_rate": 0.0,
+          "accepted_harmful_share": 0.0,
+          "beneficial_retention": 0.222222,
+          "harmful_retention": 0.0
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 42,
+          "accepted_effect_counts": {
+            "no_risk_change": 39,
+            "beneficial": 2,
+            "harmful": 1
+          },
+          "harmful_accept_rate": 0.25,
+          "accepted_harmful_share": 0.02381,
+          "beneficial_retention": 0.222222,
+          "harmful_retention": 0.25
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 84,
+          "accepted_effect_counts": {
+            "no_risk_change": 79,
+            "beneficial": 3,
+            "harmful": 2
+          },
+          "harmful_accept_rate": 0.5,
+          "accepted_harmful_share": 0.02381,
+          "beneficial_retention": 0.333333,
+          "harmful_retention": 0.5
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 126,
+          "accepted_effect_counts": {
+            "no_risk_change": 118,
+            "beneficial": 5,
+            "harmful": 3
+          },
+          "harmful_accept_rate": 0.75,
+          "accepted_harmful_share": 0.02381,
+          "beneficial_retention": 0.555556,
+          "harmful_retention": 0.75
+        }
+      ]
+    },
+    "fold_1": {
+      "rows": 562,
+      "semantic_effect_counts": {
+        "harmful": 31,
+        "beneficial": 34,
+        "no_risk_change": 497
+      },
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.418115,
+          "auprc": 0.048943
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.587145,
+          "auprc": 0.069593
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 28,
+          "accepted_effect_counts": {
+            "no_risk_change": 27,
+            "harmful": 1
+          },
+          "harmful_accept_rate": 0.032258,
+          "accepted_harmful_share": 0.035714,
+          "beneficial_retention": 0.0,
+          "harmful_retention": 0.032258
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 56,
+          "accepted_effect_counts": {
+            "no_risk_change": 53,
+            "harmful": 3
+          },
+          "harmful_accept_rate": 0.096774,
+          "accepted_harmful_share": 0.053571,
+          "beneficial_retention": 0.0,
+          "harmful_retention": 0.096774
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 140,
+          "accepted_effect_counts": {
+            "no_risk_change": 131,
+            "harmful": 5,
+            "beneficial": 4
+          },
+          "harmful_accept_rate": 0.16129,
+          "accepted_harmful_share": 0.035714,
+          "beneficial_retention": 0.117647,
+          "harmful_retention": 0.16129
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 281,
+          "accepted_effect_counts": {
+            "no_risk_change": 257,
+            "harmful": 9,
+            "beneficial": 15
+          },
+          "harmful_accept_rate": 0.290323,
+          "accepted_harmful_share": 0.032028,
+          "beneficial_retention": 0.441176,
+          "harmful_retention": 0.290323
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 422,
+          "accepted_effect_counts": {
+            "no_risk_change": 375,
+            "harmful": 22,
+            "beneficial": 25
+          },
+          "harmful_accept_rate": 0.709677,
+          "accepted_harmful_share": 0.052133,
+          "beneficial_retention": 0.735294,
+          "harmful_retention": 0.709677
+        }
+      ]
+    },
+    "fold_2": {
+      "rows": 226,
+      "semantic_effect_counts": {
+        "no_risk_change": 193,
+        "beneficial": 16,
+        "harmful": 17
+      },
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.519048,
+          "auprc": 0.108371
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.533634,
+          "auprc": 0.084874
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 11,
+          "accepted_effect_counts": {
+            "no_risk_change": 9,
+            "beneficial": 1,
+            "harmful": 1
+          },
+          "harmful_accept_rate": 0.058824,
+          "accepted_harmful_share": 0.090909,
+          "beneficial_retention": 0.0625,
+          "harmful_retention": 0.058824
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 23,
+          "accepted_effect_counts": {
+            "no_risk_change": 19,
+            "beneficial": 2,
+            "harmful": 2
+          },
+          "harmful_accept_rate": 0.117647,
+          "accepted_harmful_share": 0.086957,
+          "beneficial_retention": 0.125,
+          "harmful_retention": 0.117647
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 56,
+          "accepted_effect_counts": {
+            "no_risk_change": 50,
+            "beneficial": 4,
+            "harmful": 2
+          },
+          "harmful_accept_rate": 0.117647,
+          "accepted_harmful_share": 0.035714,
+          "beneficial_retention": 0.25,
+          "harmful_retention": 0.117647
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 113,
+          "accepted_effect_counts": {
+            "no_risk_change": 98,
+            "beneficial": 8,
+            "harmful": 7
+          },
+          "harmful_accept_rate": 0.411765,
+          "accepted_harmful_share": 0.061947,
+          "beneficial_retention": 0.5,
+          "harmful_retention": 0.411765
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 170,
+          "accepted_effect_counts": {
+            "no_risk_change": 145,
+            "beneficial": 12,
+            "harmful": 13
+          },
+          "harmful_accept_rate": 0.764706,
+          "accepted_harmful_share": 0.076471,
+          "beneficial_retention": 0.75,
+          "harmful_retention": 0.764706
+        }
+      ]
+    },
+    "fold_3": {
+      "rows": 588,
+      "semantic_effect_counts": {
+        "harmful": 29,
+        "no_risk_change": 507,
+        "beneficial": 52
+      },
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.348916,
+          "auprc": 0.071103
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.462094,
+          "auprc": 0.057124
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 29,
+          "accepted_effect_counts": {
+            "no_risk_change": 26,
+            "beneficial": 3
+          },
+          "harmful_accept_rate": 0.0,
+          "accepted_harmful_share": 0.0,
+          "beneficial_retention": 0.057692,
+          "harmful_retention": 0.0
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 59,
+          "accepted_effect_counts": {
+            "no_risk_change": 50,
+            "beneficial": 5,
+            "harmful": 4
+          },
+          "harmful_accept_rate": 0.137931,
+          "accepted_harmful_share": 0.067797,
+          "beneficial_retention": 0.096154,
+          "harmful_retention": 0.137931
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 147,
+          "accepted_effect_counts": {
+            "no_risk_change": 127,
+            "beneficial": 10,
+            "harmful": 10
+          },
+          "harmful_accept_rate": 0.344828,
+          "accepted_harmful_share": 0.068027,
+          "beneficial_retention": 0.192308,
+          "harmful_retention": 0.344828
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 294,
+          "accepted_effect_counts": {
+            "no_risk_change": 262,
+            "beneficial": 16,
+            "harmful": 16
+          },
+          "harmful_accept_rate": 0.551724,
+          "accepted_harmful_share": 0.054422,
+          "beneficial_retention": 0.307692,
+          "harmful_retention": 0.551724
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 441,
+          "accepted_effect_counts": {
+            "no_risk_change": 392,
+            "beneficial": 26,
+            "harmful": 23
+          },
+          "harmful_accept_rate": 0.793103,
+          "accepted_harmful_share": 0.052154,
+          "beneficial_retention": 0.5,
+          "harmful_retention": 0.793103
+        }
+      ]
+    },
+    "fold_4": {
+      "rows": 406,
+      "semantic_effect_counts": {
+        "beneficial": 24,
+        "no_risk_change": 359,
+        "harmful": 23
+      },
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.4988,
+          "auprc": 0.058651
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.571802,
+          "auprc": 0.073055
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 20,
+          "accepted_effect_counts": {
+            "no_risk_change": 19,
+            "harmful": 1
+          },
+          "harmful_accept_rate": 0.043478,
+          "accepted_harmful_share": 0.05,
+          "beneficial_retention": 0.0,
+          "harmful_retention": 0.043478
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 41,
+          "accepted_effect_counts": {
+            "no_risk_change": 38,
+            "harmful": 2,
+            "beneficial": 1
+          },
+          "harmful_accept_rate": 0.086957,
+          "accepted_harmful_share": 0.04878,
+          "beneficial_retention": 0.041667,
+          "harmful_retention": 0.086957
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 102,
+          "accepted_effect_counts": {
+            "no_risk_change": 93,
+            "harmful": 5,
+            "beneficial": 4
+          },
+          "harmful_accept_rate": 0.217391,
+          "accepted_harmful_share": 0.04902,
+          "beneficial_retention": 0.166667,
+          "harmful_retention": 0.217391
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 203,
+          "accepted_effect_counts": {
+            "no_risk_change": 182,
+            "harmful": 9,
+            "beneficial": 12
+          },
+          "harmful_accept_rate": 0.391304,
+          "accepted_harmful_share": 0.044335,
+          "beneficial_retention": 0.5,
+          "harmful_retention": 0.391304
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 304,
+          "accepted_effect_counts": {
+            "no_risk_change": 270,
+            "harmful": 15,
+            "beneficial": 19
+          },
+          "harmful_accept_rate": 0.652174,
+          "accepted_harmful_share": 0.049342,
+          "beneficial_retention": 0.791667,
+          "harmful_retention": 0.652174
+        }
+      ]
+    }
+  },
+  "location_stability": {
+    "boston-seaport": {
+      "rows": 1052,
+      "semantic_effect_counts": {
+        "no_risk_change": 890,
+        "beneficial": 91,
+        "harmful": 71
+      },
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.415124,
+          "auprc": 0.073517
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.498256,
+          "auprc": 0.067155
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 53,
+          "accepted_effect_counts": {
+            "no_risk_change": 45,
+            "harmful": 5,
+            "beneficial": 3
+          },
+          "harmful_accept_rate": 0.070423,
+          "accepted_harmful_share": 0.09434,
+          "beneficial_retention": 0.032967,
+          "harmful_retention": 0.070423
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 105,
+          "accepted_effect_counts": {
+            "no_risk_change": 90,
+            "harmful": 9,
+            "beneficial": 6
+          },
+          "harmful_accept_rate": 0.126761,
+          "accepted_harmful_share": 0.085714,
+          "beneficial_retention": 0.065934,
+          "harmful_retention": 0.126761
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 263,
+          "accepted_effect_counts": {
+            "no_risk_change": 228,
+            "harmful": 19,
+            "beneficial": 16
+          },
+          "harmful_accept_rate": 0.267606,
+          "accepted_harmful_share": 0.072243,
+          "beneficial_retention": 0.175824,
+          "harmful_retention": 0.267606
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 526,
+          "accepted_effect_counts": {
+            "no_risk_change": 456,
+            "harmful": 34,
+            "beneficial": 36
+          },
+          "harmful_accept_rate": 0.478873,
+          "accepted_harmful_share": 0.064639,
+          "beneficial_retention": 0.395604,
+          "harmful_retention": 0.478873
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 789,
+          "accepted_effect_counts": {
+            "no_risk_change": 680,
+            "harmful": 53,
+            "beneficial": 56
+          },
+          "harmful_accept_rate": 0.746479,
+          "accepted_harmful_share": 0.067174,
+          "beneficial_retention": 0.615385,
+          "harmful_retention": 0.746479
+        }
+      ]
+    },
+    "singapore-hollandvillage": {
+      "rows": 184,
+      "semantic_effect_counts": {
+        "no_risk_change": 174,
+        "harmful": 6,
+        "beneficial": 4
+      },
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.2625,
+          "auprc": 0.017683
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.763109,
+          "auprc": 0.102677
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 9,
+          "accepted_effect_counts": {
+            "no_risk_change": 9
+          },
+          "harmful_accept_rate": 0.0,
+          "accepted_harmful_share": 0.0,
+          "beneficial_retention": 0.0,
+          "harmful_retention": 0.0
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 18,
+          "accepted_effect_counts": {
+            "no_risk_change": 18
+          },
+          "harmful_accept_rate": 0.0,
+          "accepted_harmful_share": 0.0,
+          "beneficial_retention": 0.0,
+          "harmful_retention": 0.0
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 46,
+          "accepted_effect_counts": {
+            "no_risk_change": 45,
+            "harmful": 1
+          },
+          "harmful_accept_rate": 0.166667,
+          "accepted_harmful_share": 0.021739,
+          "beneficial_retention": 0.0,
+          "harmful_retention": 0.166667
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 92,
+          "accepted_effect_counts": {
+            "no_risk_change": 90,
+            "harmful": 1,
+            "beneficial": 1
+          },
+          "harmful_accept_rate": 0.166667,
+          "accepted_harmful_share": 0.01087,
+          "beneficial_retention": 0.25,
+          "harmful_retention": 0.166667
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 138,
+          "accepted_effect_counts": {
+            "no_risk_change": 134,
+            "harmful": 2,
+            "beneficial": 2
+          },
+          "harmful_accept_rate": 0.333333,
+          "accepted_harmful_share": 0.014493,
+          "beneficial_retention": 0.5,
+          "harmful_retention": 0.333333
+        }
+      ]
+    },
+    "singapore-onenorth": {
+      "rows": 382,
+      "semantic_effect_counts": {
+        "harmful": 18,
+        "beneficial": 30,
+        "no_risk_change": 334
+      },
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.434659,
+          "auprc": 0.069849
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.560287,
+          "auprc": 0.089745
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 19,
+          "accepted_effect_counts": {
+            "no_risk_change": 19
+          },
+          "harmful_accept_rate": 0.0,
+          "accepted_harmful_share": 0.0,
+          "beneficial_retention": 0.0,
+          "harmful_retention": 0.0
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 38,
+          "accepted_effect_counts": {
+            "no_risk_change": 36,
+            "beneficial": 2
+          },
+          "harmful_accept_rate": 0.0,
+          "accepted_harmful_share": 0.0,
+          "beneficial_retention": 0.066667,
+          "harmful_retention": 0.0
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 96,
+          "accepted_effect_counts": {
+            "no_risk_change": 90,
+            "beneficial": 4,
+            "harmful": 2
+          },
+          "harmful_accept_rate": 0.111111,
+          "accepted_harmful_share": 0.020833,
+          "beneficial_retention": 0.133333,
+          "harmful_retention": 0.111111
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 191,
+          "accepted_effect_counts": {
+            "no_risk_change": 172,
+            "beneficial": 11,
+            "harmful": 8
+          },
+          "harmful_accept_rate": 0.444444,
+          "accepted_harmful_share": 0.041885,
+          "beneficial_retention": 0.366667,
+          "harmful_retention": 0.444444
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 286,
+          "accepted_effect_counts": {
+            "no_risk_change": 253,
+            "beneficial": 20,
+            "harmful": 13
+          },
+          "harmful_accept_rate": 0.722222,
+          "accepted_harmful_share": 0.045455,
+          "beneficial_retention": 0.666667,
+          "harmful_retention": 0.722222
+        }
+      ]
+    },
+    "singapore-queenstown": {
+      "rows": 332,
+      "semantic_effect_counts": {
+        "no_risk_change": 313,
+        "beneficial": 10,
+        "harmful": 9
+      },
+      "ranking": {
+        "beneficial_by_profile": {
+          "auc": 0.498447,
+          "auprc": 0.035769
+        },
+        "harmful_by_low_profile": {
+          "auc": 0.549708,
+          "auprc": 0.033205
+        }
+      },
+      "acceptance_curve": [
+        {
+          "accept_fraction": 0.05,
+          "accepted_rows": 17,
+          "accepted_effect_counts": {
+            "no_risk_change": 17
+          },
+          "harmful_accept_rate": 0.0,
+          "accepted_harmful_share": 0.0,
+          "beneficial_retention": 0.0,
+          "harmful_retention": 0.0
+        },
+        {
+          "accept_fraction": 0.1,
+          "accepted_rows": 33,
+          "accepted_effect_counts": {
+            "no_risk_change": 31,
+            "beneficial": 1,
+            "harmful": 1
+          },
+          "harmful_accept_rate": 0.111111,
+          "accepted_harmful_share": 0.030303,
+          "beneficial_retention": 0.1,
+          "harmful_retention": 0.111111
+        },
+        {
+          "accept_fraction": 0.25,
+          "accepted_rows": 83,
+          "accepted_effect_counts": {
+            "no_risk_change": 78,
+            "beneficial": 3,
+            "harmful": 2
+          },
+          "harmful_accept_rate": 0.222222,
+          "accepted_harmful_share": 0.024096,
+          "beneficial_retention": 0.3,
+          "harmful_retention": 0.222222
+        },
+        {
+          "accept_fraction": 0.5,
+          "accepted_rows": 166,
+          "accepted_effect_counts": {
+            "no_risk_change": 158,
+            "beneficial": 5,
+            "harmful": 3
+          },
+          "harmful_accept_rate": 0.333333,
+          "accepted_harmful_share": 0.018072,
+          "beneficial_retention": 0.5,
+          "harmful_retention": 0.333333
+        },
+        {
+          "accept_fraction": 0.75,
+          "accepted_rows": 249,
+          "accepted_effect_counts": {
+            "no_risk_change": 234,
+            "beneficial": 8,
+            "harmful": 7
+          },
+          "harmful_accept_rate": 0.777778,
+          "accepted_harmful_share": 0.028112,
+          "beneficial_retention": 0.8,
+          "harmful_retention": 0.777778
+        }
+      ]
+    }
+  },
+  "next_action": "scale_local_pair_evidence"
+}

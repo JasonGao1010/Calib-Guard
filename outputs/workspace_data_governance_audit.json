@@ -1,0 +1,168 @@
+{
+  "schema_version": "calibguard.workspace_data_governance.prewriteback_evidence_testing.v1",
+  "ready": true,
+  "workspace": {
+    "path": "/home/jasongao/Study/CalibGuard",
+    "git": {
+      "git_dir_exists": true,
+      "valid_git_repository": true,
+      "status_or_error": "?? .gitignore\n?? README.md\n?? artifact_index.md\n?? calibguard/\n?? docs/\n?? scripts/\n?? task_plan.md\n?? worklog.md\n"
+    },
+    "core_docs": {
+      "README.md": {
+        "exists": true,
+        "size_bytes": 23711
+      },
+      "task_plan.md": {
+        "exists": true,
+        "size_bytes": 7113
+      },
+      "worklog.md": {
+        "exists": true,
+        "size_bytes": 18376
+      },
+      "artifact_index.md": {
+        "exists": true,
+        "size_bytes": 8808
+      }
+    }
+  },
+  "storage": {
+    "data_root": "/home/jasongao/Data/CalibGuard",
+    "data_root_gib": 278.78,
+    "nuscenes_root_gib": 251.321,
+    "e_wsl_available_gib": 42.459,
+    "root_available_gib": 586.965
+  },
+  "nuscenes_data": {
+    "train_info_rows": 28130,
+    "val_info_rows": 6019,
+    "trainval_ready": true,
+    "samples_lidar_top": 34149,
+    "sweeps_lidar_top": 297737,
+    "official_10sweep_ready": true,
+    "missing_lidar_sweep_refs": 0
+  },
+  "upstream_cache": {
+    "ready_for_reuse": true,
+    "paths": {
+      "trainval_candidates": {
+        "path": "/home/jasongao/Data/CalibGuard/cache/candidates/bevcalib_candidates_nuscenes_trainval.jsonl",
+        "exists": true,
+        "rows": 68298,
+        "size_bytes": 188170256
+      }
+    }
+  },
+  "downstream_reproduction": {
+    "ready": true,
+    "official_10sweep_eval_ready": true
+  },
+  "direct_writeback_benchmark": {
+    "manifest_rows": 68298,
+    "result_rows": 68298,
+    "missing_rows": 0,
+    "completion_fraction": 1.0,
+    "raw_comparison_ready": true
+  },
+  "stage5_effect_benchmark": {
+    "ready": true,
+    "classified_rows": 68298,
+    "recommended_primary_risk": "R0_nuscenes_match_uniform",
+    "primary_effect_label_counts": {
+      "harmful": 4334,
+      "beneficial": 5229,
+      "no_risk_change": 58735
+    },
+    "next_action": "lock_stage5_risk_optimal_effect_labels"
+  },
+  "local_pair_method_contract": {
+    "schema_package_present": true,
+    "leakage_check_present": true,
+    "target_semantic_temporal_evidence_present": true,
+    "local_pair_audit_present": true,
+    "semantic_temporal_computation_started": true
+  },
+  "route_gates": {
+    "nuscenes_data_gate": {
+      "status": "ready",
+      "checks": {
+        "ready_for_full_trainval": true,
+        "official_10sweep_ready": true,
+        "temporal_window_ready": true
+      },
+      "next_action": "lock_data"
+    },
+    "nuscenes_upstream_gate": {
+      "status": "ready",
+      "checks": {
+        "candidate_rows": 68298,
+        "upstream_two_route_ready": true,
+        "i2pnet_ready_as_second_upstream": true
+      },
+      "next_action": "lock_upstream_sources"
+    },
+    "nuscenes_downstream_gate": {
+      "status": "ready",
+      "checks": {
+        "downstream_two_route_ready": true,
+        "official_10sweep_eval_ready": true
+      },
+      "next_action": "lock_downstream_models"
+    },
+    "direct_writeback_benchmark_gate": {
+      "status": "ready",
+      "checks": {
+        "raw_current_candidate_comparison_ready": true,
+        "result_rows": 68298,
+        "missing_rows": 0,
+        "direct_pairing_summary_ready": true
+      },
+      "next_action": "lock_raw_direct_writeback_results"
+    },
+    "semantic_effect_benchmark_gate": {
+      "status": "ready",
+      "checks": {
+        "stage5_frozen": true,
+        "classified_rows": 68298,
+        "recommended_primary_risk": "R0_nuscenes_match_uniform",
+        "primary_effect_label_counts": {
+          "harmful": 4334,
+          "beneficial": 5229,
+          "no_risk_change": 58735
+        }
+      },
+      "next_action": "lock_stage5_risk_optimal_effect_labels"
+    },
+    "calibguard_method_gate": {
+      "status": "ready",
+      "checks": {
+        "current_stage": "canonical_semantic_temporal_stage10_ready_weak_positive_retention",
+        "temporal_window_ready": true,
+        "smoke_rows": 216,
+        "smoke_pairwise_ready": true,
+        "smoke_safety_ready": true,
+        "ordinary_2048_rows": 1950,
+        "ordinary_2048_ready": true,
+        "semantic_quality_ready": true,
+        "stage6_prewriteback_boundary_ready": true,
+        "stage7_semantic_regions_ready": true,
+        "stage8_temporal_window_ready": true,
+        "stage8_text_clean": true,
+        "stage8_radius1_candidate_coverage": 0.950218,
+        "stage10_policy_ready": true,
+        "stage10_selected_profile": "low_hazard_gain_ratio",
+        "stage10_harmful_accept_rate": 0.009615,
+        "stage10_beneficial_retention": 0.02963
+      },
+      "next_action": "strengthen_canonical_semantic_temporal_beneficial_retention"
+    }
+  },
+  "recommended_next_phase": "strengthen_canonical_semantic_temporal_beneficial_retention",
+  "governance_findings": [
+    "nuScenes official 10-sweep data is locally complete",
+    "downstream reproduction evidence is retained; selected upstream reproduction is ready at reported table precision and must not be expanded to all upstream methods",
+    "direct writeback current-vs-candidate evidence is retained for benchmark construction",
+    "local paired evidence code paths are separated from effect-label evaluation paths"
+  ]
+}

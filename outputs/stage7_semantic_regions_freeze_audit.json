@@ -1,0 +1,129 @@
+{
+  "schema_version": "calibguard.stage7.semantic_regions_freeze.v1",
+  "ready": true,
+  "frozen": true,
+  "stage": "Stage 7 semantic region extraction",
+  "claim": "Stage 7 is frozen as frozen semantic segmentation connected-component extraction for target objects and adjacent structures before write-back.",
+  "boundary": "The semantic regions come from raw images and frozen SegFormer outputs only. Low-confidence, fragmented, or weak-target regions remain visible warnings and are absorbed by Uncertainty.",
+  "quality_audits": {
+    "smoke": {
+      "path": "outputs/semantic_segmentation_quality_audit.json",
+      "ready": true,
+      "frames_analyzed": 318,
+      "semantic_model_source": "/home/jasongao/Data/CalibGuard/models/segformer_cityscapes_b0",
+      "semantic_model_dir_ready": true,
+      "semantic_cache_dir": "/home/jasongao/Data/CalibGuard/cache/semantic_segmentation/segformer_cityscapes_b0",
+      "semantic_cache_npz_count": 5781,
+      "low_confidence_frame_fraction": 0.0,
+      "target_fragmentation_frame_fraction": 0.012579,
+      "weak_target_frame_fraction": 0.053459,
+      "low_confidence_ratio_mean": 0.007412,
+      "target_area_ratio_mean": 0.056427,
+      "target_component_count_p90": 12.3,
+      "warning_counts": {
+        "many_tiny_target_components": 19,
+        "target_fragmentation_risk": 4,
+        "weak_or_absent_target_semantics": 17
+      },
+      "next_action": "use_confidence_gated_semantics_inside_canonical_temporal_gate"
+    },
+    "ordinary_256": {
+      "path": "outputs/semantic_segmentation_quality_audit_ordinary_256.json",
+      "ready": true,
+      "frames_analyzed": 256,
+      "semantic_model_source": "/home/jasongao/Data/CalibGuard/models/segformer_cityscapes_b0",
+      "semantic_model_dir_ready": true,
+      "semantic_cache_dir": "/home/jasongao/Data/CalibGuard/cache/semantic_segmentation/segformer_cityscapes_b0",
+      "semantic_cache_npz_count": 5781,
+      "low_confidence_frame_fraction": 0.0,
+      "target_fragmentation_frame_fraction": 0.015625,
+      "weak_target_frame_fraction": 0.136719,
+      "low_confidence_ratio_mean": 0.007327,
+      "target_area_ratio_mean": 0.051434,
+      "target_component_count_p90": 13.0,
+      "warning_counts": {
+        "many_tiny_target_components": 10,
+        "target_fragmentation_risk": 4,
+        "weak_or_absent_target_semantics": 35
+      },
+      "next_action": "use_confidence_gated_semantics_inside_canonical_temporal_gate"
+    }
+  },
+  "evidence_scans": {
+    "smoke": {
+      "path": "outputs/target_semantic_temporal_evidence_smoke.jsonl",
+      "report": "outputs/target_semantic_temporal_evidence_smoke_report.json",
+      "rows": 216,
+      "report_rows": 216,
+      "rows_with_semantic_tokens": 216,
+      "rows_with_semantic_tokens_ratio": 1.0,
+      "semantic_component_tokens": 2579,
+      "dominant_group_counts": {
+        "target_adjacent_geometry": 1374,
+        "target_object": 1205
+      },
+      "top_dominant_classes": {
+        "car": 641,
+        "sidewalk": 484,
+        "pole": 411,
+        "fence": 227,
+        "person": 213,
+        "wall": 165,
+        "truck": 126,
+        "traffic sign": 70,
+        "train": 61,
+        "bicycle": 58,
+        "bus": 58,
+        "motorcycle": 25
+      }
+    },
+    "ordinary_2048": {
+      "path": "outputs/target_semantic_temporal_evidence_ordinary_2048.jsonl",
+      "report": "outputs/target_semantic_temporal_evidence_ordinary_2048_report.json",
+      "rows": 1950,
+      "report_rows": 1950,
+      "rows_with_semantic_tokens": 1950,
+      "rows_with_semantic_tokens_ratio": 1.0,
+      "semantic_component_tokens": 23164,
+      "dominant_group_counts": {
+        "target_adjacent_geometry": 13919,
+        "target_object": 9245
+      },
+      "top_dominant_classes": {
+        "car": 5608,
+        "sidewalk": 4658,
+        "pole": 4502,
+        "fence": 2020,
+        "person": 1659,
+        "wall": 1540,
+        "traffic sign": 870,
+        "truck": 612,
+        "bicycle": 444,
+        "traffic light": 329,
+        "train": 321,
+        "bus": 262
+      }
+    }
+  },
+  "thresholds": {
+    "min_smoke_frames": 300,
+    "min_ordinary_frames": 256,
+    "max_low_confidence_frame_fraction": 0.05,
+    "max_fragmentation_frame_fraction": 0.05,
+    "max_weak_target_frame_fraction": 0.2,
+    "min_rows_with_semantic_tokens_ratio": 0.95,
+    "min_semantic_tokens": 500
+  },
+  "allowed_use": [
+    "target and adjacent-structure semantic connected components",
+    "confidence and area filtering",
+    "semantic regions used by LiDAR projection and temporal stability evidence"
+  ],
+  "not_claimed": [
+    "semantic segmentation is a standalone detector",
+    "weak or fragmented regions are automatically safe",
+    "Stage 7 uses GT boxes, effect labels, detector outputs, or downstream metrics"
+  ],
+  "next_action": "keep Stage 7 frozen and improve Stage 10 policy",
+  "failures": []
+}
