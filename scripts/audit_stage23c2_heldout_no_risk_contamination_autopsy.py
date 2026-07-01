@@ -833,7 +833,7 @@ def write_audit_md(report: dict[str, Any], reason_rows: list[dict[str, Any]]) ->
         "",
         report["main_conclusion"],
         "",
-        f"C3 route recorded: {report['recommended_next_stage']}",
+        f"C3 route field: {report['recommended_next_stage']}",
         "",
         "## Boundary",
         "",
