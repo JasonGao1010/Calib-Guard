@@ -4,7 +4,7 @@
 
 ## 1. 核心文档
 
-- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B 契约审计和 candidate-bank oracle 上限，以及 Stage23-A/B/C/C2/C3 hard-boundary dataset、unified evidence table、rank0 Moat Ranker diagnostic、held-out no-risk autopsy 和 split-stable no-gain head diagnostic。
+- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B 契约审计和 candidate-bank oracle 上限，以及 Stage23-A/B/C/C2/C3 hard-boundary dataset、unified evidence table、rank0 Moat Ranker diagnostic、held-out no-risk autopsy、split-stable no-gain head diagnostic 和 Stage23-QA substrate integrity audit。
 - `state.md`：当前事实、证据边界和已完成审计状态。
 - `artifact_index.md`：当前文件。
 - `worklog.md`：压缩后的关键历史。
@@ -477,6 +477,22 @@
 
 读法：Stage23-C3 是 split-stable no-gain / evidence-informativeness diagnostic，不是 execution selector。当前 `ready=true`、`result_level=NoGainHeadDiagnosticMixedStillBlocked`：primary held-out top-500 为 80 beneficial / 1 harmful / 419 no-risk；相对 Stage23-C baseline 77 / 0 / 423，只减少 4 个 no-risk、增加 1 个 harmful，held-out clean prefix delta 为 0。它训练诊断头，但不选 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游；Stage23-D 仍暂停。
 
+### Stage 23-QA：substrate integrity audit before C4
+
+- `outputs/stage23qa_candidate_alignment_audit.csv`
+- `outputs/stage23qa_arbitration_reconstruction_audit.csv`
+- `outputs/stage23qa_label_consistency_audit.csv`
+- `outputs/stage23qa_split_protocol_audit.csv`
+- `outputs/stage23qa_feature_leakage_audit.csv`
+- `outputs/stage23qa_dtype_bool_numeric_audit.csv`
+- `outputs/stage23qa_topk_reproduction_audit.csv`
+- `outputs/stage23qa_counterpart_relation_audit.csv`
+- `outputs/stage23qa_policy_evidence_merge_audit.csv`
+- `outputs/stage23qa_substrate_integrity_report.json`
+- `outputs/stage23qa_substrate_integrity_audit.md`
+
+读法：Stage23-QA 是 C4 前的底座契约审计，不是方法阶段。当前 `ready=true`、`result_level=MinorIssuesProceedWithCaveats`：candidate alignment、source-arbitration reconstruction、label consistency、dtype/bool/numeric parsing、top-k reproduction、counterpart relation 和 policy evidence merge 都没有 blocking issue；Stage23-C/C2/C3 的关键 top-k 与 no-risk autopsy 数完全复现。caveat 是 Stage23-C3 使用 calibration + validation labels 训练诊断头，所以 C3 validation 指标只能作为 development diagnostic；held-out 仍是 audit-only。Stage23-QA 不训练新模型、不选 threshold、不新增 accept，不证明 representation bottleneck。
+
 ## 7. 关键脚本索引
 
 脚本保持在 `scripts/` 根下，不按目录移动。
@@ -540,6 +556,8 @@
 - `scripts/audit_stage23b_unified_prewriteback_evidence_table.py`
 - `scripts/audit_stage23c_rank0_moat_ranker_diagnostic.py`
 - `scripts/audit_stage23c2_heldout_no_risk_contamination_autopsy.py`
+- `scripts/audit_stage23c3_split_stable_no_gain_head.py`
+- `scripts/audit_stage23qa_substrate_integrity.py`
 
 ### 图和汇报
 
