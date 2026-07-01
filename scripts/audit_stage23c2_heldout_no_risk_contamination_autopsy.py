@@ -369,8 +369,9 @@ def build_thresholds(arbitration_aug: pd.DataFrame, heldout_top_no_risk: pd.Data
         & (arbitration_aug["chosen_label_for_audit_only"] != "beneficial")
     ]
     cal_threshold_rows = read_csv_str(STAGE23C_THRESHOLD)
+    margin = pd.to_numeric(cal_threshold_rows["threshold_margin"], errors="coerce")
     base_threshold = cal_threshold_rows[
-        (cal_threshold_rows["split"] == "full") & (cal_threshold_rows["threshold_margin"] == "0.0")
+        (cal_threshold_rows["split"] == "full") & margin.fillna(float("nan")).eq(0.0)
     ]
     if len(base_threshold):
         calibration_threshold = f(base_threshold.iloc[0]["threshold"])
