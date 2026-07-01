@@ -1662,7 +1662,7 @@ def check_boundaries(obligations: list[dict[str, Any]], data: dict[str, Any]) ->
         and approx(stage23l_c.get("strict_contamination_rate"), 0.846)
         and stage23l_c.get("safe_clean") is True
         and int(stage23l_c.get("safe_rows", 0) or 0) == 500
-        and int(stage23l_c.get("unsafe_rows", -1) or -1) == 0
+        and int(stage23l_c.get("unsafe_rows", -1)) == 0
         and approx(stage23l_c.get("benefit_rate"), 0.154)
         and int(stage23l_c.get("safe_nondegrading_prefix_length", 0) or 0) == 603
         and int(stage23l_c.get("first_harmful_rank", 0) or 0) == 604

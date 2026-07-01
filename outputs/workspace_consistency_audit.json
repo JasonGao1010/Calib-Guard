@@ -1,6 +1,6 @@
 {
-  "schema_version": "calibguard.workspace_consistency.stage23c4.v1",
-  "ready": true,
+  "schema_version": "calibguard.workspace_consistency.stage23l.v1",
+  "ready": false,
   "checked_files": [
     "README.md",
     "state.md",
@@ -8,7 +8,7 @@
     "artifact_index.md"
   ],
   "script_reference_count": 67,
-  "output_json_reference_count": 176,
+  "output_json_reference_count": 177,
   "hygiene_audit": "outputs/workspace_hygiene_audit.json",
   "visualization_integrity_audit": "outputs/readme_visualization_integrity_audit.json",
   "stage0_2_freeze_audit": "outputs/stage0_2_freeze_audit.json",
@@ -354,8 +354,17 @@
   "stage23c4_stage10_anchor_vs_false_moat": "outputs/stage23c4_stage10_anchor_vs_false_moat.csv",
   "stage23c4_clean_prefix_upper_bound": "outputs/stage23c4_clean_prefix_upper_bound.csv",
   "stage23c4_representation_bottleneck_audit": "outputs/stage23c4_representation_bottleneck_audit.md",
+  "stage23l_label_objective_sensitivity_report": "outputs/stage23l_label_objective_sensitivity_report.json",
+  "stage23l_label_objective_method_table": "outputs/stage23l_label_objective_method_table.csv",
+  "stage23l_topk_objective_sensitivity": "outputs/stage23l_topk_objective_sensitivity.csv",
+  "stage23l_safe_vs_beneficial_prefix_audit": "outputs/stage23l_safe_vs_beneficial_prefix_audit.csv",
+  "stage23l_norisk_semantics_audit": "outputs/stage23l_norisk_semantics_audit.csv",
+  "stage23l_label_objective_sensitivity_audit": "outputs/stage23l_label_objective_sensitivity_audit.md",
   "local_pair_workspace_readiness": "outputs/local_pair_workspace_readiness.json",
   "mathematical_claim_contract_audit": "outputs/mathematical_claim_contract_audit.json",
   "current_stage": "stage18d_controlled_simulated_update_selection_completed",
-  "failures": []
+  "failures": [
+    "bounded mathematical claim contract is not ready",
+    "Stage23-L label objective sensitivity audit is not locked to the objective-mismatch boundary"
+  ]
 }

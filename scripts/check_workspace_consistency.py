@@ -2417,7 +2417,7 @@ def main() -> None:
             or int(c3_re.get("safe_nondegrading_prefix_length", 0) or 0) != 441
             or int(c3_re.get("first_harmful_rank", 0) or 0) != 442
             or semantics.get("stage18h_no_risk_actions") != ["indifferent"]
-            or float(semantics.get("stage18h_no_risk_max_abs_delta_h", -1) or -1) != 0.0
+            or float(semantics.get("stage18h_no_risk_max_abs_delta_h", -1)) != 0.0
             or checks.get("policy_changed") is not False
             or checks.get("threshold_retuned") is not False
             or checks.get("threshold_selected_for_policy") is not False
