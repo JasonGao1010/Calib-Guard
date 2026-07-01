@@ -1555,6 +1555,74 @@ def check_boundaries(obligations: list[dict[str, Any]], data: dict[str, Any]) ->
         severity="P1",
     )
 
+    stage23c4 = data["stage23c4_representation_bottleneck"]
+    stage23c4_checks = stage23c4.get("checks") or {}
+    stage23c4_dataset = stage23c4.get("dataset") or {}
+    stage23c4_query_counts = stage23c4_dataset.get("query_group_counts") or {}
+    stage23c4_clean = stage23c4.get("clean_prefix_upper_bound_summary") or {}
+    stage23c4_c3_delta = stage23c4.get("c3_delta_summary") or {}
+    stage23c4_claim = stage23c4.get("claim_boundary") or {}
+    add(
+        obligations,
+        "Stage23-C4 audits legal-feature separability and keeps the result diagnostic-only",
+        stage23c4.get("ready") is True
+        and stage23c4.get("stage") == "stage23c4_legal_feature_separability_audit"
+        and stage23c4.get("result_level") == "MixedNeedEvidenceAndProtocol"
+        and stage23c4.get("main_verdict") == "MixedNeedEvidenceAndProtocol"
+        and stage23c4.get("recommended_next_stage")
+        == "Stage23-C5 targeted verifier plus Stage24-A targeted evidence enrichment"
+        and stage23c4.get("qa_caveat_acknowledged") is True
+        and stage23c4.get("validation_treated_as_development_diagnostic") is True
+        and stage23c4.get("heldout_audit_only") is True
+        and int(stage23c4_dataset.get("rank0_rows", 0) or 0) == 68298
+        and int(stage23c4_dataset.get("rank0_samples", 0) or 0) == 34149
+        and int(stage23c4_dataset.get("development_rows", 0) or 0) == 54678
+        and int(stage23c4_dataset.get("heldout_rows", 0) or 0) == 13620
+        and int(stage23c4_query_counts.get("stage23c_heldout_top500_no_risk_false_moat", 0) or 0) == 423
+        and int(stage23c4_query_counts.get("stage23c3_heldout_top500_no_risk_false_moat", 0) or 0) == 419
+        and int(stage23c4_query_counts.get("stage10_accepted_332_beneficial_anchors", 0) or 0) == 332
+        and int(stage23c4_clean.get("best_heldout_clean_prefix", 0) or 0) == 36
+        and int(stage23c4_clean.get("best_heldout_top500_contamination", 0) or 0) == 408
+        and int(stage23c4_c3_delta.get("stage23c_heldout_top500_no_risk", 0) or 0) == 423
+        and int(stage23c4_c3_delta.get("stage23c3_heldout_top500_no_risk", 0) or 0) == 419
+        and int(stage23c4_c3_delta.get("false_moat_suppressed", 0) or 0) == 32
+        and int(stage23c4_c3_delta.get("false_moat_remained", 0) or 0) == 391
+        and int(stage23c4_c3_delta.get("harmful_introduced_count", 0) or 0) == 1
+        and stage23c4_checks.get("policy_changed") is False
+        and stage23c4_checks.get("threshold_retuned") is False
+        and stage23c4_checks.get("threshold_selected_for_policy") is False
+        and stage23c4_checks.get("new_accepts") == 0
+        and stage23c4_checks.get("stage10_main_table_unchanged") is True
+        and stage23c4_checks.get("stage18i_supplement_table_unchanged") is True
+        and stage23c4_checks.get("generated_new_extrinsics") is False
+        and stage23c4_checks.get("downstream_rerun") is False
+        and stage23c4_checks.get("new_executable_selector_trained") is False
+        and stage23c4_checks.get("labels_used_for_policy_execution") is False
+        and stage23c4_checks.get("validation_used_as_development_diagnostic") is True
+        and stage23c4_checks.get("validation_used_as_pure_validation") is False
+        and stage23c4_checks.get("heldout_used_for_training") is False
+        and stage23c4_checks.get("heldout_used_for_threshold_selection") is False
+        and stage23c4_checks.get("stage23d_entered") is False
+        and stage23c4_checks.get("stage23d_ready") is False
+        and stage23c4_checks.get("stage23c4_is_representation_bottleneck_audit") is True
+        and stage23c4_checks.get("stage23c4_is_policy_evidence") is False
+        and stage23c4_checks.get("forbidden_execution_feature_keys") == []
+        and stage23c4_claim.get("stage23c4_is_diagnostic_separability_audit") is True
+        and stage23c4_claim.get("stage23c4_is_not_executable_policy") is True
+        and stage23c4_claim.get("stage23c4_accept_merged_into_stage10_main_table") is False
+        and stage23c4_claim.get("stage23d_not_entered") is True
+        and stage23c4_claim.get("heldout_is_audit_only") is True
+        and stage23c4_claim.get("validation_metrics_are_development_diagnostic") is True,
+        {
+            "stage23c4_result_level": stage23c4.get("result_level"),
+            "stage23c4_main_verdict": stage23c4.get("main_verdict"),
+            "stage23c4_clean_prefix_upper_bound_summary": stage23c4_clean,
+            "stage23c4_c3_delta_summary": stage23c4_c3_delta,
+            "stage23c4_checks": stage23c4_checks,
+        },
+        severity="P1",
+    )
+
 
 def check_auxiliary_tables(obligations: list[dict[str, Any]], data: dict[str, Any]) -> None:
     stage15_topk = data["stage15_topk"]
@@ -1752,6 +1820,7 @@ def load_data() -> dict[str, Any]:
         "stage23c2_no_risk_autopsy": read_json(STAGE23C2_NO_RISK_AUTOPSY),
         "stage23c3_split_stability": read_json(STAGE23C3_SPLIT_STABILITY),
         "stage23qa_substrate_integrity": read_json(STAGE23QA_SUBSTRATE_INTEGRITY),
+        "stage23c4_representation_bottleneck": read_json(STAGE23C4_REPRESENTATION_BOTTLENECK),
         "stage15_topk": read_csv_rows(STAGE15_TOPK_TABLE),
         "stage16_curve": read_csv_rows(STAGE16_EXPANSION_CURVE),
         "stage16_2_curve": read_csv_rows(STAGE16_2_EXPANSION_CURVE),
@@ -1780,7 +1849,7 @@ def main() -> None:
 
     failures = [item for item in obligations if not item["passed"]]
     report = {
-        "schema_version": "calibguard.mathematical_claim_contract.stage23qa.v1",
+        "schema_version": "calibguard.mathematical_claim_contract.stage23c4.v1",
         "ready": not failures,
         "mathematical_scope": (
             "This is a bounded proof over current local finite artifacts. It does "
@@ -1916,6 +1985,13 @@ def main() -> None:
             "stage23qa_counterpart_relation_audit": rel(STAGE23QA_COUNTERPART_RELATION),
             "stage23qa_policy_evidence_merge_audit": rel(STAGE23QA_POLICY_EVIDENCE_MERGE),
             "stage23qa_audit_md": rel(STAGE23QA_AUDIT_MD),
+            "stage23c4_representation_bottleneck_report": rel(STAGE23C4_REPRESENTATION_BOTTLENECK),
+            "stage23c4_feature_space_neighbor_audit": rel(STAGE23C4_NEIGHBOR_AUDIT),
+            "stage23c4_feature_family_separability": rel(STAGE23C4_SEPARABILITY),
+            "stage23c4_c3_delta_autopsy": rel(STAGE23C4_C3_DELTA),
+            "stage23c4_stage10_anchor_vs_false_moat": rel(STAGE23C4_ANCHOR_FALSE_MOAT),
+            "stage23c4_clean_prefix_upper_bound": rel(STAGE23C4_CLEAN_PREFIX_UPPER_BOUND),
+            "stage23c4_audit_md": rel(STAGE23C4_AUDIT_MD),
             "active_docs": [rel(path) for path in ACTIVE_DOCS],
         },
         "derived_counts": derived_counts,
