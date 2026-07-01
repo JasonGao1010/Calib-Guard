@@ -8,7 +8,7 @@
 - 标签语义复核通过：Stage5/18H 都把 no-risk 写成 `DeltaH` 或 `DeltaR` 近 0，`optimal_action=indifferent`；它不是 harmful，但也不能并入 beneficial。
 - 结果：`stage23l_label_objective_sensitivity` 当前 `ready=true`、`result_level=ObjectiveMismatchLikely`。Stage23-C held-out top-500 在 strict-benefit 下仍是 77 / 0 / 423，strict contamination rate 为 0.846；在 safe-nondegrading 下为 500 safe / 0 harmful，benefit rate 为 0.154，safe prefix 为 603。
 - C3 caveat 很重要：Stage23-C3 primary held-out top-500 为 80 / 1 / 419，safe prefix 为 441，所以 C3 不能写成更安全的 controller。
-- 判断：Stage23-C 的失败有目标定义成分，安全不变坏和收益筛选被混在一起；下一步更合理的是 Stage23-M two-objective controller audit，先保 harmful-risk veto，再做 beneficial-priority ranking。Stage23-L 不改 policy、不调 threshold、不新增 accept、不进入 Stage23-D。
+- 判断：Stage23-C 的失败有目标定义成分，安全不变坏和收益筛选被混在一起；report 记录的 next-stage mapping 是 Stage23-M two-objective controller audit，先保 harmful-risk veto，再做 beneficial-priority ranking。Stage23-L 不改 policy、不调 threshold、不新增 accept、不进入 Stage23-D。
 
 ## 2026-07-02 Stage23-C4 legal-feature separability audit
 

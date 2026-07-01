@@ -647,7 +647,7 @@ def write_audit_md(report: dict[str, Any]) -> None:
         f"- Ready: {report['ready']}",
         f"- Result level: {report['result_level']}",
         f"- Main verdict: {report['main_verdict']}",
-        f"- Recommended next stage: {report['recommended_next_stage']}",
+        f"- Recorded next-stage mapping: {report['recommended_next_stage']}",
         "",
         "## Main Finding",
         "",

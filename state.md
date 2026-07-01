@@ -152,7 +152,7 @@
 - Stage23-L 只重新统计已有结果的评价目标，不训练 selector、不选择 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游，也没有进入 Stage23-D。
 - Stage23-L 确认 no-risk 在标签语义上对应 `DeltaH` 近 0、`optimal_action=indifferent`，不是 harmful；但在 strict-benefit 主目标下 no-risk 仍是无收益污染，不能写成 beneficial。
 - Stage23-L 当前关键读数是：Stage23-C held-out top-500 在 strict-benefit 下为 77 beneficial / 0 harmful / 423 no-risk，strict contamination rate 为 0.846；在 safe-nondegrading 下为 500 safe / 0 harmful，benefit rate 为 0.154，safe prefix 为 603。Stage23-C3 primary held-out top-500 为 80 / 1 / 419，safe prefix 为 441，因此 C3 不能写成更安全的 controller。
-- Stage23-L 的当前解释是 `ObjectiveMismatchLikely`：Stage23-C 的失败有目标定义成分，主要是安全不变坏和收益筛选被混在一起；但 C3 的 1 个 harmful 说明 harmful-risk veto 仍必须作为第一层。Stage23-L report 记录的后续口径是 Stage23-M two-objective controller audit，而不是 Stage23-D threshold selection。
+- Stage23-L 的当前解释是 `ObjectiveMismatchLikely`：Stage23-C 的失败有目标定义成分，主要是安全不变坏和收益筛选被混在一起；但 C3 的 1 个 harmful 说明 harmful-risk veto 仍必须作为第一层。Stage23-L report 记录的 next-stage mapping 是 Stage23-M two-objective controller audit，而不是 Stage23-D threshold selection。
 
 ## 论文口径
 
