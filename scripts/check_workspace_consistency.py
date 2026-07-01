@@ -2391,8 +2391,63 @@ def main() -> None:
     else:
         failures.append("Stage23-C4 representation bottleneck audit report is missing")
 
+    if STAGE23L_REPORT.exists():
+        stage23l_state = json.loads(STAGE23L_REPORT.read_text(encoding="utf-8"))
+        checks = stage23l_state.get("checks") or {}
+        c_re = stage23l_state.get("stage23c_reinterpretation") or {}
+        c3_re = stage23l_state.get("stage23c3_reinterpretation") or {}
+        semantics = stage23l_state.get("norisk_semantics_summary") or {}
+        if (
+            stage23l_state.get("ready") is not True
+            or stage23l_state.get("stage") != "stage23l_label_objective_sensitivity"
+            or stage23l_state.get("result_level") != "ObjectiveMismatchLikely"
+            or stage23l_state.get("main_verdict") != "ObjectiveMismatchLikely"
+            or int(c_re.get("beneficial", 0) or 0) != 77
+            or int(c_re.get("harmful", -1) or 0) != 0
+            or int(c_re.get("no_risk_change", 0) or 0) != 423
+            or c_re.get("safe_clean") is not True
+            or int(c_re.get("safe_rows", 0) or 0) != 500
+            or float(c_re.get("benefit_rate", 0) or 0) != 0.154
+            or int(c_re.get("safe_nondegrading_prefix_length", 0) or 0) != 603
+            or int(c_re.get("first_harmful_rank", 0) or 0) != 604
+            or int(c3_re.get("beneficial", 0) or 0) != 80
+            or int(c3_re.get("harmful", 0) or 0) != 1
+            or int(c3_re.get("no_risk_change", 0) or 0) != 419
+            or c3_re.get("safe_clean") is not False
+            or int(c3_re.get("safe_nondegrading_prefix_length", 0) or 0) != 441
+            or int(c3_re.get("first_harmful_rank", 0) or 0) != 442
+            or semantics.get("stage18h_no_risk_actions") != ["indifferent"]
+            or float(semantics.get("stage18h_no_risk_max_abs_delta_h", -1) or -1) != 0.0
+            or checks.get("policy_changed") is not False
+            or checks.get("threshold_retuned") is not False
+            or checks.get("threshold_selected_for_policy") is not False
+            or checks.get("new_accepts") != 0
+            or checks.get("stage10_main_table_unchanged") is not True
+            or checks.get("stage18i_supplement_table_unchanged") is not True
+            or checks.get("generated_new_extrinsics") is not False
+            or checks.get("downstream_rerun") is not False
+            or checks.get("labels_used_for_policy_execution") is not False
+            or checks.get("objective_changed_for_existing_results") is not False
+            or checks.get("stage23l_is_objective_sensitivity_audit") is not True
+            or checks.get("stage23l_is_policy_evidence") is not False
+            or checks.get("stage23d_entered") is not False
+            or checks.get("norisk_semantics_checks_passed") is not True
+        ):
+            failures.append("Stage23-L label objective sensitivity audit is not locked to the objective-mismatch boundary")
+        for label, path in {
+            "Stage23-L method table": STAGE23L_METHOD_TABLE,
+            "Stage23-L top-k objective sensitivity": STAGE23L_TOPK_SENSITIVITY,
+            "Stage23-L safe-vs-beneficial prefix audit": STAGE23L_PREFIX_AUDIT,
+            "Stage23-L no-risk semantics audit": STAGE23L_NORISK_SEMANTICS,
+            "Stage23-L audit md": STAGE23L_AUDIT_MD,
+        }.items():
+            if not path.exists() or path.stat().st_size == 0:
+                failures.append(f"{label} is missing or empty")
+    else:
+        failures.append("Stage23-L label objective sensitivity report is missing")
+
     result = {
-        "schema_version": "calibguard.workspace_consistency.stage23c4.v1",
+        "schema_version": "calibguard.workspace_consistency.stage23l.v1",
         "ready": not failures,
         "checked_files": [rel(path) for path in REFERENCE_FILES if path.exists()],
         "script_reference_count": len(script_refs),
@@ -3029,6 +3084,24 @@ def main() -> None:
         else None,
         "stage23c4_representation_bottleneck_audit": rel(STAGE23C4_AUDIT_MD)
         if STAGE23C4_AUDIT_MD.exists()
+        else None,
+        "stage23l_label_objective_sensitivity_report": rel(STAGE23L_REPORT)
+        if STAGE23L_REPORT.exists()
+        else None,
+        "stage23l_label_objective_method_table": rel(STAGE23L_METHOD_TABLE)
+        if STAGE23L_METHOD_TABLE.exists()
+        else None,
+        "stage23l_topk_objective_sensitivity": rel(STAGE23L_TOPK_SENSITIVITY)
+        if STAGE23L_TOPK_SENSITIVITY.exists()
+        else None,
+        "stage23l_safe_vs_beneficial_prefix_audit": rel(STAGE23L_PREFIX_AUDIT)
+        if STAGE23L_PREFIX_AUDIT.exists()
+        else None,
+        "stage23l_norisk_semantics_audit": rel(STAGE23L_NORISK_SEMANTICS)
+        if STAGE23L_NORISK_SEMANTICS.exists()
+        else None,
+        "stage23l_label_objective_sensitivity_audit": rel(STAGE23L_AUDIT_MD)
+        if STAGE23L_AUDIT_MD.exists()
         else None,
         "local_pair_workspace_readiness": rel(LOCAL_PAIR_WORKSPACE_READINESS)
         if LOCAL_PAIR_WORKSPACE_READINESS.exists()
