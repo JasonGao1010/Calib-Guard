@@ -991,7 +991,7 @@ def main() -> None:
     if stage23d_ready:
         main_conclusion = (
             "Stage23-C3 produced a split-stable diagnostic candidate with a held-out clean prefix large enough "
-            "for a future threshold audit. It is still not an executable policy in this stage."
+            "for a separate threshold audit. It is still not an executable policy in this stage."
         )
     else:
         main_conclusion = (
