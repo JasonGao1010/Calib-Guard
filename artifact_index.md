@@ -4,7 +4,7 @@
 
 ## 1. 核心文档
 
-- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B 契约审计和 candidate-bank oracle 上限，以及 Stage23-A/B/C/C2 hard-boundary dataset、unified evidence table、rank0 Moat Ranker diagnostic 和 held-out no-risk autopsy。
+- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B 契约审计和 candidate-bank oracle 上限，以及 Stage23-A/B/C/C2/C3 hard-boundary dataset、unified evidence table、rank0 Moat Ranker diagnostic、held-out no-risk autopsy 和 split-stable no-gain head diagnostic。
 - `state.md`：当前事实、证据边界和已完成审计状态。
 - `artifact_index.md`：当前文件。
 - `worklog.md`：压缩后的关键历史。
@@ -465,6 +465,18 @@
 
 读法：Stage23-C2 是 held-out no-risk false-moat autopsy，不是 selector。当前 `ready=true`、`result_level=NoRiskAutopsyReady`：它重建 Stage23-C held-out source-arbitration top-500，并完整解剖其中 423 个 no-risk rows。主要原因桶是 `hazard_score_too_low` 423/423、`split_distribution_shift` 423/423、`positive_evidence_high_but_no_actual_gain` 395/423、`evidence_complete_but_semantically_uninformative` 392/423、`counterpart_relation_misleading` 341/423；`uncertainty_score_too_low` 为 0/423，`source_arbitration_chose_wrong_source` 为 21/423。它不训练新模型、不选 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游。C3 方向记录为 Stage23-C3 split-stable calibration plus no-gain/evidence-informativeness head。
 
+### Stage 23-C3：split-stable no-gain head diagnostic
+
+- `outputs/stage23c3_no_gain_head_scores.csv`
+- `outputs/stage23c3_split_stable_arbitration.csv`
+- `outputs/stage23c3_clean_prefix_audit.csv`
+- `outputs/stage23c3_norisk_suppression_audit.csv`
+- `outputs/stage23c3_hard_pair_triplet_audit.csv`
+- `outputs/stage23c3_split_stability_report.json`
+- `outputs/stage23c3_split_stability_audit.md`
+
+读法：Stage23-C3 是 split-stable no-gain / evidence-informativeness diagnostic，不是 execution selector。当前 `ready=true`、`result_level=NoGainHeadDiagnosticMixedStillBlocked`：primary held-out top-500 为 80 beneficial / 1 harmful / 419 no-risk；相对 Stage23-C baseline 77 / 0 / 423，只减少 4 个 no-risk、增加 1 个 harmful，held-out clean prefix delta 为 0。它训练诊断头，但不选 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游；Stage23-D 仍暂停。
+
 ## 7. 关键脚本索引
 
 脚本保持在 `scripts/` 根下，不按目录移动。
@@ -556,4 +568,5 @@
 - Stage23-B unified pre-writeback evidence table 当前为 ready；它记录 136,596 行 candidate evidence 和 34,149 行 rank0 relation table，不训练 selector、不改 Stage10 主表。
 - Stage23-C rank0 Moat Ranker diagnostic 当前为 ready，但 `result_level=DiagnosticBlockedHeldoutTop500Contaminated`；full top-500 为 500/0/0，held-out top-500 为 77/0/423，不选 threshold、不新增 accept。
 - Stage23-C2 held-out no-risk autopsy 当前为 ready，`result_level=NoRiskAutopsyReady`；它定位 423 个 held-out no-risk false-moat rows 的污染来源，不训练 selector、不选 threshold、不新增 accept，Stage23-D 仍暂停。
+- Stage23-C3 split-stable no-gain head diagnostic 当前为 ready，`result_level=NoGainHeadDiagnosticMixedStillBlocked`；primary held-out top-500 为 80/1/419，相比 baseline 77/0/423 没有形成 clean prefix，不选 threshold、不新增 accept，Stage23-D 仍暂停。
 - `paper/cvpr2027/main.pdf` 是当前已编译作者稿。

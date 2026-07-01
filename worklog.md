@@ -2,6 +2,13 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-02 Stage23-C3 split-stable no-gain head diagnostic
+
+- 新增 Stage23-C3 split-stable no-gain / evidence-informativeness head diagnostic。它训练 benefit、harmful-risk、no-gain、evidence-informativeness 和 split-instability 诊断头，目标是检查 C2 定位出的“证据完整但没有收益”的 no-risk 假高分是否能被压下去。
+- 执行边界固定为：labels 只用于 training / calibration / audit；held-out labels 只用于 audit；不选择 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游。
+- 结果：`stage23c3_split_stable_no_gain_head_diagnostic` 当前 `ready=true`、`result_level=NoGainHeadDiagnosticMixedStillBlocked`。primary held-out top-500 为 80 beneficial / 1 harmful / 419 no-risk；Stage23-C baseline 为 77 / 0 / 423。
+- 当前判断：no-gain / evidence-informativeness 是正确的诊断轴，但当前 head 只把 no-risk 少量压低，并把 1 个 harmful 推进 held-out top-500；held-out clean prefix delta 为 0。它没有修复 Stage23-C，不能进入 Stage23-D threshold selection。
+
 ## 2026-07-02 Stage23-C2 held-out no-risk contamination autopsy
 
 - 新增 Stage23-C2 held-out no-risk contamination autopsy。它只读 Stage23-C score/arbitration 结果和 Stage23-B execution features，定位 held-out top-500 no-risk 假高分来源；不训练新模型、不调 threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游。
