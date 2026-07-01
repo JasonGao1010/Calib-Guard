@@ -1443,6 +1443,49 @@ def check_boundaries(obligations: list[dict[str, Any]], data: dict[str, Any]) ->
         severity="P1",
     )
 
+    stage22c = data["stage22c_topm_label_materialization"]
+    stage22c_boundary = stage22c.get("execution_boundary") or {}
+    stage22c_metric_audit = stage22c.get("metric_audit") or {}
+    stage22c_rank0 = stage22c.get("primary_rank0_bank_oracle") or {}
+    stage22c_topm = stage22c.get("primary_topm_bank_oracle") or {}
+    stage22c_i2p = stage22c.get("i2pnet_topm_oracle") or {}
+    add(
+        obligations,
+        "Stage22-C materializes I2PNet rank1/top-m labels as offline audit/training evidence only",
+        stage22c.get("ready") is True
+        and stage22c.get("stage") == "stage22c_i2pnet_topm_label_materialization"
+        and stage22c.get("smoke_only") is False
+        and int(stage22c.get("sample_rows", 0) or 0) == 34149
+        and int(stage22c.get("topm_manifest_rows", 0) or 0) == 34149
+        and int(stage22c.get("metric_harm_rows", 0) or 0) == 34149
+        and int(stage22c.get("topm_effect_label_rows", 0) or 0) == 34149
+        and int(stage22c.get("i2pnet_topm_label_table_rows", 0) or 0) == 68298
+        and int(stage22c.get("label_missing_rows_after_stage22c", -1)) == 0
+        and stage22c_metric_audit.get("ready") is True
+        and int(stage22c_metric_audit.get("missing_result_rows", -1)) == 0
+        and int(stage22c_rank0.get("beneficial", 0) or 0) >= 4586
+        and int(stage22c_topm.get("beneficial", 0) or 0) >= int(stage22c_rank0.get("beneficial", 0) or 0)
+        and int(stage22c_topm.get("harmful", -1)) == 0
+        and int(stage22c_topm.get("no_risk_change", -1)) == 0
+        and int(stage22c_i2p.get("harmful", -1)) == 0
+        and int(stage22c_i2p.get("no_risk_change", -1)) == 0
+        and stage22c_boundary.get("labels_used_for_training_or_audit") is True
+        and stage22c_boundary.get("labels_used_for_policy_execution") is False
+        and stage22c_boundary.get("oracle_used_for_policy_execution") is False
+        and stage22c_boundary.get("policy_changed") is False
+        and stage22c_boundary.get("threshold_retuned") is False
+        and stage22c_boundary.get("stage10_main_table_unchanged") is True
+        and stage22c_boundary.get("generated_new_extrinsics") is False
+        and stage22c_boundary.get("downstream_used_for_policy_execution") is False,
+        {
+            "rank1_rows": stage22c.get("topm_effect_label_rows"),
+            "i2pnet_topm_oracle": stage22c_i2p,
+            "topm_bank_oracle": stage22c_topm,
+            "boundary": stage22c_boundary,
+        },
+        severity="P1",
+    )
+
     stage23c = data["stage23c_rank0_moat"]
     stage23c_checks = stage23c.get("checks") or {}
     stage23c_primary = stage23c.get("primary_audit") or {}
@@ -1915,6 +1958,7 @@ def load_data() -> dict[str, Any]:
         "stage21a_certificate_compiler": read_json(STAGE21A_CERTIFICATE_COMPILER),
         "stage21b_token_evidence": read_json(STAGE21B_TOKEN_EVIDENCE),
         "stage21c_clause_veto": read_json(STAGE21C_CLAUSE_VETO),
+        "stage22c_topm_label_materialization": read_json(STAGE22C_TOPM_LABEL_MATERIALIZATION),
         "stage23c_rank0_moat": read_json(STAGE23C_RANK0_MOAT),
         "stage23c2_no_risk_autopsy": read_json(STAGE23C2_NO_RISK_AUTOPSY),
         "stage23c3_split_stability": read_json(STAGE23C3_SPLIT_STABILITY),
@@ -2085,6 +2129,16 @@ def main() -> None:
             "stage23qa_counterpart_relation_audit": rel(STAGE23QA_COUNTERPART_RELATION),
             "stage23qa_policy_evidence_merge_audit": rel(STAGE23QA_POLICY_EVIDENCE_MERGE),
             "stage23qa_audit_md": rel(STAGE23QA_AUDIT_MD),
+            "stage22c_i2pnet_topm_label_materialization_report": rel(STAGE22C_TOPM_LABEL_MATERIALIZATION),
+            "stage22c_i2pnet_topm_direct_metric_harm_manifest": rel(STAGE22C_TOPM_MANIFEST),
+            "stage22c_i2pnet_topm_metric_harm": rel(STAGE22C_TOPM_METRIC_HARM),
+            "stage22c_i2pnet_rank1_effect_labels": rel(STAGE22C_RANK1_EFFECT_LABELS),
+            "stage22c_i2pnet_topm_effect_labels": rel(STAGE22C_I2PNET_TOPM_LABELS),
+            "stage22c_label_availability_audit": rel(STAGE22C_LABEL_AUDIT),
+            "stage22c_topm_oracle_method_table": rel(STAGE22C_METHOD_TABLE),
+            "stage22c_best_source_rank_oracle": rel(STAGE22C_BEST_SOURCE_RANK),
+            "stage22c_source_rank_disagreement": rel(STAGE22C_SOURCE_RANK_DISAGREEMENT),
+            "stage22c_audit_md": rel(STAGE22C_AUDIT_MD),
             "stage23c4_representation_bottleneck_report": rel(STAGE23C4_REPRESENTATION_BOTTLENECK),
             "stage23c4_feature_space_neighbor_audit": rel(STAGE23C4_NEIGHBOR_AUDIT),
             "stage23c4_feature_family_separability": rel(STAGE23C4_SEPARABILITY),
