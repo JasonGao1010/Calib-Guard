@@ -1494,6 +1494,60 @@ def check_boundaries(obligations: list[dict[str, Any]], data: dict[str, Any]) ->
         severity="P1",
     )
 
+    stage23qa = data["stage23qa_substrate_integrity"]
+    stage23qa_checks = stage23qa.get("checks") or {}
+    stage23qa_candidate = stage23qa.get("candidate_alignment_summary") or {}
+    stage23qa_arbitration = stage23qa.get("arbitration_reconstruction_summary") or {}
+    stage23qa_split = stage23qa.get("split_protocol_summary") or {}
+    stage23qa_feature = stage23qa.get("feature_leakage_summary") or {}
+    stage23qa_topk = stage23qa.get("topk_reproduction_summary") or {}
+    add(
+        obligations,
+        "Stage23-QA verifies the Stage23 substrate before C4 and records only caveated integrity evidence",
+        stage23qa.get("ready") is True
+        and stage23qa.get("stage") == "stage23qa_substrate_integrity_audit"
+        and stage23qa.get("result_level") == "MinorIssuesProceedWithCaveats"
+        and stage23qa.get("main_verdict") == "MinorIssuesProceedWithCaveats"
+        and int(stage23qa.get("blocking_issue_count", -1)) == 0
+        and int(stage23qa.get("warning_issue_count", -1)) == 3
+        and int(stage23qa_candidate.get("stage23b_rows", 0) or 0) == 136596
+        and int(stage23qa_candidate.get("rank0_rows", 0) or 0) == 68298
+        and int(stage23qa_candidate.get("rank0_samples", 0) or 0) == 34149
+        and int(stage23qa_candidate.get("rank0_samples_with_exact_bevcalib_i2pnet_pair", 0) or 0) == 34149
+        and int(stage23qa_arbitration.get("stage23c_recomputed_rows", 0) or 0) == 34149
+        and int(stage23qa_arbitration.get("stage23c3_recomputed_rows", 0) or 0) == 34149
+        and int(stage23qa_split.get("blocking", 1)) == 0
+        and int(stage23qa_split.get("warning", 0) or 0) == 1
+        and int(stage23qa_feature.get("blocking", 1)) == 0
+        and int(stage23qa_feature.get("warning", 0) or 0) == 2
+        and int(stage23qa_topk.get("blocking", 1)) == 0
+        and stage23qa_checks.get("policy_changed") is False
+        and stage23qa_checks.get("threshold_retuned") is False
+        and stage23qa_checks.get("threshold_selected_for_policy") is False
+        and stage23qa_checks.get("new_accepts") == 0
+        and stage23qa_checks.get("stage10_main_table_unchanged") is True
+        and stage23qa_checks.get("stage18i_supplement_table_unchanged") is True
+        and stage23qa_checks.get("generated_new_extrinsics") is False
+        and stage23qa_checks.get("downstream_rerun") is False
+        and stage23qa_checks.get("labels_used_for_policy_execution") is False
+        and stage23qa_checks.get("new_model_trained") is False
+        and stage23qa_checks.get("stage23c4_entered") is False
+        and stage23qa_checks.get("stage23d_entered") is False
+        and stage23qa_checks.get("stage23qa_is_substrate_integrity_evidence") is True
+        and stage23qa_checks.get("stage23qa_is_policy_evidence") is False
+        and stage23qa_checks.get("stage23c3_validation_metrics_are_development_diagnostic") is True,
+        {
+            "stage23qa_result_level": stage23qa.get("result_level"),
+            "stage23qa_blocking_issue_count": stage23qa.get("blocking_issue_count"),
+            "stage23qa_warning_issue_count": stage23qa.get("warning_issue_count"),
+            "stage23qa_candidate_alignment_summary": stage23qa_candidate,
+            "stage23qa_arbitration_reconstruction_summary": stage23qa_arbitration,
+            "stage23qa_topk_reproduction_summary": stage23qa_topk,
+            "stage23qa_checks": stage23qa_checks,
+        },
+        severity="P1",
+    )
+
 
 def check_auxiliary_tables(obligations: list[dict[str, Any]], data: dict[str, Any]) -> None:
     stage15_topk = data["stage15_topk"]
@@ -1719,7 +1773,7 @@ def main() -> None:
 
     failures = [item for item in obligations if not item["passed"]]
     report = {
-        "schema_version": "calibguard.mathematical_claim_contract.stage23c3.v1",
+        "schema_version": "calibguard.mathematical_claim_contract.stage23qa.v1",
         "ready": not failures,
         "mathematical_scope": (
             "This is a bounded proof over current local finite artifacts. It does "
@@ -1844,6 +1898,17 @@ def main() -> None:
             "stage23c3_norisk_suppression_audit": rel(STAGE23C3_NORISK_SUPPRESSION),
             "stage23c3_hard_pair_triplet_audit": rel(STAGE23C3_HARD_PAIR_TRIPLET),
             "stage23c3_audit_md": rel(STAGE23C3_AUDIT_MD),
+            "stage23qa_substrate_integrity_report": rel(STAGE23QA_SUBSTRATE_INTEGRITY),
+            "stage23qa_candidate_alignment_audit": rel(STAGE23QA_CANDIDATE_ALIGNMENT),
+            "stage23qa_arbitration_reconstruction_audit": rel(STAGE23QA_ARBITRATION_RECONSTRUCTION),
+            "stage23qa_label_consistency_audit": rel(STAGE23QA_LABEL_CONSISTENCY),
+            "stage23qa_split_protocol_audit": rel(STAGE23QA_SPLIT_PROTOCOL),
+            "stage23qa_feature_leakage_audit": rel(STAGE23QA_FEATURE_LEAKAGE),
+            "stage23qa_dtype_bool_numeric_audit": rel(STAGE23QA_DTYPE_BOOL_NUMERIC),
+            "stage23qa_topk_reproduction_audit": rel(STAGE23QA_TOPK_REPRODUCTION),
+            "stage23qa_counterpart_relation_audit": rel(STAGE23QA_COUNTERPART_RELATION),
+            "stage23qa_policy_evidence_merge_audit": rel(STAGE23QA_POLICY_EVIDENCE_MERGE),
+            "stage23qa_audit_md": rel(STAGE23QA_AUDIT_MD),
             "active_docs": [rel(path) for path in ACTIVE_DOCS],
         },
         "derived_counts": derived_counts,
