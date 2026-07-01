@@ -88,6 +88,7 @@ CalibGuard 的输入只能来自更新前能看到的信息。离线标签、GT�
 26. Stage21-D evidence utilization inventory 已完成只读诊断审计。它盘点 token coverage、CAM_FRONT dense tokens、five non-front camera cache、10-sweep / 1-sweep fallback、temporal/multisweep coverage、semantic boundary/confidence、LiDAR raw fields、candidate rank/top-m、I2PNet supplement 和 second-downstream D-ladder；不改 Stage10 frozen policy、不调 threshold、不新增 accept、不用 labels 执行 policy。当前结果是 `DiagnosticOnly`：Stage10 主锚点保持 68,298 rows 上 332 beneficial / 0 harmful / 0 no-risk；BEVCalib token rows 为 64,850 / 68,298，I2PNet token rows 为 32,430 / 34,149；BEVCalib five non-front cache 为 341,490 camera rows，I2PNet 为 170,745 camera rows。
 27. Stage21-E bounded full-res/full-point pilot 已完成 audit-only compression-gap 审计。它固定 2786 行 near-boundary subset，其中 BEVCalib-natural 2319 行、I2PNet-natural 467 行，标签分布为 1113 beneficial / 821 harmful / 852 no-risk；比较 current、full-res image、full-point、full-res+full-point 的 heuristic 和 calibration-only ranker top-k。当前结果是 `NegativeOrMixedDiagnosticSignal`：held-out top-50/top-100 有局部污染下降，但 I2PNet supplement 同步出现污染不推迟或变差。它不改 policy、不调 threshold、不新增 accept，不执行 candidate top-m，不建立第二下游 D2。
 28. Stage22-A/B 已完成只读契约与候选库上限审计。Stage22-A 确认 34,149 个 common-input samples、136,596 个已有 BEVCalib/I2PNet native candidates、68,298 个 rank0 downstream packet rows 均可审计，且不生成新外参。Stage22-B 用 offline labels 做 oracle，上限为 BEVCalib native top-m 4,400/0/0、BEVCalib rank0 2,609/0/0、I2PNet rank0 2,521/0/0、BEVCalib+I2PNet rank0 bank 4,586/0/0。这个结果说明 candidate-bank 本身有强 headroom，但 I2PNet rank1/top-m 34,149 行缺 label，所以先进入 Stage22-C label/materialization，而不是直接训练 CalibGuard-v2。
+29. Stage23-A hard-boundary dataset 已完成。它把 Stage10.23 的 missed-beneficial ambiguity、Stage21-C 的污染小岛、Stage21-E 的 near-boundary subset 和 Stage22-A/B 的 rank0 candidate-bank disagreement 合成训练/审计材料：25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet、34,149 行 source-disagreement table 和 19 组 evidence-missing composition。Stage23-A 不训练 selector、不选 threshold、不新增 accept；它的价值是把旧失败边界转成后续 Moat Ranker 可以学习的对象。
 
 ## 研究流程总图
 
@@ -116,6 +117,7 @@ CalibGuard 的输入只能来自更新前能看到的信息。离线标签、GT�
 21. 执行 Stage18I：在同一 I2PNet-natural rank0 full common-input pool 上物化写回前证据，执行冻结 Stage10 CalibGuard-Rule，只把 `R0_safe_accept` 计为接受，并把 Stage18H labels 仅用于审计。
 22. 执行 Stage20-B/C0：在 MV2D Stage20-A blocked 后，把第二下游统一登记到 D0-D5 ladder。当前 MV2D 和 PointPainting-style 都只到 D1，PointPainting consumer check 停在 `real_detector_consumer_not_materialized`，没有进入 D2 output sensitivity。
 23. 执行 Stage22-A/B：先把 full data-to-downstream contract 和 candidate bank oracle 上限物化；当前 rank0 bank oracle 有 4,586/0/0 的 label-aware headroom，但 I2PNet top-m label 缺口要求先做 Stage22-C。
+24. 执行 Stage23-A：把 Stage10.23、Stage21-C/E 和 Stage22-A/B 暴露出的混叠、污染和 source disagreement 整理成 hard-boundary dataset。这个阶段只做训练材料和审计表，不执行新策略。
 
 ## CalibGuard 方法原理
 
@@ -1204,7 +1206,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 
 ## 当前论文状态
 
-`paper/cvpr2027/` 是 bounded-controller baseline 稿，并已接入 Stage18A/18B 的 reviewer-risk 证据。Stage18C 只能作为泛化接口 blocker 写入 limitation 或 supplement。Stage18D 可以作为 protocol extension 小表或补充材料，但不能把 simulated result 合并进 BEVCalib-natural 主表。Stage18E/F/G 可以作为真实多上游评估门、I2PNet-natural G1 adapter-compatible / U3 pool-ready 状态和 UniCalib blocker 写入 limitation、supplement 或工作区状态说明。Stage18H 可以作为 full direct-writeback risk audit；Stage18I 可以作为 I2PNet-natural frozen-policy supplement evidence。Stage20-B/C0 只能作为第二下游 D0-D5 readiness ladder 和 consumer-blocker localization。Stage22-A/B 只能写成 candidate-bank upper-bound audit：它证明已有候选库里存在 label-aware headroom，但还没有学习出可执行选择器。它们都不能改写 Stage10 主表，也不能写成完整真实多上游或跨检测器泛化已经成立。
+`paper/cvpr2027/` 是 bounded-controller baseline 稿，并已接入 Stage18A/18B 的 reviewer-risk 证据。Stage18C 只能作为泛化接口 blocker 写入 limitation 或 supplement。Stage18D 可以作为 protocol extension 小表或补充材料，但不能把 simulated result 合并进 BEVCalib-natural 主表。Stage18E/F/G 可以作为真实多上游评估门、I2PNet-natural G1 adapter-compatible / U3 pool-ready 状态和 UniCalib blocker 写入 limitation、supplement 或工作区状态说明。Stage18H 可以作为 full direct-writeback risk audit；Stage18I 可以作为 I2PNet-natural frozen-policy supplement evidence。Stage20-B/C0 只能作为第二下游 D0-D5 readiness ladder 和 consumer-blocker localization。Stage22-A/B 只能写成 candidate-bank upper-bound audit：它证明已有候选库里存在 label-aware headroom，但还没有学习出可执行选择器。Stage23-A 只能写成 hard-boundary dataset materialization：它把失败边界转成训练/审计材料，还没有训练出可执行 selector。它们都不能改写 Stage10 主表，也不能写成完整真实多上游或跨检测器泛化已经成立。
 
 论文安全口径：
 
@@ -1224,6 +1226,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 - 可以写：Stage21-C audits whether positive-island plus local-veto induction can recover a disjunctive clean certificate; current result is Fail because calibration-clean islands contaminate on held-out/full/I2PNet audit, so it supports a structure-mismatch boundary rather than method replacement。
 - 可以写：Stage21-D inventories evidence utilization and gap priority without changing the frozen policy; it keeps Stage10 at 332/0/0, records BEVCalib token coverage as 64,850 / 68,298, I2PNet token coverage as 32,430 / 34,149, and separates CAM_FRONT dense tokens from five non-front camera semantic cache rows。
 - 可以写：Stage22-A/B audits the full data-to-downstream contract and candidate-bank headroom without changing policy; the BEVCalib+I2PNet rank0 label-aware oracle reaches 4,586 beneficial / 0 harmful / 0 no-risk, while I2PNet rank1/top-m still needs label materialization before any executable CalibGuard-v2 training。
+- 可以写：Stage23-A materializes hard-boundary training and audit tables from missed beneficial, unsafe neighbors, Stage21-C pollution, Stage21-E near-boundary rows, source disagreement, and evidence-missing strata; it keeps `policy_changed=false`, `threshold_retuned=false`, and `new_accepts=0`。
 - 不能写：部署级高召回在线更新。
 - 不能写：完整跨候选源或跨检测器泛化已成立。
 - 不能写：Stage20-B/C0 已经建立替代第二下游 output sensitivity，或可进入 Stage20-C1 metric-label pilot。
@@ -1233,6 +1236,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 - 不能写：Stage21-C 已经用 clause/veto induction 恢复出可替代 frozen rule 的 clean certificate。
 - 不能写：Stage21-D 已经执行 full-res/raw-point pilot、candidate top-m selection 或第二下游 D2 output-sensitivity audit。
 - 不能写：Stage22-B oracle 是可执行 policy、Stage22-A/B 已经训练 CalibGuard-v2、4,586/0/0 可以直接并入 Stage10 主表、或 I2PNet top-m label 缺口已经解决。
+- 不能写：Stage23-A 已经训练出 Moat Ranker、已经选择新 threshold、已经新增 accept、或已经证明 CalibGuard-v2 可执行。
 - 不能写：真实多上游泛化已成立。
 - 不能写：真实风险严格为 0。
 
