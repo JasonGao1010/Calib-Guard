@@ -2,6 +2,14 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-02 Stage23-QA substrate integrity audit before C4
+
+- 新增 Stage23-QA deep substrate integrity audit。它插在 Stage23-C4 之前，只检查 Stage23-A/B/C/C2/C3 的底座契约：candidate/sample/source/rank/label/score/split/arbitration/counterpart relation/policy evidence merge 是否一致。
+- 执行边界固定为：不训练模型、不选 threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游，也没有进入 Stage23-C4 或 Stage23-D。
+- 结果：`stage23qa_substrate_integrity_audit` 当前 `ready=true`、`result_level=MinorIssuesProceedWithCaveats`。blocking issue 为 0，warning 为 3。
+- 关键复核全部通过：Stage23-B 为 136,596 个 unique candidate；rank0 为 68,298 行、34,149 个 sample，且每个 sample 正好一个 BEVCalib-natural 和一个 I2PNet-natural rank0。Stage23-C/C3 source arbitration 均能逐样本重建；Stage23-C full/held-out/validation top-500 分别复现 500/0/0、77/0/423、92/2/406；C2 的 423 个 held-out no-risk rows 与 Stage23-C held-out top-500 完全对齐；C3 primary held-out top-500 复现 80/1/419，clean-prefix delta 为 0。
+- 当前 caveat：Stage23-C3 使用 calibration + validation labels 训练诊断头，所以 C3 validation 读数必须降级为 development diagnostic；held-out 仍是 audit-only。Stage23-QA 没有证明 representation bottleneck，只是说明 C4 可以在这个 caveat 下继续做。
+
 ## 2026-07-02 Stage23-C3 split-stable no-gain head diagnostic
 
 - 新增 Stage23-C3 split-stable no-gain / evidence-informativeness head diagnostic。它训练 benefit、harmful-risk、no-gain、evidence-informativeness 和 split-instability 诊断头，目标是检查 C2 定位出的“证据完整但没有收益”的 no-risk 假高分是否能被压下去。
