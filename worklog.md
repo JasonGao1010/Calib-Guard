@@ -2,6 +2,15 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-02 Stage23-C rank0 Moat Ranker diagnostic
+
+- 新增 Stage23-C rank0 Tri-safe Moat Ranker diagnostic。它只用 Stage23-B 的 execution feature columns 训练和审计 rank0 source-arbitration score；offline labels 只用于训练、calibration 和 audit，不进入 policy execution。
+- 执行边界固定为：不改 Stage10 frozen policy、不调 threshold、不新增 accept、不生成新外参、不重跑下游；I2PNet rank1/top-m 34,149 行 label missing 仍保留为 Stage22-C 缺口。
+- 结果：`stage23c_rank0_moat_ranker_diagnostic` 当前 `ready=true`、`result_level=DiagnosticBlockedHeldoutTop500Contaminated`。产物包含 68,298 个 rank0 score rows、34,149 个 source-arbitration rows、top-k / calibration-threshold audit、hard-pair / triplet audit 和 uncertainty suppression audit。
+- 关键读数：source-arbitration full top-500 为 500 beneficial / 0 harmful / 0 no-risk，calibration-only diagnostic threshold 在 full table 上为 2,252 / 0 / 0；但 held-out top-500 为 77 / 0 / 423，validation top-500 为 92 / 2 / 406。
+- 排序信号不是空的：source-disagreement beneficial-vs-unsafe hard pairs 的 pairwise accuracy 为 0.879，missed beneficial vs nearest harmful 为 0.923，missed beneficial vs nearest no-risk 为 0.716；token/dense missing rows 在 top-500 arbitration 中为 0。
+- 当前判断：Stage23-C 证明 rank0 source-arbitration route 有可学习信号，但 no-risk 泛化仍未过关。full clean prefix 不能写成方法成功，Stage23-D threshold selection 暂时不成立。
+
 ## 2026-07-02 Stage23-A hard-boundary dataset
 
 - 本轮把当前研究重点从“继续包装 frozen rule”转到“把失败边界整理成新方法的训练对象”。依据是 Stage10.23 已证明 missed beneficial 与 harmful/no-risk 混叠，Stage21-C 小岛外推会污染，Stage21-E full-res/full-point 只是 mixed diagnostic，Stage22-B 又显示 rank0 candidate bank 存在 4,586/0/0 的 label-aware headroom。
