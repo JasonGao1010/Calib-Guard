@@ -125,6 +125,10 @@
 - Stage23-A 当前产物包含 25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet、34,149 行 rank0 source-disagreement table 和 19 组 evidence-missing composition。
 - Stage23-A 的 rank0 source disagreement 显示：BEVCalib beneficial / I2PNet unsafe 为 2,065 个 samples，I2PNet beneficial / BEVCalib unsafe 为 1,977 个 samples，双源都 beneficial 为 544 个 samples。这个结果解释了 Stage22-B 的 4,586/0/0 oracle headroom 来自 source agreement 和 source switching 的组合。
 - Stage23-A 不训练 selector、不选择 threshold、不新增 accept、不生成新外参、不重跑下游；offline labels 只作为训练/审计 target，不进入 policy execution。
+- Stage23-B unified pre-writeback evidence table 已完成，stage 为 `stage23b_unified_prewriteback_evidence_table`，当前 `ready=true`、`result_level=EvidenceTableReadyNoPolicy`。
+- Stage23-B 把 Stage22-A 的 136,596 个 candidate-bank rows 与 Stage10/Stage18I policy evidence、Stage21-B token manifest 和 Stage23-A source relation 对齐，得到 136,596 行 evidence table、34,149 行 rank0 relation table 和 19 组 feature-availability composition。
+- Stage23-B 当前 policy table available rows 为 102,447，token available rows 为 97,280；I2PNet rank1/top-m 的 34,149 行仍是 label missing，这个缺口仍属于 label materialization gap。
+- Stage23-B 不训练 selector、不选择 threshold、不新增 accept、不生成新外参、不重跑下游；offline labels、DeltaH、旧 policy action 和 label-based source relation category 只作为 training/audit 字段，execution feature columns 不包含 forbidden leakage keys。
 
 ## 论文口径
 
@@ -185,3 +189,4 @@
 - `outputs/stage22a_full_data_to_downstream_contract_report.json` 当前为 `ready=true`，包含 34,149 sample rows、136,596 candidate-bank rows 和 68,298 downstream packet rows，且 `generated_new_extrinsics=false`、`stage10_main_table_unchanged=true`。
 - `outputs/stage22b_candidate_bank_oracle_report.json` 当前为 `ready=true`，primary rank0 bank oracle 为 4,586 beneficial / 0 harmful / 0 no-risk，`topm_label_missing_rows=34149`，`headroom_verdict=strong_headroom_stage22c_first`。
 - `outputs/stage23a_hard_boundary_dataset_report.json` 当前为 `ready=true`，包含 25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet 和 34,149 行 rank0 source-disagreement table，且 `policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`。
+- `outputs/stage23b_unified_prewriteback_evidence_report.json` 当前为 `ready=true`，包含 136,596 行 pre-writeback evidence table、34,149 行 rank0 relation table 和 19 组 feature-availability composition，且 `policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`。
