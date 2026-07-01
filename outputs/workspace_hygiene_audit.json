@@ -1079,7 +1079,7 @@
       "path": "outputs",
       "exists": true,
       "file_count": 2498,
-      "size_bytes": 51227246239
+      "size_bytes": 51227252894
     },
     {
       "path": "external",
@@ -1091,7 +1091,7 @@
       "path": "scripts/__pycache__",
       "exists": true,
       "file_count": 168,
-      "size_bytes": 5496996
+      "size_bytes": 5499773
     },
     {
       "path": "calibguard/__pycache__",

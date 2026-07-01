@@ -31,8 +31,8 @@
     "data_root": "/home/jasongao/Data/CalibGuard",
     "data_root_gib": 261.938,
     "nuscenes_root_gib": 251.31,
-    "e_wsl_available_gib": 33.239,
-    "root_available_gib": 592.819
+    "e_wsl_available_gib": 33.067,
+    "root_available_gib": 592.816
   },
   "nuscenes_data": {
     "train_info_rows": 28130,

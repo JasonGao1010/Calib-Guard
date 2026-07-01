@@ -13,7 +13,7 @@
 
 这些是判断工作区是否一致的 canonical outputs：
 
-- `outputs/opening_readiness.json`：当前 live stage 为 `stage18d_controlled_simulated_update_selection_completed`；Stage18E 是真实多上游 scaffold 产物，不覆盖 live gate。
+- `outputs/opening_readiness.json`：早期 semantic-temporal / Stage18D opening gate 的兼容状态输出；其中 `current_stage=stage18d_controlled_simulated_update_selection_completed` 是 legacy route marker，不作为当前总进度入口。当前事实以 `state.md`、本索引的 Stage18H/I、Stage20/21/22 条目和对应 audit report 为准。
 - `outputs/reproduction_gate_readiness.json`：数据、上游、下游、direct writeback、effect labels 和 CalibGuard method gates。
 - `outputs/workspace_consistency_audit.json`：文档、脚本、输出引用和状态一致性。
 - `outputs/workspace_hygiene_audit.json`：根目录、报告包和 canonical outputs 的整理状态。
