@@ -283,7 +283,7 @@ def build_pipeline(numeric: list[str], categorical: list[str], seed: int, min_sa
         verbose_feature_names_out=False,
     )
     model = ExtraTreesClassifier(
-        n_estimators=300,
+        n_estimators=160,
         min_samples_leaf=min_samples_leaf,
         class_weight="balanced",
         random_state=seed,
@@ -706,6 +706,25 @@ def build_score_by_id(scored: pd.DataFrame) -> dict[str, dict[str, float]]:
     return out
 
 
+def hard_audit_candidate_ids() -> set[str]:
+    ids: set[str] = set()
+    if STAGE23A_PAIRS.exists():
+        with STAGE23A_PAIRS.open(encoding="utf-8", newline="") as handle:
+            for row in csv.DictReader(handle):
+                for key in ("positive_candidate_id", "negative_candidate_id", "context_candidate_id"):
+                    value = str(row.get(key) or "")
+                    if value:
+                        ids.add(value)
+    if STAGE23A_TRIPLETS.exists():
+        with STAGE23A_TRIPLETS.open(encoding="utf-8", newline="") as handle:
+            for row in csv.DictReader(handle):
+                for key in ("anchor_beneficial_id", "positive_beneficial_id", "unsafe_neighbor_id"):
+                    value = str(row.get(key) or "")
+                    if value:
+                        ids.add(value)
+    return ids
+
+
 def write_score_outputs(scored_rank0: pd.DataFrame) -> None:
     columns = [
         "candidate_id",
@@ -903,9 +922,11 @@ def main() -> None:
     clean_rows = build_clean_prefix_rows(arbitrations)
     suppression_rows = build_norisk_suppression_rows(clean_rows)
 
+    hard_ids = hard_audit_candidate_ids()
     label_ready = merged[
         merged["audit_label_for_training_only"].isin(LABELS)
         & ~((merged["source"] == "I2PNet-natural") & (merged["rank"] != "0"))
+        & merged["candidate_id"].isin(hard_ids)
     ].copy()
     label_ready["scene_split"] = label_ready["scene_split"].replace("", "unassigned")
     scored_label_ready = score_with_heads(label_ready, heads, feature_columns)
