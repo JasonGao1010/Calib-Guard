@@ -1357,6 +1357,60 @@ def check_boundaries(obligations: list[dict[str, Any]], data: dict[str, Any]) ->
         severity="P1",
     )
 
+    stage23c = data["stage23c_rank0_moat"]
+    stage23c_checks = stage23c.get("checks") or {}
+    stage23c_primary = stage23c.get("primary_audit") or {}
+    stage23c_heldout = stage23c_primary.get("source_arbitration_top500_heldout") or {}
+    stage23c2 = data["stage23c2_no_risk_autopsy"]
+    stage23c2_checks = stage23c2.get("checks") or {}
+    stage23c2_buckets = stage23c2.get("primary_false_moat_bucket_counts") or {}
+    stage23c2_heldout = stage23c2.get("heldout_top500_counts") or {}
+    add(
+        obligations,
+        "Stage23-C/C2 remain diagnostic score and autopsy evidence without executable policy mutation",
+        stage23c.get("ready") is True
+        and stage23c.get("stage") == "stage23c_rank0_moat_ranker_diagnostic"
+        and stage23c.get("result_level") == "DiagnosticBlockedHeldoutTop500Contaminated"
+        and int(stage23c_heldout.get("beneficial", 0) or 0) == 77
+        and int(stage23c_heldout.get("harmful", 0) or 0) == 0
+        and int(stage23c_heldout.get("no_risk_change", 0) or 0) == 423
+        and stage23c_checks.get("threshold_selected_for_policy") is False
+        and stage23c_checks.get("new_accepts") == 0
+        and stage23c_checks.get("labels_used_for_policy_execution") is False
+        and stage23c2.get("ready") is True
+        and stage23c2.get("stage") == "stage23c2_no_risk_contamination_autopsy"
+        and stage23c2.get("result_level") == "NoRiskAutopsyReady"
+        and int(stage23c2.get("heldout_top500_no_risk_count", 0) or 0) == 423
+        and int(stage23c2_heldout.get("beneficial", 0) or 0) == 77
+        and int(stage23c2_heldout.get("harmful", 0) or 0) == 0
+        and int(stage23c2_heldout.get("no_risk_change", 0) or 0) == 423
+        and int(stage23c2_buckets.get("hazard_score_too_low", 0) or 0) == 423
+        and int(stage23c2_buckets.get("split_distribution_shift", 0) or 0) == 423
+        and int(stage23c2_buckets.get("positive_evidence_high_but_no_actual_gain", 0) or 0) == 395
+        and int(stage23c2_buckets.get("evidence_complete_but_semantically_uninformative", 0) or 0) == 392
+        and int(stage23c2_buckets.get("counterpart_relation_misleading", 0) or 0) == 341
+        and int(stage23c2_buckets.get("uncertainty_score_too_low", -1)) == 0
+        and stage23c2_checks.get("policy_changed") is False
+        and stage23c2_checks.get("threshold_retuned") is False
+        and stage23c2_checks.get("threshold_selected_for_policy") is False
+        and stage23c2_checks.get("new_accepts") == 0
+        and stage23c2_checks.get("stage10_main_table_unchanged") is True
+        and stage23c2_checks.get("stage18i_supplement_table_unchanged") is True
+        and stage23c2_checks.get("labels_used_for_policy_execution") is False
+        and stage23c2_checks.get("new_selector_trained") is False
+        and stage23c2_checks.get("stage23d_entered") is False,
+        {
+            "stage23c_result_level": stage23c.get("result_level"),
+            "stage23c_heldout_top500": stage23c_heldout,
+            "stage23c_checks": stage23c_checks,
+            "stage23c2_result_level": stage23c2.get("result_level"),
+            "stage23c2_heldout_top500": stage23c2_heldout,
+            "stage23c2_bucket_counts": stage23c2_buckets,
+            "stage23c2_checks": stage23c2_checks,
+        },
+        severity="P1",
+    )
+
 
 def check_auxiliary_tables(obligations: list[dict[str, Any]], data: dict[str, Any]) -> None:
     stage15_topk = data["stage15_topk"]
@@ -1580,7 +1634,7 @@ def main() -> None:
 
     failures = [item for item in obligations if not item["passed"]]
     report = {
-        "schema_version": "calibguard.mathematical_claim_contract.stage18i.v1",
+        "schema_version": "calibguard.mathematical_claim_contract.stage23c2.v1",
         "ready": not failures,
         "mathematical_scope": (
             "This is a bounded proof over current local finite artifacts. It does "
@@ -1689,6 +1743,15 @@ def main() -> None:
             "stage21c_tex_table": rel(STAGE21C_TEX_TABLE),
             "stage21c_frontier_figure": rel(STAGE21C_FRONTIER_FIGURE),
             "stage21c_diagram_figure": rel(STAGE21C_DIAGRAM_FIGURE),
+            "stage23c_rank0_moat_report": rel(STAGE23C_RANK0_MOAT),
+            "stage23c_rank0_moat_scores": rel(STAGE23C_RANK0_SCORES),
+            "stage23c_source_arbitration": rel(STAGE23C_SOURCE_ARBITRATION),
+            "stage23c2_no_risk_autopsy_report": rel(STAGE23C2_NO_RISK_AUTOPSY),
+            "stage23c2_heldout_no_risk_autopsy": rel(STAGE23C2_AUTOPSY_TABLE),
+            "stage23c2_feature_contrast": rel(STAGE23C2_FEATURE_CONTRAST),
+            "stage23c2_reason_table": rel(STAGE23C2_REASON_TABLE),
+            "stage23c2_split_distribution": rel(STAGE23C2_SPLIT_DISTRIBUTION),
+            "stage23c2_audit_md": rel(STAGE23C2_AUDIT_MD),
             "active_docs": [rel(path) for path in ACTIVE_DOCS],
         },
         "derived_counts": derived_counts,
