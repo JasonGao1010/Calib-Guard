@@ -38,6 +38,7 @@
 - 远端是 `git@github.com:JasonGao1010/CalibGuard.git`，`main` 跟踪 `origin/main`。
 - 手动同步命令是 `git sync-all "Sync latest workspace state"`；它使用 `git add -A`，会记录新增、修改和删除。
 - 自动同步由 `scripts/auto_git_sync.py` 和用户级 systemd service 管理。默认检测到变更后等待短暂稳定期，再自动 commit/push。
+- 服务名是 `calibguard-auto-sync.service`，可用 `systemctl --user status calibguard-auto-sync.service` 查看状态。
 - 新的大体积缓存、数据、外部仓库和日志默认不进 Git；遵守 `.gitignore`。已经被 Git 跟踪的文件即使位于 ignored 目录下，修改和删除仍会被同步。
 - 不要把密码、token、私钥、数据集授权文件或其他秘密写入 Git-tracked 文件。
 
