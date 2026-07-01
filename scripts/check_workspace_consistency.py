@@ -2265,6 +2265,56 @@ def main() -> None:
     else:
         failures.append("Stage23-C3 split-stable no-gain diagnostic report is missing")
 
+    if STAGE22C_REPORT.exists():
+        stage22c_state = json.loads(STAGE22C_REPORT.read_text(encoding="utf-8"))
+        boundary = stage22c_state.get("execution_boundary") or {}
+        metric_audit = stage22c_state.get("metric_audit") or {}
+        rank0_oracle = stage22c_state.get("primary_rank0_bank_oracle") or {}
+        topm_oracle = stage22c_state.get("primary_topm_bank_oracle") or {}
+        i2pnet_oracle = stage22c_state.get("i2pnet_topm_oracle") or {}
+        if (
+            stage22c_state.get("ready") is not True
+            or stage22c_state.get("stage") != "stage22c_i2pnet_topm_label_materialization"
+            or stage22c_state.get("smoke_only") is not False
+            or int(stage22c_state.get("sample_rows", 0) or 0) != 34149
+            or int(stage22c_state.get("topm_manifest_rows", 0) or 0) != 34149
+            or int(stage22c_state.get("metric_harm_rows", 0) or 0) != 34149
+            or int(stage22c_state.get("topm_effect_label_rows", 0) or 0) != 34149
+            or int(stage22c_state.get("i2pnet_topm_label_table_rows", 0) or 0) != 68298
+            or int(stage22c_state.get("label_missing_rows_after_stage22c", -1)) != 0
+            or metric_audit.get("ready") is not True
+            or int(topm_oracle.get("beneficial", 0) or 0) < int(rank0_oracle.get("beneficial", 0) or 0)
+            or int(topm_oracle.get("harmful", -1)) != 0
+            or int(topm_oracle.get("no_risk_change", -1)) != 0
+            or int(i2pnet_oracle.get("harmful", -1)) != 0
+            or int(i2pnet_oracle.get("no_risk_change", -1)) != 0
+            or boundary.get("labels_used_for_policy_execution") is not False
+            or boundary.get("oracle_used_for_policy_execution") is not False
+            or boundary.get("policy_changed") is not False
+            or boundary.get("threshold_retuned") is not False
+            or boundary.get("stage10_main_table_unchanged") is not True
+            or boundary.get("generated_new_extrinsics") is not False
+            or boundary.get("downstream_used_for_policy_execution") is not False
+        ):
+            failures.append("Stage22-C top-m label materialization is not locked to the offline-audit boundary")
+        for label, path in {
+            "Stage22-C top-m manifest": STAGE22C_MANIFEST,
+            "Stage22-C top-m metric harm": STAGE22C_METRIC_HARM,
+            "Stage22-C metric audit": STAGE22C_METRIC_AUDIT,
+            "Stage22-C rank1 effect labels": STAGE22C_RANK1_LABELS,
+            "Stage22-C I2PNet top-m labels": STAGE22C_I2PNET_TOPM_LABELS,
+            "Stage22-C label availability audit": STAGE22C_LABEL_AUDIT,
+            "Stage22-C top-m oracle method table": STAGE22C_METHOD_TABLE,
+            "Stage22-C oracle decisions": STAGE22C_ORACLE_DECISIONS,
+            "Stage22-C best source/rank oracle": STAGE22C_BEST_SOURCE_RANK,
+            "Stage22-C source/rank disagreement": STAGE22C_SOURCE_RANK_DISAGREEMENT,
+            "Stage22-C audit md": STAGE22C_AUDIT_MD,
+        }.items():
+            if not path.exists() or path.stat().st_size == 0:
+                failures.append(f"{label} is missing or empty")
+    else:
+        failures.append("Stage22-C top-m label materialization report is missing")
+
     if STAGE23QA_REPORT.exists():
         stage23qa_state = json.loads(STAGE23QA_REPORT.read_text(encoding="utf-8"))
         checks = stage23qa_state.get("checks") or {}
@@ -3075,6 +3125,33 @@ def main() -> None:
         else None,
         "stage23qa_substrate_integrity_audit": rel(STAGE23QA_AUDIT_MD)
         if STAGE23QA_AUDIT_MD.exists()
+        else None,
+        "stage22c_i2pnet_topm_label_materialization_report": rel(STAGE22C_REPORT)
+        if STAGE22C_REPORT.exists()
+        else None,
+        "stage22c_i2pnet_topm_direct_metric_harm_manifest": rel(STAGE22C_MANIFEST)
+        if STAGE22C_MANIFEST.exists()
+        else None,
+        "stage22c_i2pnet_topm_metric_harm": rel(STAGE22C_METRIC_HARM)
+        if STAGE22C_METRIC_HARM.exists()
+        else None,
+        "stage22c_i2pnet_rank1_effect_labels": rel(STAGE22C_RANK1_LABELS)
+        if STAGE22C_RANK1_LABELS.exists()
+        else None,
+        "stage22c_i2pnet_topm_effect_labels": rel(STAGE22C_I2PNET_TOPM_LABELS)
+        if STAGE22C_I2PNET_TOPM_LABELS.exists()
+        else None,
+        "stage22c_label_availability_audit": rel(STAGE22C_LABEL_AUDIT)
+        if STAGE22C_LABEL_AUDIT.exists()
+        else None,
+        "stage22c_topm_oracle_method_table": rel(STAGE22C_METHOD_TABLE)
+        if STAGE22C_METHOD_TABLE.exists()
+        else None,
+        "stage22c_best_source_rank_oracle": rel(STAGE22C_BEST_SOURCE_RANK)
+        if STAGE22C_BEST_SOURCE_RANK.exists()
+        else None,
+        "stage22c_source_rank_disagreement": rel(STAGE22C_SOURCE_RANK_DISAGREEMENT)
+        if STAGE22C_SOURCE_RANK_DISAGREEMENT.exists()
         else None,
         "stage23c4_representation_bottleneck_report": rel(STAGE23C4_REPORT)
         if STAGE23C4_REPORT.exists()
