@@ -1151,25 +1151,26 @@ def build_clean_prefix_upper_bound(
     }
     rows: list[dict[str, Any]] = []
     for family, features in families.items():
-        single_scores, detail = best_single_feature_scores(tables["development"], tables, features)
-        rows.append(evaluate_upper_bound_method("one_feature_threshold", family, single_scores, tables, detail))
-        if family in {"positive_evidence_only", "risk_evidence_only", "all_legal_features"}:
-            pair_scores, pair_detail = two_feature_conjunction_scores(tables["development"], tables)
-            rows.append(evaluate_upper_bound_method("two_feature_positive_risk_conjunction", family, pair_scores, tables, pair_detail))
-        rows.append(
-            evaluate_upper_bound_method(
-                "knn_label_density_veto",
-                family,
-                knn_density_scores(tables["development"], tables, features),
-                tables,
-                f"k={KNN_K}, reference=development",
+        if family != "all_legal_features":
+            single_scores, detail = best_single_feature_scores(tables["development"], tables, features)
+            rows.append(evaluate_upper_bound_method("one_feature_threshold", family, single_scores, tables, detail))
+            if family in {"positive_evidence_only", "risk_evidence_only"}:
+                pair_scores, pair_detail = two_feature_conjunction_scores(tables["development"], tables)
+                rows.append(evaluate_upper_bound_method("two_feature_positive_risk_conjunction", family, pair_scores, tables, pair_detail))
+            rows.append(
+                evaluate_upper_bound_method(
+                    "knn_label_density_veto",
+                    family,
+                    knn_density_scores(tables["development"], tables, features),
+                    tables,
+                    f"k={KNN_K}, reference=development",
+                )
             )
-        )
         if (family, "development") in probe_scores:
             scores = {split: probe_scores[(family, split)] for split in tables}
             rows.append(evaluate_upper_bound_method("feature_family_score_veto", family, scores, tables, "beneficial_vs_all_unsafe logistic probe score"))
         anchor_ids = [candidate_id for candidate_id in groups.get("stage10_accepted_332_beneficial_anchors", []) if candidate_id in set(rank0["candidate_id"])]
-        if anchor_ids:
+        if anchor_ids and family != "all_legal_features":
             anchor = rank0[rank0["candidate_id"].isin(anchor_ids)].copy()
             rows.append(
                 evaluate_upper_bound_method(
