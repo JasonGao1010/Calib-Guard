@@ -48,11 +48,11 @@ CalibGuard 的输入只能来自更新前能看到的信息。离线标签、GT�
 
 - beneficial：候选外参让主风险指标变好。
 - harmful：候选外参让主风险指标变差。
-- no-risk：主风险指标没有变好，或者变化不支持写回。
+- no-risk：主风险指标没有观察到变好；按标签语义它不是 harmful，而是当前风险目标下写不写近似无差别。
 
 记离线主风险为 `H_i(T)`，数值越大表示风险越高。对一次更新定义 `Delta H_i = H_i(T_i^prop) - H_i(T_i^base)`。在冻结的 effect-label protocol 下，`Delta H_i` 足够小表示 beneficial，足够大表示 harmful，剩余没有明确更新收益的候选进入 no-risk。具体阈值属于离线标签协议，不进入 CalibGuard 执行输入。
 
-当前主结果只接受 beneficial，且 accepted harmful = 0、accepted no-risk = 0。
+当前主结果采用 strict-benefit 目标：只接受 beneficial，且 accepted harmful = 0、accepted no-risk = 0。Stage23-L 另行审计了 safe-nondegrading 目标：在这个目标下 no-risk 只能算安全但无收益，不能并入 beneficial。
 
 ### 写回前证据和离线评价证据
 
