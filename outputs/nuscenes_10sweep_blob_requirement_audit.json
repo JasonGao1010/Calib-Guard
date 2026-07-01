@@ -35,5 +35,5 @@
     "trainval_camera_blobs": []
   },
   "blockers": [],
-  "next_action": "continue_official_10sweep_metric_harm_queue_and_bridge_safety_repair"
+  "state_marker": "continue_official_10sweep_metric_harm_queue_and_bridge_safety_repair"
 }

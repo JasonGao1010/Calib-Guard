@@ -95,7 +95,7 @@ def main() -> None:
         "conflict_samples": conflict_samples,
         "rows_written": len(selected),
         "selected_effect_counts": dict(counts),
-        "next_action": "run_prewriteback_evidence_on_conflict_probe_manifest",
+        "state_marker": "run_prewriteback_evidence_on_conflict_probe_manifest",
     }
     write_json(args.report, report)
     print(json.dumps(report, indent=2, ensure_ascii=False))

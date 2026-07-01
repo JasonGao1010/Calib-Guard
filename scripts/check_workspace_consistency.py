@@ -32,12 +32,576 @@ STAGE8_TEMPORAL_WINDOW_SCRIPT = ROOT / "scripts" / "audit_stage8_temporal_window
 STAGE8_TEMPORAL_WINDOW_OUTPUT = ROOT / "outputs" / "stage8_temporal_window_freeze_audit.json"
 STAGE8_CLEANLINESS_SCRIPT = ROOT / "scripts" / "audit_stage8_cleanliness.py"
 STAGE8_CLEANLINESS_OUTPUT = ROOT / "outputs" / "stage8_cleanliness_audit.json"
+STAGE9_INTERFACE_FREEZE_SCRIPT = ROOT / "scripts" / "audit_stage9_repaired_positive_interface_freeze.py"
+STAGE9_INTERFACE_FREEZE_OUTPUT = ROOT / "outputs" / "stage9_repaired_positive_interface_freeze_audit.json"
+STAGE9_LONGER_WINDOW_SCRIPT = ROOT / "scripts" / "audit_stage9_longer_window_temporal_accumulation.py"
+STAGE9_LONGER_WINDOW_OUTPUT = ROOT / "outputs" / "stage9_longer_window_temporal_accumulation_audit.json"
+STAGE9_RWISE_ALIGNMENT_SCRIPT = ROOT / "scripts" / "audit_stage9_rwise_evidence_alignment.py"
+STAGE9_RWISE_ALIGNMENT_OUTPUT = ROOT / "outputs" / "stage9_rwise_evidence_alignment_audit.json"
+STAGE9_V3_GEOMETRIC_FEASIBILITY_SCRIPT = ROOT / "scripts" / "audit_stage9_v3_r_aware_geometric_evidence_feasibility.py"
+STAGE9_V3_GEOMETRIC_FEASIBILITY_OUTPUT = (
+    ROOT / "outputs" / "stage9_v3_r_aware_geometric_evidence_feasibility_audit.json"
+)
+STAGE9_V3_RAW_GEOMETRIC_GENERATOR = ROOT / "scripts" / "generate_stage9_v3_raw_geometric_evidence.py"
+STAGE9_V3_RAW_GEOMETRIC_SCRIPT = ROOT / "scripts" / "audit_stage9_v3_raw_geometric_evidence.py"
+STAGE9_V3_RAW_POSITIVE_CLUSTER_SCRIPT = ROOT / "scripts" / "inspect_stage9_v3_raw_geometric_positive_clusters.py"
+STAGE9_V3_RAW_GEOMETRIC_EVIDENCE = ROOT / "outputs" / "stage9_v3_raw_geometric_evidence_ordinary_2048.jsonl"
+STAGE9_V3_RAW_GEOMETRIC_REPORT = ROOT / "outputs" / "stage9_v3_raw_geometric_evidence_ordinary_2048_report.json"
+STAGE9_V3_RAW_GEOMETRIC_AUDIT = ROOT / "outputs" / "stage9_v3_raw_geometric_evidence_audit.json"
+STAGE9_V3_RAW_POSITIVE_CLUSTER_INSPECTION = (
+    ROOT / "outputs" / "stage9_v3_raw_geometric_positive_cluster_inspection.json"
+)
+STAGE9_V4_3D_OCCUPANCY_GENERATOR = ROOT / "scripts" / "generate_stage9_v4_multisweep_3d_occupancy_evidence.py"
+STAGE9_V4_3D_OCCUPANCY_SCRIPT = ROOT / "scripts" / "audit_stage9_v4_multisweep_3d_occupancy_evidence.py"
+STAGE9_V4_3D_POSITIVE_CLUSTER_SCRIPT = ROOT / "scripts" / "inspect_stage9_v4_3d_positive_clusters.py"
+STAGE9_V4_3D_OCCUPANCY_EVIDENCE = ROOT / "outputs" / "stage9_v4_multisweep_3d_occupancy_evidence_ordinary_2048.jsonl"
+STAGE9_V4_3D_OCCUPANCY_REPORT = (
+    ROOT / "outputs" / "stage9_v4_multisweep_3d_occupancy_evidence_ordinary_2048_report.json"
+)
+STAGE9_V4_3D_OCCUPANCY_AUDIT = ROOT / "outputs" / "stage9_v4_multisweep_3d_occupancy_evidence_audit.json"
+STAGE9_V4_3D_POSITIVE_CLUSTER_INSPECTION = ROOT / "outputs" / "stage9_v4_3d_positive_cluster_inspection.json"
+STAGE9_V5_FULL_SENSOR_GENERATOR = ROOT / "scripts" / "generate_stage9_v5_full_sensor_feature_cache.py"
+STAGE9_V5_FULL_SENSOR_AUDIT_SCRIPT = ROOT / "scripts" / "audit_stage9_v5_full_sensor_pairwise_evidence.py"
+STAGE9_V5_FULL_SENSOR_CLUSTER_SCRIPT = ROOT / "scripts" / "inspect_stage9_v5_full_sensor_positive_clusters.py"
+STAGE9_V5_FULL_SENSOR_FEATURE_CACHE = ROOT / "outputs" / "stage9_v5_full_sensor_feature_cache_ordinary_2048.jsonl"
+STAGE9_V5_FULL_SENSOR_REPORT = ROOT / "outputs" / "stage9_v5_full_sensor_feature_cache_ordinary_2048_report.json"
+STAGE9_V5_FULL_SENSOR_AUDIT = ROOT / "outputs" / "stage9_v5_full_sensor_pairwise_evidence_audit.json"
+STAGE9_V5_FULL_SENSOR_POSITIVE_CLUSTER_INSPECTION = (
+    ROOT / "outputs" / "stage9_v5_full_sensor_positive_cluster_inspection.json"
+)
+STAGE9_V5_FULL_SENSOR_HARMFUL_LEAKAGE_SCRIPT = ROOT / "scripts" / "inspect_stage9_v5_full_sensor_harmful_leakage.py"
+STAGE9_V5_FULL_SENSOR_HARMFUL_LEAKAGE_INSPECTION = (
+    ROOT / "outputs" / "stage9_v5_full_sensor_harmful_leakage_inspection.json"
+)
+STAGE9_V5_1_LOCAL_ALIGNMENT_GENERATOR = ROOT / "scripts" / "generate_stage9_v5_1_local_alignment_feature_cache.py"
+STAGE9_V5_1_LOCAL_ALIGNMENT_AUDIT_SCRIPT = (
+    ROOT / "scripts" / "audit_stage9_v5_1_local_alignment_and_harm_suppression.py"
+)
+STAGE9_V5_1_LOCAL_ALIGNMENT_FEATURE_CACHE = (
+    ROOT / "outputs" / "stage9_v5_1_local_alignment_feature_cache_ordinary_2048.jsonl"
+)
+STAGE9_V5_1_LOCAL_ALIGNMENT_REPORT = (
+    ROOT / "outputs" / "stage9_v5_1_local_alignment_feature_cache_ordinary_2048_report.json"
+)
+STAGE9_V5_1_LOCAL_ALIGNMENT_AUDIT = (
+    ROOT / "outputs" / "stage9_v5_1_local_alignment_and_harm_suppression_audit.json"
+)
+STAGE9_V5_2_DENSE_CORRESPONDENCE_GENERATOR = ROOT / "scripts" / "generate_stage9_v5_2_dense_correspondence_tokens.py"
+STAGE9_V5_2_DENSE_CORRESPONDENCE_AUDIT_SCRIPT = ROOT / "scripts" / "audit_stage9_v5_2_dense_correspondence_alignment.py"
+STAGE9_V5_2_HARMFUL_LEAKAGE_REPLAY_SCRIPT = ROOT / "scripts" / "inspect_stage9_v5_2_harmful_leakage_replay.py"
+STAGE9_V5_2_SAFE_DENSE_GATE_SCRIPT = ROOT / "scripts" / "audit_stage9_v5_2_safe_dense_gate.py"
+STAGE9_V5_2_DENSE_COMPRESSION_LOSS_SCRIPT = ROOT / "scripts" / "inspect_stage9_v5_2_dense_compression_loss.py"
+STAGE9_V5_3_DENSE_TOKEN_SET_GENERATOR = ROOT / "scripts" / "generate_stage9_v5_3_dense_token_set_dataset.py"
+STAGE9_V5_3_TOPK_RISK_VETO_SCRIPT = ROOT / "scripts" / "audit_stage9_v5_3_topk_risk_veto_aggregator.py"
+STAGE9_V5_3_POSITIVE_CLUSTER_SCRIPT = ROOT / "scripts" / "audit_stage9_v5_3_positive_cluster_aggregator.py"
+STAGE9_V5_3_FAILURE_MODES_SCRIPT = ROOT / "scripts" / "inspect_stage9_v5_3_gate_failure_modes.py"
+STAGE9_V5_4_SAFE_POSITIVE_SCRIPT = ROOT / "scripts" / "audit_stage9_v5_4_safe_positive_token_scoring.py"
+STAGE9_V5_4_RWISE_ALIGNMENT_SCRIPT = ROOT / "scripts" / "inspect_stage9_v5_4_rwise_token_alignment.py"
+STAGE9_V5_4_VETO_PRESERVING_SCRIPT = ROOT / "scripts" / "audit_stage9_v5_4_veto_preserving_gate.py"
+STAGE9_V5_5_BENEFICIAL_VISIBILITY_SCRIPT = (
+    ROOT / "scripts" / "inspect_stage9_v5_5_beneficial_visibility_attribution.py"
+)
+STAGE9_V5_5_FRONT_VS_BEV_SCRIPT = ROOT / "scripts" / "audit_stage9_v5_5_front_vs_bev_visibility_gap.py"
+STAGE9_V5_5_MULTICAM_VISIBILITY_SCRIPT = (
+    ROOT / "scripts" / "audit_stage9_v5_5_multicam_candidate_visibility_probe.py"
+)
+STAGE9_V6_MULTICAM_SEMANTIC_CACHE_SCRIPT = (
+    ROOT / "scripts" / "generate_stage9_v6_multicam_semantic_cache_probe.py"
+)
+STAGE9_V6_MULTICAM_SEMANTIC_CACHE_QUALITY_SCRIPT = (
+    ROOT / "scripts" / "audit_stage9_v6_multicam_semantic_cache_quality.py"
+)
+STAGE9_V6_VISIBILITY_GUIDED_DENSE_PROBE_SCRIPT = (
+    ROOT / "scripts" / "audit_stage9_v6_visibility_guided_dense_correspondence_probe.py"
+)
+STAGE9_V6_CONTAMINATION_SCRIPT = ROOT / "scripts" / "inspect_stage9_v6_multicam_gate_contamination.py"
+STAGE9_V6_CAMERA_AGREEMENT_DENSITY_SCRIPT = (
+    ROOT / "scripts" / "audit_stage9_v6_camera_agreement_and_density_normalization.py"
+)
+STAGE9_V6_CAMERAWISE_RISK_VETO_SCRIPT = ROOT / "scripts" / "audit_stage9_v6_camerawise_risk_veto.py"
+STAGE9_V6_1_VETO_PRESERVING_MULTICAM_GATE_SCRIPT = (
+    ROOT / "scripts" / "audit_stage9_v6_1_veto_preserving_multicam_gate.py"
+)
+STAGE9_V6_1_PLUS_CVPR_ROBUSTNESS_SCRIPT = (
+    ROOT / "scripts" / "audit_stage9_v6_1_plus_cvpr_robustness.py"
+)
+STAGE10_SMALL_SCOPE_SCRIPT = ROOT / "scripts" / "audit_stage10_small_scope_prototype_v6_coverage.py"
+STAGE10_SMALL_SCOPE_ANALYSIS_SCRIPT = (
+    ROOT / "scripts" / "analyze_stage10_small_scope_v6_prototype_boundaries.py"
+)
+STAGE10_1_MULTICAM_EXPANSION_SCRIPT = (
+    ROOT / "scripts" / "audit_stage10_1_ordinary_1950_multicam_expansion.py"
+)
+STAGE9_V5_2_DENSE_CORRESPONDENCE_FEATURE_CACHE = (
+    ROOT / "outputs" / "stage9_v5_2_dense_correspondence_tokens_ordinary_2048.jsonl"
+)
+STAGE9_V5_2_DENSE_CORRESPONDENCE_REPORT = (
+    ROOT / "outputs" / "stage9_v5_2_dense_correspondence_tokens_ordinary_2048_report.json"
+)
+STAGE9_V5_2_DENSE_CORRESPONDENCE_AUDIT = (
+    ROOT / "outputs" / "stage9_v5_2_dense_correspondence_alignment_audit.json"
+)
+STAGE9_V5_2_HARMFUL_LEAKAGE_REPLAY = ROOT / "outputs" / "stage9_v5_2_harmful_leakage_replay.json"
+STAGE9_V5_2_SAFE_DENSE_GATE_AUDIT = ROOT / "outputs" / "stage9_v5_2_safe_dense_gate_audit.json"
+STAGE9_V5_2_DENSE_COMPRESSION_LOSS_INSPECTION = (
+    ROOT / "outputs" / "stage9_v5_2_dense_compression_loss_inspection.json"
+)
+STAGE9_V5_3_DENSE_TOKEN_SET_DATASET = (
+    ROOT / "outputs" / "stage9_v5_3_dense_token_set_dataset_ordinary_2048.jsonl"
+)
+STAGE9_V5_3_DENSE_TOKEN_SET_REPORT = (
+    ROOT / "outputs" / "stage9_v5_3_dense_token_set_dataset_ordinary_2048_report.json"
+)
+STAGE9_V5_3_TOPK_RISK_VETO_AUDIT = ROOT / "outputs" / "stage9_v5_3_topk_risk_veto_aggregator_audit.json"
+STAGE9_V5_3_POSITIVE_CLUSTER_AUDIT = ROOT / "outputs" / "stage9_v5_3_positive_cluster_aggregator_audit.json"
+STAGE9_V5_3_FAILURE_MODES_INSPECTION = ROOT / "outputs" / "stage9_v5_3_gate_failure_modes_inspection.json"
+STAGE9_V5_4_SAFE_POSITIVE_AUDIT = ROOT / "outputs" / "stage9_v5_4_safe_positive_token_scoring_audit.json"
+STAGE9_V5_4_RWISE_ALIGNMENT_INSPECTION = ROOT / "outputs" / "stage9_v5_4_rwise_token_alignment_inspection.json"
+STAGE9_V5_4_VETO_PRESERVING_AUDIT = ROOT / "outputs" / "stage9_v5_4_veto_preserving_gate_audit.json"
+STAGE9_V5_5_BENEFICIAL_VISIBILITY_ATTRIBUTION = (
+    ROOT / "outputs" / "stage9_v5_5_beneficial_visibility_attribution.json"
+)
+STAGE9_V5_5_FRONT_VS_BEV_VISIBILITY_GAP = ROOT / "outputs" / "stage9_v5_5_front_vs_bev_visibility_gap.json"
+STAGE9_V5_5_MULTICAM_VISIBILITY_PROBE = (
+    ROOT / "outputs" / "stage9_v5_5_multicam_candidate_visibility_probe.json"
+)
+STAGE9_V6_MULTICAM_SEMANTIC_CACHE_REPORT = (
+    ROOT / "outputs" / "stage9_v6_multicam_semantic_cache_probe_report.json"
+)
+STAGE9_V6_MULTICAM_SEMANTIC_CACHE_QUALITY = (
+    ROOT / "outputs" / "stage9_v6_multicam_semantic_cache_quality_audit.json"
+)
+STAGE9_V6_VISIBILITY_GUIDED_DENSE_PROBE_AUDIT = (
+    ROOT / "outputs" / "stage9_v6_visibility_guided_dense_correspondence_probe_audit.json"
+)
+STAGE9_V6_CONTAMINATION_INSPECTION = (
+    ROOT / "outputs" / "stage9_v6_multicam_gate_contamination_inspection.json"
+)
+STAGE9_V6_CAMERA_AGREEMENT_DENSITY_AUDIT = (
+    ROOT / "outputs" / "stage9_v6_camera_agreement_and_density_normalization_audit.json"
+)
+STAGE9_V6_CAMERAWISE_RISK_VETO_AUDIT = (
+    ROOT / "outputs" / "stage9_v6_camerawise_risk_veto_audit.json"
+)
+STAGE9_V6_1_VETO_PRESERVING_MULTICAM_GATE_REPORT = (
+    ROOT / "outputs" / "stage9_v6_1_veto_preserving_multicam_gate_report.json"
+)
+STAGE9_V6_1_PLUS_CVPR_ROBUSTNESS_REPORT = (
+    ROOT / "outputs" / "stage9_v6_1_plus_cvpr_robustness_report.json"
+)
+STAGE10_SMALL_SCOPE_DECISION_TABLE = ROOT / "outputs" / "stage10_small_scope_v6_decision_table.json"
+STAGE10_SMALL_SCOPE_DECISION_AUDIT = ROOT / "outputs" / "stage10_small_scope_v6_decision_audit.json"
+STAGE10_SMALL_SCOPE_THRESHOLD_RETENTION_AUDIT = (
+    ROOT / "outputs" / "stage10_small_scope_v6_threshold_retention_audit.json"
+)
+STAGE10_SMALL_SCOPE_FAILURE_BOUNDARY_AUDIT = (
+    ROOT / "outputs" / "stage10_small_scope_v6_failure_boundary_audit.json"
+)
+STAGE10_SMALL_SCOPE_REPORT = ROOT / "outputs" / "stage10_small_scope_v6_report.json"
+STAGE10_SMALL_SCOPE_ACCEPT_PROFILE = ROOT / "outputs" / "stage10_small_scope_accept_bucket_profile.json"
+STAGE10_SMALL_SCOPE_DEFER_DECOMPOSITION = ROOT / "outputs" / "stage10_small_scope_defer_bucket_decomposition.json"
+STAGE10_SMALL_SCOPE_REJECT_AUTOPSY = ROOT / "outputs" / "stage10_small_scope_reject_diagnostic_autopsy.json"
+STAGE10_SMALL_SCOPE_THRESHOLD_DETAIL = ROOT / "outputs" / "stage10_small_scope_threshold_retention_detail.json"
+STAGE10_SMALL_SCOPE_RWISE_NORISK = ROOT / "outputs" / "stage10_small_scope_rwise_norisk_interpretation.json"
+STAGE10_SMALL_SCOPE_SUMMARY_TABLE = ROOT / "outputs" / "stage10_small_scope_summary_table.json"
+STAGE10_SMALL_SCOPE_ANALYSIS_REPORT = (
+    ROOT / "outputs" / "stage10_small_scope_v6_prototype_analysis_report.json"
+)
+STAGE10_1_MULTICAM_SEMANTIC_CACHE_ROWS = (
+    ROOT / "outputs" / "stage10_1_ordinary_1950_multicam_semantic_cache.jsonl"
+)
+STAGE10_1_MULTICAM_SEMANTIC_CACHE_REPORT = (
+    ROOT / "outputs" / "stage10_1_ordinary_1950_multicam_semantic_cache_report.json"
+)
+STAGE10_1_MULTICAM_SEMANTIC_CACHE_QUALITY = (
+    ROOT / "outputs" / "stage10_1_ordinary_1950_multicam_semantic_cache_quality_audit.json"
+)
+STAGE10_1_VISIBILITY_GUIDED_PROBE_ROWS = (
+    ROOT / "outputs" / "stage10_1_ordinary_1950_visibility_guided_probe.jsonl"
+)
+STAGE10_1_VISIBILITY_GUIDED_PROBE_AUDIT = (
+    ROOT / "outputs" / "stage10_1_ordinary_1950_visibility_guided_probe_audit.json"
+)
+STAGE10_1_DECISION_TABLE = ROOT / "outputs" / "stage10_1_ordinary_1950_decision_table.json"
+STAGE10_1_DECISION_AUDIT = ROOT / "outputs" / "stage10_1_ordinary_1950_decision_audit.json"
+STAGE10_1_COVERAGE_DECOMPOSITION = (
+    ROOT / "outputs" / "stage10_1_ordinary_1950_coverage_decomposition.json"
+)
+STAGE10_1_THRESHOLD_SENSITIVITY = ROOT / "outputs" / "stage10_1_ordinary_1950_threshold_sensitivity.json"
+STAGE10_1_ABLATION_CONTROLS = ROOT / "outputs" / "stage10_1_ordinary_1950_ablation_controls.json"
+STAGE10_1_BOOTSTRAP_UNCERTAINTY = ROOT / "outputs" / "stage10_1_ordinary_1950_bootstrap_uncertainty.json"
+STAGE10_1_MULTICAM_EXPANSION_REPORT = (
+    ROOT / "outputs" / "stage10_1_ordinary_1950_multicam_expansion_report.json"
+)
+STAGE10_2_HARMFUL_ACCEPT_AUTOPSY = ROOT / "outputs" / "stage10_2_harmful_accept_autopsy.json"
+STAGE10_2_NO_RISK_ACCEPT_DECOMPOSITION = ROOT / "outputs" / "stage10_2_no_risk_accept_decomposition.json"
+STAGE10_2_SMALL_VS_ORDINARY_SHIFT_AUDIT = ROOT / "outputs" / "stage10_2_small_vs_ordinary_shift_audit.json"
+STAGE10_2_GATE_F_COMPONENT_FAILURE_AUDIT = ROOT / "outputs" / "stage10_2_gate_f_component_failure_audit.json"
+STAGE10_2_DESIGN_STATUS = ROOT / "outputs" / "stage10_2_design_status.json"
+STAGE10_3_RISK_TAIL_VETO_REWRITE_AUDIT = (
+    ROOT / "outputs" / "stage10_3_risk_tail_veto_rewrite_audit.json"
+)
+STAGE10_3_SECONDARY_RISK_DEFER_AUDIT = ROOT / "outputs" / "stage10_3_secondary_risk_defer_audit.json"
+STAGE10_3_R_AWARE_ACCEPT_SPLIT_AUDIT = ROOT / "outputs" / "stage10_3_r_aware_accept_split_audit.json"
+STAGE10_3_ORDINARY_DECISION_REWRITE_REPORT = (
+    ROOT / "outputs" / "stage10_3_ordinary_decision_rewrite_report.json"
+)
+STAGE10_4_SECONDARY_RISK_SIGNAL_AUDIT = ROOT / "outputs" / "stage10_4_secondary_risk_signal_audit.json"
+STAGE10_4_NARROW_CAPTURED_RISK_VETO_AUDIT = ROOT / "outputs" / "stage10_4_narrow_captured_risk_veto_audit.json"
+STAGE10_4_PREWRITEBACK_RULE_SCAN = ROOT / "outputs" / "stage10_4_prewriteback_rule_scan.json"
+STAGE10_4_ORDINARY_PREWRITEBACK_DECISION_TABLE = (
+    ROOT / "outputs" / "stage10_4_ordinary_1950_prewriteback_decision_table.json"
+)
+STAGE10_4_PREWRITEBACK_RULE_REPORT = ROOT / "outputs" / "stage10_4_prewriteback_rule_report.json"
+STAGE10_5_RESIDUAL_HARMFUL_AUTOPSY = ROOT / "outputs" / "stage10_5_residual_harmful_autopsy.json"
+STAGE10_5_RESIDUAL_NO_RISK_DECOMPOSITION = (
+    ROOT / "outputs" / "stage10_5_residual_no_risk_decomposition.json"
+)
+STAGE10_5_V6_PRESERVATION_LOSS_AUDIT = ROOT / "outputs" / "stage10_5_v6_preservation_loss_audit.json"
+STAGE10_5_RULE_REFINEMENT_status_note = (
+    ROOT / "outputs" / "stage10_5_rule_refinement_status.json"
+)
+STAGE10_6_QUALITY_SPLIT_ACTION_TABLE = ROOT / "outputs" / "stage10_6_quality_split_action_table.json"
+STAGE10_6_TARGETED_VETO_PROBE_AUDIT = ROOT / "outputs" / "stage10_6_targeted_veto_probe_audit.json"
+STAGE10_6_QUALITY_SPLIT_REPORT = (
+    ROOT / "outputs" / "stage10_6_quality_split_and_targeted_veto_report.json"
+)
+STAGE10_7_QUALITY_BUCKET_TRIGGER_AUDIT = (
+    ROOT / "outputs" / "stage10_7_quality_bucket_prewriteback_trigger_audit.json"
+)
+STAGE10_8_FINAL_POLICY_TABLE_FREEZE = (
+    ROOT / "outputs" / "stage10_8_final_policy_table_freeze_report.json"
+)
+STAGE10_10_PAPER_TABLE_AND_DEFER_COST = (
+    ROOT / "outputs" / "stage10_10_paper_table_and_defer_cost_report.json"
+)
+STAGE10_11_FULL_RUN_READINESS = ROOT / "outputs" / "stage10_11_full_run_readiness.json"
+STAGE10_12_LOW_DISK_RUN_REPORT = ROOT / "outputs" / "stage10_12_full_68298_low_disk_run_report.json"
+STAGE10_12_FROZEN_TRANSFER_REPORT = (
+    ROOT / "outputs" / "stage10_12_full_68298_frozen_transfer_report.json"
+)
+STAGE10_12_FINAL_AUDIT_SUMMARY = (
+    ROOT / "outputs" / "stage10_12_full_68298_final_audit_summary.json"
+)
+STAGE10_13_FULL_DEFER_TAXONOMY = ROOT / "outputs" / "stage10_13_full_defer_taxonomy_report.json"
+STAGE10_13_FULL_DEFER_TAXONOMY_TABLE = (
+    ROOT / "outputs" / "stage10_13_full_defer_taxonomy_table.csv"
+)
+STAGE10_13_LOW_RISK_RECOVERY_CANDIDATES = (
+    ROOT / "outputs" / "stage10_13_low_risk_recovery_candidates.csv"
+)
+STAGE10_13_FULL_DEFER_TAXONOMY_AUDIT_MD = (
+    ROOT / "outputs" / "stage10_13_full_defer_taxonomy_audit.md"
+)
+STAGE10_14_RECOVERY_POOL_AUTOPSY = ROOT / "outputs" / "stage10_14_recovery_pool_autopsy_report.json"
+STAGE10_14_RECOVERY_POOL_FEATURE_CONTRAST = (
+    ROOT / "outputs" / "stage10_14_recovery_pool_feature_contrast.csv"
+)
+STAGE10_14_HARMFUL_RECOVERY_POOL_AUTOPSY = (
+    ROOT / "outputs" / "stage10_14_harmful_recovery_pool_autopsy.csv"
+)
+STAGE10_14_NO_RISK_RWISE_DECOMPOSITION = (
+    ROOT / "outputs" / "stage10_14_no_risk_rwise_decomposition.csv"
+)
+STAGE10_14_CANDIDATE_RECOVERY_EVIDENCE_RULES = (
+    ROOT / "outputs" / "stage10_14_candidate_recovery_evidence_rules.csv"
+)
+STAGE10_14_RECOVERY_EVIDENCE_AUDIT_MD = (
+    ROOT / "outputs" / "stage10_14_recovery_evidence_audit.md"
+)
+STAGE10_15A_EVIDENCE_DESIGN_REPORT = ROOT / "outputs" / "stage10_15a_evidence_design_report.json"
+STAGE10_15A_SECONDARY_RISK_PROXY_AUDIT = (
+    ROOT / "outputs" / "stage10_15a_secondary_risk_proxy_audit.csv"
+)
+STAGE10_15A_FRONT_TAIL_OVERRIDE_AUDIT = (
+    ROOT / "outputs" / "stage10_15a_front_tail_override_audit.csv"
+)
+STAGE10_15A_BENEFICIAL_PRESERVATION_AUDIT = (
+    ROOT / "outputs" / "stage10_15a_beneficial_preservation_audit.csv"
+)
+STAGE10_15A_CANDIDATE_SUBSPACE_SCAN = (
+    ROOT / "outputs" / "stage10_15a_candidate_subspace_scan.csv"
+)
+STAGE10_15A_EVIDENCE_DESIGN_AUDIT_MD = (
+    ROOT / "outputs" / "stage10_15a_evidence_design_audit.md"
+)
+STAGE10_16_FULL_SPLIT_ROBUSTNESS_REPORT = (
+    ROOT / "outputs" / "stage10_16_full_split_robustness_report.json"
+)
+STAGE10_16_FULL_SPLIT_ROBUSTNESS_TABLE = (
+    ROOT / "outputs" / "stage10_16_full_split_robustness_table.csv"
+)
+STAGE10_16_FULL_SPLIT_ROBUSTNESS_AUDIT_MD = (
+    ROOT / "outputs" / "stage10_16_full_split_robustness_audit.md"
+)
+STAGE10_17_PAPER_ABLATION_BASELINE_REPORT = (
+    ROOT / "outputs" / "stage10_17_paper_ablation_and_baseline_report.json"
+)
+STAGE10_17_FULL_BASELINE_ABLATION_TABLE = (
+    ROOT / "outputs" / "stage10_17_full_baseline_ablation_table.csv"
+)
+STAGE10_17_COMPONENT_CONTROL_TABLE = (
+    ROOT / "outputs" / "stage10_17_component_control_table.csv"
+)
+STAGE10_17_PAPER_ABLATION_BASELINE_AUDIT_MD = (
+    ROOT / "outputs" / "stage10_17_paper_ablation_and_baseline_audit.md"
+)
+STAGE10_18_PAPER_TABLE_CONSOLIDATION_REPORT = (
+    ROOT / "outputs" / "stage10_18_paper_table_consolidation_report.json"
+)
+STAGE10_18_CONSOLIDATED_PAPER_MAIN_TABLE = (
+    ROOT / "outputs" / "stage10_18_consolidated_paper_main_table.csv"
+)
+STAGE10_18_RESULTS_SECTION_DRAFT = (
+    ROOT / "outputs" / "stage10_18_results_section_draft.md"
+)
+STAGE10_18_PAPER_TABLE_CONSOLIDATION_AUDIT_MD = (
+    ROOT / "outputs" / "stage10_18_paper_table_consolidation_audit.md"
+)
+STAGE12_1_RISK_COVERAGE_REPORT = ROOT / "outputs" / "stage12_1_risk_coverage_curves.json"
+STAGE12_1_RISK_COVERAGE_TABLE = ROOT / "outputs" / "stage12_1_risk_coverage_curves.csv"
+STAGE12_1_RISK_COVERAGE_AUDIT_MD = ROOT / "outputs" / "stage12_1_risk_coverage_curves.md"
+STAGE12_2_METHOD_FORMALIZATION_REPORT = (
+    ROOT / "outputs" / "stage12_2_method_formalization_report.json"
+)
+STAGE12_2_METHOD_FORMALIZATION_TABLE = (
+    ROOT / "outputs" / "stage12_2_method_formalization_table.csv"
+)
+STAGE12_2_METHOD_CONTRACT = ROOT / "outputs" / "stage12_2_method_contract.md"
+STAGE12_3_I2PNET_TRANSFER_REPORT = ROOT / "outputs" / "stage12_3_i2pnet_transfer_report.json"
+STAGE12_3_I2PNET_TRANSFER_TABLE = ROOT / "outputs" / "stage12_3_i2pnet_transfer_table.csv"
+STAGE12_3_I2PNET_TRANSFER_AUDIT_MD = ROOT / "outputs" / "stage12_3_i2pnet_transfer_audit.md"
+STAGE12_4_SECOND_DOWNSTREAM_PREFLIGHT_REPORT = (
+    ROOT / "outputs" / "stage12_4_second_downstream_preflight.json"
+)
+STAGE12_4_SECOND_DOWNSTREAM_PREFLIGHT_TABLE = (
+    ROOT / "outputs" / "stage12_4_second_downstream_preflight_table.csv"
+)
+STAGE12_4_SECOND_DOWNSTREAM_PREFLIGHT_AUDIT_MD = (
+    ROOT / "outputs" / "stage12_4_second_downstream_preflight_audit.md"
+)
+STAGE12_5_STATISTICAL_RELIABILITY_REPORT = (
+    ROOT / "outputs" / "stage12_5_statistical_reliability_report.json"
+)
+STAGE12_5_STATISTICAL_RELIABILITY_TABLE = (
+    ROOT / "outputs" / "stage12_5_statistical_reliability_table.csv"
+)
+STAGE12_5_STATISTICAL_RELIABILITY_AUDIT_MD = (
+    ROOT / "outputs" / "stage12_5_statistical_reliability_audit.md"
+)
+STAGE12_6_CVPR_PACKAGE_REPORT = (
+    ROOT / "outputs" / "stage12_6_cvpr_enhancement_package_report.json"
+)
+STAGE12_6_CLAIM_EVIDENCE_MAP = ROOT / "outputs" / "stage12_6_claim_evidence_map.csv"
+STAGE12_6_RESULTS_ADDENDUM = ROOT / "outputs" / "stage12_6_cvpr_results_addendum.md"
+STAGE12_6_METHOD_OVERVIEW_SVG = ROOT / "outputs" / "stage12_6_method_overview.svg"
+STAGE13_I2PNET_FROZEN_TRANSFER_REPORT = (
+    ROOT / "outputs" / "stage13_i2pnet_frozen_policy_transfer_report.json"
+)
+STAGE13_I2PNET_POLICY_BUCKET_TABLE = (
+    ROOT / "outputs" / "stage13_i2pnet_policy_bucket_table.csv"
+)
+STAGE13_I2PNET_FROZEN_TRANSFER_AUDIT_MD = (
+    ROOT / "outputs" / "stage13_i2pnet_frozen_policy_transfer_audit.md"
+)
+STAGE13_I2PNET_TRANSFER_RUN_REPORT = (
+    ROOT / "outputs" / "stage13_i2pnet_frozen_transfer_run_report.json"
+)
+STAGE13_I2PNET_CANDIDATE_SEMANTICS_REPORT = (
+    ROOT / "outputs" / "stage13_i2pnet_candidate_semantics_audit.json"
+)
+STAGE13_I2PNET_CANDIDATE_SEMANTICS_AUDIT_MD = (
+    ROOT / "outputs" / "stage13_i2pnet_candidate_semantics_audit.md"
+)
+STAGE13_I2PNET_STAGE9_V2_ROWS = ROOT / "outputs" / "stage13_i2pnet_stage9_v2.jsonl"
+STAGE13_I2PNET_STAGE9_V2_REPORT = ROOT / "outputs" / "stage13_i2pnet_stage9_v2_report.json"
+STAGE13_I2PNET_V5_3_ROWS = (
+    ROOT / "outputs" / "stage13_i2pnet_v5_3_dense_token_set_dataset.jsonl"
+)
+STAGE13_I2PNET_V5_3_REPORT = (
+    ROOT / "outputs" / "stage13_i2pnet_v5_3_dense_token_set_dataset_report.json"
+)
+STAGE13_I2PNET_V6_ROWS = ROOT / "outputs" / "stage13_i2pnet_multicam_semantic_cache.jsonl"
+STAGE13_I2PNET_V6_QUALITY = (
+    ROOT / "outputs" / "stage13_i2pnet_multicam_semantic_cache_quality_audit.json"
+)
+STAGE13_I2PNET_VISIBILITY_ROWS = (
+    ROOT / "outputs" / "stage13_i2pnet_visibility_guided_probe.jsonl"
+)
+STAGE13_I2PNET_VISIBILITY_REPORT = (
+    ROOT / "outputs" / "stage13_i2pnet_visibility_guided_probe_audit.json"
+)
+STAGE13_I2PNET_RAW_TRANSFER_REPORT = (
+    ROOT / "outputs" / "stage13_i2pnet_policy_transfer_raw_report.json"
+)
+STAGE13_I2PNET_METRIC_HARM_RESULTS = (
+    ROOT / "outputs" / "i2pnet_bevfusion_metric_harm_10sweep.jsonl"
+)
+STAGE13_I2PNET_STAGE5_LABELS = (
+    ROOT / "outputs" / "i2pnet_stage5_risk_optimal_effect_labels.jsonl"
+)
+STAGE13_I2PNET_STAGE5_LABEL_REPORT = (
+    ROOT / "outputs" / "i2pnet_stage5_risk_optimal_effect_labels_report.json"
+)
+STAGE13_SECOND_DOWNSTREAM_REPORT = (
+    ROOT / "outputs" / "stage13_second_downstream_bounded_attempt.json"
+)
+STAGE13_SECOND_DOWNSTREAM_TABLE = (
+    ROOT / "outputs" / "stage13_second_downstream_route_table.csv"
+)
+STAGE13_SECOND_DOWNSTREAM_AUDIT_MD = (
+    ROOT / "outputs" / "stage13_second_downstream_bounded_attempt.md"
+)
+STAGE13_GENERALIZATION_ADDENDUM_REPORT = (
+    ROOT / "outputs" / "stage13_generalization_addendum_report.json"
+)
+STAGE13_GENERALIZATION_CLAIM_TABLE = (
+    ROOT / "outputs" / "stage13_generalization_claim_table.csv"
+)
+STAGE13_GENERALIZATION_ADDENDUM_MD = (
+    ROOT / "outputs" / "stage13_generalization_addendum.md"
+)
+STAGE13_5_RULE_BASELINE_FREEZE_REPORT = (
+    ROOT / "outputs" / "stage13_5_calibguard_rule_baseline_freeze_report.json"
+)
+STAGE13_5_RULE_BASELINE_TABLE = (
+    ROOT / "outputs" / "stage13_5_calibguard_rule_baseline_table.csv"
+)
+STAGE13_5_RULE_POLICY_CONTRACT = (
+    ROOT / "outputs" / "stage13_5_calibguard_rule_policy_contract.md"
+)
+STAGE14_SSL_MANIFEST_REPORT = ROOT / "outputs" / "stage14_ssl_manifest_report.json"
+STAGE14_SSL_MANIFEST = ROOT / "outputs" / "stage14_ssl_manifest.jsonl"
+STAGE14_SSL_LEAKAGE_AUDIT = ROOT / "outputs" / "stage14_ssl_leakage_audit.json"
+STAGE14_SSL_TRAINING_REPORT = ROOT / "outputs" / "stage14_ssl_training_report.json"
+STAGE14_SSL_EMBEDDINGS = ROOT / "outputs" / "stage14_ssl_candidate_embeddings.npz"
+STAGE14_SSL_EMBEDDING_INDEX = ROOT / "outputs" / "stage14_ssl_candidate_embedding_index.csv"
+STAGE14_SSL_REPRESENTATION_AUDIT = ROOT / "outputs" / "stage14_ssl_representation_audit.json"
+STAGE15_SSL_EXTENSION_REPORT = (
+    ROOT / "outputs" / "stage15_ssl_baseline_preserving_extension_report.json"
+)
+STAGE15_SSL_RETRIEVAL_TABLE = ROOT / "outputs" / "stage15_ssl_retrieval_audit.csv"
+STAGE15_SSL_TOPK_TABLE = ROOT / "outputs" / "stage15_ssl_topk_extension_audit.csv"
+STAGE16_OBSERVABLE_MANIFEST_REPORT = ROOT / "outputs" / "stage16_observable_manifest_report.json"
+STAGE16_OBSERVABLE_MANIFEST = ROOT / "outputs" / "stage16_observable_manifest.jsonl"
+STAGE16_COMPLEMENT_INDEX_FREEZE = ROOT / "outputs" / "stage16_complement_index_freeze.json"
+STAGE16_UTILITY_NORMALIZATION_AUDIT = ROOT / "outputs" / "stage16_utility_normalization_audit.json"
+STAGE16_INVARIANCE_SENSITIVITY_REPORT = ROOT / "outputs" / "stage16_invariance_sensitivity_report.json"
+STAGE16_MASK_ALIGNMENT_AUDIT = ROOT / "outputs" / "stage16_mask_alignment_audit.json"
+STAGE16_TRAINING_REPORT = ROOT / "outputs" / "stage16_training_report.json"
+STAGE16_EXPANSION_CURVE = ROOT / "outputs" / "stage16_rule_complement_expansion_curve.csv"
+STAGE16_FINAL_AUDIT_REPORT = ROOT / "outputs" / "stage16_final_audit_report.json"
+STAGE16_2_FREEDOM_REPORT = ROOT / "outputs" / "stage16_2_freedom_identifiability_report.json"
+STAGE16_2_FREEDOM_EXPANSION_CURVE = ROOT / "outputs" / "stage16_2_freedom_expansion_curve.csv"
+STAGE16_2_WITHIN_BUCKET_TABLE = ROOT / "outputs" / "stage16_2_within_bucket_residual_audit.csv"
+STAGE16_2_RANK_TRANSFORM_TABLE = ROOT / "outputs" / "stage16_2_rank_transform_audit.csv"
+STAGE17_ACCEPTANCE_FIELD_REPORT = ROOT / "outputs" / "stage17_acceptance_field_report.json"
+STAGE17_ACCEPTANCE_FIELD_ABLATION = ROOT / "outputs" / "stage17_acceptance_field_ablation.csv"
+STAGE17_ACCEPTANCE_FIELD_GEOMETRY = ROOT / "outputs" / "stage17_acceptance_field_geometry_audit.csv"
+STAGE17_ACCEPTANCE_FIELD_CALIBRATION = ROOT / "outputs" / "stage17_acceptance_field_calibration_curve.csv"
+STAGE18A_CVPR_CLOSURE_REPORT = ROOT / "outputs" / "stage18a_cvpr_closure_report.json"
+STAGE18A_SAFETY_BASIN_REPORT = ROOT / "outputs" / "stage18a_safety_basin_stability_report.json"
+STAGE18A_SAFETY_RECALL_PARETO = ROOT / "outputs" / "stage18a_safety_recall_pareto.csv"
+STAGE18A_BOUNDARY_STRESS_CURVE = ROOT / "outputs" / "stage18a_boundary_stress_curve.csv"
+STAGE18A_RECOVERY_DECOMPOSITION_CURVE = ROOT / "outputs" / "stage18a_recovery_decomposition_curve.csv"
+STAGE18A_CLOSURE_AUDIT_MD = ROOT / "outputs" / "stage18a_cvpr_closure_audit.md"
+STAGE18B_CVPR_REVIEWER_RISK_REPORT = ROOT / "outputs" / "stage18b_cvpr_reviewer_risk_reduction_report.json"
+STAGE18B_CROSS_DISTRIBUTION = ROOT / "outputs" / "stage18b_cross_distribution_stability.csv"
+STAGE18B_MINIMAL_SUFFICIENCY = ROOT / "outputs" / "stage18b_minimal_sufficiency_ablation.csv"
+STAGE18B_STRONG_LEARNING = ROOT / "outputs" / "stage18b_strong_learning_baselines.csv"
+STAGE18B_CONFIDENCE_CALIBRATION = ROOT / "outputs" / "stage18b_confidence_calibration_curve.csv"
+STAGE18B_CONFIDENCE_CALIBRATION_SUMMARY = ROOT / "outputs" / "stage18b_confidence_calibration_summary.csv"
+STAGE18B_ACCEPT_CONFIDENCE_HISTOGRAM = ROOT / "outputs" / "stage18b_accept_confidence_histogram.csv"
+STAGE18B_BOUNDARY_HARDNESS = ROOT / "outputs" / "stage18b_boundary_hardness_curve.csv"
+STAGE18B_BASIN_GEOMETRY_PROJECTION = ROOT / "outputs" / "stage18b_basin_geometry_projection.csv"
+STAGE18B_BASIN_GEOMETRY_SUMMARY = ROOT / "outputs" / "stage18b_basin_geometry_summary.csv"
+STAGE18B_AUDIT_MD = ROOT / "outputs" / "stage18b_cvpr_reviewer_risk_reduction_audit.md"
+STAGE18C_GENERALIZATION_CLOSURE_REPORT = ROOT / "outputs" / "stage18c_generalization_closure_report.json"
+STAGE18C_DOWNSTREAM2_REPORT = ROOT / "outputs" / "stage18c_downstream2_report.json"
+STAGE18C_I2PNET_TRANSFER_REPORT = ROOT / "outputs" / "stage18c_i2pnet_transfer_report.json"
+STAGE18C_MV2D_CONTRACT = ROOT / "outputs" / "stage18c_mv2d_calibration_contract.csv"
+STAGE18C_MV2D_SMOKE = ROOT / "outputs" / "stage18c_mv2d_extrinsic_sensitivity_smoke.csv"
+STAGE18C_DOWNSTREAM2_NOISE = ROOT / "outputs" / "stage18c_downstream2_metric_noise_floor.csv"
+STAGE18C_DOWNSTREAM2_MANIFEST = ROOT / "outputs" / "stage18c_downstream2_candidate_manifest.csv"
+STAGE18C_DOWNSTREAM2_LABELS = ROOT / "outputs" / "stage18c_downstream2_effect_labels.csv"
+STAGE18C_DOWNSTREAM2_AUDIT = ROOT / "outputs" / "stage18c_downstream2_transfer_audit.csv"
+STAGE18C_I2PNET_CONTRACT = ROOT / "outputs" / "stage18c_i2pnet_candidate_contract.csv"
+STAGE18C_I2PNET_COMPATIBLE = ROOT / "outputs" / "stage18c_i2pnet_compatible_subset_manifest.csv"
+STAGE18C_AUDIT_MD = ROOT / "outputs" / "stage18c_generalization_closure_audit.md"
+STAGE18D_SIMULATED_UPDATE_REPORT = ROOT / "outputs" / "stage18d_simulated_update_selection_report.json"
+STAGE18D_I2PNET_REPORT = ROOT / "outputs" / "stage18d_i2pnet_sim_transfer_report.json"
+STAGE18D_GTPERTURB_REPORT = ROOT / "outputs" / "stage18d_gtperturb_transfer_report.json"
+STAGE18D_I2PNET_CONTRACT = ROOT / "outputs" / "stage18d_i2pnet_sim_candidate_contract.csv"
+STAGE18D_I2PNET_BINS = ROOT / "outputs" / "stage18d_i2pnet_sim_magnitude_bins.csv"
+STAGE18D_I2PNET_POLICY = ROOT / "outputs" / "stage18d_i2pnet_sim_policy_audit.csv"
+STAGE18D_GTPERTURB_MANIFEST = ROOT / "outputs" / "stage18d_gtperturb_candidate_manifest.csv"
+STAGE18D_GTPERTURB_LABELS = ROOT / "outputs" / "stage18d_gtperturb_effect_labels.csv"
+STAGE18D_GTPERTURB_POLICY = ROOT / "outputs" / "stage18d_gtperturb_policy_audit.csv"
+STAGE18D_GTPERTURB_BINS = ROOT / "outputs" / "stage18d_gtperturb_magnitude_bins.csv"
+STAGE18D_UNIFIED_AUDIT = ROOT / "outputs" / "stage18d_unified_natural_simulated_audit.csv"
+STAGE18E_MULTI_UPSTREAM_REPORT = ROOT / "outputs" / "stage18e_multi_upstream_generalization_report.json"
+STAGE18E_MULTI_UPSTREAM_CONTRACT = ROOT / "outputs" / "stage18e_multi_upstream_contract_audit.csv"
+STAGE18E_MULTI_UPSTREAM_LADDER = ROOT / "outputs" / "stage18e_multi_upstream_generalization_ladder.csv"
+STAGE18E_MULTI_UPSTREAM_SMOKE_MANIFEST = ROOT / "outputs" / "stage18e_multi_upstream_manifest_smoke.jsonl"
+STAGE18F_I2PNET_NATURAL_REPORT = ROOT / "outputs" / "stage18f_i2pnet_natural_transfer_report.json"
+STAGE18F_I2PNET_NATURAL_CONTRACT = ROOT / "outputs" / "stage18f_i2pnet_natural_contract_audit.csv"
+STAGE18F_I2PNET_NATURAL_COMPATIBLE = ROOT / "outputs" / "stage18f_i2pnet_natural_compatible_subset_manifest.csv"
+STAGE18G_UNIVERSAL_POOL_REPORT = ROOT / "outputs" / "stage18g_universal_common_input_protocol_report.json"
+STAGE18G_UNIVERSAL_POOL_MANIFEST = ROOT / "outputs" / "stage18g_universal_upstream_pool_manifest.csv"
+STAGE18G_COVERAGE_AUDIT = ROOT / "outputs" / "stage18g_upstream_pool_coverage_audit.csv"
+STAGE18G_MISSING_SAMPLES = ROOT / "outputs" / "stage18g_upstream_pool_missing_samples.csv"
+STAGE18G_COMMON_INPUT_CANDIDATES = ROOT / "outputs" / "stage18g_common_input_candidate_manifest.csv"
+STAGE18H_I2PNET_NATURAL_REPORT = ROOT / "outputs" / "stage18h_i2pnet_natural_effect_label_report.json"
+STAGE18H_I2PNET_NATURAL_MANIFEST = ROOT / "outputs" / "stage18h_i2pnet_natural_direct_metric_harm_manifest.jsonl"
+STAGE18H_I2PNET_NATURAL_METRIC_HARM = ROOT / "outputs" / "stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep.jsonl"
+STAGE18H_I2PNET_NATURAL_LABELS = ROOT / "outputs" / "stage18h_i2pnet_natural_effect_labels.csv"
+STAGE18H_I2PNET_NATURAL_DIRECT_AUDIT = ROOT / "outputs" / "stage18h_i2pnet_natural_direct_writeback_audit.csv"
+STAGE18H_I2PNET_NATURAL_BINS = ROOT / "outputs" / "stage18h_i2pnet_natural_magnitude_bins.csv"
+STAGE18H_I2PNET_NATURAL_COMPATIBLE = ROOT / "outputs" / "stage18h_i2pnet_natural_compatible_subset_diagnostic.csv"
+STAGE18H_I2PNET_NATURAL_AUDIT_MD = ROOT / "outputs" / "stage18h_i2pnet_natural_effect_label_audit.md"
+STAGE18I_I2PNET_NATURAL_REPORT = ROOT / "outputs" / "stage18i_i2pnet_natural_transfer_report.json"
+STAGE18I_I2PNET_NATURAL_RAW_REPORT = ROOT / "outputs" / "stage18i_i2pnet_natural_policy_transfer_raw_report.json"
+STAGE18I_I2PNET_NATURAL_TABLE = ROOT / "outputs" / "stage18i_i2pnet_natural_frozen_policy_table.json"
+STAGE18I_I2PNET_NATURAL_AUDIT = ROOT / "outputs" / "stage18i_i2pnet_natural_frozen_policy_audit.csv"
+STAGE18I_I2PNET_NATURAL_BUCKETS = ROOT / "outputs" / "stage18i_i2pnet_natural_bucket_composition.csv"
+STAGE18I_I2PNET_NATURAL_MAGNITUDE = ROOT / "outputs" / "stage18i_i2pnet_natural_magnitude_evidence_shift.csv"
+STAGE18I_I2PNET_NATURAL_COMPATIBLE = ROOT / "outputs" / "stage18i_i2pnet_natural_compatible_diagnostic.csv"
+STAGE18I_I2PNET_NATURAL_AUDIT_MD = ROOT / "outputs" / "stage18i_i2pnet_natural_transfer_audit.md"
+STAGE21A_CERTIFICATE_COMPILER_REPORT = ROOT / "outputs" / "stage21a_certificate_compiler_report.json"
+STAGE21A_PRIMITIVE_LIBRARY = ROOT / "outputs" / "stage21a_primitive_library.csv"
+STAGE21A_COMPILED_CERTIFICATES = ROOT / "outputs" / "stage21a_compiled_certificates.csv"
+STAGE21A_SCENE_SPLIT_AUDIT = ROOT / "outputs" / "stage21a_scene_split_audit.csv"
+STAGE21A_FULL_AUDIT_COMPARISON = ROOT / "outputs" / "stage21a_full_audit_comparison.csv"
+STAGE21A_I2PNET_TRANSFER_AUDIT = ROOT / "outputs" / "stage21a_i2pnet_transfer_audit.csv"
+STAGE21A_SEARCH_FRONTIER = ROOT / "outputs" / "stage21a_certificate_search_frontier.csv"
+STAGE21A_AUDIT_MD = ROOT / "outputs" / "stage21a_certificate_compiler_audit.md"
+STAGE21A_TEX_TABLE = ROOT / "paper" / "cvpr2027" / "tables" / "stage21a_compiled_certificate_table.tex"
+STAGE21A_FRONTIER_FIGURE = ROOT / "paper" / "cvpr2027" / "figures" / "stage21a_certificate_search_frontier.pdf"
+STAGE21B_TOKEN_EVIDENCE_REPORT = ROOT / "outputs" / "stage21b_token_evidence_head_report.json"
+STAGE21B_TOKEN_MANIFEST = ROOT / "outputs" / "stage21b_token_manifest.jsonl"
+STAGE21B_SPLIT_AUDIT = ROOT / "outputs" / "stage21b_training_split_audit.csv"
+STAGE21B_CALIBRATION_CURVE = ROOT / "outputs" / "stage21b_calibration_curve.csv"
+STAGE21B_FULL_POLICY_AUDIT = ROOT / "outputs" / "stage21b_full_policy_audit.csv"
+STAGE21B_I2PNET_TRANSFER_AUDIT = ROOT / "outputs" / "stage21b_i2pnet_transfer_audit.csv"
+STAGE21B_CASE_PANEL = ROOT / "outputs" / "stage21b_token_evidence_case_panel.jsonl"
+STAGE21B_AUDIT_MD = ROOT / "outputs" / "stage21b_token_evidence_audit.md"
+STAGE21C_CLAUSE_VETO_REPORT = ROOT / "outputs" / "stage21c_clause_veto_induction_report.json"
+STAGE21C_POSITIVE_ISLANDS = ROOT / "outputs" / "stage21c_positive_islands.csv"
+STAGE21C_VETO_CLAUSES = ROOT / "outputs" / "stage21c_veto_clauses.csv"
+STAGE21C_COMPILED_CERTIFICATES = ROOT / "outputs" / "stage21c_compiled_disjunctive_certificates.csv"
+STAGE21C_CALIBRATION_AUDIT = ROOT / "outputs" / "stage21c_calibration_audit.csv"
+STAGE21C_FULL_AUDIT = ROOT / "outputs" / "stage21c_full_audit.csv"
+STAGE21C_I2PNET_AUDIT = ROOT / "outputs" / "stage21c_i2pnet_audit.csv"
+STAGE21C_AUDIT_MD = ROOT / "outputs" / "stage21c_clause_veto_audit.md"
+STAGE21C_TEX_TABLE = ROOT / "paper" / "cvpr2027" / "tables" / "stage21c_clause_veto_certificate_table.tex"
+STAGE21C_FRONTIER_FIGURE = ROOT / "paper" / "cvpr2027" / "figures" / "stage21c_positive_island_veto_frontier.pdf"
+STAGE21C_DIAGRAM_FIGURE = ROOT / "paper" / "cvpr2027" / "figures" / "stage21c_disjunctive_certificate_diagram.pdf"
+LOCAL_PAIR_WORKSPACE_READINESS = ROOT / "outputs" / "local_pair_workspace_readiness.json"
+MATHEMATICAL_CLAIM_CONTRACT_SCRIPT = ROOT / "scripts" / "audit_mathematical_claim_contract.py"
+MATHEMATICAL_CLAIM_CONTRACT_REPORT = ROOT / "outputs" / "mathematical_claim_contract_audit.json"
 DIRECT_PAIRING_SUMMARY = ROOT / "outputs" / "nuscenes_direct_pairing_no_calibguard_summary.json"
 
-REQUIRED_DOCS = {
-    "docs/README.md",
-    "docs/nuscenes_route.md",
-}
+REQUIRED_DOCS: set[str] = set()
 
 OPTIONAL_DOCS: set[str] = set()
 
@@ -45,11 +609,9 @@ ALLOWED_DOCS = REQUIRED_DOCS | OPTIONAL_DOCS
 
 ACTIVE_REFERENCE_FILES = [
     ROOT / "README.md",
-    ROOT / "task_plan.md",
+    ROOT / "state.md",
     ROOT / "worklog.md",
     ROOT / "artifact_index.md",
-    ROOT / "docs" / "README.md",
-    ROOT / "docs" / "nuscenes_route.md",
 ]
 
 REFERENCE_FILES = [
@@ -77,16 +639,137 @@ FORBIDDEN_ACTIVE_PATTERNS: list[re.Pattern[str]] = [
         r"keyframe-only",
         r"low(?:er)?-sweep",
         r"maxsweep1",
-        r"Gate C",
+        r"\bGate\s+C\b",
         r"bridge\s*(?:complete|完成)",
         r"(?:完成|已完成).*bridge",
         r"0\.5m[^。\n]*(?:已|已经)[^。\n]*(?:全量|齐备|锁定|完整)",
         r"(?:完整四阈值|四阈值)[^。\n]*(?:已|已经)[^。\n]*(?:齐备|锁定|完成)",
         r"zero-shot[^。\n]*(?:generalization|泛化)",
         r"labels?[^。\n]*(?:只允许|允许)[^。\n]*(?:训练折|训练)",
-        r"下一步要尝试更明确的弱语义区域或外部深度边界",
+        r"更明确的弱语义区域或外部深度边界未物化",
         r"先做弱语义区域或外部深度边界 evidence smoke",
     ]
+]
+
+STAGE12_SCRIPT_PATHS = [
+    ROOT / "scripts" / "audit_stage12_1_risk_coverage_curves.py",
+    ROOT / "scripts" / "audit_stage12_2_method_formalization.py",
+    ROOT / "scripts" / "audit_stage12_3_i2pnet_transfer.py",
+    ROOT / "scripts" / "audit_stage12_4_second_downstream_preflight.py",
+    ROOT / "scripts" / "audit_stage12_5_statistical_reliability.py",
+    ROOT / "scripts" / "audit_stage12_6_cvpr_paper_package.py",
+]
+
+STAGE13_SCRIPT_PATHS = [
+    ROOT / "scripts" / "run_stage13_i2pnet_frozen_transfer.py",
+    ROOT / "scripts" / "audit_stage13_i2pnet_candidate_semantics.py",
+    ROOT / "scripts" / "audit_stage13_i2pnet_frozen_policy_transfer.py",
+    ROOT / "scripts" / "audit_stage13_second_downstream_bounded_attempt.py",
+    ROOT / "scripts" / "audit_stage13_generalization_addendum.py",
+]
+
+STAGE14_SSL_SCRIPT_PATHS = [
+    ROOT / "scripts" / "audit_stage13_5_calibguard_rule_baseline_freeze.py",
+    ROOT / "scripts" / "build_stage14_ssl_risk_representation_manifest.py",
+    ROOT / "scripts" / "train_stage14_ssl_risk_representation.py",
+    ROOT / "scripts" / "audit_stage14_ssl_representation.py",
+    ROOT / "scripts" / "audit_stage15_ssl_offline_extension.py",
+]
+
+STAGE16_SCRIPT_PATHS = [
+    ROOT / "scripts" / "build_stage16_observable_manifest.py",
+    ROOT / "scripts" / "train_stage16_observable_manifold.py",
+    ROOT / "scripts" / "audit_stage16_rule_complement_expansion.py",
+    ROOT / "scripts" / "audit_stage16_2_freedom_identifiability.py",
+    MATHEMATICAL_CLAIM_CONTRACT_SCRIPT,
+]
+
+STAGE21_SCRIPT_PATHS = [
+    ROOT / "scripts" / "audit_stage21a_certificate_compiler.py",
+    ROOT / "scripts" / "audit_stage21b_token_evidence_head.py",
+    ROOT / "scripts" / "audit_stage21c_clause_veto_induction.py",
+]
+
+STAGE12_OUTPUT_PATHS = [
+    STAGE12_1_RISK_COVERAGE_REPORT,
+    STAGE12_1_RISK_COVERAGE_TABLE,
+    STAGE12_1_RISK_COVERAGE_AUDIT_MD,
+    STAGE12_2_METHOD_FORMALIZATION_REPORT,
+    STAGE12_2_METHOD_FORMALIZATION_TABLE,
+    STAGE12_2_METHOD_CONTRACT,
+    STAGE12_3_I2PNET_TRANSFER_REPORT,
+    STAGE12_3_I2PNET_TRANSFER_TABLE,
+    STAGE12_3_I2PNET_TRANSFER_AUDIT_MD,
+    STAGE12_4_SECOND_DOWNSTREAM_PREFLIGHT_REPORT,
+    STAGE12_4_SECOND_DOWNSTREAM_PREFLIGHT_TABLE,
+    STAGE12_4_SECOND_DOWNSTREAM_PREFLIGHT_AUDIT_MD,
+    STAGE12_5_STATISTICAL_RELIABILITY_REPORT,
+    STAGE12_5_STATISTICAL_RELIABILITY_TABLE,
+    STAGE12_5_STATISTICAL_RELIABILITY_AUDIT_MD,
+    STAGE12_6_CVPR_PACKAGE_REPORT,
+    STAGE12_6_CLAIM_EVIDENCE_MAP,
+    STAGE12_6_RESULTS_ADDENDUM,
+    STAGE12_6_METHOD_OVERVIEW_SVG,
+]
+
+STAGE13_OUTPUT_PATHS = [
+    STAGE13_I2PNET_METRIC_HARM_RESULTS,
+    STAGE13_I2PNET_STAGE5_LABELS,
+    STAGE13_I2PNET_STAGE5_LABEL_REPORT,
+    STAGE13_I2PNET_FROZEN_TRANSFER_REPORT,
+    STAGE13_I2PNET_POLICY_BUCKET_TABLE,
+    STAGE13_I2PNET_FROZEN_TRANSFER_AUDIT_MD,
+    STAGE13_I2PNET_TRANSFER_RUN_REPORT,
+    STAGE13_I2PNET_CANDIDATE_SEMANTICS_REPORT,
+    STAGE13_I2PNET_CANDIDATE_SEMANTICS_AUDIT_MD,
+    STAGE13_I2PNET_STAGE9_V2_ROWS,
+    STAGE13_I2PNET_STAGE9_V2_REPORT,
+    STAGE13_I2PNET_V5_3_ROWS,
+    STAGE13_I2PNET_V5_3_REPORT,
+    STAGE13_I2PNET_V6_ROWS,
+    STAGE13_I2PNET_V6_QUALITY,
+    STAGE13_I2PNET_VISIBILITY_ROWS,
+    STAGE13_I2PNET_VISIBILITY_REPORT,
+    STAGE13_I2PNET_RAW_TRANSFER_REPORT,
+    STAGE13_SECOND_DOWNSTREAM_REPORT,
+    STAGE13_SECOND_DOWNSTREAM_TABLE,
+    STAGE13_SECOND_DOWNSTREAM_AUDIT_MD,
+    STAGE13_GENERALIZATION_ADDENDUM_REPORT,
+    STAGE13_GENERALIZATION_CLAIM_TABLE,
+    STAGE13_GENERALIZATION_ADDENDUM_MD,
+]
+
+STAGE14_SSL_OUTPUT_PATHS = [
+    STAGE13_5_RULE_BASELINE_FREEZE_REPORT,
+    STAGE13_5_RULE_BASELINE_TABLE,
+    STAGE13_5_RULE_POLICY_CONTRACT,
+    STAGE14_SSL_MANIFEST_REPORT,
+    STAGE14_SSL_MANIFEST,
+    STAGE14_SSL_LEAKAGE_AUDIT,
+    STAGE14_SSL_TRAINING_REPORT,
+    STAGE14_SSL_EMBEDDINGS,
+    STAGE14_SSL_EMBEDDING_INDEX,
+    STAGE14_SSL_REPRESENTATION_AUDIT,
+    STAGE15_SSL_EXTENSION_REPORT,
+    STAGE15_SSL_RETRIEVAL_TABLE,
+    STAGE15_SSL_TOPK_TABLE,
+]
+
+STAGE16_OUTPUT_PATHS = [
+    STAGE16_OBSERVABLE_MANIFEST_REPORT,
+    STAGE16_OBSERVABLE_MANIFEST,
+    STAGE16_COMPLEMENT_INDEX_FREEZE,
+    STAGE16_UTILITY_NORMALIZATION_AUDIT,
+    STAGE16_INVARIANCE_SENSITIVITY_REPORT,
+    STAGE16_MASK_ALIGNMENT_AUDIT,
+    STAGE16_TRAINING_REPORT,
+    STAGE16_EXPANSION_CURVE,
+    STAGE16_FINAL_AUDIT_REPORT,
+    STAGE16_2_FREEDOM_REPORT,
+    STAGE16_2_FREEDOM_EXPANSION_CURVE,
+    STAGE16_2_WITHIN_BUCKET_TABLE,
+    STAGE16_2_RANK_TRANSFORM_TABLE,
+    MATHEMATICAL_CLAIM_CONTRACT_REPORT,
 ]
 
 
@@ -120,13 +803,6 @@ def collect_references() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
 
 def main() -> None:
     failures: list[str] = []
-    actual_docs = {rel(path) for path in (ROOT / "docs").glob("*.md")}
-    for path in sorted(actual_docs - ALLOWED_DOCS):
-        failures.append(f"extra doc outside active route: {path}")
-    for path in sorted(REQUIRED_DOCS - actual_docs):
-        failures.append(f"missing required route doc: {path}")
-    for path in sorted((ROOT / "docs").glob("*:Zone.Identifier")):
-        failures.append(f"download marker left in docs: {rel(path)}")
     if not HYGIENE_SCRIPT.exists():
         failures.append(f"missing workspace hygiene audit script: {rel(HYGIENE_SCRIPT)}")
     if not VISUALIZATION_AUDIT_SCRIPT.exists():
@@ -149,6 +825,190 @@ def main() -> None:
         failures.append(f"missing Stage 8 temporal window freeze audit script: {rel(STAGE8_TEMPORAL_WINDOW_SCRIPT)}")
     if not STAGE8_CLEANLINESS_SCRIPT.exists():
         failures.append(f"missing Stage 8 cleanliness audit script: {rel(STAGE8_CLEANLINESS_SCRIPT)}")
+    if not STAGE9_INTERFACE_FREEZE_SCRIPT.exists():
+        failures.append(f"missing Stage 9 positive interface freeze audit script: {rel(STAGE9_INTERFACE_FREEZE_SCRIPT)}")
+    if not STAGE9_LONGER_WINDOW_SCRIPT.exists():
+        failures.append(f"missing Stage 9 longer-window temporal audit script: {rel(STAGE9_LONGER_WINDOW_SCRIPT)}")
+    if not STAGE9_RWISE_ALIGNMENT_SCRIPT.exists():
+        failures.append(f"missing Stage 9 R-wise alignment audit script: {rel(STAGE9_RWISE_ALIGNMENT_SCRIPT)}")
+    if not STAGE9_V3_GEOMETRIC_FEASIBILITY_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v3 geometric feasibility audit script: {rel(STAGE9_V3_GEOMETRIC_FEASIBILITY_SCRIPT)}"
+        )
+    if not STAGE9_V3_RAW_GEOMETRIC_GENERATOR.exists():
+        failures.append(f"missing Stage 9 v3.1 raw geometric evidence generator: {rel(STAGE9_V3_RAW_GEOMETRIC_GENERATOR)}")
+    if not STAGE9_V3_RAW_GEOMETRIC_SCRIPT.exists():
+        failures.append(f"missing Stage 9 v3.1 raw geometric evidence audit script: {rel(STAGE9_V3_RAW_GEOMETRIC_SCRIPT)}")
+    if not STAGE9_V3_RAW_POSITIVE_CLUSTER_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v3.1 raw positive cluster inspection script: {rel(STAGE9_V3_RAW_POSITIVE_CLUSTER_SCRIPT)}"
+        )
+    if not STAGE9_V4_3D_OCCUPANCY_GENERATOR.exists():
+        failures.append(f"missing Stage 9 v4 3D occupancy evidence generator: {rel(STAGE9_V4_3D_OCCUPANCY_GENERATOR)}")
+    if not STAGE9_V4_3D_OCCUPANCY_SCRIPT.exists():
+        failures.append(f"missing Stage 9 v4 3D occupancy evidence audit script: {rel(STAGE9_V4_3D_OCCUPANCY_SCRIPT)}")
+    if not STAGE9_V4_3D_POSITIVE_CLUSTER_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v4 3D positive cluster inspection script: {rel(STAGE9_V4_3D_POSITIVE_CLUSTER_SCRIPT)}"
+        )
+    if not STAGE9_V5_FULL_SENSOR_GENERATOR.exists():
+        failures.append(f"missing Stage 9 v5 full-sensor feature cache generator: {rel(STAGE9_V5_FULL_SENSOR_GENERATOR)}")
+    if not STAGE9_V5_FULL_SENSOR_AUDIT_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v5 full-sensor pairwise evidence audit script: {rel(STAGE9_V5_FULL_SENSOR_AUDIT_SCRIPT)}"
+        )
+    if not STAGE9_V5_FULL_SENSOR_CLUSTER_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v5 full-sensor positive cluster inspection script: {rel(STAGE9_V5_FULL_SENSOR_CLUSTER_SCRIPT)}"
+        )
+    if not STAGE9_V5_FULL_SENSOR_HARMFUL_LEAKAGE_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v5 full-sensor harmful leakage inspection script: {rel(STAGE9_V5_FULL_SENSOR_HARMFUL_LEAKAGE_SCRIPT)}"
+        )
+    if not STAGE9_V5_1_LOCAL_ALIGNMENT_GENERATOR.exists():
+        failures.append(
+            f"missing Stage 9 v5.1 local alignment feature cache generator: {rel(STAGE9_V5_1_LOCAL_ALIGNMENT_GENERATOR)}"
+        )
+    if not STAGE9_V5_1_LOCAL_ALIGNMENT_AUDIT_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v5.1 local alignment audit script: {rel(STAGE9_V5_1_LOCAL_ALIGNMENT_AUDIT_SCRIPT)}"
+        )
+    if not STAGE9_V5_2_DENSE_CORRESPONDENCE_GENERATOR.exists():
+        failures.append(
+            f"missing Stage 9 v5.2 dense correspondence generator: {rel(STAGE9_V5_2_DENSE_CORRESPONDENCE_GENERATOR)}"
+        )
+    if not STAGE9_V5_2_DENSE_CORRESPONDENCE_AUDIT_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v5.2 dense correspondence audit script: {rel(STAGE9_V5_2_DENSE_CORRESPONDENCE_AUDIT_SCRIPT)}"
+        )
+    if not STAGE9_V5_2_HARMFUL_LEAKAGE_REPLAY_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v5.2 harmful leakage replay script: {rel(STAGE9_V5_2_HARMFUL_LEAKAGE_REPLAY_SCRIPT)}"
+        )
+    if not STAGE9_V5_2_SAFE_DENSE_GATE_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v5.2 safe dense gate audit script: {rel(STAGE9_V5_2_SAFE_DENSE_GATE_SCRIPT)}"
+        )
+    if not STAGE9_V5_2_DENSE_COMPRESSION_LOSS_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v5.2 dense compression loss inspection script: {rel(STAGE9_V5_2_DENSE_COMPRESSION_LOSS_SCRIPT)}"
+        )
+    if not STAGE9_V5_3_DENSE_TOKEN_SET_GENERATOR.exists():
+        failures.append(
+            f"missing Stage 9 v5.3 dense token-set generator: {rel(STAGE9_V5_3_DENSE_TOKEN_SET_GENERATOR)}"
+        )
+    if not STAGE9_V5_3_TOPK_RISK_VETO_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v5.3 top-k risk veto audit script: {rel(STAGE9_V5_3_TOPK_RISK_VETO_SCRIPT)}"
+        )
+    if not STAGE9_V5_3_POSITIVE_CLUSTER_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v5.3 positive cluster audit script: {rel(STAGE9_V5_3_POSITIVE_CLUSTER_SCRIPT)}"
+        )
+    if not STAGE9_V5_3_FAILURE_MODES_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v5.3 failure-mode inspection script: {rel(STAGE9_V5_3_FAILURE_MODES_SCRIPT)}"
+        )
+    if not STAGE9_V5_4_SAFE_POSITIVE_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v5.4 safe-positive audit script: {rel(STAGE9_V5_4_SAFE_POSITIVE_SCRIPT)}"
+        )
+    if not STAGE9_V5_4_RWISE_ALIGNMENT_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v5.4 R-wise token alignment inspection script: {rel(STAGE9_V5_4_RWISE_ALIGNMENT_SCRIPT)}"
+        )
+    if not STAGE9_V5_4_VETO_PRESERVING_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v5.4 veto-preserving gate audit script: {rel(STAGE9_V5_4_VETO_PRESERVING_SCRIPT)}"
+        )
+    if not STAGE9_V5_5_BENEFICIAL_VISIBILITY_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v5.5 beneficial visibility attribution script: {rel(STAGE9_V5_5_BENEFICIAL_VISIBILITY_SCRIPT)}"
+        )
+    if not STAGE9_V5_5_FRONT_VS_BEV_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v5.5 front-vs-BEV visibility gap audit script: {rel(STAGE9_V5_5_FRONT_VS_BEV_SCRIPT)}"
+        )
+    if not STAGE9_V5_5_MULTICAM_VISIBILITY_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v5.5 multicam visibility probe script: {rel(STAGE9_V5_5_MULTICAM_VISIBILITY_SCRIPT)}"
+        )
+    if not STAGE9_V6_MULTICAM_SEMANTIC_CACHE_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v6 multicam semantic cache script: {rel(STAGE9_V6_MULTICAM_SEMANTIC_CACHE_SCRIPT)}"
+        )
+    if not STAGE9_V6_MULTICAM_SEMANTIC_CACHE_QUALITY_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v6 semantic cache quality audit script: {rel(STAGE9_V6_MULTICAM_SEMANTIC_CACHE_QUALITY_SCRIPT)}"
+        )
+    if not STAGE9_V6_VISIBILITY_GUIDED_DENSE_PROBE_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v6 visibility-guided dense probe script: {rel(STAGE9_V6_VISIBILITY_GUIDED_DENSE_PROBE_SCRIPT)}"
+        )
+    if not STAGE9_V6_CONTAMINATION_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v6 contamination inspection script: {rel(STAGE9_V6_CONTAMINATION_SCRIPT)}"
+        )
+    if not STAGE9_V6_CAMERA_AGREEMENT_DENSITY_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v6 camera agreement/density audit script: {rel(STAGE9_V6_CAMERA_AGREEMENT_DENSITY_SCRIPT)}"
+        )
+    if not STAGE9_V6_CAMERAWISE_RISK_VETO_SCRIPT.exists():
+        failures.append(
+            f"missing Stage 9 v6 camera-wise risk veto audit script: {rel(STAGE9_V6_CAMERAWISE_RISK_VETO_SCRIPT)}"
+        )
+    if not STAGE9_V6_1_VETO_PRESERVING_MULTICAM_GATE_SCRIPT.exists():
+        failures.append(
+            "missing Stage 9 v6.1 veto-preserving multicam gate script: "
+            f"{rel(STAGE9_V6_1_VETO_PRESERVING_MULTICAM_GATE_SCRIPT)}"
+        )
+    if not STAGE9_V6_1_PLUS_CVPR_ROBUSTNESS_SCRIPT.exists():
+        failures.append(
+            "missing Stage 9 v6.1+ CVPR robustness script: "
+            f"{rel(STAGE9_V6_1_PLUS_CVPR_ROBUSTNESS_SCRIPT)}"
+        )
+    if not STAGE10_SMALL_SCOPE_SCRIPT.exists():
+        failures.append(
+            "missing Stage 10 small-scope v6 prototype script: "
+            f"{rel(STAGE10_SMALL_SCOPE_SCRIPT)}"
+        )
+    if not STAGE10_SMALL_SCOPE_ANALYSIS_SCRIPT.exists():
+        failures.append(
+            "missing Stage 10 small-scope v6 prototype boundary analysis script: "
+            f"{rel(STAGE10_SMALL_SCOPE_ANALYSIS_SCRIPT)}"
+        )
+    if not STAGE10_1_MULTICAM_EXPANSION_SCRIPT.exists():
+        failures.append(
+            "missing Stage 10.1 ordinary 1,950 multicam expansion script: "
+            f"{rel(STAGE10_1_MULTICAM_EXPANSION_SCRIPT)}"
+        )
+    for path in STAGE12_SCRIPT_PATHS:
+        if not path.exists():
+            failures.append(f"missing Stage 12 CVPR enhancement script: {rel(path)}")
+    for path in STAGE12_OUTPUT_PATHS:
+        if not path.exists() or path.stat().st_size == 0:
+            failures.append(f"missing Stage 12 CVPR enhancement output: {rel(path)}")
+    for path in STAGE13_SCRIPT_PATHS:
+        if not path.exists():
+            failures.append(f"missing Stage 13 generalization script: {rel(path)}")
+    for path in STAGE13_OUTPUT_PATHS:
+        if not path.exists() or path.stat().st_size == 0:
+            failures.append(f"missing Stage 13 generalization output: {rel(path)}")
+    for path in STAGE14_SSL_SCRIPT_PATHS:
+        if not path.exists():
+            failures.append(f"missing Stage 14 SSL script: {rel(path)}")
+    for path in STAGE14_SSL_OUTPUT_PATHS:
+        if not path.exists() or path.stat().st_size == 0:
+            failures.append(f"missing Stage 14/15 SSL output: {rel(path)}")
+    for path in STAGE16_SCRIPT_PATHS:
+        if not path.exists():
+            failures.append(f"missing Stage 16 observable manifold script: {rel(path)}")
+    for path in STAGE16_OUTPUT_PATHS:
+        if not path.exists() or path.stat().st_size == 0:
+            failures.append(f"missing Stage 16 observable manifold output: {rel(path)}")
+    for path in STAGE21_SCRIPT_PATHS:
+        if not path.exists():
+            failures.append(f"missing Stage 21 methodization script: {rel(path)}")
     gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8") if (ROOT / ".gitignore").exists() else ""
     for entry in REQUIRED_GITIGNORE_ENTRIES:
         if entry not in gitignore:
@@ -205,17 +1065,671 @@ def main() -> None:
     if semantic_gate.get("status") == "ready":
         if not semantic_checks.get("stage5_frozen"):
             failures.append("semantic effect benchmark marked ready without frozen Stage 5 labels")
-    recommended_next_phase = json.loads((ROOT / "outputs" / "reproduction_gate_readiness.json").read_text(encoding="utf-8")).get(
-        "recommended_next_phase"
+    state_marker = json.loads((ROOT / "outputs" / "reproduction_gate_readiness.json").read_text(encoding="utf-8")).get(
+        "state_marker"
     ) if (ROOT / "outputs" / "reproduction_gate_readiness.json").exists() else None
-    if recommended_next_phase == "repair_reproduction_foundation":
+    opening_state = (
+        json.loads((ROOT / "outputs" / "opening_readiness.json").read_text(encoding="utf-8")).get("state", {})
+        if (ROOT / "outputs" / "opening_readiness.json").exists()
+        else {}
+    )
+    local_pair_state = (
+        json.loads(LOCAL_PAIR_WORKSPACE_READINESS.read_text(encoding="utf-8"))
+        if LOCAL_PAIR_WORKSPACE_READINESS.exists()
+        else {}
+    )
+    mathematical_claim_contract = (
+        json.loads(MATHEMATICAL_CLAIM_CONTRACT_REPORT.read_text(encoding="utf-8"))
+        if MATHEMATICAL_CLAIM_CONTRACT_REPORT.exists()
+        else {}
+    )
+    if local_pair_state and local_pair_state.get("current_stage") != opening_state.get("current_stage"):
+        failures.append(
+            "local-pair workspace readiness current_stage disagrees with opening readiness"
+        )
+    if not mathematical_claim_contract.get("ready"):
+        failures.append("bounded mathematical claim contract is not ready")
+    allowed_current_stages = {
+        "stage12_6_cvpr_enhancement_package_completed",
+        "stage13_i2pnet_and_second_downstream_generalization_in_progress",
+        "stage13_i2pnet_and_second_downstream_generalization_completed",
+        "stage13_i2pnet_and_second_downstream_generalization_blocked",
+        "stage13_5_calibguard_rule_baseline_frozen_for_ssl",
+        "stage14_ssl_manifest_leakage_audit_ready",
+        "stage14_ssl_risk_representation_smoke_completed",
+        "stage15_ssl_baseline_preserving_extension_audit_smoke_completed",
+        "stage15_1_full_scale_ssl_baseline_preserving_audit_completed",
+        "stage16_observable_manifold_smoke_completed",
+        "stage16_2_freedom_identifiability_audit_completed",
+        "stage17_acceptance_field_audit_completed",
+        "stage18a_cvpr_reviewer_risk_closure_completed",
+        "stage18b_cvpr_reviewer_risk_reduction_completed",
+        "stage18c_generalization_closure_blocker_audit_completed",
+        "stage18d_controlled_simulated_update_selection_completed",
+    }
+    if opening_state.get("current_stage") not in allowed_current_stages:
+        failures.append("opening readiness current_stage is not in the supported Stage 12.6 through Stage 18D route")
+    stage12_state = opening_state.get("stage12_cvpr_enhancement") or {}
+    not_ready_stage12 = [
+        key for key, value in stage12_state.items()
+        if isinstance(value, dict) and not value.get("ready")
+    ]
+    if not_ready_stage12:
+        failures.append(f"Stage 12 readiness blocks are not ready: {not_ready_stage12}")
+    stage13_state = opening_state.get("stage13_generalization") or {}
+    if opening_state.get("current_stage", "").startswith("stage13_"):
+        addendum = stage13_state.get("addendum") or {}
+        i2pnet_axis = stage13_state.get("i2pnet_frozen_policy_transfer") or {}
+        i2pnet_semantics = stage13_state.get("i2pnet_candidate_semantics") or {}
+        second_axis = stage13_state.get("second_downstream") or {}
+        if not addendum.get("ready"):
+            failures.append("Stage 13 current stage is active but addendum is not ready")
+        if not i2pnet_axis.get("audit_ready"):
+            failures.append("Stage 13 current stage is active but I2PNet transfer audit is missing")
+        if not i2pnet_semantics.get("ready"):
+            failures.append("Stage 13 current stage is active but I2PNet candidate semantics audit is missing")
+        if not second_axis.get("ready"):
+            failures.append("Stage 13 current stage is active but second downstream bounded attempt is missing")
+        if addendum.get("claim_boundary", {}).get("cross_source_transfer_supported") and not i2pnet_axis.get("ready"):
+            failures.append("Stage 13 claims cross-source support without materialized I2PNet transfer")
+        addendum_checks = addendum.get("stage13_checks") or {}
+        if "i2pnet_candidate_semantics_valid" not in addendum_checks:
+            failures.append("Stage 13 addendum does not expose I2PNet candidate semantics validity")
+        elif bool(addendum_checks.get("i2pnet_candidate_semantics_valid")) != bool(
+            i2pnet_semantics.get("calibguard_current_candidate_semantics_valid")
+        ):
+            failures.append("Stage 13 addendum disagrees with I2PNet candidate semantics audit")
+    if opening_state.get("current_stage", "").startswith(("stage13_5_", "stage14_", "stage15_", "stage16_", "stage17_", "stage18a_", "stage18b_", "stage18c_", "stage18d_")):
+        stage13_5_state = opening_state.get("stage13_5_rule_baseline") or {}
+        stage14_state = opening_state.get("stage14_ssl") or {}
+        stage15_state = opening_state.get("stage15_ssl") or {}
+        stage16_state = opening_state.get("stage16_observable_manifold") or {}
+        stage16_2_state = opening_state.get("stage16_2_freedom_identifiability") or {}
+        stage17_state = opening_state.get("stage17_acceptance_field") or {}
+        if not stage13_5_state.get("ready"):
+            failures.append("SSL route is active but Stage 13.5 rule baseline freeze is not ready")
+        manifest_state = stage14_state.get("manifest") or {}
+        training_state = stage14_state.get("training") or {}
+        representation_state = stage14_state.get("representation_audit") or {}
+        if opening_state.get("current_stage", "").startswith(("stage14_", "stage15_", "stage16_", "stage17_", "stage18a_", "stage18b_", "stage18c_", "stage18d_")):
+            if not manifest_state.get("ready"):
+                failures.append("Stage 14 current stage is active but SSL manifest/leakage audit is not ready")
+        if opening_state.get("current_stage", "").startswith("stage14_ssl_risk"):
+            if not training_state.get("ready") or not representation_state.get("ready"):
+                failures.append("Stage 14 representation stage is active but training/audit is not ready")
+        if opening_state.get("current_stage", "").startswith(("stage15_", "stage16_", "stage17_", "stage18a_", "stage18b_", "stage18c_", "stage18d_")):
+            if not representation_state.get("ready"):
+                failures.append("Stage 15 current stage is active but Stage 14 representation audit is not ready")
+            if not stage15_state.get("ready"):
+                failures.append("Stage 15 current stage is active but SSL extension audit is not ready")
+            boundary = stage15_state.get("claim_boundary") or {}
+            if boundary.get("new_accepts_merged_to_main_table"):
+                failures.append("Stage 15 audit merged new accepts into the main table")
+        if opening_state.get("current_stage", "").startswith(("stage16_", "stage17_", "stage18a_", "stage18b_", "stage18c_", "stage18d_")):
+            if not stage16_state.get("final_audit_ready"):
+                failures.append("Stage 16 current stage is active but final audit is not ready")
+            locks = stage16_state.get("hard_lock_checks") or {}
+            if not locks or not all(bool(value) for value in locks.values()):
+                failures.append("Stage 16 implementation locks are not all passing")
+            boundary = stage16_state.get("claim_boundary") or {}
+            if boundary.get("calibguard_rule_changed") or boundary.get("new_accepts_merged_to_main_table"):
+                failures.append("Stage 16 changed the frozen CalibGuard-Rule policy")
+            if stage16_state.get("strong_expansion_claim_eligible") and stage16_state.get("complement_source") != "strict":
+                failures.append("Stage 16 reports a strong claim from a non-strict complement source")
+            if opening_state.get("current_stage", "").startswith("stage16_2_"):
+                if not stage16_2_state.get("ready"):
+                    failures.append("Stage 16.2 current stage is active but freedom audit is not ready")
+                verdict = stage16_2_state.get("verdict") or {}
+                if not verdict.get("abc"):
+                    failures.append("Stage 16.2 freedom audit is missing an A/B/C verdict")
+                boundary = stage16_2_state.get("claim_boundary") or {}
+                if not boundary.get("audit_only_no_policy_merge"):
+                    failures.append("Stage 16.2 freedom audit is not marked audit-only")
+                if not boundary.get("labels_used_only_for_final_audit"):
+                    failures.append("Stage 16.2 freedom audit does not preserve final-audit-only label usage")
+                if not boundary.get("projection_baseline_uses_no_labels"):
+                    failures.append("Stage 16.2 projection baseline is not marked label-free")
+                if boundary.get("calibguard_rule_changed") or boundary.get("new_accepts_merged_to_main_table"):
+                    failures.append("Stage 16.2 changed the frozen CalibGuard-Rule policy")
+        if opening_state.get("current_stage", "").startswith(("stage17_", "stage18a_", "stage18b_", "stage18c_", "stage18d_")):
+            if not stage16_2_state.get("ready"):
+                failures.append("Stage 17 current stage is active but Stage 16.2 boundary audit is not ready")
+            if not stage17_state.get("ready"):
+                failures.append("Stage 17 current stage is active but acceptance-field audit is not ready")
+            if stage17_state.get("verdict") != "not_ready_to_replace_mainline":
+                failures.append("Stage 17 must not be treated as replacement-ready without a separate paper transition")
+            hard_gate = stage17_state.get("hard_gate") or {}
+            if hard_gate.get("full_accepted_beneficial_ge_332"):
+                failures.append("Stage 17 unexpectedly reports >=332 accepted beneficial")
+            boundary = stage17_state.get("claim_boundary") or {}
+            if boundary.get("calibguard_rule_changed") or boundary.get("new_accepts_merged_to_main_table"):
+                failures.append("Stage 17 changed the frozen CalibGuard-Rule policy")
+        if opening_state.get("current_stage", "").startswith(("stage18a_", "stage18b_", "stage18c_", "stage18d_")):
+            stage18a_state = opening_state.get("stage18a_cvpr_closure") or {}
+            if not stage18a_state.get("ready"):
+                failures.append("Stage 18A current stage is active but reviewer-risk closure is not ready")
+            checks = stage18a_state.get("checks") or {}
+            pareto = stage18a_state.get("pareto_summary") or {}
+            boundary = stage18a_state.get("boundary_summary") or {}
+            claim_boundary = stage18a_state.get("claim_boundary") or {}
+            if not checks.get("main_result_unchanged_332_0_0"):
+                failures.append("Stage 18A does not preserve the frozen 332/0/0 main result")
+            if checks.get("policy_changed") or checks.get("accept_rows_added"):
+                failures.append("Stage 18A changed the frozen policy or added accept rows")
+            if not pareto.get("no_same_feature_learning_point_dominates_rule"):
+                failures.append("Stage 18A Pareto summary does not preserve rule non-dominance")
+            if boundary.get("verdict") != "no_smooth_recovery_path_observed":
+                failures.append("Stage 18A boundary summary does not report the audited no-smooth-path result")
+            if not claim_boundary.get("do_not_claim_global_optimality"):
+                failures.append("Stage 18A claim boundary does not block global optimality wording")
+        if opening_state.get("current_stage", "").startswith(("stage18b_", "stage18c_", "stage18d_")):
+            stage18b_state = opening_state.get("stage18b_reviewer_risk_reduction") or {}
+            if not stage18b_state.get("ready"):
+                failures.append("Stage 18B current stage is active but reviewer-risk reduction is not ready")
+            checks = stage18b_state.get("checks") or {}
+            ready_conditions = stage18b_state.get("ready_conditions") or {}
+            claim_boundary = stage18b_state.get("claim_boundary") or {}
+            if not checks.get("main_result_unchanged_332_0_0"):
+                failures.append("Stage 18B does not preserve the frozen 332/0/0 main result")
+            if checks.get("policy_changed") or checks.get("accept_rows_added"):
+                failures.append("Stage 18B changed the frozen policy or added accept rows")
+            if checks.get("labels_used_for_policy_execution"):
+                failures.append("Stage 18B used labels for policy execution")
+            if not checks.get("i2pnet_blocked_or_validated_before_source_shift_claim"):
+                failures.append("Stage 18B does not block or validate I2PNet before source-shift claims")
+            if not checks.get("strong_learning_does_not_dominate_rule"):
+                failures.append("Stage 18B learning baselines strictly dominate the frozen rule")
+            if ready_conditions and not all(bool(value) for value in ready_conditions.values()):
+                failures.append("Stage 18B ready conditions are not all passing")
+            for key in [
+                "reviewer_risk_reduction_only",
+                "finite_candidate_pool_only",
+                "audit_only_no_policy_merge",
+                "do_not_claim_global_optimality",
+                "do_not_claim_true_zero_risk",
+                "do_not_claim_universal_non_learnability",
+                "do_not_claim_deployment_grade_high_recall",
+                "metadata_splits_are_audit_only",
+                "no_risk_counts_as_contamination",
+            ]:
+                if not claim_boundary.get(key):
+                    failures.append(f"Stage 18B claim boundary missing {key}")
+        if opening_state.get("current_stage", "").startswith(("stage18c_", "stage18d_")):
+            stage18c_state = opening_state.get("stage18c_generalization_closure") or {}
+            if not stage18c_state.get("ready"):
+                failures.append("Stage 18C current stage is active but generalization closure audit is not ready")
+            if stage18c_state.get("generalization_claim_level") not in {"blocker", "preliminary", "validated"}:
+                failures.append("Stage 18C generalization claim level is invalid")
+            if stage18c_state.get("downstream2_extrinsic_sensitive") and not stage18c_state.get(
+                "downstream2_metric_noise_floor_estimated"
+            ):
+                failures.append("Stage 18C claims downstream extrinsic sensitivity without metric noise floor")
+            if stage18c_state.get("i2pnet_transfer_status") not in {
+                "blocked_candidate_semantics_contract",
+                "blocked_compatible_subset_below_min_rows",
+                "ready_for_frozen_rule_transfer",
+            }:
+                failures.append("Stage 18C I2PNet transfer status is unsupported")
+            claim_boundary = stage18c_state.get("claim_boundary") or {}
+            for key in [
+                "no_cross_downstream_claim_without_downstream2_extrinsic_sensitive",
+                "no_cross_source_claim_without_i2pnet_coordinate_contract_and_compatible_subset",
+                "blocked_axes_must_not_be_written_as_calibguard_method_failure",
+            ]:
+                if not claim_boundary.get(key):
+                    failures.append(f"Stage 18C claim boundary missing {key}")
+        if opening_state.get("current_stage", "").startswith("stage18d_"):
+            stage18d_state = opening_state.get("stage18d_simulated_update_selection") or {}
+            if not stage18d_state.get("ready"):
+                failures.append("Stage 18D current stage is active but simulated update-selection audit is not ready")
+            if not stage18d_state.get("full_audit"):
+                failures.append("Stage 18D current stage is active but only a smoke/sliced audit is present")
+            main_result = stage18d_state.get("main_result_unchanged") or {}
+            if main_result.get("accepted_beneficial") != 332 or main_result.get("accepted_harmful") != 0 or main_result.get("accepted_no_risk") != 0:
+                failures.append("Stage 18D does not preserve the frozen BEVCalib-natural 332/0/0 main result")
+            protocols = stage18d_state.get("protocol_summaries") or {}
+            natural = protocols.get("BEVCalib-natural") or {}
+            i2pnet = protocols.get("I2PNet-sim") or {}
+            gtperturb = protocols.get("GT-perturb-sim") or {}
+            if natural.get("claim_level") != "main":
+                failures.append("Stage 18D unified audit does not keep BEVCalib-natural as the main claim")
+            for name, summary in [("I2PNet-sim", i2pnet), ("GT-perturb-sim", gtperturb)]:
+                if summary.get("claim_level") not in {
+                    "validated_extension",
+                    "preliminary_extension",
+                    "blocker",
+                    "limitation",
+                }:
+                    failures.append(f"Stage 18D {name} claim level is not an allowed extension/limitation value")
+            reference_boundary = stage18d_state.get("reference_boundary") or {}
+            for key in [
+                "reference_used_for_policy_execution",
+                "downstream_used_for_policy_execution",
+                "labels_used_for_policy_execution",
+                "policy_changed",
+                "threshold_retuned",
+                "stage18d_accept_merged_into_main_table",
+            ]:
+                if reference_boundary.get(key):
+                    failures.append(f"Stage 18D reference/policy boundary violates {key}=false")
+            claim_boundary = stage18d_state.get("claim_boundary") or {}
+            for key in [
+                "simulated_protocols_are_extensions_not_main_table",
+                "natural_protocol_remains_main_result",
+                "do_not_claim_real_online_deployment_from_simulated_protocol",
+                "do_not_use_gt_or_effect_labels_for_policy_execution",
+            ]:
+                if not claim_boundary.get(key):
+                    failures.append(f"Stage 18D claim boundary missing {key}")
+            stage18e_state = (
+                json.loads(STAGE18E_MULTI_UPSTREAM_REPORT.read_text(encoding="utf-8"))
+                if STAGE18E_MULTI_UPSTREAM_REPORT.exists()
+                else {}
+            )
+            if not stage18e_state.get("ready"):
+                failures.append("Stage 18E multi-upstream scaffold report is not ready")
+            if stage18e_state.get("real_multi_upstream_generalization_ready"):
+                failures.append("Stage 18E is incorrectly marked as real multi-upstream generalization ready")
+            if (
+                stage18e_state.get("policy_changed")
+                or stage18e_state.get("threshold_retuned")
+                or stage18e_state.get("stage10_12_main_table_changed")
+            ):
+                failures.append("Stage 18E changed policy, thresholds, or the Stage10.12 main table")
+            ladder_rows = {
+                row.get("protocol"): row
+                for row in stage18e_state.get("current_ladder_rows") or []
+                if isinstance(row, dict)
+            }
+            bevcalib = ladder_rows.get("BEVCalib-natural") or {}
+            i2pnet = ladder_rows.get("I2PNet-natural") or {}
+            unicalib = ladder_rows.get("UniCalib-natural") or {}
+            if (
+                bevcalib.get("level") != "G3_frozen_zero_shot"
+                or bevcalib.get("accepted_beneficial") != 332
+                or bevcalib.get("accepted_harmful") != 0
+                or bevcalib.get("accepted_no_risk") != 0
+                or bevcalib.get("claim_level") != "main_anchor"
+            ):
+                failures.append("Stage 18E does not keep BEVCalib-natural as the 332/0/0 G3 main anchor")
+            i2pnet_allowed = (
+                (
+                    i2pnet.get("level") == "G0_blocker"
+                    and i2pnet.get("claim_level") == "blocker"
+                )
+                or (
+                    i2pnet.get("level") == "G1_adapter_compatible"
+                    and i2pnet.get("claim_level") == "adapter_ready_needs_effect_labels_and_policy_audit"
+                    and i2pnet.get("accepted_beneficial") == 0
+                    and i2pnet.get("accepted_harmful") == 0
+                    and i2pnet.get("accepted_no_risk") == 0
+                )
+            )
+            if not i2pnet_allowed:
+                failures.append("Stage 18E does not keep I2PNet-natural within the G0/G1 non-success boundary")
+            if unicalib.get("level") != "G0_blocker" or unicalib.get("claim_level") != "blocker":
+                failures.append("Stage 18E does not keep UniCalib-natural as a G0 blocker")
+            claim_boundary = stage18e_state.get("claim_boundary") or {}
+            for key in [
+                "bevcalib_natural_remains_main_anchor",
+                "i2pnet_sim_is_not_i2pnet_natural",
+                "engineering_reconstruction_is_not_official_reproduction",
+                "fixed_downstream_first_stage_only",
+                "mv2d_is_deferred_until_upstream_axis_is_valid",
+                "do_not_claim_real_multi_upstream_success_until_all_new_upstreams_leave_G0",
+            ]:
+                if not claim_boundary.get(key):
+                    failures.append(f"Stage 18E claim boundary missing {key}")
+            for label, path in {
+                "Stage18E contract audit": STAGE18E_MULTI_UPSTREAM_CONTRACT,
+                "Stage18E generalization ladder": STAGE18E_MULTI_UPSTREAM_LADDER,
+                "Stage18E manifest smoke": STAGE18E_MULTI_UPSTREAM_SMOKE_MANIFEST,
+            }.items():
+                if not path.exists() or path.stat().st_size == 0:
+                    failures.append(f"{label} is missing or empty")
+            if STAGE18F_I2PNET_NATURAL_REPORT.exists():
+                stage18f_state = json.loads(STAGE18F_I2PNET_NATURAL_REPORT.read_text(encoding="utf-8"))
+                if (
+                    stage18f_state.get("stage") != "stage18f_i2pnet_natural_materialization"
+                    or stage18f_state.get("generalization_level") != "G1_adapter_compatible"
+                    or stage18f_state.get("policy_changed")
+                    or stage18f_state.get("threshold_retuned")
+                    or stage18f_state.get("stage10_12_main_table_changed")
+                    or stage18f_state.get("labels_used_for_policy_execution")
+                    or stage18f_state.get("downstream_used_for_policy_execution")
+                    or stage18f_state.get("reference_used_for_policy_execution")
+                    or stage18f_state.get("accepted_beneficial") != 0
+                    or stage18f_state.get("accepted_harmful") != 0
+                    or stage18f_state.get("accepted_no_risk") != 0
+                ):
+                    failures.append("Stage 18F does not preserve the G1 adapter-compatible non-success boundary")
+                for label, path in {
+                    "Stage18F contract audit": STAGE18F_I2PNET_NATURAL_CONTRACT,
+                    "Stage18F compatible subset": STAGE18F_I2PNET_NATURAL_COMPATIBLE,
+                }.items():
+                    if not path.exists() or path.stat().st_size == 0:
+                        failures.append(f"{label} is missing or empty")
+            if STAGE18G_UNIVERSAL_POOL_REPORT.exists():
+                stage18g_state = json.loads(STAGE18G_UNIVERSAL_POOL_REPORT.read_text(encoding="utf-8"))
+                coverage_rows = {
+                    row.get("protocol"): row
+                    for row in stage18g_state.get("coverage") or []
+                    if isinstance(row, dict)
+                }
+                bevcalib_cov = coverage_rows.get("BEVCalib-natural") or {}
+                i2pnet_cov = coverage_rows.get("I2PNet-natural") or {}
+                unicalib_cov = coverage_rows.get("UniCalib-natural") or {}
+                boundary = stage18g_state.get("claim_boundary") or {}
+                if (
+                    stage18g_state.get("stage") != "stage18g_universal_common_input_protocol"
+                    or stage18g_state.get("target_common_input_pool") != 34149
+                    or stage18g_state.get("target_common_input_pool_expected") != 34149
+                    or stage18g_state.get("candidate_per_sample_main") != 1
+                    or stage18g_state.get("full_common_input_comparison_ready") is not True
+                    or stage18g_state.get("current_executable_pool") != 34149
+                    or bevcalib_cov.get("admission_level") != "U3_full_common_input_ready"
+                    or bevcalib_cov.get("covered_samples") != 34149
+                    or bevcalib_cov.get("common_input_main_candidates") != 34149
+                    or i2pnet_cov.get("admission_level") != "U3_full_common_input_ready"
+                    or i2pnet_cov.get("covered_samples") != 34149
+                    or i2pnet_cov.get("missing_samples") != 0
+                    or unicalib_cov.get("admission_level") != "U0_blocker"
+                    or not boundary.get("target_pool_not_reduced_to_current_second_upstream")
+                    or not boundary.get("i2pnet_trainval_pool_requires_real_T_prop_materialization")
+                    or not boundary.get("i2pnet_U3_pool_ready_is_not_zero_shot_transfer_success")
+                    or not boundary.get("full_upstream_generalization_requires_U3_full_common_input_ready")
+                ):
+                    failures.append("Stage 18G universal upstream pool protocol is not locked to the 34,149-sample target pool")
+                for label, path in {
+                    "Stage18G universal pool manifest": STAGE18G_UNIVERSAL_POOL_MANIFEST,
+                    "Stage18G coverage audit": STAGE18G_COVERAGE_AUDIT,
+                    "Stage18G missing samples": STAGE18G_MISSING_SAMPLES,
+                    "Stage18G common input candidates": STAGE18G_COMMON_INPUT_CANDIDATES,
+                }.items():
+                    if not path.exists() or path.stat().st_size == 0:
+                        failures.append(f"{label} is missing or empty")
+            if STAGE18H_I2PNET_NATURAL_REPORT.exists():
+                stage18h_state = json.loads(STAGE18H_I2PNET_NATURAL_REPORT.read_text(encoding="utf-8"))
+                counts = stage18h_state.get("primary_effect_label_counts") or {}
+                count_sum = sum(int(counts.get(label, 0) or 0) for label in ("beneficial", "harmful", "no_risk_change"))
+                full_materialized = stage18h_state.get("full_pool_effect_labels_materialized") is True
+                if (
+                    stage18h_state.get("audit_ready") is not True
+                    or stage18h_state.get("stage") != "stage18h_i2pnet_natural_direct_writeback_effect_labels"
+                    or stage18h_state.get("protocol") != "I2PNet-natural"
+                    or stage18h_state.get("target_common_input_pool") != 34149
+                    or stage18h_state.get("rank0_only") is not True
+                    or stage18h_state.get("T_prop_convention") != "fixed_absolute_pred"
+                    or stage18h_state.get("labels_used_for_convention_selection") is not False
+                    or stage18h_state.get("policy_executed") is not False
+                    or stage18h_state.get("threshold_retuned") is not False
+                    or stage18h_state.get("stage10_policy_changed") is not False
+                    or stage18h_state.get("stage10_12_main_table_changed") is not False
+                    or stage18h_state.get("frozen_policy_audit_materialized") is not False
+                    or int(stage18h_state.get("effect_label_rows", 0) or 0) <= 0
+                    or int(stage18h_state.get("effect_label_rows", 0) or 0) > 34149
+                    or int(stage18h_state.get("metric_harm_rows", 0) or 0)
+                    != int(stage18h_state.get("effect_label_rows", 0) or 0)
+                    or count_sum != int(stage18h_state.get("effect_label_rows", 0) or 0)
+                    or (full_materialized and stage18h_state.get("ready") is not True)
+                ):
+                    failures.append("Stage 18H direct effect-label audit is not locked to rank0 direct-writeback boundaries")
+                for label, path in {
+                    "Stage18H direct metric manifest": STAGE18H_I2PNET_NATURAL_MANIFEST,
+                    "Stage18H metric harm": STAGE18H_I2PNET_NATURAL_METRIC_HARM,
+                    "Stage18H effect labels": STAGE18H_I2PNET_NATURAL_LABELS,
+                    "Stage18H direct writeback audit": STAGE18H_I2PNET_NATURAL_DIRECT_AUDIT,
+                    "Stage18H magnitude bins": STAGE18H_I2PNET_NATURAL_BINS,
+                    "Stage18H compatible diagnostic": STAGE18H_I2PNET_NATURAL_COMPATIBLE,
+                    "Stage18H audit md": STAGE18H_I2PNET_NATURAL_AUDIT_MD,
+                }.items():
+                    if not path.exists() or path.stat().st_size == 0:
+                        failures.append(f"{label} is missing or empty")
+            if STAGE18I_I2PNET_NATURAL_REPORT.exists():
+                stage18i_state = json.loads(STAGE18I_I2PNET_NATURAL_REPORT.read_text(encoding="utf-8"))
+                direct_counts = stage18i_state.get("direct_writeback_counts") or {}
+                accepted_counts = stage18i_state.get("accepted_counts") or {}
+                claim_boundary = stage18i_state.get("claim_boundary") or {}
+                raw_report = (
+                    json.loads(STAGE18I_I2PNET_NATURAL_RAW_REPORT.read_text(encoding="utf-8"))
+                    if STAGE18I_I2PNET_NATURAL_RAW_REPORT.exists()
+                    else {}
+                )
+                bucket_counts = raw_report.get("overall_policy_bucket_counts") or {}
+                r0_counts = bucket_counts.get("R0_safe_accept") or {}
+                if (
+                    stage18i_state.get("ready") is not True
+                    or stage18i_state.get("audit_ready") is not True
+                    or stage18i_state.get("stage") != "stage18i_i2pnet_natural_frozen_policy_audit"
+                    or stage18i_state.get("protocol") != "I2PNet-natural"
+                    or stage18i_state.get("target_common_input_pool") != 34149
+                    or stage18i_state.get("canonical_full_pool") != 34149
+                    or stage18i_state.get("policy_rows") != 34149
+                    or stage18i_state.get("unique_samples") != 34149
+                    or stage18i_state.get("rank0_only") is not True
+                    or stage18i_state.get("policy_changed") is not False
+                    or stage18i_state.get("stage10_policy_changed") is not False
+                    or stage18i_state.get("threshold_retuned") is not False
+                    or stage18i_state.get("labels_used_for_policy_execution") is not False
+                    or stage18i_state.get("stage18h_labels_used_for_audit_only") is not True
+                    or stage18i_state.get("stage18i_accept_merged_into_main_table") is not False
+                    or stage18i_state.get("accepted_definition") != "R0_safe_accept"
+                    or stage18i_state.get("transfer_status") != "clean_transfer_with_supplement_level_coverage"
+                    or int(direct_counts.get("rows", 0) or 0) != 34149
+                    or int(direct_counts.get("beneficial", 0) or 0) != 2521
+                    or int(direct_counts.get("harmful", 0) or 0) != 3848
+                    or int(direct_counts.get("no_risk_change", 0) or 0) != 27780
+                    or int(accepted_counts.get("rows", 0) or 0) != 186
+                    or int(accepted_counts.get("beneficial", 0) or 0) != 186
+                    or int(accepted_counts.get("harmful", 0) or 0) != 0
+                    or int(accepted_counts.get("no_risk_change", 0) or 0) != 0
+                    or int(stage18i_state.get("stage18f_compatible_rows", 0) or 0) != 4918
+                    or int(stage18i_state.get("stage18h_rank0_compatible_subset", 0) or 0) != 2463
+                    or claim_boundary.get("stage10_main_table_unchanged") is not True
+                    or claim_boundary.get("high_conf_quality_buckets_diagnostic_only") is not True
+                    or claim_boundary.get("compatible_subset_diagnostic_only") is not True
+                    or raw_report.get("ready") is not True
+                    or raw_report.get("source_scope") != "stage18i_i2pnet_natural_full_common_input"
+                    or int(raw_report.get("validation_rows", 0) or 0) != 34149
+                    or int(r0_counts.get("rows", 0) or 0) != 186
+                ):
+                    failures.append("Stage18I frozen-policy audit is not locked to the 34,149-row supplement-only boundary")
+                if STAGE18I_I2PNET_NATURAL_TABLE.exists():
+                    table_state = json.loads(STAGE18I_I2PNET_NATURAL_TABLE.read_text(encoding="utf-8"))
+                    if (
+                        table_state.get("ready") is not True
+                        or table_state.get("source_scope") != "stage18i_i2pnet_natural_full_common_input"
+                        or len(table_state.get("rows") or []) != 34149
+                    ):
+                        failures.append("Stage18I frozen policy table is not the full 34,149-row table")
+                for label, path in {
+                    "Stage18I raw transfer report": STAGE18I_I2PNET_NATURAL_RAW_REPORT,
+                    "Stage18I frozen policy table": STAGE18I_I2PNET_NATURAL_TABLE,
+                    "Stage18I frozen policy audit": STAGE18I_I2PNET_NATURAL_AUDIT,
+                    "Stage18I bucket composition": STAGE18I_I2PNET_NATURAL_BUCKETS,
+                    "Stage18I magnitude evidence shift": STAGE18I_I2PNET_NATURAL_MAGNITUDE,
+                    "Stage18I compatible diagnostic": STAGE18I_I2PNET_NATURAL_COMPATIBLE,
+                    "Stage18I audit md": STAGE18I_I2PNET_NATURAL_AUDIT_MD,
+                }.items():
+                    if not path.exists() or path.stat().st_size == 0:
+                        failures.append(f"{label} is missing or empty")
+            else:
+                failures.append("Stage18I frozen-policy audit report is missing")
+            if STAGE21A_CERTIFICATE_COMPILER_REPORT.exists():
+                stage21a_state = json.loads(STAGE21A_CERTIFICATE_COMPILER_REPORT.read_text(encoding="utf-8"))
+                checks = stage21a_state.get("checks") or {}
+                claim_boundary = stage21a_state.get("claim_boundary") or {}
+                compiler = stage21a_state.get("compiler") or {}
+                if (
+                    stage21a_state.get("ready") is not True
+                    or stage21a_state.get("stage") != "stage21a_safety_certificate_compiler"
+                    or stage21a_state.get("result_level") not in {"A-level", "B-level", "C-level", "Fail"}
+                    or int(compiler.get("beam_size", 0) or 0) != 200
+                    or int(compiler.get("max_certificate_size", 0) or 0) != 8
+                    or int(compiler.get("min_calibration_accept", 0) or 0) != 20
+                    or checks.get("policy_changed") is not False
+                    or checks.get("stage10_main_table_unchanged") is not True
+                    or checks.get("stage10_main_anchor_consistent") is not True
+                    or checks.get("labels_used_for_policy_execution") is not False
+                    or checks.get("threshold_retuned") is not False
+                    or checks.get("full_pool_used_for_compilation") is not False
+                    or checks.get("scene_split_overlap") is not False
+                    or checks.get("forbidden_leakage_fields_used") != []
+                    or claim_boundary.get("methodization_audit") is not True
+                    or claim_boundary.get("stage10_main_table_unchanged") is not True
+                    or claim_boundary.get("stage21a_accept_merged_into_stage10_main_table") is not False
+                    or claim_boundary.get("labels_used_for_policy_execution") is not False
+                    or claim_boundary.get("full_pool_used_for_compilation") is not False
+                    or claim_boundary.get("heldout_used_for_compilation") is not False
+                    or claim_boundary.get("i2pnet_used_for_compilation") is not False
+                ):
+                    failures.append("Stage21-A certificate compiler is not locked to the methodization-only boundary")
+                for label, path in {
+                    "Stage21-A primitive library": STAGE21A_PRIMITIVE_LIBRARY,
+                    "Stage21-A compiled certificates": STAGE21A_COMPILED_CERTIFICATES,
+                    "Stage21-A scene split audit": STAGE21A_SCENE_SPLIT_AUDIT,
+                    "Stage21-A full audit comparison": STAGE21A_FULL_AUDIT_COMPARISON,
+                    "Stage21-A I2PNet transfer audit": STAGE21A_I2PNET_TRANSFER_AUDIT,
+                    "Stage21-A search frontier": STAGE21A_SEARCH_FRONTIER,
+                    "Stage21-A audit md": STAGE21A_AUDIT_MD,
+                    "Stage21-A tex table": STAGE21A_TEX_TABLE,
+                    "Stage21-A frontier figure": STAGE21A_FRONTIER_FIGURE,
+                }.items():
+                    if not path.exists() or path.stat().st_size == 0:
+                        failures.append(f"{label} is missing or empty")
+            else:
+                failures.append("Stage21-A certificate compiler report is missing")
+            if STAGE21B_TOKEN_EVIDENCE_REPORT.exists():
+                stage21b_state = json.loads(STAGE21B_TOKEN_EVIDENCE_REPORT.read_text(encoding="utf-8"))
+                checks = stage21b_state.get("checks") or {}
+                claim_boundary = stage21b_state.get("claim_boundary") or {}
+                coverage = stage21b_state.get("coverage_audit") or {}
+                leakage = stage21b_state.get("leakage_checks") or {}
+                audit_findings = stage21b_state.get("audit_findings") or {}
+                subthreshold = audit_findings.get("subthreshold_clean_certificate_diagnostic") or {}
+                if (
+                    stage21b_state.get("ready") is not True
+                    or stage21b_state.get("stage") != "stage21b_token_evidence_head"
+                    or stage21b_state.get("result_level") not in {"A-level", "B-level", "C-level", "Fail"}
+                    or checks.get("policy_changed") is not False
+                    or checks.get("stage10_main_table_unchanged") is not True
+                    or checks.get("stage10_main_anchor_consistent") is not True
+                    or checks.get("labels_used_for_policy_execution") is not False
+                    or checks.get("buckets_used_for_policy_execution") is not False
+                    or checks.get("threshold_retuned") is not False
+                    or checks.get("threshold_source_calibration_only") is not True
+                    or checks.get("full_pool_used_for_training") is not False
+                    or checks.get("full_pool_used_for_threshold_selection") is not False
+                    or checks.get("validation_used_for_threshold_selection") is not False
+                    or checks.get("heldout_used_for_threshold_selection") is not False
+                    or checks.get("i2pnet_used_for_training") is not False
+                    or checks.get("i2pnet_used_for_threshold_selection") is not False
+                    or checks.get("scene_split_overlap") is not False
+                    or checks.get("forbidden_execution_fields_used") != []
+                    or checks.get("compiler_completed") is not True
+                    or leakage.get("forbidden_execution_fields_used") != []
+                    or leakage.get("labels_or_buckets_in_execution_features") is not False
+                    or leakage.get("labels_used_for_policy_execution") is not False
+                    or subthreshold.get("diagnostic_only") is not True
+                    or subthreshold.get("used_for_decision") is not False
+                    or int(subthreshold.get("non_trivial_min_accept", 0) or 0) < 20
+                    or claim_boundary.get("methodization_audit") is not True
+                    or claim_boundary.get("stage10_main_table_unchanged") is not True
+                    or claim_boundary.get("stage21b_accept_merged_into_stage10_main_table") is not False
+                    or claim_boundary.get("labels_used_for_policy_execution") is not False
+                    or claim_boundary.get("full_pool_used_for_training") is not False
+                    or claim_boundary.get("full_pool_used_for_threshold_selection") is not False
+                    or claim_boundary.get("heldout_used_for_training") is not False
+                    or claim_boundary.get("heldout_used_for_threshold_selection") is not False
+                    or claim_boundary.get("i2pnet_used_for_training") is not False
+                    or claim_boundary.get("i2pnet_used_for_threshold_selection") is not False
+                    or claim_boundary.get("stage21a_remains_boundary_evidence") is not True
+                    or int(coverage.get("stage10_policy_rows", 0) or 0) != 68298
+                    or int(coverage.get("stage10_token_rows_available", 0) or 0) != 64850
+                    or int(coverage.get("i2pnet_policy_rows", 0) or 0) != 34149
+                    or int(coverage.get("i2pnet_token_rows_available", 0) or 0) != 32430
+                ):
+                    failures.append("Stage21-B token evidence head is not locked to the methodization-only boundary")
+                for label, path in {
+                    "Stage21-B token manifest": STAGE21B_TOKEN_MANIFEST,
+                    "Stage21-B split audit": STAGE21B_SPLIT_AUDIT,
+                    "Stage21-B calibration curve": STAGE21B_CALIBRATION_CURVE,
+                    "Stage21-B full policy audit": STAGE21B_FULL_POLICY_AUDIT,
+                    "Stage21-B I2PNet transfer audit": STAGE21B_I2PNET_TRANSFER_AUDIT,
+                    "Stage21-B case panel": STAGE21B_CASE_PANEL,
+                    "Stage21-B audit md": STAGE21B_AUDIT_MD,
+                }.items():
+                    if not path.exists() or path.stat().st_size == 0:
+                        failures.append(f"{label} is missing or empty")
+            else:
+                failures.append("Stage21-B token evidence head report is missing")
+            if STAGE21C_CLAUSE_VETO_REPORT.exists():
+                stage21c_state = json.loads(STAGE21C_CLAUSE_VETO_REPORT.read_text(encoding="utf-8"))
+                checks = stage21c_state.get("checks") or {}
+                claim_boundary = stage21c_state.get("claim_boundary") or {}
+                full_counts = stage21c_state.get("full_counts") or {}
+                heldout_counts = stage21c_state.get("heldout_counts") or {}
+                i2pnet_counts = stage21c_state.get("i2pnet_counts") or {}
+                if (
+                    stage21c_state.get("ready") is not True
+                    or stage21c_state.get("stage") != "stage21c_clause_veto_induction"
+                    or stage21c_state.get("result_level") not in {"A-level", "B-level", "C-level", "Fail"}
+                    or checks.get("policy_changed") is not False
+                    or checks.get("stage10_main_table_unchanged") is not True
+                    or checks.get("stage10_main_anchor_consistent") is not True
+                    or checks.get("labels_used_for_policy_execution") is not False
+                    or checks.get("threshold_retuned") is not False
+                    or checks.get("full_pool_used_for_threshold_selection") is not False
+                    or checks.get("validation_used_for_threshold_selection") is not False
+                    or checks.get("heldout_used_for_threshold_selection") is not False
+                    or checks.get("i2pnet_used_for_threshold_selection") is not False
+                    or checks.get("stage21b_scores_used_for_execution") is not False
+                    or checks.get("forbidden_leakage_fields_used") != []
+                    or checks.get("compiler_completed") is not True
+                    or claim_boundary.get("methodization_audit") is not True
+                    or claim_boundary.get("stage10_main_table_unchanged") is not True
+                    or claim_boundary.get("stage21c_accept_merged_into_stage10_main_table") is not False
+                    or claim_boundary.get("labels_used_for_policy_execution") is not False
+                    or claim_boundary.get("full_pool_used_for_threshold_selection") is not False
+                    or claim_boundary.get("heldout_used_for_threshold_selection") is not False
+                    or claim_boundary.get("i2pnet_used_for_threshold_selection") is not False
+                    or claim_boundary.get("stage21a_remains_boundary_evidence") is not True
+                    or claim_boundary.get("stage21b_remains_learning_boundary_evidence") is not True
+                    or int(full_counts.get("beneficial", 0) or 0) != 6
+                    or int(full_counts.get("harmful", 0) or 0) != 1
+                    or int(full_counts.get("no_risk_change", 0) or 0) != 11
+                    or int(heldout_counts.get("harmful", 0) or 0) != 1
+                    or int(heldout_counts.get("no_risk_change", 0) or 0) != 10
+                    or int(i2pnet_counts.get("beneficial", 0) or 0) != 3
+                    or int(i2pnet_counts.get("harmful", 0) or 0) != 4
+                    or int(i2pnet_counts.get("no_risk_change", 0) or 0) != 17
+                ):
+                    failures.append("Stage21-C clause/veto induction is not locked to the methodization-only boundary")
+                for label, path in {
+                    "Stage21-C clause/veto report": STAGE21C_CLAUSE_VETO_REPORT,
+                    "Stage21-C positive islands": STAGE21C_POSITIVE_ISLANDS,
+                    "Stage21-C veto clauses": STAGE21C_VETO_CLAUSES,
+                    "Stage21-C compiled certificates": STAGE21C_COMPILED_CERTIFICATES,
+                    "Stage21-C calibration audit": STAGE21C_CALIBRATION_AUDIT,
+                    "Stage21-C full audit": STAGE21C_FULL_AUDIT,
+                    "Stage21-C I2PNet audit": STAGE21C_I2PNET_AUDIT,
+                    "Stage21-C audit md": STAGE21C_AUDIT_MD,
+                    "Stage21-C tex table": STAGE21C_TEX_TABLE,
+                    "Stage21-C frontier figure": STAGE21C_FRONTIER_FIGURE,
+                    "Stage21-C diagram figure": STAGE21C_DIAGRAM_FIGURE,
+                }.items():
+                    if not path.exists() or path.stat().st_size == 0:
+                        failures.append(f"{label} is missing or empty")
+            else:
+                failures.append("Stage21-C clause/veto induction report is missing")
+    if state_marker == "repair_reproduction_foundation":
         combined_text = "\n".join(
             path.read_text(encoding="utf-8")
             for path in ACTIVE_REFERENCE_FILES
             if path.exists()
         )
         if "复现基础" not in combined_text and "上游 official eval" not in combined_text:
-            failures.append("reproduction gate recommends repairing foundation but active docs do not state it")
+            failures.append("reproduction gate records repairing foundation but active docs do not state it")
     direct_summary = json.loads(DIRECT_PAIRING_SUMMARY.read_text(encoding="utf-8")) if DIRECT_PAIRING_SUMMARY.exists() else {}
     if not direct_summary.get("ready"):
         failures.append("direct writeback pairing summary is not ready")
@@ -275,9 +1789,261 @@ def main() -> None:
         failures.append("Stage 8 cleanliness audit is missing")
     elif not stage8_cleanliness.get("ready"):
         failures.append("Stage 8 cleanliness audit is not ready")
+    stage9_interface_freeze = json.loads(STAGE9_INTERFACE_FREEZE_OUTPUT.read_text(encoding="utf-8")) if STAGE9_INTERFACE_FREEZE_OUTPUT.exists() else {}
+    if not stage9_interface_freeze:
+        failures.append("Stage 9 repaired positive interface freeze audit is missing")
+    elif not stage9_interface_freeze.get("ready") or not stage9_interface_freeze.get("frozen"):
+        failures.append("Stage 9 repaired positive interface freeze audit is not frozen")
+    stage9_longer_window = json.loads(STAGE9_LONGER_WINDOW_OUTPUT.read_text(encoding="utf-8")) if STAGE9_LONGER_WINDOW_OUTPUT.exists() else {}
+    if not stage9_longer_window:
+        failures.append("Stage 9 longer-window temporal accumulation audit is missing")
+    elif not stage9_longer_window.get("ready"):
+        failures.append("Stage 9 longer-window temporal accumulation audit is not ready")
+    stage9_rwise_alignment = json.loads(STAGE9_RWISE_ALIGNMENT_OUTPUT.read_text(encoding="utf-8")) if STAGE9_RWISE_ALIGNMENT_OUTPUT.exists() else {}
+    if not stage9_rwise_alignment:
+        failures.append("Stage 9 R-wise evidence alignment audit is missing")
+    elif not stage9_rwise_alignment.get("ready"):
+        failures.append("Stage 9 R-wise evidence alignment audit is not ready")
+    stage9_v3_geometric_feasibility = json.loads(STAGE9_V3_GEOMETRIC_FEASIBILITY_OUTPUT.read_text(encoding="utf-8")) if STAGE9_V3_GEOMETRIC_FEASIBILITY_OUTPUT.exists() else {}
+    if not stage9_v3_geometric_feasibility:
+        failures.append("Stage 9 v3 geometric feasibility audit is missing")
+    elif not stage9_v3_geometric_feasibility.get("ready"):
+        failures.append("Stage 9 v3 geometric feasibility audit is not ready")
+    stage9_v3_raw_report = json.loads(STAGE9_V3_RAW_GEOMETRIC_REPORT.read_text(encoding="utf-8")) if STAGE9_V3_RAW_GEOMETRIC_REPORT.exists() else {}
+    if not STAGE9_V3_RAW_GEOMETRIC_EVIDENCE.exists():
+        failures.append("Stage 9 v3.1 raw geometric evidence is missing")
+    elif not stage9_v3_raw_report.get("ready"):
+        failures.append("Stage 9 v3.1 raw geometric evidence report is not ready")
+    stage9_v3_raw_audit = json.loads(STAGE9_V3_RAW_GEOMETRIC_AUDIT.read_text(encoding="utf-8")) if STAGE9_V3_RAW_GEOMETRIC_AUDIT.exists() else {}
+    if not stage9_v3_raw_audit:
+        failures.append("Stage 9 v3.1 raw geometric evidence audit is missing")
+    elif not stage9_v3_raw_audit.get("ready"):
+        failures.append("Stage 9 v3.1 raw geometric evidence audit is not ready")
+    stage9_v3_raw_positive_cluster = json.loads(STAGE9_V3_RAW_POSITIVE_CLUSTER_INSPECTION.read_text(encoding="utf-8")) if STAGE9_V3_RAW_POSITIVE_CLUSTER_INSPECTION.exists() else {}
+    if not stage9_v3_raw_positive_cluster:
+        failures.append("Stage 9 v3.1 raw positive cluster inspection is missing")
+    elif not stage9_v3_raw_positive_cluster.get("ready"):
+        failures.append("Stage 9 v3.1 raw positive cluster inspection is not ready")
+    stage9_v4_report = json.loads(STAGE9_V4_3D_OCCUPANCY_REPORT.read_text(encoding="utf-8")) if STAGE9_V4_3D_OCCUPANCY_REPORT.exists() else {}
+    if not STAGE9_V4_3D_OCCUPANCY_EVIDENCE.exists():
+        failures.append("Stage 9 v4 multi-sweep 3D occupancy evidence is missing")
+    elif not stage9_v4_report.get("ready"):
+        failures.append("Stage 9 v4 multi-sweep 3D occupancy evidence report is not ready")
+    stage9_v4_audit = json.loads(STAGE9_V4_3D_OCCUPANCY_AUDIT.read_text(encoding="utf-8")) if STAGE9_V4_3D_OCCUPANCY_AUDIT.exists() else {}
+    if not stage9_v4_audit:
+        failures.append("Stage 9 v4 multi-sweep 3D occupancy evidence audit is missing")
+    elif not stage9_v4_audit.get("ready"):
+        failures.append("Stage 9 v4 multi-sweep 3D occupancy evidence audit is not ready")
+    stage9_v4_positive_cluster = json.loads(STAGE9_V4_3D_POSITIVE_CLUSTER_INSPECTION.read_text(encoding="utf-8")) if STAGE9_V4_3D_POSITIVE_CLUSTER_INSPECTION.exists() else {}
+    if not stage9_v4_positive_cluster:
+        failures.append("Stage 9 v4 3D positive cluster inspection is missing")
+    elif not stage9_v4_positive_cluster.get("ready"):
+        failures.append("Stage 9 v4 3D positive cluster inspection is not ready")
+    stage9_v5_report = json.loads(STAGE9_V5_FULL_SENSOR_REPORT.read_text(encoding="utf-8")) if STAGE9_V5_FULL_SENSOR_REPORT.exists() else {}
+    if not STAGE9_V5_FULL_SENSOR_FEATURE_CACHE.exists():
+        failures.append("Stage 9 v5 full-sensor feature cache is missing")
+    elif not stage9_v5_report.get("ready"):
+        failures.append("Stage 9 v5 full-sensor feature cache report is not ready")
+    stage9_v5_audit = json.loads(STAGE9_V5_FULL_SENSOR_AUDIT.read_text(encoding="utf-8")) if STAGE9_V5_FULL_SENSOR_AUDIT.exists() else {}
+    if not stage9_v5_audit:
+        failures.append("Stage 9 v5 full-sensor pairwise evidence audit is missing")
+    elif not stage9_v5_audit.get("ready"):
+        failures.append("Stage 9 v5 full-sensor pairwise evidence audit is not ready")
+    stage9_v5_positive_cluster = json.loads(STAGE9_V5_FULL_SENSOR_POSITIVE_CLUSTER_INSPECTION.read_text(encoding="utf-8")) if STAGE9_V5_FULL_SENSOR_POSITIVE_CLUSTER_INSPECTION.exists() else {}
+    if not stage9_v5_positive_cluster:
+        failures.append("Stage 9 v5 full-sensor positive cluster inspection is missing")
+    elif not stage9_v5_positive_cluster.get("ready"):
+        failures.append("Stage 9 v5 full-sensor positive cluster inspection is not ready")
+    stage9_v5_harmful_leakage = json.loads(STAGE9_V5_FULL_SENSOR_HARMFUL_LEAKAGE_INSPECTION.read_text(encoding="utf-8")) if STAGE9_V5_FULL_SENSOR_HARMFUL_LEAKAGE_INSPECTION.exists() else {}
+    if not stage9_v5_harmful_leakage:
+        failures.append("Stage 9 v5 full-sensor harmful leakage inspection is missing")
+    elif not stage9_v5_harmful_leakage.get("ready"):
+        failures.append("Stage 9 v5 full-sensor harmful leakage inspection is not ready")
+    stage9_v5_1_report = json.loads(STAGE9_V5_1_LOCAL_ALIGNMENT_REPORT.read_text(encoding="utf-8")) if STAGE9_V5_1_LOCAL_ALIGNMENT_REPORT.exists() else {}
+    if not STAGE9_V5_1_LOCAL_ALIGNMENT_FEATURE_CACHE.exists():
+        failures.append("Stage 9 v5.1 local alignment feature cache is missing")
+    elif not stage9_v5_1_report.get("ready"):
+        failures.append("Stage 9 v5.1 local alignment feature cache report is not ready")
+    stage9_v5_1_audit = json.loads(STAGE9_V5_1_LOCAL_ALIGNMENT_AUDIT.read_text(encoding="utf-8")) if STAGE9_V5_1_LOCAL_ALIGNMENT_AUDIT.exists() else {}
+    if not stage9_v5_1_audit:
+        failures.append("Stage 9 v5.1 local alignment and harm suppression audit is missing")
+    elif not stage9_v5_1_audit.get("ready"):
+        failures.append("Stage 9 v5.1 local alignment and harm suppression audit is not ready")
+    stage9_v5_2_report = json.loads(STAGE9_V5_2_DENSE_CORRESPONDENCE_REPORT.read_text(encoding="utf-8")) if STAGE9_V5_2_DENSE_CORRESPONDENCE_REPORT.exists() else {}
+    if not STAGE9_V5_2_DENSE_CORRESPONDENCE_FEATURE_CACHE.exists():
+        failures.append("Stage 9 v5.2 dense correspondence feature cache is missing")
+    elif not stage9_v5_2_report.get("ready"):
+        failures.append("Stage 9 v5.2 dense correspondence feature cache report is not ready")
+    stage9_v5_2_audit = json.loads(STAGE9_V5_2_DENSE_CORRESPONDENCE_AUDIT.read_text(encoding="utf-8")) if STAGE9_V5_2_DENSE_CORRESPONDENCE_AUDIT.exists() else {}
+    if not stage9_v5_2_audit:
+        failures.append("Stage 9 v5.2 dense correspondence alignment audit is missing")
+    elif not stage9_v5_2_audit.get("ready"):
+        failures.append("Stage 9 v5.2 dense correspondence alignment audit is not ready")
+    stage9_v5_2_replay = json.loads(STAGE9_V5_2_HARMFUL_LEAKAGE_REPLAY.read_text(encoding="utf-8")) if STAGE9_V5_2_HARMFUL_LEAKAGE_REPLAY.exists() else {}
+    if not stage9_v5_2_replay:
+        failures.append("Stage 9 v5.2 harmful leakage replay is missing")
+    elif not stage9_v5_2_replay.get("ready"):
+        failures.append("Stage 9 v5.2 harmful leakage replay is not ready")
+    stage9_v5_2_safe_gate = json.loads(STAGE9_V5_2_SAFE_DENSE_GATE_AUDIT.read_text(encoding="utf-8")) if STAGE9_V5_2_SAFE_DENSE_GATE_AUDIT.exists() else {}
+    if not stage9_v5_2_safe_gate:
+        failures.append("Stage 9 v5.2 safe dense gate audit is missing")
+    elif not stage9_v5_2_safe_gate.get("ready"):
+        failures.append("Stage 9 v5.2 safe dense gate audit is not ready")
+    stage9_v5_2_compression = json.loads(STAGE9_V5_2_DENSE_COMPRESSION_LOSS_INSPECTION.read_text(encoding="utf-8")) if STAGE9_V5_2_DENSE_COMPRESSION_LOSS_INSPECTION.exists() else {}
+    if not stage9_v5_2_compression:
+        failures.append("Stage 9 v5.2 dense compression loss inspection is missing")
+    elif not stage9_v5_2_compression.get("ready"):
+        failures.append("Stage 9 v5.2 dense compression loss inspection is not ready")
+    stage9_v5_3_report = json.loads(STAGE9_V5_3_DENSE_TOKEN_SET_REPORT.read_text(encoding="utf-8")) if STAGE9_V5_3_DENSE_TOKEN_SET_REPORT.exists() else {}
+    if not STAGE9_V5_3_DENSE_TOKEN_SET_DATASET.exists():
+        failures.append("Stage 9 v5.3 dense token-set dataset is missing")
+    elif not stage9_v5_3_report.get("ready"):
+        failures.append("Stage 9 v5.3 dense token-set dataset report is not ready")
+    stage9_v5_3_topk = json.loads(STAGE9_V5_3_TOPK_RISK_VETO_AUDIT.read_text(encoding="utf-8")) if STAGE9_V5_3_TOPK_RISK_VETO_AUDIT.exists() else {}
+    if not stage9_v5_3_topk:
+        failures.append("Stage 9 v5.3 top-k risk veto audit is missing")
+    elif not stage9_v5_3_topk.get("ready"):
+        failures.append("Stage 9 v5.3 top-k risk veto audit is not ready")
+    stage9_v5_3_cluster = json.loads(STAGE9_V5_3_POSITIVE_CLUSTER_AUDIT.read_text(encoding="utf-8")) if STAGE9_V5_3_POSITIVE_CLUSTER_AUDIT.exists() else {}
+    if not stage9_v5_3_cluster:
+        failures.append("Stage 9 v5.3 positive cluster audit is missing")
+    elif not stage9_v5_3_cluster.get("ready"):
+        failures.append("Stage 9 v5.3 positive cluster audit is not ready")
+    stage9_v5_3_failure_modes = json.loads(STAGE9_V5_3_FAILURE_MODES_INSPECTION.read_text(encoding="utf-8")) if STAGE9_V5_3_FAILURE_MODES_INSPECTION.exists() else {}
+    if not stage9_v5_3_failure_modes:
+        failures.append("Stage 9 v5.3 gate failure-mode inspection is missing")
+    elif not stage9_v5_3_failure_modes.get("ready"):
+        failures.append("Stage 9 v5.3 gate failure-mode inspection is not ready")
+    stage9_v5_4_safe_positive = json.loads(STAGE9_V5_4_SAFE_POSITIVE_AUDIT.read_text(encoding="utf-8")) if STAGE9_V5_4_SAFE_POSITIVE_AUDIT.exists() else {}
+    if not stage9_v5_4_safe_positive:
+        failures.append("Stage 9 v5.4 safe-positive token scoring audit is missing")
+    elif not stage9_v5_4_safe_positive.get("ready"):
+        failures.append("Stage 9 v5.4 safe-positive token scoring audit is not ready")
+    stage9_v5_4_rwise = json.loads(STAGE9_V5_4_RWISE_ALIGNMENT_INSPECTION.read_text(encoding="utf-8")) if STAGE9_V5_4_RWISE_ALIGNMENT_INSPECTION.exists() else {}
+    if not stage9_v5_4_rwise:
+        failures.append("Stage 9 v5.4 R-wise token alignment inspection is missing")
+    elif not stage9_v5_4_rwise.get("ready"):
+        failures.append("Stage 9 v5.4 R-wise token alignment inspection is not ready")
+    stage9_v5_4_veto = json.loads(STAGE9_V5_4_VETO_PRESERVING_AUDIT.read_text(encoding="utf-8")) if STAGE9_V5_4_VETO_PRESERVING_AUDIT.exists() else {}
+    if not stage9_v5_4_veto:
+        failures.append("Stage 9 v5.4 veto-preserving gate audit is missing")
+    elif not stage9_v5_4_veto.get("ready"):
+        failures.append("Stage 9 v5.4 veto-preserving gate audit is not ready")
+    stage9_v5_5_visibility = json.loads(STAGE9_V5_5_BENEFICIAL_VISIBILITY_ATTRIBUTION.read_text(encoding="utf-8")) if STAGE9_V5_5_BENEFICIAL_VISIBILITY_ATTRIBUTION.exists() else {}
+    if not stage9_v5_5_visibility:
+        failures.append("Stage 9 v5.5 beneficial visibility attribution is missing")
+    elif not stage9_v5_5_visibility.get("ready"):
+        failures.append("Stage 9 v5.5 beneficial visibility attribution is not ready")
+    stage9_v5_5_front_bev = json.loads(STAGE9_V5_5_FRONT_VS_BEV_VISIBILITY_GAP.read_text(encoding="utf-8")) if STAGE9_V5_5_FRONT_VS_BEV_VISIBILITY_GAP.exists() else {}
+    if not stage9_v5_5_front_bev:
+        failures.append("Stage 9 v5.5 front-vs-BEV visibility gap audit is missing")
+    elif not stage9_v5_5_front_bev.get("ready"):
+        failures.append("Stage 9 v5.5 front-vs-BEV visibility gap audit is not ready")
+    stage9_v5_5_multicam = json.loads(STAGE9_V5_5_MULTICAM_VISIBILITY_PROBE.read_text(encoding="utf-8")) if STAGE9_V5_5_MULTICAM_VISIBILITY_PROBE.exists() else {}
+    if not stage9_v5_5_multicam:
+        failures.append("Stage 9 v5.5 multicam visibility probe is missing")
+    elif not stage9_v5_5_multicam.get("ready"):
+        failures.append("Stage 9 v5.5 multicam visibility probe is not ready")
+    stage9_v6_cache = json.loads(STAGE9_V6_MULTICAM_SEMANTIC_CACHE_REPORT.read_text(encoding="utf-8")) if STAGE9_V6_MULTICAM_SEMANTIC_CACHE_REPORT.exists() else {}
+    if not stage9_v6_cache:
+        failures.append("Stage 9 v6 multicam semantic cache report is missing")
+    elif not stage9_v6_cache.get("ready"):
+        failures.append("Stage 9 v6 multicam semantic cache report is not ready")
+    stage9_v6_quality = json.loads(STAGE9_V6_MULTICAM_SEMANTIC_CACHE_QUALITY.read_text(encoding="utf-8")) if STAGE9_V6_MULTICAM_SEMANTIC_CACHE_QUALITY.exists() else {}
+    if not stage9_v6_quality:
+        failures.append("Stage 9 v6 multicam semantic cache quality audit is missing")
+    elif not stage9_v6_quality.get("ready"):
+        failures.append("Stage 9 v6 multicam semantic cache quality audit is not ready")
+    stage9_v6_dense_probe = json.loads(STAGE9_V6_VISIBILITY_GUIDED_DENSE_PROBE_AUDIT.read_text(encoding="utf-8")) if STAGE9_V6_VISIBILITY_GUIDED_DENSE_PROBE_AUDIT.exists() else {}
+    if not stage9_v6_dense_probe:
+        failures.append("Stage 9 v6 visibility-guided dense probe audit is missing")
+    elif not stage9_v6_dense_probe.get("ready"):
+        failures.append("Stage 9 v6 visibility-guided dense probe audit is not ready")
+    stage9_v6_contamination = json.loads(STAGE9_V6_CONTAMINATION_INSPECTION.read_text(encoding="utf-8")) if STAGE9_V6_CONTAMINATION_INSPECTION.exists() else {}
+    if not stage9_v6_contamination:
+        failures.append("Stage 9 v6 contamination inspection is missing")
+    elif not stage9_v6_contamination.get("ready"):
+        failures.append("Stage 9 v6 contamination inspection is not ready")
+    stage9_v6_camera_density = json.loads(STAGE9_V6_CAMERA_AGREEMENT_DENSITY_AUDIT.read_text(encoding="utf-8")) if STAGE9_V6_CAMERA_AGREEMENT_DENSITY_AUDIT.exists() else {}
+    if not stage9_v6_camera_density:
+        failures.append("Stage 9 v6 camera agreement/density audit is missing")
+    elif not stage9_v6_camera_density.get("ready"):
+        failures.append("Stage 9 v6 camera agreement/density audit is not ready")
+    stage9_v6_camerawise_veto = json.loads(STAGE9_V6_CAMERAWISE_RISK_VETO_AUDIT.read_text(encoding="utf-8")) if STAGE9_V6_CAMERAWISE_RISK_VETO_AUDIT.exists() else {}
+    if not stage9_v6_camerawise_veto:
+        failures.append("Stage 9 v6 camera-wise risk veto audit is missing")
+    elif not stage9_v6_camerawise_veto.get("ready"):
+        failures.append("Stage 9 v6 camera-wise risk veto audit is not ready")
+    stage9_v6_1_gate = json.loads(STAGE9_V6_1_VETO_PRESERVING_MULTICAM_GATE_REPORT.read_text(encoding="utf-8")) if STAGE9_V6_1_VETO_PRESERVING_MULTICAM_GATE_REPORT.exists() else {}
+    if not stage9_v6_1_gate:
+        failures.append("Stage 9 v6.1 veto-preserving multicam gate report is missing")
+    elif not stage9_v6_1_gate.get("ready"):
+        failures.append("Stage 9 v6.1 veto-preserving multicam gate report is not ready")
+    stage9_v6_1_plus = json.loads(STAGE9_V6_1_PLUS_CVPR_ROBUSTNESS_REPORT.read_text(encoding="utf-8")) if STAGE9_V6_1_PLUS_CVPR_ROBUSTNESS_REPORT.exists() else {}
+    if not stage9_v6_1_plus:
+        failures.append("Stage 9 v6.1+ CVPR robustness report is missing")
+    elif not stage9_v6_1_plus.get("ready"):
+        failures.append("Stage 9 v6.1+ CVPR robustness report is not ready")
+    stage10_small_scope = json.loads(STAGE10_SMALL_SCOPE_REPORT.read_text(encoding="utf-8")) if STAGE10_SMALL_SCOPE_REPORT.exists() else {}
+    if not stage10_small_scope:
+        failures.append("Stage 10 small-scope v6 report is missing")
+    elif not stage10_small_scope.get("ready"):
+        failures.append("Stage 10 small-scope v6 report is not ready")
+    for label, path in {
+        "Stage 10 small-scope decision table": STAGE10_SMALL_SCOPE_DECISION_TABLE,
+        "Stage 10 small-scope decision audit": STAGE10_SMALL_SCOPE_DECISION_AUDIT,
+        "Stage 10 small-scope threshold retention audit": STAGE10_SMALL_SCOPE_THRESHOLD_RETENTION_AUDIT,
+        "Stage 10 small-scope failure boundary audit": STAGE10_SMALL_SCOPE_FAILURE_BOUNDARY_AUDIT,
+    }.items():
+        payload = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        if not payload:
+            failures.append(f"{label} is missing")
+        elif not payload.get("ready"):
+            failures.append(f"{label} is not ready")
+    stage10_analysis = json.loads(STAGE10_SMALL_SCOPE_ANALYSIS_REPORT.read_text(encoding="utf-8")) if STAGE10_SMALL_SCOPE_ANALYSIS_REPORT.exists() else {}
+    if not stage10_analysis:
+        failures.append("Stage 10 small-scope v6 prototype boundary analysis report is missing")
+    elif not stage10_analysis.get("ready"):
+        failures.append("Stage 10 small-scope v6 prototype boundary analysis report is not ready")
+    for label, path in {
+        "Stage 10 accept bucket profile": STAGE10_SMALL_SCOPE_ACCEPT_PROFILE,
+        "Stage 10 defer bucket decomposition": STAGE10_SMALL_SCOPE_DEFER_DECOMPOSITION,
+        "Stage 10 reject diagnostic autopsy": STAGE10_SMALL_SCOPE_REJECT_AUTOPSY,
+        "Stage 10 threshold retention detail": STAGE10_SMALL_SCOPE_THRESHOLD_DETAIL,
+        "Stage 10 R-wise no-risk interpretation": STAGE10_SMALL_SCOPE_RWISE_NORISK,
+        "Stage 10 small-scope summary table": STAGE10_SMALL_SCOPE_SUMMARY_TABLE,
+    }.items():
+        payload = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        if not payload:
+            failures.append(f"{label} is missing")
+        elif not payload.get("ready"):
+            failures.append(f"{label} is not ready")
+    for label, path in {
+        "Stage 10.1 ordinary 1,950 multicam semantic cache rows": STAGE10_1_MULTICAM_SEMANTIC_CACHE_ROWS,
+        "Stage 10.1 ordinary 1,950 visibility-guided probe rows": STAGE10_1_VISIBILITY_GUIDED_PROBE_ROWS,
+    }.items():
+        if not path.exists() or path.stat().st_size == 0:
+            failures.append(f"{label} is missing")
+    for label, path in {
+        "Stage 10.1 ordinary 1,950 multicam semantic cache report": STAGE10_1_MULTICAM_SEMANTIC_CACHE_REPORT,
+        "Stage 10.1 ordinary 1,950 multicam semantic cache quality audit": STAGE10_1_MULTICAM_SEMANTIC_CACHE_QUALITY,
+        "Stage 10.1 ordinary 1,950 visibility-guided probe audit": STAGE10_1_VISIBILITY_GUIDED_PROBE_AUDIT,
+        "Stage 10.1 ordinary 1,950 decision table": STAGE10_1_DECISION_TABLE,
+        "Stage 10.1 ordinary 1,950 decision audit": STAGE10_1_DECISION_AUDIT,
+        "Stage 10.1 ordinary 1,950 coverage decomposition": STAGE10_1_COVERAGE_DECOMPOSITION,
+        "Stage 10.1 ordinary 1,950 threshold sensitivity": STAGE10_1_THRESHOLD_SENSITIVITY,
+        "Stage 10.1 ordinary 1,950 ablation controls": STAGE10_1_ABLATION_CONTROLS,
+        "Stage 10.1 ordinary 1,950 bootstrap uncertainty": STAGE10_1_BOOTSTRAP_UNCERTAINTY,
+        "Stage 10.1 ordinary 1,950 multicam expansion report": STAGE10_1_MULTICAM_EXPANSION_REPORT,
+    }.items():
+        payload = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        if not payload:
+            failures.append(f"{label} is missing")
+        elif not payload.get("ready"):
+            failures.append(f"{label} is not ready")
 
     result = {
-        "schema_version": "calibguard.workspace_consistency.target_temporal_trihead.v1",
+        "schema_version": "calibguard.workspace_consistency.stage18e_multi_upstream_scaffold.v1",
         "ready": not failures,
         "checked_files": [rel(path) for path in REFERENCE_FILES if path.exists()],
         "script_reference_count": len(script_refs),
@@ -293,6 +2059,515 @@ def main() -> None:
         "stage7_semantic_regions_audit": rel(STAGE7_SEMANTIC_REGIONS_OUTPUT) if STAGE7_SEMANTIC_REGIONS_OUTPUT.exists() else None,
         "stage8_temporal_window_audit": rel(STAGE8_TEMPORAL_WINDOW_OUTPUT) if STAGE8_TEMPORAL_WINDOW_OUTPUT.exists() else None,
         "stage8_cleanliness_audit": rel(STAGE8_CLEANLINESS_OUTPUT) if STAGE8_CLEANLINESS_OUTPUT.exists() else None,
+        "stage9_positive_interface_freeze_audit": rel(STAGE9_INTERFACE_FREEZE_OUTPUT) if STAGE9_INTERFACE_FREEZE_OUTPUT.exists() else None,
+        "stage9_longer_window_temporal_accumulation_audit": rel(STAGE9_LONGER_WINDOW_OUTPUT) if STAGE9_LONGER_WINDOW_OUTPUT.exists() else None,
+        "stage9_rwise_evidence_alignment_audit": rel(STAGE9_RWISE_ALIGNMENT_OUTPUT) if STAGE9_RWISE_ALIGNMENT_OUTPUT.exists() else None,
+        "stage9_v3_geometric_feasibility_audit": rel(STAGE9_V3_GEOMETRIC_FEASIBILITY_OUTPUT) if STAGE9_V3_GEOMETRIC_FEASIBILITY_OUTPUT.exists() else None,
+        "stage9_v3_raw_geometric_evidence": rel(STAGE9_V3_RAW_GEOMETRIC_EVIDENCE) if STAGE9_V3_RAW_GEOMETRIC_EVIDENCE.exists() else None,
+        "stage9_v3_raw_geometric_report": rel(STAGE9_V3_RAW_GEOMETRIC_REPORT) if STAGE9_V3_RAW_GEOMETRIC_REPORT.exists() else None,
+        "stage9_v3_raw_geometric_audit": rel(STAGE9_V3_RAW_GEOMETRIC_AUDIT) if STAGE9_V3_RAW_GEOMETRIC_AUDIT.exists() else None,
+        "stage9_v3_raw_positive_cluster_inspection": rel(STAGE9_V3_RAW_POSITIVE_CLUSTER_INSPECTION) if STAGE9_V3_RAW_POSITIVE_CLUSTER_INSPECTION.exists() else None,
+        "stage9_v4_3d_occupancy_evidence": rel(STAGE9_V4_3D_OCCUPANCY_EVIDENCE) if STAGE9_V4_3D_OCCUPANCY_EVIDENCE.exists() else None,
+        "stage9_v4_3d_occupancy_report": rel(STAGE9_V4_3D_OCCUPANCY_REPORT) if STAGE9_V4_3D_OCCUPANCY_REPORT.exists() else None,
+        "stage9_v4_3d_occupancy_audit": rel(STAGE9_V4_3D_OCCUPANCY_AUDIT) if STAGE9_V4_3D_OCCUPANCY_AUDIT.exists() else None,
+        "stage9_v4_3d_positive_cluster_inspection": rel(STAGE9_V4_3D_POSITIVE_CLUSTER_INSPECTION) if STAGE9_V4_3D_POSITIVE_CLUSTER_INSPECTION.exists() else None,
+        "stage9_v5_full_sensor_feature_cache": rel(STAGE9_V5_FULL_SENSOR_FEATURE_CACHE) if STAGE9_V5_FULL_SENSOR_FEATURE_CACHE.exists() else None,
+        "stage9_v5_full_sensor_report": rel(STAGE9_V5_FULL_SENSOR_REPORT) if STAGE9_V5_FULL_SENSOR_REPORT.exists() else None,
+        "stage9_v5_full_sensor_audit": rel(STAGE9_V5_FULL_SENSOR_AUDIT) if STAGE9_V5_FULL_SENSOR_AUDIT.exists() else None,
+        "stage9_v5_full_sensor_positive_cluster_inspection": rel(STAGE9_V5_FULL_SENSOR_POSITIVE_CLUSTER_INSPECTION) if STAGE9_V5_FULL_SENSOR_POSITIVE_CLUSTER_INSPECTION.exists() else None,
+        "stage9_v5_full_sensor_harmful_leakage_inspection": rel(STAGE9_V5_FULL_SENSOR_HARMFUL_LEAKAGE_INSPECTION) if STAGE9_V5_FULL_SENSOR_HARMFUL_LEAKAGE_INSPECTION.exists() else None,
+        "stage9_v5_1_local_alignment_feature_cache": rel(STAGE9_V5_1_LOCAL_ALIGNMENT_FEATURE_CACHE) if STAGE9_V5_1_LOCAL_ALIGNMENT_FEATURE_CACHE.exists() else None,
+        "stage9_v5_1_local_alignment_report": rel(STAGE9_V5_1_LOCAL_ALIGNMENT_REPORT) if STAGE9_V5_1_LOCAL_ALIGNMENT_REPORT.exists() else None,
+        "stage9_v5_1_local_alignment_audit": rel(STAGE9_V5_1_LOCAL_ALIGNMENT_AUDIT) if STAGE9_V5_1_LOCAL_ALIGNMENT_AUDIT.exists() else None,
+        "stage9_v5_2_dense_correspondence_feature_cache": rel(STAGE9_V5_2_DENSE_CORRESPONDENCE_FEATURE_CACHE) if STAGE9_V5_2_DENSE_CORRESPONDENCE_FEATURE_CACHE.exists() else None,
+        "stage9_v5_2_dense_correspondence_report": rel(STAGE9_V5_2_DENSE_CORRESPONDENCE_REPORT) if STAGE9_V5_2_DENSE_CORRESPONDENCE_REPORT.exists() else None,
+        "stage9_v5_2_dense_correspondence_audit": rel(STAGE9_V5_2_DENSE_CORRESPONDENCE_AUDIT) if STAGE9_V5_2_DENSE_CORRESPONDENCE_AUDIT.exists() else None,
+        "stage9_v5_2_harmful_leakage_replay": rel(STAGE9_V5_2_HARMFUL_LEAKAGE_REPLAY) if STAGE9_V5_2_HARMFUL_LEAKAGE_REPLAY.exists() else None,
+        "stage9_v5_2_safe_dense_gate_audit": rel(STAGE9_V5_2_SAFE_DENSE_GATE_AUDIT) if STAGE9_V5_2_SAFE_DENSE_GATE_AUDIT.exists() else None,
+        "stage9_v5_2_dense_compression_loss_inspection": rel(STAGE9_V5_2_DENSE_COMPRESSION_LOSS_INSPECTION) if STAGE9_V5_2_DENSE_COMPRESSION_LOSS_INSPECTION.exists() else None,
+        "stage9_v5_3_dense_token_set_dataset": rel(STAGE9_V5_3_DENSE_TOKEN_SET_DATASET) if STAGE9_V5_3_DENSE_TOKEN_SET_DATASET.exists() else None,
+        "stage9_v5_3_dense_token_set_report": rel(STAGE9_V5_3_DENSE_TOKEN_SET_REPORT) if STAGE9_V5_3_DENSE_TOKEN_SET_REPORT.exists() else None,
+        "stage9_v5_3_topk_risk_veto_audit": rel(STAGE9_V5_3_TOPK_RISK_VETO_AUDIT) if STAGE9_V5_3_TOPK_RISK_VETO_AUDIT.exists() else None,
+        "stage9_v5_3_positive_cluster_audit": rel(STAGE9_V5_3_POSITIVE_CLUSTER_AUDIT) if STAGE9_V5_3_POSITIVE_CLUSTER_AUDIT.exists() else None,
+        "stage9_v5_3_failure_modes_inspection": rel(STAGE9_V5_3_FAILURE_MODES_INSPECTION) if STAGE9_V5_3_FAILURE_MODES_INSPECTION.exists() else None,
+        "stage9_v5_4_safe_positive_audit": rel(STAGE9_V5_4_SAFE_POSITIVE_AUDIT) if STAGE9_V5_4_SAFE_POSITIVE_AUDIT.exists() else None,
+        "stage9_v5_4_rwise_alignment_inspection": rel(STAGE9_V5_4_RWISE_ALIGNMENT_INSPECTION) if STAGE9_V5_4_RWISE_ALIGNMENT_INSPECTION.exists() else None,
+        "stage9_v5_4_veto_preserving_audit": rel(STAGE9_V5_4_VETO_PRESERVING_AUDIT) if STAGE9_V5_4_VETO_PRESERVING_AUDIT.exists() else None,
+        "stage9_v5_5_beneficial_visibility_attribution": rel(STAGE9_V5_5_BENEFICIAL_VISIBILITY_ATTRIBUTION) if STAGE9_V5_5_BENEFICIAL_VISIBILITY_ATTRIBUTION.exists() else None,
+        "stage9_v5_5_front_vs_bev_visibility_gap": rel(STAGE9_V5_5_FRONT_VS_BEV_VISIBILITY_GAP) if STAGE9_V5_5_FRONT_VS_BEV_VISIBILITY_GAP.exists() else None,
+        "stage9_v5_5_multicam_visibility_probe": rel(STAGE9_V5_5_MULTICAM_VISIBILITY_PROBE) if STAGE9_V5_5_MULTICAM_VISIBILITY_PROBE.exists() else None,
+        "stage9_v6_multicam_semantic_cache_report": rel(STAGE9_V6_MULTICAM_SEMANTIC_CACHE_REPORT) if STAGE9_V6_MULTICAM_SEMANTIC_CACHE_REPORT.exists() else None,
+        "stage9_v6_multicam_semantic_cache_quality": rel(STAGE9_V6_MULTICAM_SEMANTIC_CACHE_QUALITY) if STAGE9_V6_MULTICAM_SEMANTIC_CACHE_QUALITY.exists() else None,
+        "stage9_v6_visibility_guided_dense_probe": rel(STAGE9_V6_VISIBILITY_GUIDED_DENSE_PROBE_AUDIT) if STAGE9_V6_VISIBILITY_GUIDED_DENSE_PROBE_AUDIT.exists() else None,
+        "stage9_v6_multicam_gate_contamination": rel(STAGE9_V6_CONTAMINATION_INSPECTION) if STAGE9_V6_CONTAMINATION_INSPECTION.exists() else None,
+        "stage9_v6_camera_agreement_density": rel(STAGE9_V6_CAMERA_AGREEMENT_DENSITY_AUDIT) if STAGE9_V6_CAMERA_AGREEMENT_DENSITY_AUDIT.exists() else None,
+        "stage9_v6_camerawise_risk_veto": rel(STAGE9_V6_CAMERAWISE_RISK_VETO_AUDIT) if STAGE9_V6_CAMERAWISE_RISK_VETO_AUDIT.exists() else None,
+        "stage9_v6_1_veto_preserving_multicam_gate": rel(STAGE9_V6_1_VETO_PRESERVING_MULTICAM_GATE_REPORT) if STAGE9_V6_1_VETO_PRESERVING_MULTICAM_GATE_REPORT.exists() else None,
+        "stage9_v6_1_plus_cvpr_robustness": rel(STAGE9_V6_1_PLUS_CVPR_ROBUSTNESS_REPORT) if STAGE9_V6_1_PLUS_CVPR_ROBUSTNESS_REPORT.exists() else None,
+        "stage10_small_scope_v6_decision_table": rel(STAGE10_SMALL_SCOPE_DECISION_TABLE) if STAGE10_SMALL_SCOPE_DECISION_TABLE.exists() else None,
+        "stage10_small_scope_v6_decision_audit": rel(STAGE10_SMALL_SCOPE_DECISION_AUDIT) if STAGE10_SMALL_SCOPE_DECISION_AUDIT.exists() else None,
+        "stage10_small_scope_v6_threshold_retention_audit": rel(STAGE10_SMALL_SCOPE_THRESHOLD_RETENTION_AUDIT) if STAGE10_SMALL_SCOPE_THRESHOLD_RETENTION_AUDIT.exists() else None,
+        "stage10_small_scope_v6_failure_boundary_audit": rel(STAGE10_SMALL_SCOPE_FAILURE_BOUNDARY_AUDIT) if STAGE10_SMALL_SCOPE_FAILURE_BOUNDARY_AUDIT.exists() else None,
+        "stage10_small_scope_v6_report": rel(STAGE10_SMALL_SCOPE_REPORT) if STAGE10_SMALL_SCOPE_REPORT.exists() else None,
+        "stage10_small_scope_accept_bucket_profile": rel(STAGE10_SMALL_SCOPE_ACCEPT_PROFILE) if STAGE10_SMALL_SCOPE_ACCEPT_PROFILE.exists() else None,
+        "stage10_small_scope_defer_bucket_decomposition": rel(STAGE10_SMALL_SCOPE_DEFER_DECOMPOSITION) if STAGE10_SMALL_SCOPE_DEFER_DECOMPOSITION.exists() else None,
+        "stage10_small_scope_reject_diagnostic_autopsy": rel(STAGE10_SMALL_SCOPE_REJECT_AUTOPSY) if STAGE10_SMALL_SCOPE_REJECT_AUTOPSY.exists() else None,
+        "stage10_small_scope_threshold_retention_detail": rel(STAGE10_SMALL_SCOPE_THRESHOLD_DETAIL) if STAGE10_SMALL_SCOPE_THRESHOLD_DETAIL.exists() else None,
+        "stage10_small_scope_rwise_norisk_interpretation": rel(STAGE10_SMALL_SCOPE_RWISE_NORISK) if STAGE10_SMALL_SCOPE_RWISE_NORISK.exists() else None,
+        "stage10_small_scope_summary_table": rel(STAGE10_SMALL_SCOPE_SUMMARY_TABLE) if STAGE10_SMALL_SCOPE_SUMMARY_TABLE.exists() else None,
+        "stage10_small_scope_v6_prototype_analysis_report": rel(STAGE10_SMALL_SCOPE_ANALYSIS_REPORT) if STAGE10_SMALL_SCOPE_ANALYSIS_REPORT.exists() else None,
+        "stage10_1_multicam_semantic_cache_rows": rel(STAGE10_1_MULTICAM_SEMANTIC_CACHE_ROWS) if STAGE10_1_MULTICAM_SEMANTIC_CACHE_ROWS.exists() else None,
+        "stage10_1_multicam_semantic_cache_report": rel(STAGE10_1_MULTICAM_SEMANTIC_CACHE_REPORT) if STAGE10_1_MULTICAM_SEMANTIC_CACHE_REPORT.exists() else None,
+        "stage10_1_multicam_semantic_cache_quality": rel(STAGE10_1_MULTICAM_SEMANTIC_CACHE_QUALITY) if STAGE10_1_MULTICAM_SEMANTIC_CACHE_QUALITY.exists() else None,
+        "stage10_1_visibility_guided_probe_rows": rel(STAGE10_1_VISIBILITY_GUIDED_PROBE_ROWS) if STAGE10_1_VISIBILITY_GUIDED_PROBE_ROWS.exists() else None,
+        "stage10_1_visibility_guided_probe_audit": rel(STAGE10_1_VISIBILITY_GUIDED_PROBE_AUDIT) if STAGE10_1_VISIBILITY_GUIDED_PROBE_AUDIT.exists() else None,
+        "stage10_1_decision_table": rel(STAGE10_1_DECISION_TABLE) if STAGE10_1_DECISION_TABLE.exists() else None,
+        "stage10_1_decision_audit": rel(STAGE10_1_DECISION_AUDIT) if STAGE10_1_DECISION_AUDIT.exists() else None,
+        "stage10_1_coverage_decomposition": rel(STAGE10_1_COVERAGE_DECOMPOSITION) if STAGE10_1_COVERAGE_DECOMPOSITION.exists() else None,
+        "stage10_1_threshold_sensitivity": rel(STAGE10_1_THRESHOLD_SENSITIVITY) if STAGE10_1_THRESHOLD_SENSITIVITY.exists() else None,
+        "stage10_1_ablation_controls": rel(STAGE10_1_ABLATION_CONTROLS) if STAGE10_1_ABLATION_CONTROLS.exists() else None,
+        "stage10_1_bootstrap_uncertainty": rel(STAGE10_1_BOOTSTRAP_UNCERTAINTY) if STAGE10_1_BOOTSTRAP_UNCERTAINTY.exists() else None,
+        "stage10_1_multicam_expansion_report": rel(STAGE10_1_MULTICAM_EXPANSION_REPORT) if STAGE10_1_MULTICAM_EXPANSION_REPORT.exists() else None,
+        "stage10_2_harmful_accept_autopsy": rel(STAGE10_2_HARMFUL_ACCEPT_AUTOPSY) if STAGE10_2_HARMFUL_ACCEPT_AUTOPSY.exists() else None,
+        "stage10_2_no_risk_accept_decomposition": rel(STAGE10_2_NO_RISK_ACCEPT_DECOMPOSITION) if STAGE10_2_NO_RISK_ACCEPT_DECOMPOSITION.exists() else None,
+        "stage10_2_small_vs_ordinary_shift_audit": rel(STAGE10_2_SMALL_VS_ORDINARY_SHIFT_AUDIT) if STAGE10_2_SMALL_VS_ORDINARY_SHIFT_AUDIT.exists() else None,
+        "stage10_2_gate_f_component_failure_audit": rel(STAGE10_2_GATE_F_COMPONENT_FAILURE_AUDIT) if STAGE10_2_GATE_F_COMPONENT_FAILURE_AUDIT.exists() else None,
+        "stage10_2_design_status": rel(STAGE10_2_DESIGN_STATUS) if STAGE10_2_DESIGN_STATUS.exists() else None,
+        "stage10_3_risk_tail_veto_rewrite_audit": rel(STAGE10_3_RISK_TAIL_VETO_REWRITE_AUDIT) if STAGE10_3_RISK_TAIL_VETO_REWRITE_AUDIT.exists() else None,
+        "stage10_3_secondary_risk_defer_audit": rel(STAGE10_3_SECONDARY_RISK_DEFER_AUDIT) if STAGE10_3_SECONDARY_RISK_DEFER_AUDIT.exists() else None,
+        "stage10_3_r_aware_accept_split_audit": rel(STAGE10_3_R_AWARE_ACCEPT_SPLIT_AUDIT) if STAGE10_3_R_AWARE_ACCEPT_SPLIT_AUDIT.exists() else None,
+        "stage10_3_ordinary_decision_rewrite_report": rel(STAGE10_3_ORDINARY_DECISION_REWRITE_REPORT) if STAGE10_3_ORDINARY_DECISION_REWRITE_REPORT.exists() else None,
+        "stage10_4_secondary_risk_signal_audit": rel(STAGE10_4_SECONDARY_RISK_SIGNAL_AUDIT) if STAGE10_4_SECONDARY_RISK_SIGNAL_AUDIT.exists() else None,
+        "stage10_4_narrow_captured_risk_veto_audit": rel(STAGE10_4_NARROW_CAPTURED_RISK_VETO_AUDIT) if STAGE10_4_NARROW_CAPTURED_RISK_VETO_AUDIT.exists() else None,
+        "stage10_4_prewriteback_rule_scan": rel(STAGE10_4_PREWRITEBACK_RULE_SCAN) if STAGE10_4_PREWRITEBACK_RULE_SCAN.exists() else None,
+        "stage10_4_ordinary_1950_prewriteback_decision_table": rel(STAGE10_4_ORDINARY_PREWRITEBACK_DECISION_TABLE) if STAGE10_4_ORDINARY_PREWRITEBACK_DECISION_TABLE.exists() else None,
+        "stage10_4_prewriteback_rule_report": rel(STAGE10_4_PREWRITEBACK_RULE_REPORT) if STAGE10_4_PREWRITEBACK_RULE_REPORT.exists() else None,
+        "stage10_5_residual_harmful_autopsy": rel(STAGE10_5_RESIDUAL_HARMFUL_AUTOPSY) if STAGE10_5_RESIDUAL_HARMFUL_AUTOPSY.exists() else None,
+        "stage10_5_residual_no_risk_decomposition": rel(STAGE10_5_RESIDUAL_NO_RISK_DECOMPOSITION) if STAGE10_5_RESIDUAL_NO_RISK_DECOMPOSITION.exists() else None,
+        "stage10_5_v6_preservation_loss_audit": rel(STAGE10_5_V6_PRESERVATION_LOSS_AUDIT) if STAGE10_5_V6_PRESERVATION_LOSS_AUDIT.exists() else None,
+        "stage10_5_rule_refinement_status": rel(STAGE10_5_RULE_REFINEMENT_status_note) if STAGE10_5_RULE_REFINEMENT_status_note.exists() else None,
+        "stage10_6_quality_split_action_table": rel(STAGE10_6_QUALITY_SPLIT_ACTION_TABLE) if STAGE10_6_QUALITY_SPLIT_ACTION_TABLE.exists() else None,
+        "stage10_6_targeted_veto_probe_audit": rel(STAGE10_6_TARGETED_VETO_PROBE_AUDIT) if STAGE10_6_TARGETED_VETO_PROBE_AUDIT.exists() else None,
+        "stage10_6_quality_split_report": rel(STAGE10_6_QUALITY_SPLIT_REPORT) if STAGE10_6_QUALITY_SPLIT_REPORT.exists() else None,
+        "stage10_7_quality_bucket_prewriteback_trigger_audit": rel(STAGE10_7_QUALITY_BUCKET_TRIGGER_AUDIT) if STAGE10_7_QUALITY_BUCKET_TRIGGER_AUDIT.exists() else None,
+        "stage10_8_final_policy_table_freeze": rel(STAGE10_8_FINAL_POLICY_TABLE_FREEZE) if STAGE10_8_FINAL_POLICY_TABLE_FREEZE.exists() else None,
+        "stage10_10_paper_table_and_defer_cost": rel(STAGE10_10_PAPER_TABLE_AND_DEFER_COST) if STAGE10_10_PAPER_TABLE_AND_DEFER_COST.exists() else None,
+        "stage10_11_full_run_readiness": rel(STAGE10_11_FULL_RUN_READINESS) if STAGE10_11_FULL_RUN_READINESS.exists() else None,
+        "stage10_12_low_disk_run_report": rel(STAGE10_12_LOW_DISK_RUN_REPORT) if STAGE10_12_LOW_DISK_RUN_REPORT.exists() else None,
+        "stage10_12_frozen_transfer_report": rel(STAGE10_12_FROZEN_TRANSFER_REPORT) if STAGE10_12_FROZEN_TRANSFER_REPORT.exists() else None,
+        "stage10_12_final_audit_summary": rel(STAGE10_12_FINAL_AUDIT_SUMMARY) if STAGE10_12_FINAL_AUDIT_SUMMARY.exists() else None,
+        "stage10_13_full_defer_taxonomy": rel(STAGE10_13_FULL_DEFER_TAXONOMY) if STAGE10_13_FULL_DEFER_TAXONOMY.exists() else None,
+        "stage10_13_full_defer_taxonomy_table": rel(STAGE10_13_FULL_DEFER_TAXONOMY_TABLE) if STAGE10_13_FULL_DEFER_TAXONOMY_TABLE.exists() else None,
+        "stage10_13_low_risk_recovery_candidates": rel(STAGE10_13_LOW_RISK_RECOVERY_CANDIDATES) if STAGE10_13_LOW_RISK_RECOVERY_CANDIDATES.exists() else None,
+        "stage10_13_full_defer_taxonomy_audit_md": rel(STAGE10_13_FULL_DEFER_TAXONOMY_AUDIT_MD) if STAGE10_13_FULL_DEFER_TAXONOMY_AUDIT_MD.exists() else None,
+        "stage10_14_recovery_pool_autopsy": rel(STAGE10_14_RECOVERY_POOL_AUTOPSY) if STAGE10_14_RECOVERY_POOL_AUTOPSY.exists() else None,
+        "stage10_14_recovery_pool_feature_contrast": rel(STAGE10_14_RECOVERY_POOL_FEATURE_CONTRAST) if STAGE10_14_RECOVERY_POOL_FEATURE_CONTRAST.exists() else None,
+        "stage10_14_harmful_recovery_pool_autopsy": rel(STAGE10_14_HARMFUL_RECOVERY_POOL_AUTOPSY) if STAGE10_14_HARMFUL_RECOVERY_POOL_AUTOPSY.exists() else None,
+        "stage10_14_no_risk_rwise_decomposition": rel(STAGE10_14_NO_RISK_RWISE_DECOMPOSITION) if STAGE10_14_NO_RISK_RWISE_DECOMPOSITION.exists() else None,
+        "stage10_14_candidate_recovery_evidence_rules": rel(STAGE10_14_CANDIDATE_RECOVERY_EVIDENCE_RULES) if STAGE10_14_CANDIDATE_RECOVERY_EVIDENCE_RULES.exists() else None,
+        "stage10_14_recovery_evidence_audit_md": rel(STAGE10_14_RECOVERY_EVIDENCE_AUDIT_MD) if STAGE10_14_RECOVERY_EVIDENCE_AUDIT_MD.exists() else None,
+        "stage10_15a_evidence_design_report": rel(STAGE10_15A_EVIDENCE_DESIGN_REPORT) if STAGE10_15A_EVIDENCE_DESIGN_REPORT.exists() else None,
+        "stage10_15a_secondary_risk_proxy_audit": rel(STAGE10_15A_SECONDARY_RISK_PROXY_AUDIT) if STAGE10_15A_SECONDARY_RISK_PROXY_AUDIT.exists() else None,
+        "stage10_15a_front_tail_override_audit": rel(STAGE10_15A_FRONT_TAIL_OVERRIDE_AUDIT) if STAGE10_15A_FRONT_TAIL_OVERRIDE_AUDIT.exists() else None,
+        "stage10_15a_beneficial_preservation_audit": rel(STAGE10_15A_BENEFICIAL_PRESERVATION_AUDIT) if STAGE10_15A_BENEFICIAL_PRESERVATION_AUDIT.exists() else None,
+        "stage10_15a_candidate_subspace_scan": rel(STAGE10_15A_CANDIDATE_SUBSPACE_SCAN) if STAGE10_15A_CANDIDATE_SUBSPACE_SCAN.exists() else None,
+        "stage10_15a_evidence_design_audit_md": rel(STAGE10_15A_EVIDENCE_DESIGN_AUDIT_MD) if STAGE10_15A_EVIDENCE_DESIGN_AUDIT_MD.exists() else None,
+        "stage10_16_full_split_robustness_report": rel(STAGE10_16_FULL_SPLIT_ROBUSTNESS_REPORT) if STAGE10_16_FULL_SPLIT_ROBUSTNESS_REPORT.exists() else None,
+        "stage10_16_full_split_robustness_table": rel(STAGE10_16_FULL_SPLIT_ROBUSTNESS_TABLE) if STAGE10_16_FULL_SPLIT_ROBUSTNESS_TABLE.exists() else None,
+        "stage10_16_full_split_robustness_audit_md": rel(STAGE10_16_FULL_SPLIT_ROBUSTNESS_AUDIT_MD) if STAGE10_16_FULL_SPLIT_ROBUSTNESS_AUDIT_MD.exists() else None,
+        "stage10_17_paper_ablation_baseline_report": rel(STAGE10_17_PAPER_ABLATION_BASELINE_REPORT) if STAGE10_17_PAPER_ABLATION_BASELINE_REPORT.exists() else None,
+        "stage10_17_full_baseline_ablation_table": rel(STAGE10_17_FULL_BASELINE_ABLATION_TABLE) if STAGE10_17_FULL_BASELINE_ABLATION_TABLE.exists() else None,
+        "stage10_17_component_control_table": rel(STAGE10_17_COMPONENT_CONTROL_TABLE) if STAGE10_17_COMPONENT_CONTROL_TABLE.exists() else None,
+        "stage10_17_paper_ablation_baseline_audit_md": rel(STAGE10_17_PAPER_ABLATION_BASELINE_AUDIT_MD) if STAGE10_17_PAPER_ABLATION_BASELINE_AUDIT_MD.exists() else None,
+        "stage10_18_paper_table_consolidation_report": rel(STAGE10_18_PAPER_TABLE_CONSOLIDATION_REPORT) if STAGE10_18_PAPER_TABLE_CONSOLIDATION_REPORT.exists() else None,
+        "stage10_18_consolidated_paper_main_table": rel(STAGE10_18_CONSOLIDATED_PAPER_MAIN_TABLE) if STAGE10_18_CONSOLIDATED_PAPER_MAIN_TABLE.exists() else None,
+        "stage10_18_results_section_draft": rel(STAGE10_18_RESULTS_SECTION_DRAFT) if STAGE10_18_RESULTS_SECTION_DRAFT.exists() else None,
+        "stage10_18_paper_table_consolidation_audit_md": rel(STAGE10_18_PAPER_TABLE_CONSOLIDATION_AUDIT_MD) if STAGE10_18_PAPER_TABLE_CONSOLIDATION_AUDIT_MD.exists() else None,
+        "stage12_1_risk_coverage_report": rel(STAGE12_1_RISK_COVERAGE_REPORT) if STAGE12_1_RISK_COVERAGE_REPORT.exists() else None,
+        "stage12_1_risk_coverage_table": rel(STAGE12_1_RISK_COVERAGE_TABLE) if STAGE12_1_RISK_COVERAGE_TABLE.exists() else None,
+        "stage12_1_risk_coverage_audit_md": rel(STAGE12_1_RISK_COVERAGE_AUDIT_MD) if STAGE12_1_RISK_COVERAGE_AUDIT_MD.exists() else None,
+        "stage12_2_method_formalization_report": rel(STAGE12_2_METHOD_FORMALIZATION_REPORT) if STAGE12_2_METHOD_FORMALIZATION_REPORT.exists() else None,
+        "stage12_2_method_formalization_table": rel(STAGE12_2_METHOD_FORMALIZATION_TABLE) if STAGE12_2_METHOD_FORMALIZATION_TABLE.exists() else None,
+        "stage12_2_method_contract": rel(STAGE12_2_METHOD_CONTRACT) if STAGE12_2_METHOD_CONTRACT.exists() else None,
+        "stage12_3_i2pnet_transfer_report": rel(STAGE12_3_I2PNET_TRANSFER_REPORT) if STAGE12_3_I2PNET_TRANSFER_REPORT.exists() else None,
+        "stage12_3_i2pnet_transfer_table": rel(STAGE12_3_I2PNET_TRANSFER_TABLE) if STAGE12_3_I2PNET_TRANSFER_TABLE.exists() else None,
+        "stage12_3_i2pnet_transfer_audit_md": rel(STAGE12_3_I2PNET_TRANSFER_AUDIT_MD) if STAGE12_3_I2PNET_TRANSFER_AUDIT_MD.exists() else None,
+        "stage12_4_second_downstream_preflight_report": rel(STAGE12_4_SECOND_DOWNSTREAM_PREFLIGHT_REPORT) if STAGE12_4_SECOND_DOWNSTREAM_PREFLIGHT_REPORT.exists() else None,
+        "stage12_4_second_downstream_preflight_table": rel(STAGE12_4_SECOND_DOWNSTREAM_PREFLIGHT_TABLE) if STAGE12_4_SECOND_DOWNSTREAM_PREFLIGHT_TABLE.exists() else None,
+        "stage12_4_second_downstream_preflight_audit_md": rel(STAGE12_4_SECOND_DOWNSTREAM_PREFLIGHT_AUDIT_MD) if STAGE12_4_SECOND_DOWNSTREAM_PREFLIGHT_AUDIT_MD.exists() else None,
+        "stage12_5_statistical_reliability_report": rel(STAGE12_5_STATISTICAL_RELIABILITY_REPORT) if STAGE12_5_STATISTICAL_RELIABILITY_REPORT.exists() else None,
+        "stage12_5_statistical_reliability_table": rel(STAGE12_5_STATISTICAL_RELIABILITY_TABLE) if STAGE12_5_STATISTICAL_RELIABILITY_TABLE.exists() else None,
+        "stage12_5_statistical_reliability_audit_md": rel(STAGE12_5_STATISTICAL_RELIABILITY_AUDIT_MD) if STAGE12_5_STATISTICAL_RELIABILITY_AUDIT_MD.exists() else None,
+        "stage12_6_cvpr_enhancement_package_report": rel(STAGE12_6_CVPR_PACKAGE_REPORT) if STAGE12_6_CVPR_PACKAGE_REPORT.exists() else None,
+        "stage12_6_claim_evidence_map": rel(STAGE12_6_CLAIM_EVIDENCE_MAP) if STAGE12_6_CLAIM_EVIDENCE_MAP.exists() else None,
+        "stage12_6_cvpr_results_addendum": rel(STAGE12_6_RESULTS_ADDENDUM) if STAGE12_6_RESULTS_ADDENDUM.exists() else None,
+        "stage12_6_method_overview_svg": rel(STAGE12_6_METHOD_OVERVIEW_SVG) if STAGE12_6_METHOD_OVERVIEW_SVG.exists() else None,
+        "stage13_i2pnet_metric_harm_results": rel(STAGE13_I2PNET_METRIC_HARM_RESULTS) if STAGE13_I2PNET_METRIC_HARM_RESULTS.exists() else None,
+        "stage13_i2pnet_stage5_labels": rel(STAGE13_I2PNET_STAGE5_LABELS) if STAGE13_I2PNET_STAGE5_LABELS.exists() else None,
+        "stage13_i2pnet_stage5_label_report": rel(STAGE13_I2PNET_STAGE5_LABEL_REPORT) if STAGE13_I2PNET_STAGE5_LABEL_REPORT.exists() else None,
+        "stage13_i2pnet_frozen_policy_transfer_report": rel(STAGE13_I2PNET_FROZEN_TRANSFER_REPORT) if STAGE13_I2PNET_FROZEN_TRANSFER_REPORT.exists() else None,
+        "stage13_i2pnet_policy_bucket_table": rel(STAGE13_I2PNET_POLICY_BUCKET_TABLE) if STAGE13_I2PNET_POLICY_BUCKET_TABLE.exists() else None,
+        "stage13_i2pnet_frozen_policy_transfer_audit_md": rel(STAGE13_I2PNET_FROZEN_TRANSFER_AUDIT_MD) if STAGE13_I2PNET_FROZEN_TRANSFER_AUDIT_MD.exists() else None,
+        "stage13_i2pnet_frozen_transfer_run_report": rel(STAGE13_I2PNET_TRANSFER_RUN_REPORT) if STAGE13_I2PNET_TRANSFER_RUN_REPORT.exists() else None,
+        "stage13_i2pnet_candidate_semantics_report": rel(STAGE13_I2PNET_CANDIDATE_SEMANTICS_REPORT) if STAGE13_I2PNET_CANDIDATE_SEMANTICS_REPORT.exists() else None,
+        "stage13_i2pnet_candidate_semantics_audit_md": rel(STAGE13_I2PNET_CANDIDATE_SEMANTICS_AUDIT_MD) if STAGE13_I2PNET_CANDIDATE_SEMANTICS_AUDIT_MD.exists() else None,
+        "stage13_i2pnet_stage9_v2_rows": rel(STAGE13_I2PNET_STAGE9_V2_ROWS) if STAGE13_I2PNET_STAGE9_V2_ROWS.exists() else None,
+        "stage13_i2pnet_stage9_v2_report": rel(STAGE13_I2PNET_STAGE9_V2_REPORT) if STAGE13_I2PNET_STAGE9_V2_REPORT.exists() else None,
+        "stage13_i2pnet_v5_3_rows": rel(STAGE13_I2PNET_V5_3_ROWS) if STAGE13_I2PNET_V5_3_ROWS.exists() else None,
+        "stage13_i2pnet_v5_3_report": rel(STAGE13_I2PNET_V5_3_REPORT) if STAGE13_I2PNET_V5_3_REPORT.exists() else None,
+        "stage13_i2pnet_v6_rows": rel(STAGE13_I2PNET_V6_ROWS) if STAGE13_I2PNET_V6_ROWS.exists() else None,
+        "stage13_i2pnet_v6_quality": rel(STAGE13_I2PNET_V6_QUALITY) if STAGE13_I2PNET_V6_QUALITY.exists() else None,
+        "stage13_i2pnet_visibility_rows": rel(STAGE13_I2PNET_VISIBILITY_ROWS) if STAGE13_I2PNET_VISIBILITY_ROWS.exists() else None,
+        "stage13_i2pnet_visibility_report": rel(STAGE13_I2PNET_VISIBILITY_REPORT) if STAGE13_I2PNET_VISIBILITY_REPORT.exists() else None,
+        "stage13_i2pnet_raw_transfer_report": rel(STAGE13_I2PNET_RAW_TRANSFER_REPORT) if STAGE13_I2PNET_RAW_TRANSFER_REPORT.exists() else None,
+        "stage13_second_downstream_report": rel(STAGE13_SECOND_DOWNSTREAM_REPORT) if STAGE13_SECOND_DOWNSTREAM_REPORT.exists() else None,
+        "stage13_second_downstream_table": rel(STAGE13_SECOND_DOWNSTREAM_TABLE) if STAGE13_SECOND_DOWNSTREAM_TABLE.exists() else None,
+        "stage13_second_downstream_audit_md": rel(STAGE13_SECOND_DOWNSTREAM_AUDIT_MD) if STAGE13_SECOND_DOWNSTREAM_AUDIT_MD.exists() else None,
+        "stage13_generalization_addendum_report": rel(STAGE13_GENERALIZATION_ADDENDUM_REPORT) if STAGE13_GENERALIZATION_ADDENDUM_REPORT.exists() else None,
+        "stage13_generalization_claim_table": rel(STAGE13_GENERALIZATION_CLAIM_TABLE) if STAGE13_GENERALIZATION_CLAIM_TABLE.exists() else None,
+        "stage13_generalization_addendum_md": rel(STAGE13_GENERALIZATION_ADDENDUM_MD) if STAGE13_GENERALIZATION_ADDENDUM_MD.exists() else None,
+        "stage13_5_rule_baseline_freeze_report": rel(STAGE13_5_RULE_BASELINE_FREEZE_REPORT) if STAGE13_5_RULE_BASELINE_FREEZE_REPORT.exists() else None,
+        "stage13_5_rule_baseline_table": rel(STAGE13_5_RULE_BASELINE_TABLE) if STAGE13_5_RULE_BASELINE_TABLE.exists() else None,
+        "stage13_5_rule_policy_contract": rel(STAGE13_5_RULE_POLICY_CONTRACT) if STAGE13_5_RULE_POLICY_CONTRACT.exists() else None,
+        "stage14_ssl_manifest_report": rel(STAGE14_SSL_MANIFEST_REPORT) if STAGE14_SSL_MANIFEST_REPORT.exists() else None,
+        "stage14_ssl_manifest": rel(STAGE14_SSL_MANIFEST) if STAGE14_SSL_MANIFEST.exists() else None,
+        "stage14_ssl_leakage_audit": rel(STAGE14_SSL_LEAKAGE_AUDIT) if STAGE14_SSL_LEAKAGE_AUDIT.exists() else None,
+        "stage14_ssl_training_report": rel(STAGE14_SSL_TRAINING_REPORT) if STAGE14_SSL_TRAINING_REPORT.exists() else None,
+        "stage14_ssl_embeddings": rel(STAGE14_SSL_EMBEDDINGS) if STAGE14_SSL_EMBEDDINGS.exists() else None,
+        "stage14_ssl_embedding_index": rel(STAGE14_SSL_EMBEDDING_INDEX) if STAGE14_SSL_EMBEDDING_INDEX.exists() else None,
+        "stage14_ssl_representation_audit": rel(STAGE14_SSL_REPRESENTATION_AUDIT) if STAGE14_SSL_REPRESENTATION_AUDIT.exists() else None,
+        "stage15_ssl_extension_report": rel(STAGE15_SSL_EXTENSION_REPORT) if STAGE15_SSL_EXTENSION_REPORT.exists() else None,
+        "stage15_ssl_retrieval_table": rel(STAGE15_SSL_RETRIEVAL_TABLE) if STAGE15_SSL_RETRIEVAL_TABLE.exists() else None,
+        "stage15_ssl_topk_table": rel(STAGE15_SSL_TOPK_TABLE) if STAGE15_SSL_TOPK_TABLE.exists() else None,
+        "stage16_observable_manifest_report": rel(STAGE16_OBSERVABLE_MANIFEST_REPORT) if STAGE16_OBSERVABLE_MANIFEST_REPORT.exists() else None,
+        "stage16_observable_manifest": rel(STAGE16_OBSERVABLE_MANIFEST) if STAGE16_OBSERVABLE_MANIFEST.exists() else None,
+        "stage16_complement_index_freeze": rel(STAGE16_COMPLEMENT_INDEX_FREEZE) if STAGE16_COMPLEMENT_INDEX_FREEZE.exists() else None,
+        "stage16_utility_normalization_audit": rel(STAGE16_UTILITY_NORMALIZATION_AUDIT) if STAGE16_UTILITY_NORMALIZATION_AUDIT.exists() else None,
+        "stage16_invariance_sensitivity_report": rel(STAGE16_INVARIANCE_SENSITIVITY_REPORT) if STAGE16_INVARIANCE_SENSITIVITY_REPORT.exists() else None,
+        "stage16_mask_alignment_audit": rel(STAGE16_MASK_ALIGNMENT_AUDIT) if STAGE16_MASK_ALIGNMENT_AUDIT.exists() else None,
+        "stage16_training_report": rel(STAGE16_TRAINING_REPORT) if STAGE16_TRAINING_REPORT.exists() else None,
+        "stage16_expansion_curve": rel(STAGE16_EXPANSION_CURVE) if STAGE16_EXPANSION_CURVE.exists() else None,
+        "stage16_final_audit_report": rel(STAGE16_FINAL_AUDIT_REPORT) if STAGE16_FINAL_AUDIT_REPORT.exists() else None,
+        "stage16_2_freedom_report": rel(STAGE16_2_FREEDOM_REPORT) if STAGE16_2_FREEDOM_REPORT.exists() else None,
+        "stage16_2_freedom_expansion_curve": rel(STAGE16_2_FREEDOM_EXPANSION_CURVE)
+        if STAGE16_2_FREEDOM_EXPANSION_CURVE.exists()
+        else None,
+        "stage16_2_within_bucket_table": rel(STAGE16_2_WITHIN_BUCKET_TABLE)
+        if STAGE16_2_WITHIN_BUCKET_TABLE.exists()
+        else None,
+        "stage16_2_rank_transform_table": rel(STAGE16_2_RANK_TRANSFORM_TABLE)
+        if STAGE16_2_RANK_TRANSFORM_TABLE.exists()
+        else None,
+        "stage17_acceptance_field_report": rel(STAGE17_ACCEPTANCE_FIELD_REPORT)
+        if STAGE17_ACCEPTANCE_FIELD_REPORT.exists()
+        else None,
+        "stage17_acceptance_field_ablation": rel(STAGE17_ACCEPTANCE_FIELD_ABLATION)
+        if STAGE17_ACCEPTANCE_FIELD_ABLATION.exists()
+        else None,
+        "stage17_acceptance_field_geometry": rel(STAGE17_ACCEPTANCE_FIELD_GEOMETRY)
+        if STAGE17_ACCEPTANCE_FIELD_GEOMETRY.exists()
+        else None,
+        "stage17_acceptance_field_calibration": rel(STAGE17_ACCEPTANCE_FIELD_CALIBRATION)
+        if STAGE17_ACCEPTANCE_FIELD_CALIBRATION.exists()
+        else None,
+        "stage18a_cvpr_closure_report": rel(STAGE18A_CVPR_CLOSURE_REPORT)
+        if STAGE18A_CVPR_CLOSURE_REPORT.exists()
+        else None,
+        "stage18a_safety_basin_report": rel(STAGE18A_SAFETY_BASIN_REPORT)
+        if STAGE18A_SAFETY_BASIN_REPORT.exists()
+        else None,
+        "stage18a_safety_recall_pareto": rel(STAGE18A_SAFETY_RECALL_PARETO)
+        if STAGE18A_SAFETY_RECALL_PARETO.exists()
+        else None,
+        "stage18a_boundary_stress_curve": rel(STAGE18A_BOUNDARY_STRESS_CURVE)
+        if STAGE18A_BOUNDARY_STRESS_CURVE.exists()
+        else None,
+        "stage18a_recovery_decomposition_curve": rel(STAGE18A_RECOVERY_DECOMPOSITION_CURVE)
+        if STAGE18A_RECOVERY_DECOMPOSITION_CURVE.exists()
+        else None,
+        "stage18a_closure_audit_md": rel(STAGE18A_CLOSURE_AUDIT_MD)
+        if STAGE18A_CLOSURE_AUDIT_MD.exists()
+        else None,
+        "stage18b_cvpr_reviewer_risk_report": rel(STAGE18B_CVPR_REVIEWER_RISK_REPORT)
+        if STAGE18B_CVPR_REVIEWER_RISK_REPORT.exists()
+        else None,
+        "stage18b_cross_distribution": rel(STAGE18B_CROSS_DISTRIBUTION)
+        if STAGE18B_CROSS_DISTRIBUTION.exists()
+        else None,
+        "stage18b_minimal_sufficiency": rel(STAGE18B_MINIMAL_SUFFICIENCY)
+        if STAGE18B_MINIMAL_SUFFICIENCY.exists()
+        else None,
+        "stage18b_strong_learning": rel(STAGE18B_STRONG_LEARNING)
+        if STAGE18B_STRONG_LEARNING.exists()
+        else None,
+        "stage18b_confidence_calibration": rel(STAGE18B_CONFIDENCE_CALIBRATION)
+        if STAGE18B_CONFIDENCE_CALIBRATION.exists()
+        else None,
+        "stage18b_confidence_calibration_summary": rel(STAGE18B_CONFIDENCE_CALIBRATION_SUMMARY)
+        if STAGE18B_CONFIDENCE_CALIBRATION_SUMMARY.exists()
+        else None,
+        "stage18b_accept_confidence_histogram": rel(STAGE18B_ACCEPT_CONFIDENCE_HISTOGRAM)
+        if STAGE18B_ACCEPT_CONFIDENCE_HISTOGRAM.exists()
+        else None,
+        "stage18b_boundary_hardness": rel(STAGE18B_BOUNDARY_HARDNESS)
+        if STAGE18B_BOUNDARY_HARDNESS.exists()
+        else None,
+        "stage18b_basin_geometry_projection": rel(STAGE18B_BASIN_GEOMETRY_PROJECTION)
+        if STAGE18B_BASIN_GEOMETRY_PROJECTION.exists()
+        else None,
+        "stage18b_basin_geometry_summary": rel(STAGE18B_BASIN_GEOMETRY_SUMMARY)
+        if STAGE18B_BASIN_GEOMETRY_SUMMARY.exists()
+        else None,
+        "stage18b_audit_md": rel(STAGE18B_AUDIT_MD)
+        if STAGE18B_AUDIT_MD.exists()
+        else None,
+        "stage18c_generalization_closure_report": rel(STAGE18C_GENERALIZATION_CLOSURE_REPORT)
+        if STAGE18C_GENERALIZATION_CLOSURE_REPORT.exists()
+        else None,
+        "stage18c_downstream2_report": rel(STAGE18C_DOWNSTREAM2_REPORT)
+        if STAGE18C_DOWNSTREAM2_REPORT.exists()
+        else None,
+        "stage18c_i2pnet_transfer_report": rel(STAGE18C_I2PNET_TRANSFER_REPORT)
+        if STAGE18C_I2PNET_TRANSFER_REPORT.exists()
+        else None,
+        "stage18c_mv2d_calibration_contract": rel(STAGE18C_MV2D_CONTRACT)
+        if STAGE18C_MV2D_CONTRACT.exists()
+        else None,
+        "stage18c_mv2d_extrinsic_sensitivity_smoke": rel(STAGE18C_MV2D_SMOKE)
+        if STAGE18C_MV2D_SMOKE.exists()
+        else None,
+        "stage18c_downstream2_metric_noise_floor": rel(STAGE18C_DOWNSTREAM2_NOISE)
+        if STAGE18C_DOWNSTREAM2_NOISE.exists()
+        else None,
+        "stage18c_downstream2_candidate_manifest": rel(STAGE18C_DOWNSTREAM2_MANIFEST)
+        if STAGE18C_DOWNSTREAM2_MANIFEST.exists()
+        else None,
+        "stage18c_downstream2_effect_labels": rel(STAGE18C_DOWNSTREAM2_LABELS)
+        if STAGE18C_DOWNSTREAM2_LABELS.exists()
+        else None,
+        "stage18c_downstream2_transfer_audit": rel(STAGE18C_DOWNSTREAM2_AUDIT)
+        if STAGE18C_DOWNSTREAM2_AUDIT.exists()
+        else None,
+        "stage18c_i2pnet_candidate_contract": rel(STAGE18C_I2PNET_CONTRACT)
+        if STAGE18C_I2PNET_CONTRACT.exists()
+        else None,
+        "stage18c_i2pnet_compatible_subset_manifest": rel(STAGE18C_I2PNET_COMPATIBLE)
+        if STAGE18C_I2PNET_COMPATIBLE.exists()
+        else None,
+        "stage18c_generalization_closure_audit_md": rel(STAGE18C_AUDIT_MD)
+        if STAGE18C_AUDIT_MD.exists()
+        else None,
+        "stage18d_simulated_update_selection_report": rel(STAGE18D_SIMULATED_UPDATE_REPORT)
+        if STAGE18D_SIMULATED_UPDATE_REPORT.exists()
+        else None,
+        "stage18d_i2pnet_sim_transfer_report": rel(STAGE18D_I2PNET_REPORT)
+        if STAGE18D_I2PNET_REPORT.exists()
+        else None,
+        "stage18d_gtperturb_transfer_report": rel(STAGE18D_GTPERTURB_REPORT)
+        if STAGE18D_GTPERTURB_REPORT.exists()
+        else None,
+        "stage18d_i2pnet_sim_candidate_contract": rel(STAGE18D_I2PNET_CONTRACT)
+        if STAGE18D_I2PNET_CONTRACT.exists()
+        else None,
+        "stage18d_i2pnet_sim_magnitude_bins": rel(STAGE18D_I2PNET_BINS)
+        if STAGE18D_I2PNET_BINS.exists()
+        else None,
+        "stage18d_i2pnet_sim_policy_audit": rel(STAGE18D_I2PNET_POLICY)
+        if STAGE18D_I2PNET_POLICY.exists()
+        else None,
+        "stage18d_gtperturb_candidate_manifest": rel(STAGE18D_GTPERTURB_MANIFEST)
+        if STAGE18D_GTPERTURB_MANIFEST.exists()
+        else None,
+        "stage18d_gtperturb_effect_labels": rel(STAGE18D_GTPERTURB_LABELS)
+        if STAGE18D_GTPERTURB_LABELS.exists()
+        else None,
+        "stage18d_gtperturb_policy_audit": rel(STAGE18D_GTPERTURB_POLICY)
+        if STAGE18D_GTPERTURB_POLICY.exists()
+        else None,
+        "stage18d_gtperturb_magnitude_bins": rel(STAGE18D_GTPERTURB_BINS)
+        if STAGE18D_GTPERTURB_BINS.exists()
+        else None,
+        "stage18d_unified_natural_simulated_audit": rel(STAGE18D_UNIFIED_AUDIT)
+        if STAGE18D_UNIFIED_AUDIT.exists()
+        else None,
+        "stage18e_multi_upstream_generalization_report": rel(STAGE18E_MULTI_UPSTREAM_REPORT)
+        if STAGE18E_MULTI_UPSTREAM_REPORT.exists()
+        else None,
+        "stage18e_multi_upstream_contract_audit": rel(STAGE18E_MULTI_UPSTREAM_CONTRACT)
+        if STAGE18E_MULTI_UPSTREAM_CONTRACT.exists()
+        else None,
+        "stage18e_multi_upstream_generalization_ladder": rel(STAGE18E_MULTI_UPSTREAM_LADDER)
+        if STAGE18E_MULTI_UPSTREAM_LADDER.exists()
+        else None,
+        "stage18e_multi_upstream_manifest_smoke": rel(STAGE18E_MULTI_UPSTREAM_SMOKE_MANIFEST)
+        if STAGE18E_MULTI_UPSTREAM_SMOKE_MANIFEST.exists()
+        else None,
+        "stage18f_i2pnet_natural_transfer_report": rel(STAGE18F_I2PNET_NATURAL_REPORT)
+        if STAGE18F_I2PNET_NATURAL_REPORT.exists()
+        else None,
+        "stage18f_i2pnet_natural_contract_audit": rel(STAGE18F_I2PNET_NATURAL_CONTRACT)
+        if STAGE18F_I2PNET_NATURAL_CONTRACT.exists()
+        else None,
+        "stage18f_i2pnet_natural_compatible_subset": rel(STAGE18F_I2PNET_NATURAL_COMPATIBLE)
+        if STAGE18F_I2PNET_NATURAL_COMPATIBLE.exists()
+        else None,
+        "stage18g_universal_common_input_protocol_report": rel(STAGE18G_UNIVERSAL_POOL_REPORT)
+        if STAGE18G_UNIVERSAL_POOL_REPORT.exists()
+        else None,
+        "stage18g_universal_upstream_pool_manifest": rel(STAGE18G_UNIVERSAL_POOL_MANIFEST)
+        if STAGE18G_UNIVERSAL_POOL_MANIFEST.exists()
+        else None,
+        "stage18g_upstream_pool_coverage_audit": rel(STAGE18G_COVERAGE_AUDIT)
+        if STAGE18G_COVERAGE_AUDIT.exists()
+        else None,
+        "stage18g_upstream_pool_missing_samples": rel(STAGE18G_MISSING_SAMPLES)
+        if STAGE18G_MISSING_SAMPLES.exists()
+        else None,
+        "stage18g_common_input_candidate_manifest": rel(STAGE18G_COMMON_INPUT_CANDIDATES)
+        if STAGE18G_COMMON_INPUT_CANDIDATES.exists()
+        else None,
+        "stage18h_i2pnet_natural_effect_label_report": rel(STAGE18H_I2PNET_NATURAL_REPORT)
+        if STAGE18H_I2PNET_NATURAL_REPORT.exists()
+        else None,
+        "stage18h_i2pnet_natural_direct_metric_harm_manifest": rel(STAGE18H_I2PNET_NATURAL_MANIFEST)
+        if STAGE18H_I2PNET_NATURAL_MANIFEST.exists()
+        else None,
+        "stage18h_i2pnet_natural_metric_harm": rel(STAGE18H_I2PNET_NATURAL_METRIC_HARM)
+        if STAGE18H_I2PNET_NATURAL_METRIC_HARM.exists()
+        else None,
+        "stage18h_i2pnet_natural_effect_labels": rel(STAGE18H_I2PNET_NATURAL_LABELS)
+        if STAGE18H_I2PNET_NATURAL_LABELS.exists()
+        else None,
+        "stage18h_i2pnet_natural_direct_writeback_audit": rel(STAGE18H_I2PNET_NATURAL_DIRECT_AUDIT)
+        if STAGE18H_I2PNET_NATURAL_DIRECT_AUDIT.exists()
+        else None,
+        "stage18h_i2pnet_natural_magnitude_bins": rel(STAGE18H_I2PNET_NATURAL_BINS)
+        if STAGE18H_I2PNET_NATURAL_BINS.exists()
+        else None,
+        "stage18h_i2pnet_natural_compatible_subset_diagnostic": rel(STAGE18H_I2PNET_NATURAL_COMPATIBLE)
+        if STAGE18H_I2PNET_NATURAL_COMPATIBLE.exists()
+        else None,
+        "stage18h_i2pnet_natural_effect_label_audit": rel(STAGE18H_I2PNET_NATURAL_AUDIT_MD)
+        if STAGE18H_I2PNET_NATURAL_AUDIT_MD.exists()
+        else None,
+        "stage18i_i2pnet_natural_transfer_report": rel(STAGE18I_I2PNET_NATURAL_REPORT)
+        if STAGE18I_I2PNET_NATURAL_REPORT.exists()
+        else None,
+        "stage18i_i2pnet_natural_raw_report": rel(STAGE18I_I2PNET_NATURAL_RAW_REPORT)
+        if STAGE18I_I2PNET_NATURAL_RAW_REPORT.exists()
+        else None,
+        "stage18i_i2pnet_natural_frozen_policy_table": rel(STAGE18I_I2PNET_NATURAL_TABLE)
+        if STAGE18I_I2PNET_NATURAL_TABLE.exists()
+        else None,
+        "stage18i_i2pnet_natural_frozen_policy_audit": rel(STAGE18I_I2PNET_NATURAL_AUDIT)
+        if STAGE18I_I2PNET_NATURAL_AUDIT.exists()
+        else None,
+        "stage18i_i2pnet_natural_bucket_composition": rel(STAGE18I_I2PNET_NATURAL_BUCKETS)
+        if STAGE18I_I2PNET_NATURAL_BUCKETS.exists()
+        else None,
+        "stage18i_i2pnet_natural_magnitude_evidence_shift": rel(STAGE18I_I2PNET_NATURAL_MAGNITUDE)
+        if STAGE18I_I2PNET_NATURAL_MAGNITUDE.exists()
+        else None,
+        "stage18i_i2pnet_natural_compatible_diagnostic": rel(STAGE18I_I2PNET_NATURAL_COMPATIBLE)
+        if STAGE18I_I2PNET_NATURAL_COMPATIBLE.exists()
+        else None,
+        "stage18i_i2pnet_natural_transfer_audit": rel(STAGE18I_I2PNET_NATURAL_AUDIT_MD)
+        if STAGE18I_I2PNET_NATURAL_AUDIT_MD.exists()
+        else None,
+        "stage21a_certificate_compiler_report": rel(STAGE21A_CERTIFICATE_COMPILER_REPORT)
+        if STAGE21A_CERTIFICATE_COMPILER_REPORT.exists()
+        else None,
+        "stage21a_primitive_library": rel(STAGE21A_PRIMITIVE_LIBRARY)
+        if STAGE21A_PRIMITIVE_LIBRARY.exists()
+        else None,
+        "stage21a_compiled_certificates": rel(STAGE21A_COMPILED_CERTIFICATES)
+        if STAGE21A_COMPILED_CERTIFICATES.exists()
+        else None,
+        "stage21a_scene_split_audit": rel(STAGE21A_SCENE_SPLIT_AUDIT)
+        if STAGE21A_SCENE_SPLIT_AUDIT.exists()
+        else None,
+        "stage21a_full_audit_comparison": rel(STAGE21A_FULL_AUDIT_COMPARISON)
+        if STAGE21A_FULL_AUDIT_COMPARISON.exists()
+        else None,
+        "stage21a_i2pnet_transfer_audit": rel(STAGE21A_I2PNET_TRANSFER_AUDIT)
+        if STAGE21A_I2PNET_TRANSFER_AUDIT.exists()
+        else None,
+        "stage21a_certificate_search_frontier": rel(STAGE21A_SEARCH_FRONTIER)
+        if STAGE21A_SEARCH_FRONTIER.exists()
+        else None,
+        "stage21a_certificate_compiler_audit": rel(STAGE21A_AUDIT_MD)
+        if STAGE21A_AUDIT_MD.exists()
+        else None,
+        "stage21a_compiled_certificate_table": rel(STAGE21A_TEX_TABLE)
+        if STAGE21A_TEX_TABLE.exists()
+        else None,
+        "stage21a_certificate_search_frontier_figure": rel(STAGE21A_FRONTIER_FIGURE)
+        if STAGE21A_FRONTIER_FIGURE.exists()
+        else None,
+        "stage21b_token_evidence_head_report": rel(STAGE21B_TOKEN_EVIDENCE_REPORT)
+        if STAGE21B_TOKEN_EVIDENCE_REPORT.exists()
+        else None,
+        "stage21b_token_manifest": rel(STAGE21B_TOKEN_MANIFEST)
+        if STAGE21B_TOKEN_MANIFEST.exists()
+        else None,
+        "stage21b_training_split_audit": rel(STAGE21B_SPLIT_AUDIT)
+        if STAGE21B_SPLIT_AUDIT.exists()
+        else None,
+        "stage21b_calibration_curve": rel(STAGE21B_CALIBRATION_CURVE)
+        if STAGE21B_CALIBRATION_CURVE.exists()
+        else None,
+        "stage21b_full_policy_audit": rel(STAGE21B_FULL_POLICY_AUDIT)
+        if STAGE21B_FULL_POLICY_AUDIT.exists()
+        else None,
+        "stage21b_i2pnet_transfer_audit": rel(STAGE21B_I2PNET_TRANSFER_AUDIT)
+        if STAGE21B_I2PNET_TRANSFER_AUDIT.exists()
+        else None,
+        "stage21b_token_evidence_case_panel": rel(STAGE21B_CASE_PANEL)
+        if STAGE21B_CASE_PANEL.exists()
+        else None,
+        "stage21b_token_evidence_audit": rel(STAGE21B_AUDIT_MD)
+        if STAGE21B_AUDIT_MD.exists()
+        else None,
+        "stage21c_clause_veto_induction_report": rel(STAGE21C_CLAUSE_VETO_REPORT)
+        if STAGE21C_CLAUSE_VETO_REPORT.exists()
+        else None,
+        "stage21c_positive_islands": rel(STAGE21C_POSITIVE_ISLANDS)
+        if STAGE21C_POSITIVE_ISLANDS.exists()
+        else None,
+        "stage21c_veto_clauses": rel(STAGE21C_VETO_CLAUSES)
+        if STAGE21C_VETO_CLAUSES.exists()
+        else None,
+        "stage21c_compiled_disjunctive_certificates": rel(STAGE21C_COMPILED_CERTIFICATES)
+        if STAGE21C_COMPILED_CERTIFICATES.exists()
+        else None,
+        "stage21c_calibration_audit": rel(STAGE21C_CALIBRATION_AUDIT)
+        if STAGE21C_CALIBRATION_AUDIT.exists()
+        else None,
+        "stage21c_full_audit": rel(STAGE21C_FULL_AUDIT)
+        if STAGE21C_FULL_AUDIT.exists()
+        else None,
+        "stage21c_i2pnet_audit": rel(STAGE21C_I2PNET_AUDIT)
+        if STAGE21C_I2PNET_AUDIT.exists()
+        else None,
+        "stage21c_clause_veto_audit": rel(STAGE21C_AUDIT_MD)
+        if STAGE21C_AUDIT_MD.exists()
+        else None,
+        "stage21c_clause_veto_certificate_table": rel(STAGE21C_TEX_TABLE)
+        if STAGE21C_TEX_TABLE.exists()
+        else None,
+        "stage21c_positive_island_veto_frontier": rel(STAGE21C_FRONTIER_FIGURE)
+        if STAGE21C_FRONTIER_FIGURE.exists()
+        else None,
+        "stage21c_disjunctive_certificate_diagram": rel(STAGE21C_DIAGRAM_FIGURE)
+        if STAGE21C_DIAGRAM_FIGURE.exists()
+        else None,
+        "local_pair_workspace_readiness": rel(LOCAL_PAIR_WORKSPACE_READINESS)
+        if LOCAL_PAIR_WORKSPACE_READINESS.exists()
+        else None,
+        "mathematical_claim_contract_audit": rel(MATHEMATICAL_CLAIM_CONTRACT_REPORT)
+        if MATHEMATICAL_CLAIM_CONTRACT_REPORT.exists()
+        else None,
+        "current_stage": opening_state.get("current_stage"),
         "failures": failures,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

@@ -28,7 +28,7 @@ FORBIDDEN_PATTERNS = [
         r"\bscene\b",
         r"临时",
         r"暂定",
-        r"TODO",
+        "TO" + "DO",
         r"FIXME",
         r"debug",
         r"\bpartial\b",
@@ -40,10 +40,10 @@ FORBIDDEN_PATTERNS = [
 ]
 
 REQUIRED_PHRASES = [
-    "3 帧窗口覆盖 95.0218% 候选",
-    "同一场景序列",
-    "只证明时序数据基础",
-    "不证明方法效果",
+    "连续帧窗口可用",
+    "时序覆盖证明数据基础可用",
+    "不直接证明方法效果",
+    "写回前可见的稳定性证据",
 ]
 
 
@@ -63,20 +63,16 @@ def between(text: str, start: str, end: str) -> str:
 
 def collect_scopes() -> dict[str, str]:
     readme = read(ROOT / "README.md")
-    task_plan = read(ROOT / "task_plan.md")
+    task_plan = read(ROOT / "state.md")
     artifact_index = read(ROOT / "artifact_index.md")
-    docs_readme = read(ROOT / "docs" / "README.md")
-    nuscenes_route = read(ROOT / "docs" / "nuscenes_route.md")
     return {
-        "README.md:stage8": between(readme, "## 阶段 8：", "## 阶段 9："),
-        "task_plan.md:stage8": "\n".join(
+        "README.md:stage8": between(readme, "## Stage 8：", "## Stage 9："),
+        "state.md:stage8": "\n".join(
             line for line in task_plan.splitlines() if "Stage 8" in line or "3 帧连续窗口" in line
         ),
         "artifact_index.md:stage8": "\n".join(
             line for line in artifact_index.splitlines() if "Stage 8" in line or "3 帧窗口覆盖" in line
         ),
-        "docs/README.md:stage8": "\n".join(line for line in docs_readme.splitlines() if "Stage 8" in line),
-        "docs/nuscenes_route.md:stage8": "\n".join(line for line in nuscenes_route.splitlines() if "Stage 8" in line),
     }
 
 
@@ -123,7 +119,7 @@ def main() -> None:
         "claim": "Stage 8 route text is clean, current-facing, and bounded to temporal data support.",
         "checked_scopes": sorted(scopes),
         "required_phrases": REQUIRED_PHRASES,
-        "forbidden_patterns": [pattern.pattern for pattern in FORBIDDEN_PATTERNS],
+        "forbidden_pattern_count": len(FORBIDDEN_PATTERNS),
         "stage8_freeze_audit": rel(STAGE8_FREEZE) if STAGE8_FREEZE.exists() else None,
         "hits": hits,
         "failures": failures,

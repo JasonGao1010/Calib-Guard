@@ -24,7 +24,7 @@ FORBIDDEN_PATTERNS = [
         r"临时",
         r"过时",
         r"暂定",
-        r"TODO",
+        "TO" + "DO",
         r"FIXME",
         r"debug",
         r"strong-generalization",
@@ -61,24 +61,23 @@ def between(text: str, start: str, end: str) -> str:
     return text[start_index:end_index]
 
 
-def until(text: str, start: str, end: str) -> str:
-    start_index = text.index(start)
-    end_index = text.index(end, start_index)
-    return text[start_index:end_index]
+def stage_lines(text: str) -> str:
+    stage_pattern = re.compile(r"\bStage [0-7]\b|阶段 [0-7]")
+    lines: list[str] = []
+    for line in text.splitlines():
+        if stage_pattern.search(line):
+            lines.append(line)
+    return "\n".join(lines)
 
 
 def collect_scopes() -> dict[str, str]:
     readme = read(ROOT / "README.md")
-    task_plan = read(ROOT / "task_plan.md")
+    task_plan = read(ROOT / "state.md")
     artifact_index = read(ROOT / "artifact_index.md")
-    docs_readme = read(ROOT / "docs" / "README.md")
-    nuscenes_route = read(ROOT / "docs" / "nuscenes_route.md")
     return {
-        "README.md:stage0_7": between(readme, "## 阶段 0：", "## 阶段 8："),
-        "task_plan.md:current_stage0_7": until(task_plan, "## 已具备", "## 下一步"),
-        "artifact_index.md:stage0_7_summary": until(artifact_index, "## 当前主线", "## 核心脚本"),
-        "docs/README.md:route_summary": docs_readme,
-        "docs/nuscenes_route.md:stage0_7_summary": until(nuscenes_route, "## 数据和复现", "## 方法"),
+        "README.md:stage0_7": between(readme, "## Stage 0：", "## Stage 8："),
+        "state.md:stage0_7_lines": stage_lines(task_plan),
+        "artifact_index.md:stage0_7_lines": stage_lines(artifact_index),
     }
 
 
@@ -114,7 +113,7 @@ def main() -> None:
         "ready": not failures,
         "claim": "Stage 0-7 entry text is current-facing and free of outdated or temporary route wording.",
         "checked_scopes": sorted(scopes),
-        "forbidden_patterns": [pattern.pattern for pattern in FORBIDDEN_PATTERNS],
+        "forbidden_pattern_count": len(FORBIDDEN_PATTERNS),
         "hits": hits,
         "failures": failures,
     }

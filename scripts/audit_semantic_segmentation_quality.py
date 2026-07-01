@@ -27,7 +27,7 @@ from calibguard.io import iter_jsonl, write_json  # noqa: E402
 from calibguard.leakage import assert_no_prewriteback_leakage  # noqa: E402
 
 
-DEFAULT_EVIDENCE = ROOT / "outputs" / "target_semantic_temporal_evidence_smoke.jsonl"
+DEFAULT_EVIDENCE = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_smoke.jsonl"
 DEFAULT_OUTPUT = ROOT / "outputs" / "semantic_segmentation_quality_audit.json"
 GROUPS = ("target_object", "target_adjacent_geometry", "background_low_value", "uncertain")
 
@@ -296,7 +296,7 @@ def main() -> None:
     result = {
         "schema_version": "calibguard.semantic_segmentation_quality_audit.v1",
         "ready": bool(frames) and not failures,
-        "active_mainline": "target semantic temporal tri-head safety gate",
+        "active_mainline": "Stage 9 visibility-guided semantic-temporal evidence route",
         "claim_boundary": (
             "pre-writeback frozen semantic segmentation quality audit only; no effect targets, "
             "GT boxes, detector outputs, or downstream metrics are loaded"
@@ -331,8 +331,8 @@ def main() -> None:
             "weak_target_frame_fraction": round(weak_target / analyzed, 6),
             "standalone_decision_status": "not_claimed_by_this_audit",
         },
-        "next_action": (
-            "use_confidence_gated_semantics_inside_canonical_temporal_gate"
+        "state_marker": (
+            "keep_frozen_semantics_and_run_stage9_v6_multicam_semantic_cache_and_visibility_guided_dense_probe"
             if fusion_ready
             else "inspect_risk_examples_then_tighten_semantic_region_merging_or_confidence_thresholds"
         ),

@@ -7,7 +7,27 @@ from typing import Any, Literal
 
 
 Decision = Literal["accept", "defer", "reject"]
-EffectLabel = Literal["harmful", "beneficial", "no_reliable_effect", "pending"]
+EffectLabel = Literal[
+    "harmful",
+    "beneficial",
+    "no_risk_change",
+    "no_reliable_effect",
+    "pending",
+]
+GeneralizationLevel = Literal[
+    "G3_frozen_zero_shot",
+    "G2_calibrated_transfer",
+    "G1_adapter_compatible",
+    "G0_blocker",
+]
+MatrixConvention = Literal["column_vector_lidar_to_camera_SE3"]
+ReproductionLabel = Literal[
+    "official_or_near_official_reproduction",
+    "engineering_reconstruction",
+    "recovery_benchmark_only",
+    "not_reproduced",
+    "pending",
+]
 
 
 @dataclass(frozen=True)
@@ -39,10 +59,85 @@ class CandidateRecord:
             },
             metadata={
                 key: row[key]
-                for key in ("manifest_index", "upstream_score", "upstream_score_bin")
+                for key in ("manifest_index",)
                 if key in row
             },
         )
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class UpstreamCandidateManifestRecord:
+    candidate_id: str
+    sample_token: str
+    upstream_source: str
+    protocol: str
+    reproduction_label: ReproductionLabel
+    T_base: list[list[float]]
+    T_prop: list[list[float]]
+    T_ref: list[list[float]]
+    matrix_convention: MatrixConvention = "column_vector_lidar_to_camera_SE3"
+    candidate_source_file: str | None = None
+    convention_selection_uses_labels: bool = False
+    convention_selection_uses_downstream_metrics: bool = False
+    reference_used_for_policy_execution: bool = False
+    labels_used_for_policy_execution: bool = False
+    downstream_used_for_policy_execution: bool = False
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def from_candidate_row(
+        cls,
+        row: dict[str, Any],
+        *,
+        upstream_source: str,
+        protocol: str,
+        reproduction_label: ReproductionLabel,
+        candidate_source_file: str | None = None,
+    ) -> "UpstreamCandidateManifestRecord":
+        sample = row.get("sample") if isinstance(row.get("sample"), dict) else {}
+        return cls(
+            candidate_id=str(row.get("candidate_id", "")),
+            sample_token=str(row.get("sample_token") or sample.get("sample_token") or ""),
+            upstream_source=upstream_source,
+            protocol=protocol,
+            reproduction_label=reproduction_label,
+            T_base=row.get("T_base") or row.get("current_extrinsic"),
+            T_prop=row.get("T_prop") or row.get("candidate_extrinsic"),
+            T_ref=row.get("T_ref") or row.get("reference_extrinsic"),
+            candidate_source_file=candidate_source_file,
+            convention_selection_uses_labels=bool(row.get("convention_selection_uses_labels", False)),
+            convention_selection_uses_downstream_metrics=bool(
+                row.get("convention_selection_uses_downstream_metrics", False)
+            ),
+            reference_used_for_policy_execution=bool(row.get("reference_used_for_policy_execution", False)),
+            labels_used_for_policy_execution=bool(row.get("labels_used_for_policy_execution", False)),
+            downstream_used_for_policy_execution=bool(row.get("downstream_used_for_policy_execution", False)),
+            metadata={
+                key: row[key]
+                for key in (
+                    "dataset",
+                    "dataset_index",
+                    "source_model",
+                    "source_checkpoint",
+                    "extrinsic_convention",
+                )
+                if key in row
+            },
+        )
+
+    def policy_input_view(self) -> dict[str, Any]:
+        return {
+            "candidate_id": self.candidate_id,
+            "sample_token": self.sample_token,
+            "upstream_source": self.upstream_source,
+            "protocol": self.protocol,
+            "T_base": self.T_base,
+            "T_prop": self.T_prop,
+            "matrix_convention": self.matrix_convention,
+        }
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

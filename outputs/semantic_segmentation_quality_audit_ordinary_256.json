@@ -1,9 +1,9 @@
 {
   "schema_version": "calibguard.semantic_segmentation_quality_audit.v1",
   "ready": true,
-  "active_mainline": "target semantic temporal tri-head safety gate",
+  "active_mainline": "Stage 9 visibility-guided semantic-temporal evidence route",
   "claim_boundary": "pre-writeback frozen semantic segmentation quality audit only; no effect targets, GT boxes, detector outputs, or downstream metrics are loaded",
-  "input_evidence": "outputs/target_semantic_temporal_evidence_ordinary_2048.jsonl",
+  "input_evidence": "outputs/stage9_paired_semantic_temporal_fusion_ordinary_2048.jsonl",
   "semantic_model": "nvidia/segformer-b0-finetuned-cityscapes-1024-1024",
   "semantic_model_source": "/home/jasongao/Data/CalibGuard/models/segformer_cityscapes_b0",
   "semantic_model_dir": "/home/jasongao/Data/CalibGuard/models/segformer_cityscapes_b0",
@@ -638,5 +638,5 @@
     "weak_target_frame_fraction": 0.136719,
     "standalone_decision_status": "not_claimed_by_this_audit"
   },
-  "next_action": "use_confidence_gated_semantics_inside_canonical_temporal_gate"
+  "state_marker": "keep_frozen_semantics_and_run_stage9_v6_multicam_semantic_cache_and_visibility_guided_dense_probe"
 }

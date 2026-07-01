@@ -7,7 +7,7 @@
   "checks": {
     "report_ready": true,
     "rows_on_disk": 68298,
-    "recommended_primary_risk": "R0_nuscenes_match_uniform",
+    "selected_primary_risk": "R0_nuscenes_match_uniform",
     "primary_effect_label_counts": {
       "harmful": 4334,
       "beneficial": 5229,

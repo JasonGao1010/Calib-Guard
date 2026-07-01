@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="518.4pt" height="244.8pt" viewBox="0 0 518.4 244.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-06-21T03:33:26.326903</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.9, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 244.8 
+L 518.4 244.8 
+L 518.4 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 139.65696 74.664 
+L 150.41376 74.664 
+L 150.41376 70.2576 
+L 139.65696 70.2576 
+z
+" clip-path="url(#pdb2244d193)" style="fill: #4e79a7; stroke: #4e79a7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 234.3168 74.664 
+L 245.0736 74.664 
+L 245.0736 70.2576 
+L 234.3168 70.2576 
+z
+" clip-path="url(#pdb2244d193)" style="fill: #b7655d; stroke: #b7655d; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 328.97664 74.664 
+L 339.73344 74.664 
+L 339.73344 70.2576 
+L 328.97664 70.2576 
+z
+" clip-path="url(#pdb2244d193)" style="fill: #9aa3ad; stroke: #9aa3ad; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 80.709696 123.1344 
+L 211.512384 123.1344 
+Q 219.25728 123.1344 219.25728 120.49056 
+L 219.25728 100.80864 
+Q 219.25728 98.1648 211.512384 98.1648 
+L 80.709696 98.1648 
+Q 72.9648 98.1648 72.9648 100.80864 
+L 72.9648 120.49056 
+Q 72.9648 123.1344 80.709696 123.1344 
+z
+" clip-path="url(#pdb2244d193)" style="fill: #f7f9fb; stroke: #d4dae2; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 363.3984 117.2592 
+L 371.633972 117.2592 
+L 371.633972 104.04 
+L 363.3984 104.04 
+z
+" clip-path="url(#pdb2244d193)" style="fill: #4e79a7; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 371.633972 117.2592 
+L 378.459936 117.2592 
+L 378.459936 104.04 
+L 371.633972 104.04 
+z
+" clip-path="url(#pdb2244d193)" style="fill: #b7655d; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 378.459936 117.2592 
+L 470.9664 117.2592 
+L 470.9664 104.04 
+L 378.459936 104.04 
+z
+" clip-path="url(#pdb2244d193)" style="fill: #9aa3ad; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 363.3984 117.2592 
+L 470.9664 117.2592 
+L 470.9664 104.04 
+L 363.3984 104.04 
+L 363.3984 117.2592 
+z
+" clip-path="url(#pdb2244d193)" style="fill: none; stroke: #d4dae2; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 80.709696 167.1984 
+L 211.512384 167.1984 
+Q 219.25728 167.1984 219.25728 164.55456 
+L 219.25728 144.87264 
+Q 219.25728 142.2288 211.512384 142.2288 
+L 80.709696 142.2288 
+Q 72.9648 142.2288 72.9648 144.87264 
+L 72.9648 164.55456 
+Q 72.9648 167.1984 80.709696 167.1984 
+z
+" clip-path="url(#pdb2244d193)" style="fill: #f7f9fb; stroke: #d4dae2; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 363.3984 161.3232 
+L 470.9664 161.3232 
+L 470.9664 148.104 
+L 363.3984 148.104 
+z
+" clip-path="url(#pdb2244d193)" style="fill: #4e79a7; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 363.3984 161.3232 
+L 470.9664 161.3232 
+L 470.9664 148.104 
+L 363.3984 148.104 
+L 363.3984 161.3232 
+z
+" clip-path="url(#pdb2244d193)" style="fill: none; stroke: #d4dae2; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 8px; font-family: 'Arial', 'STZhongsong', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #20242a" x="154.71648" y="74.528925" transform="rotate(-0 154.71648 74.528925)">Beneficial</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8px; font-family: 'Arial', 'STZhongsong', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #20242a" x="249.37632" y="74.528925" transform="rotate(-0 249.37632 74.528925)">Harmful</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 8px; font-family: 'Arial', 'STZhongsong', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #20242a" x="344.03616" y="74.5308" transform="rotate(-0 344.03616 74.5308)">No Significant Improvement</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Arial', 'STZhongsong', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #20242a" x="146.11104" y="113.112178" transform="rotate(-0 146.11104 113.112178)">Direct Writeback</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Arial', 'STZhongsong', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #20242a" x="230.01408" y="104.299378" transform="rotate(-0 230.01408 104.299378)">5,229 / 4,334 / 58,735</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 8.5px; font-family: 'Arial', 'STZhongsong', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #65717e" x="230.01408" y="121.659783" transform="rotate(-0 230.01408 121.659783)">total 68,298</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Arial', 'STZhongsong', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #20242a" x="146.11104" y="157.171725" transform="rotate(-0 146.11104 157.171725)">Conservative Strategy</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Arial', 'STZhongsong', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #20242a" x="230.01408" y="148.363378" transform="rotate(-0 230.01408 148.363378)">332 / 0 / 0</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 8.5px; font-family: 'Arial', 'STZhongsong', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #65717e" x="230.01408" y="165.723783" transform="rotate(-0 230.01408 165.723783)">total 332</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Arial', 'STZhongsong', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #20242a" x="277.344" y="40.96" transform="rotate(-0 277.344 40.96)">Direct Writeback vs Conservative Strategy</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pdb2244d193">
+   <rect x="62.208" y="48.96" width="430.272" height="146.88"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -260,7 +260,7 @@ def main() -> None:
                 "projection_harm_audit": trainval_projection_audit,
             },
         },
-        "next_action": (
+        "state_marker": (
             "lock_selected_bevcalib_and_i2pnet_upstream_reproduction"
             if bevcalib_official_eval_ready
             else "repair_bevcalib_paper_table_reproduction_before_method_work"

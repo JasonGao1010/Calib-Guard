@@ -216,7 +216,7 @@ def main() -> None:
         "strata_counts": dict(sorted(combo_counts.items())),
         "upstream_score_quantiles": quantiles,
         "failures": failures,
-        "next_action": "run_nuscenes_bevfusion_metric_harm",
+        "state_marker": "run_nuscenes_bevfusion_metric_harm",
     }
     args.report.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({"ready": ready, "rows_written": len(selected), "split_counts": dict(split_counts), "failures": failures}, indent=2))

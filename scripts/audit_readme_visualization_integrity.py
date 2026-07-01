@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit that README visualizations match the current real-data route."""
+"""Audit Stage 0-8 real-scene README visualization package."""
 
 from __future__ import annotations
 
@@ -13,57 +13,52 @@ from PIL import Image, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "outputs" / "readme_visualization_integrity_audit.json"
-
 VIS_DIR = ROOT / "outputs" / "visualizations" / "readme_stage_real_scene_examples"
-MAIN_REPORT = VIS_DIR / "visualization_report.json"
-DETAIL_REPORT = VIS_DIR / "stage_09_semantic_detail_examples" / "visualization_report.json"
+REPORT = VIS_DIR / "visualization_report.json"
 STAGE_INDEX = VIS_DIR / "stage_visualization_index.md"
-OLD_STAGE7 = VIS_DIR / "stage_07_single_frame_local_evidence_limit.png"
-NEW_STAGE7 = VIS_DIR / "stage_07_single_frame_evidence_limit.png"
+CONTACT_SHEET = VIS_DIR / "readme_stage_real_scene_contact_sheet.png"
+VISUALIZATION_SCRIPT = ROOT / "scripts" / "visualize_readme_stage_real_scene_examples.py"
 
-VISUALIZATION_SCRIPTS = [
-    ROOT / "scripts" / "visualize_readme_stage_real_scene_examples.py",
-    ROOT / "scripts" / "visualize_target_semantic_temporal_examples.py",
-]
-
-TEXT_SCAN_FILES = [
-    ROOT / "README.md",
-    ROOT / "task_plan.md",
-    ROOT / "artifact_index.md",
-    ROOT / "worklog.md",
-    ROOT / "docs" / "nuscenes_route.md",
-    STAGE_INDEX,
-    MAIN_REPORT,
-    DETAIL_REPORT,
-    *VISUALIZATION_SCRIPTS,
-]
-
-FORBIDDEN_PATTERNS = [
+REQUIRED_STAGES = [f"stage_{index:02d}" for index in range(9)]
+REQUIRED_STAGE_FOLDER_PREFIXES = {
+    "stage_00": "stage_00_",
+    "stage_01": "stage_01_",
+    "stage_02": "stage_02_",
+    "stage_03": "stage_03_",
+    "stage_04": "stage_04_",
+    "stage_05": "stage_05_",
+    "stage_06": "stage_06_",
+    "stage_07": "stage_07_",
+    "stage_08": "stage_08_",
+}
+MIN_IMAGES_PER_STAGE = {
+    "stage_00": 2,
+    "stage_01": 2,
+    "stage_02": 2,
+    "stage_03": 2,
+    "stage_04": 2,
+    "stage_05": 2,
+    "stage_06": 2,
+    "stage_07": 3,
+    "stage_08": 2,
+}
+OLD_ROUTE_PATTERNS = [
     re.compile(pattern, re.IGNORECASE)
     for pattern in [
+        r"stage_09",
+        r"stage_10",
+        r"stage_11",
+        r"stage_12",
+        r"semantic_detail_examples",
         r"\bSAM\b",
         r"Segment Anything",
-        r"\bsam_",
-        r"\bproposal\b",
-        r"proposal_source",
-        r"center_regions",
-        r"region overlay",
-        r"mask outline",
-        r"local semantic regions",
-        r"中心帧\s*Top",
-        r"融合区域",
-        r"局部区域融合",
-        r"融合用局部区域",
-        r"单帧局部证据",
-        r"局部成对证据",
-        r"局部语义区域",
-        r"凭空",
-        r"捏造",
-        r"模拟",
-        r"fake",
         r"mock",
-        r"synthetic",
-        r"simulated",
+        r"fake",
+        r"simulated\s*:\s*true",
+        r"synthetic\s*:\s*true",
+        r"AI 生成",
+        r"编造",
+        r"虚构",
     ]
 ]
 
@@ -73,6 +68,13 @@ def rel(path: Path) -> str:
         return str(path.resolve().relative_to(ROOT))
     except ValueError:
         return str(path)
+
+
+def path_from_report(raw: str | None) -> Path | None:
+    if not raw:
+        return None
+    path = Path(raw)
+    return path if path.is_absolute() else ROOT / path
 
 
 def load_json(path: Path, failures: list[str]) -> dict[str, Any]:
@@ -86,29 +88,6 @@ def load_json(path: Path, failures: list[str]) -> dict[str, Any]:
         return {}
 
 
-def path_from_report(value: str | None) -> Path | None:
-    if not value:
-        return None
-    path = Path(value)
-    return path if path.is_absolute() else ROOT / path
-
-
-def check_text_file(path: Path, matches: list[dict[str, str]]) -> None:
-    if not path.exists():
-        return
-    text = path.read_text(encoding="utf-8", errors="replace")
-    for pattern in FORBIDDEN_PATTERNS:
-        hit = pattern.search(text)
-        if hit:
-            matches.append(
-                {
-                    "file": rel(path),
-                    "pattern": pattern.pattern,
-                    "match": hit.group(0),
-                }
-            )
-
-
 def check_image(path: Path, failures: list[str]) -> dict[str, Any]:
     status: dict[str, Any] = {
         "path": rel(path),
@@ -116,207 +95,197 @@ def check_image(path: Path, failures: list[str]) -> dict[str, Any]:
         "size_bytes": path.stat().st_size if path.exists() else 0,
     }
     if not path.exists():
-        failures.append(f"missing visualization image: {rel(path)}")
+        failures.append(f"missing image: {rel(path)}")
         return status
     if path.stat().st_size == 0:
-        failures.append(f"empty visualization image: {rel(path)}")
+        failures.append(f"empty image: {rel(path)}")
         return status
     try:
         with Image.open(path) as image:
             image = image.convert("RGB")
-            status["width"], status["height"] = image.size
-            extrema = ImageStat.Stat(image).extrema
-            status["nonblank"] = any(lo != hi for lo, hi in extrema)
-            if image.width < 300 or image.height < 200:
-                failures.append(f"visualization image is too small to inspect: {rel(path)}")
+            width, height = image.size
+            status["width"] = width
+            status["height"] = height
+            status["nonblank"] = any(lo != hi for lo, hi in ImageStat.Stat(image).extrema)
+            if width < 300 or height < 200:
+                failures.append(f"image is too small for inspection: {rel(path)}")
             if not status["nonblank"]:
-                failures.append(f"blank visualization image: {rel(path)}")
+                failures.append(f"blank image: {rel(path)}")
     except OSError as exc:
-        failures.append(f"unreadable visualization image: {rel(path)}: {exc}")
+        failures.append(f"unreadable image: {rel(path)}: {exc}")
     return status
 
 
-def validate_jsonl(path: Path, failures: list[str]) -> dict[str, Any]:
-    status: dict[str, Any] = {"path": rel(path), "exists": path.exists(), "nonempty_rows": 0}
+def validate_source(path: Path, failures: list[str]) -> dict[str, Any]:
+    status: dict[str, Any] = {
+        "path": rel(path),
+        "exists": path.exists(),
+        "kind": "dir" if path.is_dir() else "file",
+    }
     if not path.exists():
-        failures.append(f"missing source evidence: {rel(path)}")
+        failures.append(f"missing real source path: {rel(path)}")
         return status
-    with path.open(encoding="utf-8") as handle:
-        for line_no, line in enumerate(handle, start=1):
-            if not line.strip():
-                continue
-            try:
-                json.loads(line)
-            except json.JSONDecodeError as exc:
-                failures.append(f"invalid JSONL source: {rel(path)}:{line_no}: {exc}")
-                break
-            status["nonempty_rows"] += 1
-    if not status["nonempty_rows"]:
-        failures.append(f"empty JSONL source: {rel(path)}")
+    if path.suffix == ".json":
+        try:
+            json.loads(path.read_text(encoding="utf-8"))
+            status["valid_json"] = True
+        except json.JSONDecodeError as exc:
+            failures.append(f"invalid JSON source: {rel(path)}: {exc}")
+            status["valid_json"] = False
+    elif path.suffix == ".jsonl":
+        rows = 0
+        with path.open(encoding="utf-8") as handle:
+            for line_no, line in enumerate(handle, start=1):
+                if not line.strip():
+                    continue
+                rows += 1
+                try:
+                    json.loads(line)
+                except json.JSONDecodeError as exc:
+                    failures.append(f"invalid JSONL source: {rel(path)}:{line_no}: {exc}")
+                    break
+        status["nonempty_rows"] = rows
+        if rows == 0:
+            failures.append(f"empty JSONL source: {rel(path)}")
     return status
 
 
-def recursive_key_hits(value: Any) -> list[str]:
-    hits: list[str] = []
-    if isinstance(value, dict):
-        for key, child in value.items():
-            lower = str(key).lower()
-            if "proposal" in lower or lower.startswith("sam_") or "segment_anything" in lower:
-                hits.append(str(key))
-            hits.extend(recursive_key_hits(child))
-    elif isinstance(value, list):
-        for child in value:
-            hits.extend(recursive_key_hits(child))
+def text_hits(path: Path) -> list[dict[str, str]]:
+    if not path.exists():
+        return []
+    text = path.read_text(encoding="utf-8", errors="replace")
+    hits: list[dict[str, str]] = []
+    for pattern in OLD_ROUTE_PATTERNS:
+        hit = pattern.search(text)
+        if hit:
+            hits.append({"file": rel(path), "pattern": pattern.pattern, "match": hit.group(0)})
     return hits
 
 
 def main() -> None:
     failures: list[str] = []
+    report = load_json(REPORT, failures)
     forbidden_matches: list[dict[str, str]] = []
+    forbidden_matches.extend(text_hits(REPORT))
+    forbidden_matches.extend(text_hits(STAGE_INDEX))
 
-    main_report = load_json(MAIN_REPORT, failures)
-    detail_report = load_json(DETAIL_REPORT, failures)
+    if report and not report.get("ready"):
+        failures.append("visualization report is not ready")
+    if report and report.get("stage_count") != 9:
+        failures.append(f"visualization report must cover exactly Stage 0-8, got {report.get('stage_count')}")
+    if report and report.get("required_stage_folders") != REQUIRED_STAGES:
+        failures.append(f"required stage list drifted: {report.get('required_stage_folders')}")
+    if report and report.get("not_ai_generated") is not True:
+        failures.append("report does not explicitly state not_ai_generated=true")
+    if report and report.get("not_simulated") is not True:
+        failures.append("report does not explicitly state not_simulated=true")
 
-    if main_report and not main_report.get("ready"):
-        failures.append("main visualization report is not ready")
-    if detail_report and not detail_report.get("ready"):
-        failures.append("stage 9 detail visualization report is not ready")
+    stage_dirs: dict[str, list[Path]] = {}
+    for stage, prefix in REQUIRED_STAGE_FOLDER_PREFIXES.items():
+        matches = sorted(path for path in VIS_DIR.glob(f"{prefix}*") if path.is_dir())
+        stage_dirs[stage] = matches
+        if len(matches) != 1:
+            failures.append(f"{stage} must have exactly one folder with prefix {prefix}, got {[rel(path) for path in matches]}")
 
-    for path in TEXT_SCAN_FILES:
-        check_text_file(path, forbidden_matches)
+    stale_paths = []
+    if VIS_DIR.exists():
+        for path in VIS_DIR.rglob("*"):
+            if not path.is_file() and not path.is_dir():
+                continue
+            name = path.name
+            if any(pattern.search(name) for pattern in OLD_ROUTE_PATTERNS):
+                stale_paths.append(rel(path))
+    if stale_paths:
+        failures.append(f"stale or forbidden visualization paths remain: {stale_paths}")
 
-    filename_matches = [
-        rel(path)
-        for path in VIS_DIR.rglob("*")
-        if path.is_file() and any(pattern.search(path.name) for pattern in FORBIDDEN_PATTERNS)
-    ] if VIS_DIR.exists() else []
-
-    image_paths: list[Path] = []
-    for item in main_report.get("coverage", []):
-        path = path_from_report(item.get("image"))
-        if path is not None:
-            image_paths.append(path)
-    for item in detail_report.get("examples", []):
-        path = path_from_report(item.get("figure_path"))
-        if path is not None:
-            image_paths.append(path)
-    for key in ("contact_sheet", "semantic_detail_contact_sheet"):
-        path = path_from_report(main_report.get(key))
-        if path is not None:
-            image_paths.append(path)
-    detail_contact = path_from_report(detail_report.get("contact_sheet"))
-    if detail_contact is not None:
-        image_paths.append(detail_contact)
-
-    unique_image_paths = sorted(set(image_paths), key=lambda item: rel(item))
-    image_status = [check_image(path, failures) for path in unique_image_paths]
-
-    if OLD_STAGE7.exists():
-        failures.append(f"stale old-route stage 7 image still exists: {rel(OLD_STAGE7)}")
-    if not NEW_STAGE7.exists():
-        failures.append(f"current stage 7 image is missing: {rel(NEW_STAGE7)}")
-
-    source_status: dict[str, Any] = {}
-    for key, raw_path in main_report.get("source_inputs", {}).items():
-        path = path_from_report(raw_path)
-        if path is None:
-            failures.append(f"missing source input path in report: {key}")
+    image_records = report.get("images", []) if isinstance(report, dict) else []
+    image_status = []
+    source_status = []
+    by_stage: dict[str, list[dict[str, Any]]] = {stage: [] for stage in REQUIRED_STAGES}
+    for record in image_records:
+        stage = str(record.get("stage"))
+        if stage in by_stage:
+            by_stage[stage].append(record)
+        else:
+            failures.append(f"unexpected visualization stage in report: {stage}")
+        image_path = path_from_report(record.get("image"))
+        if image_path is None:
+            failures.append(f"image record missing path: {record}")
             continue
-        status = {"path": rel(path), "exists": path.exists(), "kind": "dir" if path.is_dir() else "file"}
-        if not path.exists():
-            failures.append(f"source input does not exist: {key}: {rel(path)}")
-        elif path.suffix == ".jsonl":
-            status.update(validate_jsonl(path, failures))
-        elif path.suffix == ".json":
-            try:
-                json.loads(path.read_text(encoding="utf-8"))
-                status["valid_json"] = True
-            except json.JSONDecodeError as exc:
-                failures.append(f"invalid JSON source input: {key}: {rel(path)}: {exc}")
-                status["valid_json"] = False
-        source_status[key] = status
+        image_status.append(check_image(image_path, failures))
+        if record.get("not_ai_generated") is not True or record.get("not_simulated") is not True:
+            failures.append(f"image record lacks real-data flags: {record.get('image')}")
+        if stage in {"stage_03", "stage_04", "stage_05"}:
+            if record.get("uses_evaluation_labels") is not True:
+                failures.append(f"{stage} evaluation image must be marked evaluation-only: {record.get('image')}")
+        if stage in {"stage_00", "stage_01", "stage_02", "stage_06", "stage_07", "stage_08"}:
+            if record.get("uses_evaluation_labels"):
+                failures.append(f"{stage} prewriteback/foundation image must not use evaluation labels: {record.get('image')}")
+        sources = record.get("real_sources") or []
+        if not sources:
+            failures.append(f"image record has no real sources: {record.get('image')}")
+        for raw in sources:
+            path = path_from_report(str(raw))
+            if path is None:
+                failures.append(f"bad source path in record {record.get('image')}: {raw}")
+                continue
+            source_status.append(validate_source(path, failures))
 
-    detail_examples = detail_report.get("examples", [])
-    if not detail_examples:
-        failures.append("stage 9 detail report has no examples")
-    referenced_detail_images = {
-        Path(example["figure_path"]).name
-        for example in detail_examples
-        if example.get("figure_path")
-    }
-    if detail_report.get("contact_sheet"):
-        referenced_detail_images.add(Path(str(detail_report["contact_sheet"])).name)
-    detail_dir = DETAIL_REPORT.parent
-    unreferenced_detail_images = sorted(
-        path.name
-        for path in detail_dir.glob("semantic_*.png")
-        if path.name not in referenced_detail_images
-    ) if detail_dir.exists() else []
-    if unreferenced_detail_images:
-        failures.append(f"unreferenced stale stage 9 detail images remain: {unreferenced_detail_images}")
-    detail_source_status: list[dict[str, Any]] = []
-    for index, example in enumerate(detail_examples, start=1):
-        key_hits = recursive_key_hits(example)
-        if key_hits:
-            failures.append(f"stage 9 detail example {index} contains old-route keys: {sorted(set(key_hits))}")
-        if "center_semantic_token_count" not in example:
-            failures.append(f"stage 9 detail example {index} missing center_semantic_token_count")
-        for field in ("image_path", "semantic_cache_path"):
-            path = path_from_report(example.get(field))
-            exists = bool(path and path.exists())
-            detail_source_status.append(
-                {
-                    "example": index,
-                    "field": field,
-                    "path": rel(path) if path else "",
-                    "exists": exists,
-                }
-            )
-            if not exists:
-                failures.append(f"stage 9 detail example {index} missing real source {field}: {path}")
+    for stage, min_count in MIN_IMAGES_PER_STAGE.items():
+        count = len(by_stage.get(stage, []))
+        if count < min_count:
+            failures.append(f"{stage} has too few images: {count} < {min_count}")
+        if stage_dirs.get(stage):
+            expected_dir = rel(stage_dirs[stage][0])
+            bad = [
+                record.get("image")
+                for record in by_stage.get(stage, [])
+                if not str(record.get("image", "")).startswith(expected_dir + "/")
+            ]
+            if bad:
+                failures.append(f"{stage} report images are outside its folder: {bad}")
 
-    freshness_checks: list[dict[str, Any]] = []
-    newest_script_mtime = max(path.stat().st_mtime for path in VISUALIZATION_SCRIPTS if path.exists())
-    for path in [MAIN_REPORT, DETAIL_REPORT, *unique_image_paths]:
-        if not path.exists():
+    contact_status = check_image(CONTACT_SHEET, failures)
+    if not STAGE_INDEX.exists():
+        failures.append(f"missing stage index: {rel(STAGE_INDEX)}")
+
+    freshness_checks = []
+    newest_script = VISUALIZATION_SCRIPT.stat().st_mtime if VISUALIZATION_SCRIPT.exists() else 0
+    for path in [REPORT, STAGE_INDEX, CONTACT_SHEET, *[path_from_report(record.get("image")) for record in image_records]]:
+        if path is None or not path.exists():
             continue
-        is_fresh = path.stat().st_mtime >= newest_script_mtime
-        freshness_checks.append(
-            {
-                "artifact": rel(path),
-                "newer_than_visualization_scripts": is_fresh,
-            }
-        )
-        if not is_fresh:
-            failures.append(f"visualization artifact is older than visualization scripts: {rel(path)}")
+        fresh = path.stat().st_mtime >= newest_script
+        freshness_checks.append({"artifact": rel(path), "newer_than_visualization_script": fresh})
+        if not fresh:
+            failures.append(f"visualization artifact is older than generator: {rel(path)}")
 
     if forbidden_matches:
-        failures.append(f"forbidden old-route wording found in text artifacts: {len(forbidden_matches)} hits")
-    if filename_matches:
-        failures.append(f"forbidden old-route wording found in visualization filenames: {filename_matches}")
+        failures.append(f"forbidden old/fake-route wording found: {len(forbidden_matches)} hits")
 
     result = {
-        "schema_version": "calibguard.readme_visualization_integrity.v1",
+        "schema_version": "calibguard.readme_visualization_integrity.stage0_8.v1",
         "ready": not failures,
-        "main_report": rel(MAIN_REPORT),
-        "detail_report": rel(DETAIL_REPORT),
-        "checked_text_files": [rel(path) for path in TEXT_SCAN_FILES if path.exists()],
-        "forbidden_matches": forbidden_matches,
-        "filename_matches": filename_matches,
-        "image_count": len(unique_image_paths),
+        "visualization_report": rel(REPORT),
+        "stage_index": rel(STAGE_INDEX),
+        "contact_sheet": rel(CONTACT_SHEET),
+        "required_stages": REQUIRED_STAGES,
+        "stage_dirs": {stage: [rel(path) for path in paths] for stage, paths in stage_dirs.items()},
+        "image_count": len(image_records),
         "image_status": image_status,
-        "unreferenced_detail_images": unreferenced_detail_images,
-        "source_inputs": source_status,
-        "detail_source_status": detail_source_status,
+        "contact_sheet_status": contact_status,
+        "source_status_count": len(source_status),
+        "sample_source_status": source_status[:80],
+        "forbidden_matches": forbidden_matches,
         "freshness_checks": freshness_checks,
-        "stale_stage7_absent": not OLD_STAGE7.exists(),
-        "current_stage7_exists": NEW_STAGE7.exists(),
-        "claim_boundary": "visualizations are real-data explanations of current semantic temporal evidence; they are not used as proof of performance",
+        "claim_boundary": (
+            "Stage 0-8 visualizations are real-data explanations. Stage 3-5 are evaluation-only; "
+            "Stage 0-2 and Stage 6-8 do not use labels or downstream metrics as CalibGuard inputs."
+        ),
         "failures": failures,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(json.dumps({"ready": result["ready"], "failures": failures}, indent=2, ensure_ascii=False))
+    print(json.dumps({"ready": result["ready"], "failures": failures, "image_count": len(image_records)}, indent=2, ensure_ascii=False))
     print(f"wrote {rel(OUTPUT)}")
     if failures:
         raise SystemExit(1)

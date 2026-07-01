@@ -12,9 +12,9 @@ from typing import Any
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_EVIDENCE = ROOT / "outputs" / "target_semantic_temporal_evidence_ordinary_2048.jsonl"
+DEFAULT_EVIDENCE = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_ordinary_2048.jsonl"
 DEFAULT_TARGETS = ROOT / "outputs" / "stage5_risk_optimal_effect_labels.jsonl"
-DEFAULT_OUTPUT = ROOT / "outputs" / "pre_stage10_evidence_failure_audit.json"
+DEFAULT_OUTPUT = ROOT / "outputs" / "stage10_from_stage9_v2_failure_audit.json"
 
 
 def rel(path: Path) -> str:
@@ -166,7 +166,7 @@ def main() -> None:
         buckets[row["semantic_effect_label"]].append(row)
 
     result = {
-        "schema_version": "calibguard.pre_stage10_evidence_failure_audit.v1",
+        "schema_version": "calibguard.stage10_from_stage9_v2_failure_audit.v1",
         "ready": bool(rows) and missing == 0,
         "claim_boundary": "evaluation-only diagnosis; labels are used after pre-writeback evidence extraction",
         "evidence": rel(args.evidence),
@@ -195,7 +195,7 @@ def main() -> None:
             "ratio_normalization_warning": any(token_anomalies(row).get("ratio_above_one", 0) for row in rows),
             "relative_magnitude_above_one_present": any(token_anomalies(row).get("magnitude_above_one", 0) for row in rows),
             "low_support_common": sum(1 for row in rows if token_anomalies(row).get("no_shared_support", 0) > 0),
-            "recommended_next_action": "use_bounded_ratios_for_explanation_and_relative_magnitudes_for_evidence_strength",
+            "status_note": "use_bounded_ratios_for_explanation_and_relative_magnitudes_for_evidence_strength",
         },
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)

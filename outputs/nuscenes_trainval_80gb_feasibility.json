@@ -26,6 +26,6 @@
   },
   "official_structure_requirement": "The nuScenes devkit expects samples, sweeps, maps, and v1.0-* metadata consolidated under one dataroot for trainval loading.",
   "decision": "full_trainval_local_evidence_available",
-  "recommended_next_action": "Run nuScenes upstream SOTA selection and candidate generation.",
+  "status_note": "Run nuScenes upstream SOTA selection and candidate generation.",
   "blockers": []
 }

@@ -23,7 +23,7 @@ import run_target_semantic_temporal_evidence as temporal  # noqa: E402
 from calibguard.io import write_json  # noqa: E402
 
 
-DEFAULT_EVIDENCE = ROOT / "outputs" / "target_semantic_temporal_evidence_smoke.jsonl"
+DEFAULT_EVIDENCE = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_smoke.jsonl"
 DEFAULT_OUTPUT_DIR = ROOT / "outputs" / "visualizations" / "readme_stage_real_scene_examples" / "stage_09_semantic_detail_examples"
 
 PANEL_WIDTH = 520
@@ -588,7 +588,7 @@ def main() -> None:
     contact_sheet.save(contact_path)
 
     report = {
-        "schema_version": "calibguard.target_semantic_temporal_visualization.v1",
+        "schema_version": "calibguard.stage9_paired_semantic_temporal_visualization.v2",
         "ready": True,
         "purpose": "human inspection of real semantic segmentation and scored target semantic components",
         "claim_boundary": (

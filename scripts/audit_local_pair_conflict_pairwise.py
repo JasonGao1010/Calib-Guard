@@ -12,7 +12,7 @@ from typing import Any, Callable
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_EVIDENCE = ROOT / "outputs" / "target_semantic_temporal_evidence_smoke.jsonl"
+DEFAULT_EVIDENCE = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_smoke.jsonl"
 DEFAULT_LABELS = ROOT / "outputs" / "stage5_risk_optimal_effect_labels.jsonl"
 DEFAULT_OUTPUT = ROOT / "outputs" / "local_pair_conflict_pairwise_audit.json"
 
@@ -64,13 +64,13 @@ def summarize_margins(margins: list[float]) -> dict[str, Any]:
     }
 
 
-def infer_next_action(evidence_path: Path) -> str:
+def infer_state_marker(evidence_path: Path) -> str:
     name = evidence_path.name
     if "ordinary_2048" in name:
-        return "tune_semantic_temporal_fusion_after_ordinary_2048"
-    if "target_semantic_temporal" in name:
-        return "run_target_semantic_temporal_ordinary_2048"
-    return "redesign_semantic_temporal_evidence_and_fusion"
+        return "tune_stage10_on_stage9_v2_evidence"
+    if "stage9_paired_semantic_temporal" in name:
+        return "run_stage9_v2_ordinary_2048"
+    return "redesign_stage9_v2_semantic_temporal_evidence_and_fusion"
 
 
 def main() -> None:
@@ -125,7 +125,7 @@ def main() -> None:
         "skipped_groups": skipped_groups,
         "pairwise_profiles": pairwise,
         "best_profile": max(pairwise.items(), key=lambda item: item[1]["pairwise_accuracy"])[0] if pairwise else None,
-        "next_action": infer_next_action(args.evidence),
+        "state_marker": infer_state_marker(args.evidence),
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")

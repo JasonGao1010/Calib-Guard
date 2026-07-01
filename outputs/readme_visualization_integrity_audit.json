@@ -1,347 +1,588 @@
 {
-  "schema_version": "calibguard.readme_visualization_integrity.v1",
+  "schema_version": "calibguard.readme_visualization_integrity.stage0_8.v1",
   "ready": true,
-  "main_report": "outputs/visualizations/readme_stage_real_scene_examples/visualization_report.json",
-  "detail_report": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_semantic_detail_examples/visualization_report.json",
-  "checked_text_files": [
-    "README.md",
-    "task_plan.md",
-    "artifact_index.md",
-    "worklog.md",
-    "docs/nuscenes_route.md",
-    "outputs/visualizations/readme_stage_real_scene_examples/stage_visualization_index.md",
-    "outputs/visualizations/readme_stage_real_scene_examples/visualization_report.json",
-    "outputs/visualizations/readme_stage_real_scene_examples/stage_09_semantic_detail_examples/visualization_report.json",
-    "scripts/visualize_readme_stage_real_scene_examples.py",
-    "scripts/visualize_target_semantic_temporal_examples.py"
+  "visualization_report": "outputs/visualizations/readme_stage_real_scene_examples/visualization_report.json",
+  "stage_index": "outputs/visualizations/readme_stage_real_scene_examples/stage_visualization_index.md",
+  "contact_sheet": "outputs/visualizations/readme_stage_real_scene_examples/readme_stage_real_scene_contact_sheet.png",
+  "required_stages": [
+    "stage_00",
+    "stage_01",
+    "stage_02",
+    "stage_03",
+    "stage_04",
+    "stage_05",
+    "stage_06",
+    "stage_07",
+    "stage_08"
   ],
-  "forbidden_matches": [],
-  "filename_matches": [],
-  "image_count": 17,
+  "stage_dirs": {
+    "stage_00": [
+      "outputs/visualizations/readme_stage_real_scene_examples/stage_00_system_position"
+    ],
+    "stage_01": [
+      "outputs/visualizations/readme_stage_real_scene_examples/stage_01_real_data"
+    ],
+    "stage_02": [
+      "outputs/visualizations/readme_stage_real_scene_examples/stage_02_candidate_extrinsic"
+    ],
+    "stage_03": [
+      "outputs/visualizations/readme_stage_real_scene_examples/stage_03_downstream_evaluation"
+    ],
+    "stage_04": [
+      "outputs/visualizations/readme_stage_real_scene_examples/stage_04_direct_writeback"
+    ],
+    "stage_05": [
+      "outputs/visualizations/readme_stage_real_scene_examples/stage_05_effect_labels"
+    ],
+    "stage_06": [
+      "outputs/visualizations/readme_stage_real_scene_examples/stage_06_prewriteback_boundary"
+    ],
+    "stage_07": [
+      "outputs/visualizations/readme_stage_real_scene_examples/stage_07_semantic_regions"
+    ],
+    "stage_08": [
+      "outputs/visualizations/readme_stage_real_scene_examples/stage_08_temporal_window"
+    ]
+  },
+  "image_count": 19,
   "image_status": [
     {
-      "path": "outputs/visualizations/readme_stage_real_scene_examples/readme_stage_real_scene_contact_sheet.png",
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_00_system_position/00_real_prewriteback_gate_case.png",
       "exists": true,
-      "size_bytes": 737409,
-      "width": 872,
-      "height": 1593,
+      "size_bytes": 417473,
+      "width": 1584,
+      "height": 506,
       "nonblank": true
     },
     {
-      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_01_real_nuscenes_sample.png",
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_00_system_position/01_stage0_freeze_audit_summary.png",
       "exists": true,
-      "size_bytes": 325168,
+      "size_bytes": 44504,
+      "width": 920,
+      "height": 486,
+      "nonblank": true
+    },
+    {
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_01_real_data/00_real_camera_lidar_pair.png",
+      "exists": true,
+      "size_bytes": 326576,
       "width": 1052,
-      "height": 512,
+      "height": 506,
       "nonblank": true
     },
     {
-      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_02_candidate_extrinsic_projection.png",
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_01_real_data/01_dataset_readiness_from_audits.png",
       "exists": true,
-      "size_bytes": 470473,
-      "width": 2116,
-      "height": 498,
+      "size_bytes": 47235,
+      "width": 920,
+      "height": 532,
       "nonblank": true
     },
     {
-      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_03_04_05_downstream_writeback_effect_cases.png",
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_02_candidate_extrinsic/00_current_vs_candidate_projection.png",
       "exists": true,
-      "size_bytes": 419067,
+      "size_bytes": 436970,
       "width": 1584,
-      "height": 530,
+      "height": 506,
       "nonblank": true
     },
     {
-      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_06_prewriteback_input_boundary.png",
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_02_candidate_extrinsic/01_upstream_reproduction_audit.png",
       "exists": true,
-      "size_bytes": 726650,
-      "width": 2116,
-      "height": 488,
+      "size_bytes": 47987,
+      "width": 920,
+      "height": 532,
       "nonblank": true
     },
     {
-      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_07_single_frame_evidence_limit.png",
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_03_downstream_evaluation/00_real_downstream_predictions_bev.png",
       "exists": true,
-      "size_bytes": 549604,
+      "size_bytes": 125932,
+      "width": 1052,
+      "height": 603,
+      "nonblank": true
+    },
+    {
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_03_downstream_evaluation/01_downstream_metric_audit.png",
+      "exists": true,
+      "size_bytes": 40559,
+      "width": 920,
+      "height": 542,
+      "nonblank": true
+    },
+    {
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_04_direct_writeback/00_harmful_direct_writeback_case.png",
+      "exists": true,
+      "size_bytes": 312842,
+      "width": 1052,
+      "height": 532,
+      "nonblank": true
+    },
+    {
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_04_direct_writeback/01_direct_writeback_freeze_audit.png",
+      "exists": true,
+      "size_bytes": 43584,
+      "width": 920,
+      "height": 532,
+      "nonblank": true
+    },
+    {
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_05_effect_labels/00_r0_effect_label_examples.png",
+      "exists": true,
+      "size_bytes": 436342,
       "width": 1584,
-      "height": 498,
+      "height": 524,
       "nonblank": true
     },
     {
-      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_08_temporal_window_real_frames.png",
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_05_effect_labels/01_r0_label_count_audit.png",
       "exists": true,
-      "size_bytes": 592508,
+      "size_bytes": 36213,
+      "width": 920,
+      "height": 542,
+      "nonblank": true
+    },
+    {
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_06_prewriteback_boundary/00_allowed_prewriteback_inputs.png",
+      "exists": true,
+      "size_bytes": 982023,
+      "width": 1052,
+      "height": 948,
+      "nonblank": true
+    },
+    {
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_06_prewriteback_boundary/01_forbidden_input_boundary_audit.png",
+      "exists": true,
+      "size_bytes": 50346,
+      "width": 920,
+      "height": 486,
+      "nonblank": true
+    },
+    {
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_07_semantic_regions/00_semantic_class_and_group_overlay.png",
+      "exists": true,
+      "size_bytes": 812976,
+      "width": 1584,
+      "height": 506,
+      "nonblank": true
+    },
+    {
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_07_semantic_regions/01_semantic_connected_components_detail.png",
+      "exists": true,
+      "size_bytes": 1388872,
+      "width": 1580,
+      "height": 978,
+      "nonblank": true
+    },
+    {
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_07_semantic_regions/02_semantic_quality_audit_summary.png",
+      "exists": true,
+      "size_bytes": 46829,
+      "width": 920,
+      "height": 532,
+      "nonblank": true
+    },
+    {
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_08_temporal_window/00_prev_current_following_real_frames.png",
+      "exists": true,
+      "size_bytes": 660993,
       "width": 1584,
       "height": 490,
       "nonblank": true
     },
     {
-      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_semantic_detail_examples/semantic_example_01_779690ce.png",
+      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_08_temporal_window/01_temporal_window_coverage_audit.png",
       "exists": true,
-      "size_bytes": 1048843,
-      "width": 1580,
-      "height": 978,
-      "nonblank": true
-    },
-    {
-      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_semantic_detail_examples/semantic_example_02_d349e36e.png",
-      "exists": true,
-      "size_bytes": 1002421,
-      "width": 1580,
-      "height": 978,
-      "nonblank": true
-    },
-    {
-      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_semantic_detail_examples/semantic_example_03_4a754eb1.png",
-      "exists": true,
-      "size_bytes": 989769,
-      "width": 1580,
-      "height": 978,
-      "nonblank": true
-    },
-    {
-      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_semantic_detail_examples/semantic_example_04_64134c75.png",
-      "exists": true,
-      "size_bytes": 1389968,
-      "width": 1580,
-      "height": 978,
-      "nonblank": true
-    },
-    {
-      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_semantic_detail_examples/semantic_example_05_0ecd4e68.png",
-      "exists": true,
-      "size_bytes": 1078563,
-      "width": 1580,
-      "height": 978,
-      "nonblank": true
-    },
-    {
-      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_semantic_detail_examples/semantic_example_06_87227634.png",
-      "exists": true,
-      "size_bytes": 1220307,
-      "width": 1580,
-      "height": 978,
-      "nonblank": true
-    },
-    {
-      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_semantic_detail_examples/semantic_examples_contact_sheet.png",
-      "exists": true,
-      "size_bytes": 6745143,
-      "width": 1580,
-      "height": 5982,
-      "nonblank": true
-    },
-    {
-      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_target_semantic_temporal_evidence.png",
-      "exists": true,
-      "size_bytes": 1010065,
-      "width": 1580,
-      "height": 1032,
-      "nonblank": true
-    },
-    {
-      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_10_accept_defer_reject_examples.png",
-      "exists": true,
-      "size_bytes": 642514,
-      "width": 1584,
-      "height": 498,
-      "nonblank": true
-    },
-    {
-      "path": "outputs/visualizations/readme_stage_real_scene_examples/stage_11_12_evaluation_and_scaling_cases.png",
-      "exists": true,
-      "size_bytes": 616864,
-      "width": 1584,
-      "height": 516,
+      "size_bytes": 41777,
+      "width": 920,
+      "height": 542,
       "nonblank": true
     }
   ],
-  "unreferenced_detail_images": [],
-  "source_inputs": {
-    "target_evidence": {
-      "path": "outputs/target_semantic_temporal_evidence_smoke.jsonl",
+  "contact_sheet_status": {
+    "path": "outputs/visualizations/readme_stage_real_scene_examples/readme_stage_real_scene_contact_sheet.png",
+    "exists": true,
+    "size_bytes": 859669,
+    "width": 1314,
+    "height": 1312,
+    "nonblank": true
+  },
+  "source_status_count": 51,
+  "sample_source_status": [
+    {
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n015-2018-07-11-11-54-16+0800__CAM_FRONT__1531281560162460.jpg",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/LIDAR_TOP/n015-2018-07-11-11-54-16+0800__LIDAR_TOP__1531281560199908.pcd.bin",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_smoke.jsonl",
       "exists": true,
       "kind": "file",
       "nonempty_rows": 216
     },
-    "ordinary_evidence": {
-      "path": "outputs/target_semantic_temporal_evidence_ordinary_2048.jsonl",
+    {
+      "path": "outputs/stage0_2_freeze_audit.json",
       "exists": true,
       "kind": "file",
-      "nonempty_rows": 1950
+      "valid_json": true
     },
-    "labels": {
-      "path": "outputs/stage5_risk_optimal_effect_labels.jsonl",
+    {
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n015-2018-07-11-11-54-16+0800__CAM_FRONT__1531281560162460.jpg",
       "exists": true,
-      "kind": "file",
-      "nonempty_rows": 68298
+      "kind": "file"
     },
-    "candidates": {
+    {
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/LIDAR_TOP/n015-2018-07-11-11-54-16+0800__LIDAR_TOP__1531281560199908.pcd.bin",
+      "exists": true,
+      "kind": "file"
+    },
+    {
       "path": "/home/jasongao/Data/CalibGuard/cache/candidates/bevcalib_candidates_nuscenes_trainval.jsonl",
       "exists": true,
       "kind": "file",
       "nonempty_rows": 68298
     },
-    "semantic_model_dir": {
-      "path": "/home/jasongao/Data/CalibGuard/models/segformer_cityscapes_b0",
+    {
+      "path": "outputs/nuscenes_trainval_80gb_feasibility.json",
       "exists": true,
-      "kind": "dir"
-    }
-  },
-  "detail_source_status": [
-    {
-      "example": 1,
-      "field": "image_path",
-      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n008-2018-08-30-10-33-52-0400__CAM_FRONT__1535639653112404.jpg",
-      "exists": true
+      "kind": "file",
+      "valid_json": true
     },
     {
-      "example": 1,
-      "field": "semantic_cache_path",
-      "path": "/home/jasongao/Data/CalibGuard/cache/semantic_segmentation/segformer_cityscapes_b0/home_jasongao_Data_CalibGuard_models_segformer_cityscapes_b0/5b64e188411e7a149bd6a5cfbbe8e7d90585437c.npz",
-      "exists": true
+      "path": "outputs/nuscenes_10sweep_blob_requirement_audit.json",
+      "exists": true,
+      "kind": "file",
+      "valid_json": true
     },
     {
-      "example": 2,
-      "field": "image_path",
-      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n015-2018-08-01-16-32-59+0800__CAM_FRONT__1533112800162460.jpg",
-      "exists": true
+      "path": "outputs/temporal_window_readiness.json",
+      "exists": true,
+      "kind": "file",
+      "valid_json": true
     },
     {
-      "example": 2,
-      "field": "semantic_cache_path",
-      "path": "/home/jasongao/Data/CalibGuard/cache/semantic_segmentation/segformer_cityscapes_b0/home_jasongao_Data_CalibGuard_models_segformer_cityscapes_b0/fd8d6cd1ebfaf66cd418f3d302a1bea31d24583d.npz",
-      "exists": true
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n015-2018-07-11-11-54-16+0800__CAM_FRONT__1531281560162460.jpg",
+      "exists": true,
+      "kind": "file"
     },
     {
-      "example": 3,
-      "field": "image_path",
-      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n008-2018-09-18-12-53-31-0400__CAM_FRONT__1537290171912404.jpg",
-      "exists": true
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/LIDAR_TOP/n015-2018-07-11-11-54-16+0800__LIDAR_TOP__1531281560199908.pcd.bin",
+      "exists": true,
+      "kind": "file"
     },
     {
-      "example": 3,
-      "field": "semantic_cache_path",
-      "path": "/home/jasongao/Data/CalibGuard/cache/semantic_segmentation/segformer_cityscapes_b0/home_jasongao_Data_CalibGuard_models_segformer_cityscapes_b0/1af322d4f2651485473b5ff00ce4ae97aa9a7954.npz",
-      "exists": true
+      "path": "/home/jasongao/Data/CalibGuard/cache/candidates/bevcalib_candidates_nuscenes_trainval.jsonl",
+      "exists": true,
+      "kind": "file",
+      "nonempty_rows": 68298
     },
     {
-      "example": 4,
-      "field": "image_path",
-      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n015-2018-11-21-19-38-26+0800__CAM_FRONT__1542800385412460.jpg",
-      "exists": true
+      "path": "outputs/stage0_2_freeze_audit.json",
+      "exists": true,
+      "kind": "file",
+      "valid_json": true
     },
     {
-      "example": 4,
-      "field": "semantic_cache_path",
-      "path": "/home/jasongao/Data/CalibGuard/cache/semantic_segmentation/segformer_cityscapes_b0/home_jasongao_Data_CalibGuard_models_segformer_cityscapes_b0/c6f680c7ee7be3c65690dc95a97b30f81d53a675.npz",
-      "exists": true
+      "path": "outputs/bevcalib_nuscenes_paper_reproduction_comparison.json",
+      "exists": true,
+      "kind": "file",
+      "valid_json": true
     },
     {
-      "example": 5,
-      "field": "image_path",
-      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n008-2018-08-21-11-53-44-0400__CAM_FRONT__1534867271912404.jpg",
-      "exists": true
+      "path": "outputs/i2pnet_feasibility_audit.json",
+      "exists": true,
+      "kind": "file",
+      "valid_json": true
     },
     {
-      "example": 5,
-      "field": "semantic_cache_path",
-      "path": "/home/jasongao/Data/CalibGuard/cache/semantic_segmentation/segformer_cityscapes_b0/home_jasongao_Data_CalibGuard_models_segformer_cityscapes_b0/7223d3abdaa3ab30a87e28dfbef6f5f8774b4e8c.npz",
-      "exists": true
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/LIDAR_TOP/n015-2018-08-02-17-16-37+0800__LIDAR_TOP__1533201470448696.pcd.bin",
+      "exists": true,
+      "kind": "file"
     },
     {
-      "example": 6,
-      "field": "image_path",
-      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n015-2018-07-18-11-18-34+0800__CAM_FRONT__1531884111912466.jpg",
-      "exists": true
+      "path": "external/OpenPCDet/output/nuscenes_models/bevfusion/calibguard_trainval/eval/epoch_no_number/val/official_10sweep_fullval_20260607/result.pkl",
+      "exists": true,
+      "kind": "file"
     },
     {
-      "example": 6,
-      "field": "semantic_cache_path",
-      "path": "/home/jasongao/Data/CalibGuard/cache/semantic_segmentation/segformer_cityscapes_b0/home_jasongao_Data_CalibGuard_models_segformer_cityscapes_b0/a9ea7c40f653173c4dbdbc7eb20bb5d361da24e5.npz",
-      "exists": true
+      "path": "external/OpenPCDet/output/nuscenes_models/transfusion_lidar/calibguard_trainval/eval/epoch_no_number/val/official_10sweep_fullval_20260607/result.pkl",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "outputs/stage3_freeze_audit.json",
+      "exists": true,
+      "kind": "file",
+      "valid_json": true
+    },
+    {
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n015-2018-07-11-11-54-16+0800__CAM_FRONT__1531281560162460.jpg",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/LIDAR_TOP/n015-2018-07-11-11-54-16+0800__LIDAR_TOP__1531281560199908.pcd.bin",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "outputs/nuscenes_bevfusion_metric_harm_10sweep.jsonl",
+      "exists": true,
+      "kind": "file",
+      "nonempty_rows": 68298
+    },
+    {
+      "path": "outputs/stage4_freeze_audit.json",
+      "exists": true,
+      "kind": "file",
+      "valid_json": true
+    },
+    {
+      "path": "outputs/nuscenes_bevfusion_metric_harm_audit.json",
+      "exists": true,
+      "kind": "file",
+      "valid_json": true
+    },
+    {
+      "path": "outputs/stage5_risk_optimal_effect_labels.jsonl",
+      "exists": true,
+      "kind": "file",
+      "nonempty_rows": 68298
+    },
+    {
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n015-2018-07-11-11-54-16+0800__CAM_FRONT__1531281560162460.jpg",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n015-2018-07-11-11-54-16+0800__CAM_FRONT__1531281560162460.jpg",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n008-2018-08-31-11-56-46-0400__CAM_FRONT__1535731421362404.jpg",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "outputs/stage5_freeze_audit.json",
+      "exists": true,
+      "kind": "file",
+      "valid_json": true
+    },
+    {
+      "path": "outputs/stage5_risk_optimal_effect_labels_report.json",
+      "exists": true,
+      "kind": "file",
+      "valid_json": true
+    },
+    {
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n015-2018-11-21-19-11-29+0800__CAM_FRONT__1542798963412460.jpg",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/LIDAR_TOP/n015-2018-11-21-19-11-29+0800__LIDAR_TOP__1542798963447677.pcd.bin",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "/home/jasongao/Data/CalibGuard/cache/semantic_segmentation/segformer_cityscapes_b0/home_jasongao_Data_CalibGuard_models_segformer_cityscapes_b0/a3a632b7a4c674db80505178302e4f1eab16b685.npz",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_smoke.jsonl",
+      "exists": true,
+      "kind": "file",
+      "nonempty_rows": 216
+    },
+    {
+      "path": "outputs/stage6_prewriteback_boundary_audit.json",
+      "exists": true,
+      "kind": "file",
+      "valid_json": true
+    },
+    {
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n015-2018-11-21-19-11-29+0800__CAM_FRONT__1542798963412460.jpg",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "/home/jasongao/Data/CalibGuard/cache/semantic_segmentation/segformer_cityscapes_b0/home_jasongao_Data_CalibGuard_models_segformer_cityscapes_b0/a3a632b7a4c674db80505178302e4f1eab16b685.npz",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_smoke.jsonl",
+      "exists": true,
+      "kind": "file",
+      "nonempty_rows": 216
+    },
+    {
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n015-2018-11-21-19-11-29+0800__CAM_FRONT__1542798963412460.jpg",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "/home/jasongao/Data/CalibGuard/cache/semantic_segmentation/segformer_cityscapes_b0/home_jasongao_Data_CalibGuard_models_segformer_cityscapes_b0/a3a632b7a4c674db80505178302e4f1eab16b685.npz",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_smoke.jsonl",
+      "exists": true,
+      "kind": "file",
+      "nonempty_rows": 216
+    },
+    {
+      "path": "outputs/stage7_semantic_regions_freeze_audit.json",
+      "exists": true,
+      "kind": "file",
+      "valid_json": true
+    },
+    {
+      "path": "outputs/semantic_segmentation_quality_audit.json",
+      "exists": true,
+      "kind": "file",
+      "valid_json": true
+    },
+    {
+      "path": "outputs/semantic_segmentation_quality_audit_ordinary_256.json",
+      "exists": true,
+      "kind": "file",
+      "valid_json": true
+    },
+    {
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n015-2018-07-11-11-54-16+0800__CAM_FRONT__1531281559762460.jpg",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n015-2018-07-11-11-54-16+0800__CAM_FRONT__1531281560162460.jpg",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "/home/jasongao/Data/CalibGuard/nuscenes/samples/CAM_FRONT/n015-2018-07-11-11-54-16+0800__CAM_FRONT__1531281560662460.jpg",
+      "exists": true,
+      "kind": "file"
+    },
+    {
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_smoke.jsonl",
+      "exists": true,
+      "kind": "file",
+      "nonempty_rows": 216
+    },
+    {
+      "path": "outputs/stage8_temporal_window_freeze_audit.json",
+      "exists": true,
+      "kind": "file",
+      "valid_json": true
+    },
+    {
+      "path": "outputs/temporal_window_readiness.json",
+      "exists": true,
+      "kind": "file",
+      "valid_json": true
     }
   ],
+  "forbidden_matches": [],
   "freshness_checks": [
     {
       "artifact": "outputs/visualizations/readme_stage_real_scene_examples/visualization_report.json",
-      "newer_than_visualization_scripts": true
+      "newer_than_visualization_script": true
     },
     {
-      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_semantic_detail_examples/visualization_report.json",
-      "newer_than_visualization_scripts": true
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_visualization_index.md",
+      "newer_than_visualization_script": true
     },
     {
       "artifact": "outputs/visualizations/readme_stage_real_scene_examples/readme_stage_real_scene_contact_sheet.png",
-      "newer_than_visualization_scripts": true
+      "newer_than_visualization_script": true
     },
     {
-      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_01_real_nuscenes_sample.png",
-      "newer_than_visualization_scripts": true
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_00_system_position/00_real_prewriteback_gate_case.png",
+      "newer_than_visualization_script": true
     },
     {
-      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_02_candidate_extrinsic_projection.png",
-      "newer_than_visualization_scripts": true
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_00_system_position/01_stage0_freeze_audit_summary.png",
+      "newer_than_visualization_script": true
     },
     {
-      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_03_04_05_downstream_writeback_effect_cases.png",
-      "newer_than_visualization_scripts": true
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_01_real_data/00_real_camera_lidar_pair.png",
+      "newer_than_visualization_script": true
     },
     {
-      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_06_prewriteback_input_boundary.png",
-      "newer_than_visualization_scripts": true
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_01_real_data/01_dataset_readiness_from_audits.png",
+      "newer_than_visualization_script": true
     },
     {
-      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_07_single_frame_evidence_limit.png",
-      "newer_than_visualization_scripts": true
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_02_candidate_extrinsic/00_current_vs_candidate_projection.png",
+      "newer_than_visualization_script": true
     },
     {
-      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_08_temporal_window_real_frames.png",
-      "newer_than_visualization_scripts": true
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_02_candidate_extrinsic/01_upstream_reproduction_audit.png",
+      "newer_than_visualization_script": true
     },
     {
-      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_semantic_detail_examples/semantic_example_01_779690ce.png",
-      "newer_than_visualization_scripts": true
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_03_downstream_evaluation/00_real_downstream_predictions_bev.png",
+      "newer_than_visualization_script": true
     },
     {
-      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_semantic_detail_examples/semantic_example_02_d349e36e.png",
-      "newer_than_visualization_scripts": true
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_03_downstream_evaluation/01_downstream_metric_audit.png",
+      "newer_than_visualization_script": true
     },
     {
-      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_semantic_detail_examples/semantic_example_03_4a754eb1.png",
-      "newer_than_visualization_scripts": true
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_04_direct_writeback/00_harmful_direct_writeback_case.png",
+      "newer_than_visualization_script": true
     },
     {
-      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_semantic_detail_examples/semantic_example_04_64134c75.png",
-      "newer_than_visualization_scripts": true
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_04_direct_writeback/01_direct_writeback_freeze_audit.png",
+      "newer_than_visualization_script": true
     },
     {
-      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_semantic_detail_examples/semantic_example_05_0ecd4e68.png",
-      "newer_than_visualization_scripts": true
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_05_effect_labels/00_r0_effect_label_examples.png",
+      "newer_than_visualization_script": true
     },
     {
-      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_semantic_detail_examples/semantic_example_06_87227634.png",
-      "newer_than_visualization_scripts": true
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_05_effect_labels/01_r0_label_count_audit.png",
+      "newer_than_visualization_script": true
     },
     {
-      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_semantic_detail_examples/semantic_examples_contact_sheet.png",
-      "newer_than_visualization_scripts": true
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_06_prewriteback_boundary/00_allowed_prewriteback_inputs.png",
+      "newer_than_visualization_script": true
     },
     {
-      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_09_target_semantic_temporal_evidence.png",
-      "newer_than_visualization_scripts": true
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_06_prewriteback_boundary/01_forbidden_input_boundary_audit.png",
+      "newer_than_visualization_script": true
     },
     {
-      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_10_accept_defer_reject_examples.png",
-      "newer_than_visualization_scripts": true
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_07_semantic_regions/00_semantic_class_and_group_overlay.png",
+      "newer_than_visualization_script": true
     },
     {
-      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_11_12_evaluation_and_scaling_cases.png",
-      "newer_than_visualization_scripts": true
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_07_semantic_regions/01_semantic_connected_components_detail.png",
+      "newer_than_visualization_script": true
+    },
+    {
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_07_semantic_regions/02_semantic_quality_audit_summary.png",
+      "newer_than_visualization_script": true
+    },
+    {
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_08_temporal_window/00_prev_current_following_real_frames.png",
+      "newer_than_visualization_script": true
+    },
+    {
+      "artifact": "outputs/visualizations/readme_stage_real_scene_examples/stage_08_temporal_window/01_temporal_window_coverage_audit.png",
+      "newer_than_visualization_script": true
     }
   ],
-  "stale_stage7_absent": true,
-  "current_stage7_exists": true,
-  "claim_boundary": "visualizations are real-data explanations of current semantic temporal evidence; they are not used as proof of performance",
+  "claim_boundary": "Stage 0-8 visualizations are real-data explanations. Stage 3-5 are evaluation-only; Stage 0-2 and Stage 6-8 do not use labels or downstream metrics as CalibGuard inputs.",
   "failures": []
 }

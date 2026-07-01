@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrrr}
+\toprule
+Method & Structure & \multicolumn{3}{c}{BEVCalib} & \multicolumn{3}{c}{I2PNet} \\
+ & & Ben. & Harm. & No-risk & Ben. & Harm. & No-risk \\
+\midrule
+Direct writeback & none & 5,229 & 4,334 & 58,735 & 2,521 & 3,848 & 27,780 \\
+Frozen CalibGuard-Rule & expert certificate & 332 & 0 & 0 & 186 & 0 & 0 \\
+Stage21-C clause-veto induction & disjunctive certificates (3 islands) & 6 & 1 & 11 & 3 & 4 & 17 \\
+\bottomrule
+\end{tabular}
+\caption{Stage21-C clause/veto induction audit. The induced certificate is selected on calibration scenes only and does not alter the frozen Stage10 policy.}
+\label{tab:stage21c_clause_veto_certificate}
+\end{table}

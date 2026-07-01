@@ -474,7 +474,7 @@ def main() -> None:
         "schema_version": "calibguard.stage5_risk_optimal_effect_labels_report.v1",
         "ready": bool(rows) and not failures,
         "row_count": len(rows),
-        "recommended_primary_risk": "R0_nuscenes_match_uniform",
+        "selected_primary_risk": "R0_nuscenes_match_uniform",
         "primary_effect_label_counts": dict(primary_effect_counts),
         "mathematical_optimality_definition": {
             "decision_set": ["keep_current", "write_candidate"],
@@ -514,7 +514,7 @@ def main() -> None:
             {
                 "ready": report["ready"],
                 "row_count": report["row_count"],
-                "recommended_primary_risk": report["recommended_primary_risk"],
+                "selected_primary_risk": report["selected_primary_risk"],
                 "risk_label_counts": report["risk_label_counts"],
                 "output": str(args.output.relative_to(ROOT)),
                 "report": str(args.report.relative_to(ROOT)),

@@ -2,7 +2,7 @@
   "schema_version": "calibguard.stage5_risk_optimal_effect_labels_report.v1",
   "ready": true,
   "row_count": 68298,
-  "recommended_primary_risk": "R0_nuscenes_match_uniform",
+  "selected_primary_risk": "R0_nuscenes_match_uniform",
   "primary_effect_label_counts": {
     "harmful": 4334,
     "beneficial": 5229,

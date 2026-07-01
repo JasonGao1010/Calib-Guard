@@ -21,7 +21,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--report-prefix", type=Path, required=True)
     parser.add_argument("--chunk-size", type=int, default=1000)
+    parser.add_argument("--batch-size", type=int, default=1)
+    parser.add_argument("--workers", type=int, default=0)
+    parser.add_argument(
+        "--max-chunks",
+        type=int,
+        default=None,
+        help="Run at most this many missing chunks, for smoke tests or staged resumes.",
+    )
     parser.add_argument("--quality-delta-threshold", type=float, default=0.0)
+    parser.add_argument("--effect-match-distance-m", type=float, action="append", default=None)
     parser.add_argument("--route-name", type=str, default="OpenPCDet-BEVFusion")
     parser.add_argument("--claim-boundary", type=str, required=True)
     parser.add_argument("--cfg-file", type=Path, default=None)
@@ -78,7 +87,8 @@ def main() -> None:
         ),
         flush=True,
     )
-    for chunk_index, (start, count) in enumerate(chunks, start=1):
+    run_chunks = chunks[: args.max_chunks] if args.max_chunks is not None else chunks
+    for chunk_index, (start, count) in enumerate(run_chunks, start=1):
         report = args.report_prefix.with_name(
             f"{args.report_prefix.name}_{start}_{start + count - 1}.json"
         )
@@ -104,16 +114,23 @@ def main() -> None:
             args.claim_boundary,
             "--quality-delta-threshold",
             str(args.quality_delta_threshold),
+            "--batch-size",
+            str(args.batch_size),
+            "--workers",
+            str(args.workers),
         ]
         if args.cfg_file is not None:
             cmd.extend(["--cfg-file", str(args.cfg_file)])
         if args.ckpt is not None:
             cmd.extend(["--ckpt", str(args.ckpt)])
+        for distance in args.effect_match_distance_m or []:
+            cmd.extend(["--effect-match-distance-m", str(distance)])
         print(
             json.dumps(
                 {
                     "chunk": chunk_index,
-                    "total_chunks": len(chunks),
+                    "total_chunks": len(run_chunks),
+                    "remaining_chunks": max(0, len(chunks) - len(run_chunks)),
                     "start": start,
                     "rows": count,
                     "report": str(report),

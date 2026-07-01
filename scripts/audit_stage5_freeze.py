@@ -162,7 +162,7 @@ def main() -> None:
         failures,
     )
     require_text(
-        ROOT / "task_plan.md",
+        ROOT / "state.md",
         [
             "Stage 5 已冻结",
             "风险最优化多 R effect labels",
@@ -188,8 +188,8 @@ def main() -> None:
         failures.append(f"Stage 5 report row count drifted: {report.get('row_count')}")
     if rows_on_disk != EXPECTED_ROWS:
         failures.append(f"Stage 5 label rows drifted: {rows_on_disk}")
-    if report.get("recommended_primary_risk") != EXPECTED_PRIMARY_RISK:
-        failures.append(f"Stage 5 primary risk drifted: {report.get('recommended_primary_risk')}")
+    if report.get("selected_primary_risk") != EXPECTED_PRIMARY_RISK:
+        failures.append(f"Stage 5 primary risk drifted: {report.get('selected_primary_risk')}")
     if report.get("primary_effect_label_counts") != EXPECTED_PRIMARY_COUNTS:
         failures.append(f"Stage 5 primary label counts drifted: {report.get('primary_effect_label_counts')}")
     for risk_name in EXPECTED_RISKS:
@@ -214,7 +214,7 @@ def main() -> None:
         "checks": {
             "report_ready": bool(report.get("ready")),
             "rows_on_disk": rows_on_disk,
-            "recommended_primary_risk": report.get("recommended_primary_risk"),
+            "selected_primary_risk": report.get("selected_primary_risk"),
             "primary_effect_label_counts": report.get("primary_effect_label_counts"),
             "risk_label_counts": report.get("risk_label_counts", {}),
             "outdated_artifacts": outdated_artifacts,

@@ -151,5 +151,5 @@
     }
   },
   "blockers": [],
-  "recommended_next_action": "lock_i2pnet_nuscenes_val_reproduction"
+  "status_note": "lock_i2pnet_nuscenes_val_reproduction"
 }

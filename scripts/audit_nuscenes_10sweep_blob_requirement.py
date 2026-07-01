@@ -142,7 +142,7 @@ def main() -> None:
                 else "all trainval LiDAR blob archives still need to be supplied or mounted locally"
             ),
         ],
-        "next_action": (
+        "state_marker": (
             "continue_official_10sweep_metric_harm_queue_and_bridge_safety_repair"
             if official_10sweep_ready
             else "add_storage_or_use_on_demand_local_archive_extraction_before_official_10sweep"

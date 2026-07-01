@@ -286,7 +286,7 @@ def main() -> None:
                 "info_rows": info_rows,
             },
         },
-        "next_action": (
+        "state_marker": (
             "lock_downstream_models"
             if ready
             else "run_openpcdet_transfusion_lidar_10sweep_metrics"

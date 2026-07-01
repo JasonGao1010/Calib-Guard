@@ -82,12 +82,12 @@ def main() -> None:
             "Stage 3 冻结口径",
             "BEVFusion 和 TransFusion-Lidar",
             "只用于事后 evaluation",
-            "当前不声明 MV2D 或 SparseLIF 路线已经复现",
+            "当前不声明 MV2D 或 SparseLIF 分支已经复现",
         ],
         failures,
     )
     require_text(
-        ROOT / "task_plan.md",
+        ROOT / "state.md",
         [
             "Stage 3 已冻结",
             "BEVFusion 和 TransFusion-Lidar 的 10-sweep full val 公开权重评估已复核",
@@ -102,16 +102,6 @@ def main() -> None:
         ],
         failures,
     )
-    require_text(
-        ROOT / "docs" / "nuscenes_route.md",
-        [
-            "Stage 3 已冻结",
-            "不进入写回前判断",
-            "不声明 MV2D 或 SparseLIF 已复现",
-        ],
-        failures,
-    )
-
     selected_models = set(downstream.get("selected_models", []))
     reproduced_routes = set(downstream.get("reproduced_downstream_routes", []))
     blockers = downstream.get("blockers", [])
@@ -128,7 +118,7 @@ def main() -> None:
         "blockers": blockers,
         "non_selected_route_gaps": non_selected_route_gaps,
         "gate_status": downstream_gate.get("status"),
-        "gate_next_action": downstream_gate.get("next_action"),
+        "gate_status_marker": downstream_gate.get("state_marker"),
     }
 
     if not checks["downstream_ready"]:
@@ -150,9 +140,9 @@ def main() -> None:
     required_boundary_bits = ("MV2D", "SparseLIF")
     if not all(any(bit in str(item) for item in non_selected_route_gaps) for bit in required_boundary_bits):
         failures.append("Stage 3 non-selected MV2D/SparseLIF boundary is not recorded")
-    if checks["gate_status"] != "ready" or checks["gate_next_action"] != "lock_downstream_models":
+    if checks["gate_status"] != "ready" or checks["gate_status_marker"] != "lock_downstream_models":
         failures.append(
-            f"Stage 3 gate drifted: status={checks['gate_status']} next_action={checks['gate_next_action']}"
+            f"Stage 3 gate drifted: status={checks['gate_status']} state_marker={checks['gate_status_marker']}"
         )
 
     metrics: dict[str, dict[str, Any]] = {}

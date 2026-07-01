@@ -32,6 +32,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
     parser.add_argument("--section", type=int, default=-1, help="-1 means latest section")
     parser.add_argument("--max-rows", type=int, default=0, help="0 means all rows in section")
+    parser.add_argument("--expected-rows", type=int, default=0, help="0 disables section row-count validation")
     parser.add_argument("--candidate-suffix", type=str, default="seed0")
     parser.add_argument("--append", action="store_true")
     return parser.parse_args()
@@ -109,6 +110,11 @@ def main() -> None:
     header, parsed = parse_section(section)
     if args.max_rows > 0:
         parsed = parsed[: args.max_rows]
+    if args.expected_rows and len(parsed) != args.expected_rows:
+        raise RuntimeError(
+            f"prediction section has {len(parsed)} rows, expected {args.expected_rows}; "
+            "rerun I2PNet inference after preparing the matching split"
+        )
     infos: list[dict[str, Any]] = []
     for info_path in info_paths(args):
         infos.extend(read_infos(info_path))
@@ -180,6 +186,7 @@ def main() -> None:
         "output": str(args.output),
         "manifest": str(args.manifest),
         "rows_written": rows_written,
+        "expected_rows": args.expected_rows,
         "append": bool(args.append),
         "candidate_suffix": args.candidate_suffix,
         "failures": failures,

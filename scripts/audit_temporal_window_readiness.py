@@ -175,12 +175,12 @@ def main() -> None:
             "This audit only proves temporal data availability. It does not prove that "
             "temporal CalibGuard evidence improves harmful accept rate or beneficial retention."
         ),
-        "next_action": "build_target_semantic_temporal_evidence_smoke",
+        "state_marker": "stage9_v6_multicam_semantic_cache_and_visibility_guided_dense_probe",
         "failures": failures,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(json.dumps({"ready": ready, "next_action": result["next_action"], "failures": failures}, indent=2, ensure_ascii=False))
+    print(json.dumps({"ready": ready, "state_marker": result["state_marker"], "failures": failures}, indent=2, ensure_ascii=False))
     print(f"wrote {OUTPUT.relative_to(ROOT)}")
     if not ready:
         raise SystemExit(1)

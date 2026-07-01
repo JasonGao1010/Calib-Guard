@@ -94,7 +94,7 @@ def main() -> None:
         failures,
     )
     require_text(
-        ROOT / "task_plan.md",
+        ROOT / "state.md",
         [
             "Stage 4 已冻结",
             "68,298 行 current-vs-candidate 原始比较",
@@ -112,16 +112,6 @@ def main() -> None:
         ],
         failures,
     )
-    require_text(
-        ROOT / "docs" / "nuscenes_route.md",
-        [
-            "Stage 4 已冻结",
-            "current-vs-candidate 原始比较",
-            "标签划分交给 Stage 5",
-        ],
-        failures,
-    )
-
     checks: dict[str, Any] = {
         "direct_audit_ready": bool(direct_audit.get("ready")),
         "direct_audit_formal_ready": bool(direct_audit.get("formal_ready")),
@@ -139,7 +129,7 @@ def main() -> None:
         "direct_writeback_safe_without_guard": interpretation.get("direct_writeback_safe_without_guard"),
         "camera_fusion_downstream_sensitive": interpretation.get("camera_fusion_downstream_sensitive"),
         "gate_status": direct_gate.get("status"),
-        "gate_next_action": direct_gate.get("next_action"),
+        "gate_status_marker": direct_gate.get("state_marker"),
         "summary_claim_boundary": direct_summary.get("claim_boundary"),
         "full_evidence_scope": full_summary.get("evidence_scope"),
     }
@@ -169,9 +159,9 @@ def main() -> None:
         failures.append("Stage 4 interpretation must say direct writeback is unsafe without a guard")
     if checks["camera_fusion_downstream_sensitive"] is not True:
         failures.append("Stage 4 interpretation must keep camera-fusion downstream sensitivity")
-    if checks["gate_status"] != "ready" or checks["gate_next_action"] != "lock_raw_direct_writeback_results":
+    if checks["gate_status"] != "ready" or checks["gate_status_marker"] != "lock_raw_direct_writeback_results":
         failures.append(
-            f"Stage 4 gate drifted: status={checks['gate_status']} next_action={checks['gate_next_action']}"
+            f"Stage 4 gate drifted: status={checks['gate_status']} state_marker={checks['gate_status_marker']}"
         )
     if "raw direct-writeback benchmark" not in str(checks["summary_claim_boundary"]):
         failures.append("Stage 4 summary must describe the raw direct-writeback benchmark")

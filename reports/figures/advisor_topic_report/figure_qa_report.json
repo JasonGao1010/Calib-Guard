@@ -1,0 +1,50 @@
+{
+  "backend": "Python/matplotlib only",
+  "font_family": {
+    "Chinese": "STZhongsong",
+    "English": "Arial"
+  },
+  "font_policy": "English text uses Arial first; Chinese glyphs fall back to STZhongsong.",
+  "editable_text_exports": "svg.fonttype=none; pdf.fonttype=42",
+  "formats_per_figure": [
+    "png",
+    "svg",
+    "pdf",
+    "tiff"
+  ],
+  "figure_count": 10,
+  "layout_policy": "Mixed presets: flow diagrams use flow size; report charts use report_chart/report_barh/report_wide/report_tall.",
+  "legend_policy": "Bar, scatter, and region figures avoid axis-internal legends; legends use figure-level whitespace or direct segment labels.",
+  "figure_efficiency_policy": "Redundant composition panels are replaced by compact direct summaries when the main claim is about clean acceptance versus misaccepted cases.",
+  "concept_figure_policy": "Problem, method, and decision figures use dedicated flow presets, card/container helpers, and tight crop.",
+  "dpi": 300,
+  "export_policy": "Concept figures fig01/fig04/fig06 use bbox_inches=tight with small padding; statistical figures keep bbox_inches=None for stable chart proportions.",
+  "overlap_check": "warn_overlapping_text runs before each export and reports visible axis-text collisions.",
+  "data_loading": "Python streaming parser for the large policy table; no jq dependency.",
+  "core_conclusion": "The current evidence supports a high-precision safe writeback subset, not high-recall automatic online update.",
+  "report_figure_set": [
+    "problem definition",
+    "candidate pool composition",
+    "direct writeback vs conservative strategy",
+    "method overview",
+    "evidence profile contrast",
+    "decision regions",
+    "strategy comparison",
+    "split stability",
+    "recovery pool composition",
+    "secondary risk decomposition"
+  ],
+  "ppt_core_subset": [
+    "fig01",
+    "fig02",
+    "fig04",
+    "fig03_or_fig07",
+    "fig06",
+    "fig09"
+  ],
+  "review_risks": [
+    "332/0/0 is a low-recall high-precision result.",
+    "Night split has only 2 accepted samples.",
+    "Stage 10.15A evidence is audit-only and does not train a recovery scorer."
+  ]
+}

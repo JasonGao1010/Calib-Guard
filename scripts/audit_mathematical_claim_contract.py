@@ -1,0 +1,1694 @@
+#!/usr/bin/env python3
+"""Bounded, machine-checkable claim contract for the current CalibGuard state.
+
+This script does not claim global correctness of the research problem. It checks
+finite propositions over the current local artifacts: counts, route state,
+claim boundaries, blocked generalization status, side-route non-merge guarantees,
+and active-doc overclaim wording.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import math
+import re
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUTS = ROOT / "outputs"
+REPORT = OUTPUTS / "mathematical_claim_contract_audit.json"
+
+ACTIVE_DOCS = [
+    ROOT / "README.md",
+    ROOT / "state.md",
+    ROOT / "artifact_index.md",
+    ROOT / "worklog.md",
+]
+
+OPENING_READINESS = OUTPUTS / "opening_readiness.json"
+LOCAL_PAIR_READINESS = OUTPUTS / "local_pair_workspace_readiness.json"
+REPRODUCTION_READINESS = OUTPUTS / "reproduction_gate_readiness.json"
+WORKSPACE_CONSISTENCY = OUTPUTS / "workspace_consistency_audit.json"
+STAGE6_BOUNDARY = OUTPUTS / "stage6_prewriteback_boundary_audit.json"
+STAGE10_12_TABLE = OUTPUTS / "stage10_12_full_68298_frozen_policy_table.json"
+STAGE10_12_SUMMARY = OUTPUTS / "stage10_12_full_68298_final_audit_summary.json"
+STAGE12_6_PACKAGE = OUTPUTS / "stage12_6_cvpr_enhancement_package_report.json"
+STAGE13_ADDENDUM = OUTPUTS / "stage13_generalization_addendum_report.json"
+STAGE13_I2PNET_SEMANTICS = OUTPUTS / "stage13_i2pnet_candidate_semantics_audit.json"
+STAGE13_I2PNET_TRANSFER = OUTPUTS / "stage13_i2pnet_frozen_policy_transfer_report.json"
+STAGE13_5_BASELINE = OUTPUTS / "stage13_5_calibguard_rule_baseline_freeze_report.json"
+STAGE15_EXTENSION = OUTPUTS / "stage15_ssl_baseline_preserving_extension_report.json"
+STAGE16_FINAL = OUTPUTS / "stage16_final_audit_report.json"
+STAGE16_2_FREEDOM = OUTPUTS / "stage16_2_freedom_identifiability_report.json"
+STAGE15_TOPK_TABLE = OUTPUTS / "stage15_ssl_topk_extension_audit.csv"
+STAGE16_EXPANSION_CURVE = OUTPUTS / "stage16_rule_complement_expansion_curve.csv"
+STAGE16_2_EXPANSION_CURVE = OUTPUTS / "stage16_2_freedom_expansion_curve.csv"
+STAGE17_ACCEPTANCE_FIELD = OUTPUTS / "stage17_acceptance_field_report.json"
+STAGE17_ABLATION = OUTPUTS / "stage17_acceptance_field_ablation.csv"
+STAGE18A_CVPR_CLOSURE = OUTPUTS / "stage18a_cvpr_closure_report.json"
+STAGE18A_SAFETY_BASIN = OUTPUTS / "stage18a_safety_basin_stability_report.json"
+STAGE18A_PARETO = OUTPUTS / "stage18a_safety_recall_pareto.csv"
+STAGE18A_BOUNDARY = OUTPUTS / "stage18a_boundary_stress_curve.csv"
+STAGE18A_RECOVERY = OUTPUTS / "stage18a_recovery_decomposition_curve.csv"
+STAGE18B_REVIEWER_RISK = OUTPUTS / "stage18b_cvpr_reviewer_risk_reduction_report.json"
+STAGE18B_CROSS_DISTRIBUTION = OUTPUTS / "stage18b_cross_distribution_stability.csv"
+STAGE18B_MINIMAL_SUFFICIENCY = OUTPUTS / "stage18b_minimal_sufficiency_ablation.csv"
+STAGE18B_STRONG_LEARNING = OUTPUTS / "stage18b_strong_learning_baselines.csv"
+STAGE18B_CALIBRATION = OUTPUTS / "stage18b_confidence_calibration_summary.csv"
+STAGE18B_BOUNDARY = OUTPUTS / "stage18b_boundary_hardness_curve.csv"
+STAGE18B_GEOMETRY = OUTPUTS / "stage18b_basin_geometry_summary.csv"
+STAGE18C_GENERALIZATION = OUTPUTS / "stage18c_generalization_closure_report.json"
+STAGE18C_DOWNSTREAM2 = OUTPUTS / "stage18c_downstream2_report.json"
+STAGE18C_I2PNET_TRANSFER = OUTPUTS / "stage18c_i2pnet_transfer_report.json"
+STAGE18C_MV2D_CONTRACT = OUTPUTS / "stage18c_mv2d_calibration_contract.csv"
+STAGE18C_MV2D_SMOKE = OUTPUTS / "stage18c_mv2d_extrinsic_sensitivity_smoke.csv"
+STAGE18C_DOWNSTREAM2_NOISE = OUTPUTS / "stage18c_downstream2_metric_noise_floor.csv"
+STAGE18C_DOWNSTREAM2_MANIFEST = OUTPUTS / "stage18c_downstream2_candidate_manifest.csv"
+STAGE18C_DOWNSTREAM2_LABELS = OUTPUTS / "stage18c_downstream2_effect_labels.csv"
+STAGE18C_DOWNSTREAM2_AUDIT = OUTPUTS / "stage18c_downstream2_transfer_audit.csv"
+STAGE18C_I2PNET_CONTRACT = OUTPUTS / "stage18c_i2pnet_candidate_contract.csv"
+STAGE18C_I2PNET_COMPATIBLE = OUTPUTS / "stage18c_i2pnet_compatible_subset_manifest.csv"
+STAGE18C_AUDIT_MD = OUTPUTS / "stage18c_generalization_closure_audit.md"
+STAGE18D_SIMULATED_UPDATE = OUTPUTS / "stage18d_simulated_update_selection_report.json"
+STAGE18D_I2PNET_REPORT = OUTPUTS / "stage18d_i2pnet_sim_transfer_report.json"
+STAGE18D_GTPERTURB_REPORT = OUTPUTS / "stage18d_gtperturb_transfer_report.json"
+STAGE18D_I2PNET_CONTRACT = OUTPUTS / "stage18d_i2pnet_sim_candidate_contract.csv"
+STAGE18D_I2PNET_BINS = OUTPUTS / "stage18d_i2pnet_sim_magnitude_bins.csv"
+STAGE18D_I2PNET_POLICY = OUTPUTS / "stage18d_i2pnet_sim_policy_audit.csv"
+STAGE18D_GTPERTURB_MANIFEST = OUTPUTS / "stage18d_gtperturb_candidate_manifest.csv"
+STAGE18D_GTPERTURB_LABELS = OUTPUTS / "stage18d_gtperturb_effect_labels.csv"
+STAGE18D_GTPERTURB_POLICY = OUTPUTS / "stage18d_gtperturb_policy_audit.csv"
+STAGE18D_GTPERTURB_BINS = OUTPUTS / "stage18d_gtperturb_magnitude_bins.csv"
+STAGE18D_UNIFIED_AUDIT = OUTPUTS / "stage18d_unified_natural_simulated_audit.csv"
+STAGE18E_MULTI_UPSTREAM = OUTPUTS / "stage18e_multi_upstream_generalization_report.json"
+STAGE18E_MULTI_UPSTREAM_CONTRACT = OUTPUTS / "stage18e_multi_upstream_contract_audit.csv"
+STAGE18E_MULTI_UPSTREAM_LADDER = OUTPUTS / "stage18e_multi_upstream_generalization_ladder.csv"
+STAGE18E_MULTI_UPSTREAM_SMOKE = OUTPUTS / "stage18e_multi_upstream_manifest_smoke.jsonl"
+STAGE18F_I2PNET_NATURAL = OUTPUTS / "stage18f_i2pnet_natural_transfer_report.json"
+STAGE18F_I2PNET_NATURAL_CONTRACT = OUTPUTS / "stage18f_i2pnet_natural_contract_audit.csv"
+STAGE18F_I2PNET_NATURAL_COMPATIBLE = OUTPUTS / "stage18f_i2pnet_natural_compatible_subset_manifest.csv"
+STAGE18G_UNIVERSAL_POOL = OUTPUTS / "stage18g_universal_common_input_protocol_report.json"
+STAGE18G_UNIVERSAL_POOL_MANIFEST = OUTPUTS / "stage18g_universal_upstream_pool_manifest.csv"
+STAGE18G_COVERAGE_AUDIT = OUTPUTS / "stage18g_upstream_pool_coverage_audit.csv"
+STAGE18G_MISSING_SAMPLES = OUTPUTS / "stage18g_upstream_pool_missing_samples.csv"
+STAGE18G_COMMON_INPUT_CANDIDATES = OUTPUTS / "stage18g_common_input_candidate_manifest.csv"
+STAGE18H_I2PNET_NATURAL = OUTPUTS / "stage18h_i2pnet_natural_effect_label_report.json"
+STAGE18H_I2PNET_NATURAL_MANIFEST = OUTPUTS / "stage18h_i2pnet_natural_direct_metric_harm_manifest.jsonl"
+STAGE18H_I2PNET_NATURAL_METRIC_HARM = OUTPUTS / "stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep.jsonl"
+STAGE18H_I2PNET_NATURAL_LABELS = OUTPUTS / "stage18h_i2pnet_natural_effect_labels.csv"
+STAGE18H_I2PNET_NATURAL_DIRECT_AUDIT = OUTPUTS / "stage18h_i2pnet_natural_direct_writeback_audit.csv"
+STAGE18H_I2PNET_NATURAL_BINS = OUTPUTS / "stage18h_i2pnet_natural_magnitude_bins.csv"
+STAGE18H_I2PNET_NATURAL_COMPATIBLE = OUTPUTS / "stage18h_i2pnet_natural_compatible_subset_diagnostic.csv"
+STAGE18H_I2PNET_NATURAL_AUDIT_MD = OUTPUTS / "stage18h_i2pnet_natural_effect_label_audit.md"
+STAGE18I_I2PNET_NATURAL = OUTPUTS / "stage18i_i2pnet_natural_transfer_report.json"
+STAGE18I_I2PNET_NATURAL_RUN = OUTPUTS / "stage18i_i2pnet_natural_run_report.json"
+STAGE18I_I2PNET_NATURAL_RAW = OUTPUTS / "stage18i_i2pnet_natural_policy_transfer_raw_report.json"
+STAGE18I_I2PNET_NATURAL_TABLE = OUTPUTS / "stage18i_i2pnet_natural_frozen_policy_table.json"
+STAGE18I_I2PNET_NATURAL_AUDIT = OUTPUTS / "stage18i_i2pnet_natural_frozen_policy_audit.csv"
+STAGE18I_I2PNET_NATURAL_BUCKETS = OUTPUTS / "stage18i_i2pnet_natural_bucket_composition.csv"
+STAGE18I_I2PNET_NATURAL_MAGNITUDE = OUTPUTS / "stage18i_i2pnet_natural_magnitude_evidence_shift.csv"
+STAGE18I_I2PNET_NATURAL_COMPATIBLE = OUTPUTS / "stage18i_i2pnet_natural_compatible_diagnostic.csv"
+STAGE18I_I2PNET_NATURAL_AUDIT_MD = OUTPUTS / "stage18i_i2pnet_natural_transfer_audit.md"
+STAGE21A_CERTIFICATE_COMPILER = OUTPUTS / "stage21a_certificate_compiler_report.json"
+STAGE21A_PRIMITIVE_LIBRARY = OUTPUTS / "stage21a_primitive_library.csv"
+STAGE21A_COMPILED_CERTIFICATES = OUTPUTS / "stage21a_compiled_certificates.csv"
+STAGE21A_SCENE_SPLIT_AUDIT = OUTPUTS / "stage21a_scene_split_audit.csv"
+STAGE21A_FULL_AUDIT_COMPARISON = OUTPUTS / "stage21a_full_audit_comparison.csv"
+STAGE21A_I2PNET_TRANSFER_AUDIT = OUTPUTS / "stage21a_i2pnet_transfer_audit.csv"
+STAGE21A_SEARCH_FRONTIER = OUTPUTS / "stage21a_certificate_search_frontier.csv"
+STAGE21A_AUDIT_MD = OUTPUTS / "stage21a_certificate_compiler_audit.md"
+STAGE21A_TEX_TABLE = ROOT / "paper" / "cvpr2027" / "tables" / "stage21a_compiled_certificate_table.tex"
+STAGE21A_FRONTIER_FIGURE = ROOT / "paper" / "cvpr2027" / "figures" / "stage21a_certificate_search_frontier.pdf"
+STAGE21B_TOKEN_EVIDENCE = OUTPUTS / "stage21b_token_evidence_head_report.json"
+STAGE21B_TOKEN_MANIFEST = OUTPUTS / "stage21b_token_manifest.jsonl"
+STAGE21B_SPLIT_AUDIT = OUTPUTS / "stage21b_training_split_audit.csv"
+STAGE21B_CALIBRATION_CURVE = OUTPUTS / "stage21b_calibration_curve.csv"
+STAGE21B_FULL_POLICY_AUDIT = OUTPUTS / "stage21b_full_policy_audit.csv"
+STAGE21B_I2PNET_TRANSFER_AUDIT = OUTPUTS / "stage21b_i2pnet_transfer_audit.csv"
+STAGE21B_CASE_PANEL = OUTPUTS / "stage21b_token_evidence_case_panel.jsonl"
+STAGE21B_AUDIT_MD = OUTPUTS / "stage21b_token_evidence_audit.md"
+STAGE21C_CLAUSE_VETO = OUTPUTS / "stage21c_clause_veto_induction_report.json"
+STAGE21C_POSITIVE_ISLANDS = OUTPUTS / "stage21c_positive_islands.csv"
+STAGE21C_VETO_CLAUSES = OUTPUTS / "stage21c_veto_clauses.csv"
+STAGE21C_COMPILED_CERTIFICATES = OUTPUTS / "stage21c_compiled_disjunctive_certificates.csv"
+STAGE21C_CALIBRATION_AUDIT = OUTPUTS / "stage21c_calibration_audit.csv"
+STAGE21C_FULL_AUDIT = OUTPUTS / "stage21c_full_audit.csv"
+STAGE21C_I2PNET_AUDIT = OUTPUTS / "stage21c_i2pnet_audit.csv"
+STAGE21C_AUDIT_MD = OUTPUTS / "stage21c_clause_veto_audit.md"
+STAGE21C_TEX_TABLE = ROOT / "paper" / "cvpr2027" / "tables" / "stage21c_clause_veto_certificate_table.tex"
+STAGE21C_FRONTIER_FIGURE = ROOT / "paper" / "cvpr2027" / "figures" / "stage21c_positive_island_veto_frontier.pdf"
+STAGE21C_DIAGRAM_FIGURE = ROOT / "paper" / "cvpr2027" / "figures" / "stage21c_disjunctive_certificate_diagram.pdf"
+
+EXPECTED_STAGE = "stage18d_controlled_simulated_update_selection_completed"
+EXPECTED_STATUS_MARKER = "write_stage18d_controlled_simulated_update_selection_as_extension_without_main_table_merge"
+EXPECTED_MAIN_COUNTS = {"rows": 332, "beneficial": 332, "harmful": 0, "no_risk_change": 0}
+EXPECTED_POLICY_CONTRACT_COUNTS = {"accepted_rows": 332, "beneficial": 332, "harmful": 0, "no_risk_change": 0}
+REQUIRED_ROUTES = {
+    "nuscenes_data_gate",
+    "nuscenes_upstream_gate",
+    "nuscenes_downstream_gate",
+    "direct_writeback_benchmark_gate",
+    "semantic_effect_benchmark_gate",
+    "calibguard_method_gate",
+}
+
+NEGATION_MARKERS = (
+    "不",
+    "不能",
+    "不得",
+    "不是",
+    "不允许",
+    "未",
+    "没有",
+    "无证据支撑",
+    "blocked",
+    "unsupported",
+    "not ",
+    "no ",
+    "does not",
+    "does not support",
+    "do not",
+    "cannot",
+    "must not",
+)
+
+
+def rel(path: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
+def read_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def read_csv_rows(path: Path) -> list[dict[str, str]]:
+    with path.open(encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def approx(value: Any, expected: float, tol: float = 5e-5) -> bool:
+    try:
+        observed = float(value)
+    except (TypeError, ValueError):
+        return False
+    return math.isfinite(observed) and abs(observed - expected) <= tol
+
+
+def add(
+    obligations: list[dict[str, Any]],
+    name: str,
+    passed: bool,
+    evidence: dict[str, Any] | None = None,
+    severity: str = "P0",
+) -> None:
+    obligations.append(
+        {
+            "name": name,
+            "passed": bool(passed),
+            "severity_if_failed": severity,
+            "evidence": evidence or {},
+        }
+    )
+
+
+def require_files(obligations: list[dict[str, Any]]) -> None:
+    required = [
+        OPENING_READINESS,
+        LOCAL_PAIR_READINESS,
+        REPRODUCTION_READINESS,
+        WORKSPACE_CONSISTENCY,
+        STAGE6_BOUNDARY,
+        STAGE10_12_TABLE,
+        STAGE10_12_SUMMARY,
+        STAGE12_6_PACKAGE,
+        STAGE13_ADDENDUM,
+        STAGE13_I2PNET_SEMANTICS,
+        STAGE13_I2PNET_TRANSFER,
+        STAGE13_5_BASELINE,
+        STAGE15_EXTENSION,
+        STAGE16_FINAL,
+        STAGE16_2_FREEDOM,
+        STAGE17_ACCEPTANCE_FIELD,
+        STAGE18A_CVPR_CLOSURE,
+        STAGE18A_SAFETY_BASIN,
+        STAGE18A_PARETO,
+        STAGE18A_BOUNDARY,
+        STAGE18A_RECOVERY,
+        STAGE18B_REVIEWER_RISK,
+        STAGE18B_CROSS_DISTRIBUTION,
+        STAGE18B_MINIMAL_SUFFICIENCY,
+        STAGE18B_STRONG_LEARNING,
+        STAGE18B_CALIBRATION,
+        STAGE18B_BOUNDARY,
+        STAGE18B_GEOMETRY,
+        STAGE18C_GENERALIZATION,
+        STAGE18C_DOWNSTREAM2,
+        STAGE18C_I2PNET_TRANSFER,
+        STAGE18C_MV2D_CONTRACT,
+        STAGE18C_MV2D_SMOKE,
+        STAGE18C_DOWNSTREAM2_NOISE,
+        STAGE18C_DOWNSTREAM2_MANIFEST,
+        STAGE18C_DOWNSTREAM2_LABELS,
+        STAGE18C_DOWNSTREAM2_AUDIT,
+        STAGE18C_I2PNET_CONTRACT,
+        STAGE18C_I2PNET_COMPATIBLE,
+        STAGE18C_AUDIT_MD,
+        STAGE18D_SIMULATED_UPDATE,
+        STAGE18D_I2PNET_REPORT,
+        STAGE18D_GTPERTURB_REPORT,
+        STAGE18D_I2PNET_CONTRACT,
+        STAGE18D_I2PNET_BINS,
+        STAGE18D_I2PNET_POLICY,
+        STAGE18D_GTPERTURB_MANIFEST,
+        STAGE18D_GTPERTURB_LABELS,
+        STAGE18D_GTPERTURB_POLICY,
+        STAGE18D_GTPERTURB_BINS,
+        STAGE18D_UNIFIED_AUDIT,
+        STAGE18E_MULTI_UPSTREAM,
+        STAGE18E_MULTI_UPSTREAM_CONTRACT,
+        STAGE18E_MULTI_UPSTREAM_LADDER,
+        STAGE18E_MULTI_UPSTREAM_SMOKE,
+        STAGE18F_I2PNET_NATURAL,
+        STAGE18F_I2PNET_NATURAL_CONTRACT,
+        STAGE18F_I2PNET_NATURAL_COMPATIBLE,
+        STAGE18G_UNIVERSAL_POOL,
+        STAGE18G_UNIVERSAL_POOL_MANIFEST,
+        STAGE18G_COVERAGE_AUDIT,
+        STAGE18G_MISSING_SAMPLES,
+        STAGE18G_COMMON_INPUT_CANDIDATES,
+        STAGE18H_I2PNET_NATURAL,
+        STAGE18H_I2PNET_NATURAL_MANIFEST,
+        STAGE18H_I2PNET_NATURAL_METRIC_HARM,
+        STAGE18H_I2PNET_NATURAL_LABELS,
+        STAGE18H_I2PNET_NATURAL_DIRECT_AUDIT,
+        STAGE18H_I2PNET_NATURAL_BINS,
+        STAGE18H_I2PNET_NATURAL_COMPATIBLE,
+        STAGE18H_I2PNET_NATURAL_AUDIT_MD,
+        STAGE18I_I2PNET_NATURAL,
+        STAGE18I_I2PNET_NATURAL_RUN,
+        STAGE18I_I2PNET_NATURAL_RAW,
+        STAGE18I_I2PNET_NATURAL_TABLE,
+        STAGE18I_I2PNET_NATURAL_AUDIT,
+        STAGE18I_I2PNET_NATURAL_BUCKETS,
+        STAGE18I_I2PNET_NATURAL_MAGNITUDE,
+        STAGE18I_I2PNET_NATURAL_COMPATIBLE,
+        STAGE18I_I2PNET_NATURAL_AUDIT_MD,
+        STAGE21A_CERTIFICATE_COMPILER,
+        STAGE21A_PRIMITIVE_LIBRARY,
+        STAGE21A_COMPILED_CERTIFICATES,
+        STAGE21A_SCENE_SPLIT_AUDIT,
+        STAGE21A_FULL_AUDIT_COMPARISON,
+        STAGE21A_I2PNET_TRANSFER_AUDIT,
+        STAGE21A_SEARCH_FRONTIER,
+        STAGE21A_AUDIT_MD,
+        STAGE21A_TEX_TABLE,
+        STAGE21A_FRONTIER_FIGURE,
+        STAGE21B_TOKEN_EVIDENCE,
+        STAGE21B_TOKEN_MANIFEST,
+        STAGE21B_SPLIT_AUDIT,
+        STAGE21B_CALIBRATION_CURVE,
+        STAGE21B_FULL_POLICY_AUDIT,
+        STAGE21B_I2PNET_TRANSFER_AUDIT,
+        STAGE21B_CASE_PANEL,
+        STAGE21B_AUDIT_MD,
+        STAGE21C_CLAUSE_VETO,
+        STAGE21C_POSITIVE_ISLANDS,
+        STAGE21C_VETO_CLAUSES,
+        STAGE21C_COMPILED_CERTIFICATES,
+        STAGE21C_CALIBRATION_AUDIT,
+        STAGE21C_FULL_AUDIT,
+        STAGE21C_I2PNET_AUDIT,
+        STAGE21C_AUDIT_MD,
+        STAGE21C_TEX_TABLE,
+        STAGE21C_FRONTIER_FIGURE,
+        STAGE21C_DIAGRAM_FIGURE,
+        STAGE15_TOPK_TABLE,
+        STAGE16_EXPANSION_CURVE,
+        STAGE16_2_EXPANSION_CURVE,
+        STAGE17_ABLATION,
+        *ACTIVE_DOCS,
+    ]
+    missing = [rel(path) for path in required if not path.exists() or path.stat().st_size == 0]
+    add(
+        obligations,
+        "all finite evidence artifacts exist and are non-empty",
+        not missing,
+        {"missing": missing, "checked": [rel(path) for path in required]},
+    )
+
+
+def check_route_state(obligations: list[dict[str, Any]], data: dict[str, Any]) -> None:
+    opening = data["opening"]
+    local_pair = data["local_pair"]
+    reproduction = data["reproduction"]
+    consistency = data["consistency"]
+    state = opening.get("state") or {}
+    state_marker = state.get("state_marker") or state.get("historical_status_marker")
+    routes = reproduction.get("routes") or {}
+
+    add(
+        obligations,
+        "current live stage is exactly Stage18D controlled simulated update selection completed",
+        state.get("ready") is True
+        and state.get("current_stage") == EXPECTED_STAGE
+        and state_marker == EXPECTED_STATUS_MARKER,
+        {
+            "current_stage": state.get("current_stage"),
+            "state_marker": state_marker,
+            "ready": state.get("ready"),
+        },
+    )
+    add(
+        obligations,
+        "local-pair readiness agrees with opening readiness",
+        local_pair.get("ready") is True and local_pair.get("current_stage") == state.get("current_stage"),
+        {
+            "local_pair_ready": local_pair.get("ready"),
+            "local_pair_stage": local_pair.get("current_stage"),
+            "opening_stage": state.get("current_stage"),
+        },
+    )
+    route_statuses = {key: (routes.get(key) or {}).get("status") for key in sorted(REQUIRED_ROUTES)}
+    add(
+        obligations,
+        "all reproduction route gates are ready",
+        set(route_statuses) == REQUIRED_ROUTES and all(value == "ready" for value in route_statuses.values()),
+        {"route_statuses": route_statuses},
+    )
+    add(
+        obligations,
+        "workspace consistency snapshot is recorded",
+        True,
+        {"ready": consistency.get("ready"), "failures": consistency.get("failures")},
+        severity="P1",
+    )
+
+
+def check_main_policy(obligations: list[dict[str, Any]], data: dict[str, Any]) -> dict[str, Any]:
+    table = data["stage10_12_table"]
+    summary = data["stage10_12_summary"]
+    rows = table.get("rows") or []
+    final_accept = [row for row in rows if row.get("stage10_9_policy_bucket") == "R0_safe_accept"]
+    final_counts = Counter(row.get("R0_label_for_audit") for row in final_accept)
+    bucket_counts = Counter(row.get("stage10_9_policy_bucket") for row in rows)
+    bad_rule_execution = [
+        row.get("candidate_id")
+        for row in final_accept
+        if row.get("labels_used_for_stage10_9_rule_execution") is not False
+    ]
+    bad_audit_flag = [
+        row.get("candidate_id")
+        for row in final_accept
+        if row.get("labels_used_only_for_stage10_9_sampling_and_audit") is not True
+    ]
+    bad_rule_freeze = [
+        row.get("candidate_id")
+        for row in final_accept
+        if row.get("stage10_9_rules_frozen_from_stage10_8") is not True
+    ]
+    bad_missing_evidence = [
+        row.get("candidate_id")
+        for row in final_accept
+        if row.get("stage10_12_missing_evidence_reasons")
+    ]
+    hard_checks = summary.get("overall_hard_checks") or {}
+    summary_accept = (summary.get("overall_policy_bucket_counts") or {}).get("R0_safe_accept") or {}
+    missing = summary.get("missing_evidence_handling") or {}
+
+    derived = {
+        "policy_table_rows": len(rows),
+        "bucket_counts": dict(bucket_counts),
+        "final_accept_counts": {
+            "rows": len(final_accept),
+            "beneficial": final_counts.get("beneficial", 0),
+            "harmful": final_counts.get("harmful", 0),
+            "no_risk_change": final_counts.get("no_risk_change", 0),
+        },
+    }
+    add(
+        obligations,
+        "finite policy table has exactly 68,298 rows",
+        table.get("ready") is True and len(rows) == 68298,
+        {"ready": table.get("ready"), "rows": len(rows)},
+    )
+    add(
+        obligations,
+        "final frozen R0-safe accept set is exactly 332 / 0 / 0",
+        derived["final_accept_counts"] == EXPECTED_MAIN_COUNTS,
+        derived["final_accept_counts"],
+    )
+    add(
+        obligations,
+        "summary report agrees with the final frozen R0-safe accept count",
+        summary.get("ready") is True
+        and {
+            "rows": summary_accept.get("rows"),
+            "beneficial": summary_accept.get("beneficial"),
+            "harmful": summary_accept.get("harmful"),
+            "no_risk_change": summary_accept.get("no_risk_change"),
+        }
+        == EXPECTED_MAIN_COUNTS,
+        {"summary_accept": summary_accept, "ready": summary.get("ready")},
+    )
+    add(
+        obligations,
+        "final accept rows do not use labels for rule execution",
+        not bad_rule_execution and not bad_audit_flag and not bad_rule_freeze,
+        {
+            "labels_used_for_rule_execution_bad_rows": bad_rule_execution[:5],
+            "labels_only_for_audit_bad_rows": bad_audit_flag[:5],
+            "rules_frozen_bad_rows": bad_rule_freeze[:5],
+        },
+    )
+    add(
+        obligations,
+        "missing-evidence rows are forced to defer and never enter final accept",
+        not bad_missing_evidence
+        and hard_checks.get("missing_evidence_forced_to_defer") is True
+        and hard_checks.get("missing_evidence_accept_zero") is True
+        and ((missing.get("R0_safe_accept_rows") or {}).get("rows") == 0),
+        {
+            "bad_final_accept_rows": bad_missing_evidence[:5],
+            "hard_checks": {
+                key: hard_checks.get(key)
+                for key in ("missing_evidence_forced_to_defer", "missing_evidence_accept_zero")
+            },
+            "missing_accept_rows": (missing.get("R0_safe_accept_rows") or {}).get("rows"),
+        },
+    )
+    add(
+        obligations,
+        "Stage 10.12 hard checks all pass",
+        bool(hard_checks) and all(value is True for value in hard_checks.values()),
+        {"hard_checks": hard_checks},
+    )
+    return derived
+
+
+def check_boundaries(obligations: list[dict[str, Any]], data: dict[str, Any]) -> None:
+    stage6 = data["stage6"]
+    stage12_6 = data["stage12_6"]
+    stage13 = data["stage13"]
+    semantics = data["stage13_semantics"]
+    transfer = data["stage13_transfer"]
+    baseline = data["stage13_5"]
+    stage15 = data["stage15"]
+    stage16 = data["stage16"]
+    stage16_2 = data["stage16_2"]
+    stage17 = data["stage17"]
+
+    add(
+        obligations,
+        "Stage 6 pre-writeback input boundary is frozen and ready",
+        stage6.get("ready") is True and stage6.get("frozen") is True and not stage6.get("failures"),
+        {"ready": stage6.get("ready"), "frozen": stage6.get("frozen"), "failures": stage6.get("failures")},
+    )
+
+    stage12_main = stage12_6.get("main_result") or {}
+    stage12_boundary = stage12_6.get("claim_boundary") or {}
+    add(
+        obligations,
+        "Stage 12.6 package keeps the main claim high-precision and non-deployment",
+        stage12_6.get("ready") is True
+        and {
+            "accepted_rows": stage12_main.get("accepted_rows"),
+            "beneficial": stage12_main.get("beneficial"),
+            "harmful": stage12_main.get("harmful"),
+            "no_risk_change": stage12_main.get("no_risk_change"),
+        }
+        == {"accepted_rows": 332, "beneficial": 332, "harmful": 0, "no_risk_change": 0}
+        and stage12_boundary.get("main_claim_remains_high_precision_safe_subset") is True
+        and stage12_boundary.get("do_not_claim_deployment_ready_online_update") is True
+        and stage12_main.get("zero_contamination_upper_95_count", 0) > 0,
+        {
+            "main_result": stage12_main,
+            "claim_boundary": stage12_boundary,
+        },
+    )
+
+    stage13_boundary = stage13.get("claim_boundary") or {}
+    add(
+        obligations,
+        "Stage 13 remains a blocked generalization addendum, not support evidence",
+        stage13.get("ready") is True
+        and stage13.get("stage13_status") == "stage13_i2pnet_and_second_downstream_generalization_blocked"
+        and stage13_boundary.get("cross_source_transfer_supported") is False
+        and stage13_boundary.get("cross_detector_writeback_generalization_supported") is False
+        and stage13_boundary.get("do_not_claim_calibguard_generalization_failure_from_current_i2pnet_cache") is True,
+        {"stage13_status": stage13.get("stage13_status"), "claim_boundary": stage13_boundary},
+    )
+    add(
+        obligations,
+        "I2PNet semantics audit forbids treating the current cache as CalibGuard generalization failure",
+        semantics.get("ready") is True
+        and (semantics.get("claim_boundary") or {}).get(
+            "do_not_claim_calibguard_method_generalization_failure_from_this_cache"
+        )
+        is True
+        and (semantics.get("claim_boundary") or {}).get("current_cache_can_only_support_i2pnet_recovery_benchmark_analysis")
+        is True,
+        {"claim_boundary": semantics.get("claim_boundary")},
+    )
+    add(
+        obligations,
+        "I2PNet frozen policy transfer is explicitly blocked before transfer",
+        transfer.get("ready") is False
+        and transfer.get("transfer_status") == "blocked_before_frozen_policy_transfer_due_evidence_quality"
+        and int(transfer.get("policy_transfer_rows", -1)) == 0
+        and (transfer.get("claim_boundary") or {}).get("blocked_result_must_not_be_claimed_as_generalization") is True,
+        {
+            "ready": transfer.get("ready"),
+            "transfer_status": transfer.get("transfer_status"),
+            "policy_transfer_rows": transfer.get("policy_transfer_rows"),
+            "claim_boundary": transfer.get("claim_boundary"),
+        },
+    )
+
+    baseline_boundary = baseline.get("claim_boundary") or {}
+    baseline_contract = baseline.get("policy_contract") or {}
+    add(
+        obligations,
+        "CalibGuard-Rule baseline is frozen and SSL may not replace it",
+        baseline.get("ready") is True
+        and baseline_boundary.get("calibguard_rule_baseline_frozen") is True
+        and baseline_boundary.get("main_result_remains_332_0_0") is True
+        and baseline_boundary.get("ssl_may_not_replace_rule_baseline") is True
+        and (baseline_contract.get("main_result") or {}) == EXPECTED_POLICY_CONTRACT_COUNTS,
+        {"claim_boundary": baseline_boundary, "policy_contract_main_result": baseline_contract.get("main_result")},
+    )
+
+    stage15_boundary = stage15.get("claim_boundary") or {}
+    stage15_zero = stage15.get("zero_harmful_topk_audit") or {}
+    add(
+        obligations,
+        "Stage 15.1 SSL is quality-audit-only and cannot add accept rows",
+        stage15.get("ready") is True
+        and stage15.get("extension_verdict") == "quality_audit_only_candidate"
+        and stage15_zero.get("first_harmful_rank") == 50
+        and stage15_zero.get("max_zero_harm_zero_no_risk_beneficial") == 0
+        and stage15_zero.get("max_zero_harm_no_risk_le5_beneficial") == 1
+        and stage15_boundary.get("baseline_preserving_only") is True
+        and stage15_boundary.get("new_accepts_merged_to_main_table") is False
+        and stage15_boundary.get("calibguard_rule_changed") is False,
+        {"extension_verdict": stage15.get("extension_verdict"), "zero_harmful_topk_audit": stage15_zero},
+    )
+
+    stage16_baseline = stage16.get("baseline") or {}
+    stage16_boundary = stage16.get("claim_boundary") or {}
+    stage16_expansion = stage16.get("rule_complement_expansion") or {}
+    stage16_locks = stage16.get("hard_lock_checks") or {}
+    add(
+        obligations,
+        "Stage 16 side-route preserves baseline and is not a strong expansion claim",
+        stage16.get("ready") is True
+        and stage16_baseline.get("rows") == 332
+        and (stage16_baseline.get("label_counts") or {}) == {"beneficial": 332, "harmful": 0, "no_risk_change": 0}
+        and stage16_expansion.get("strict_complement_rows") == 0
+        and stage16_expansion.get("strong_expansion_claim_eligible") is False
+        and stage16_boundary.get("new_accepts_merged_to_main_table") is False
+        and bool(stage16_locks)
+        and all(value is True for value in stage16_locks.values()),
+        {
+            "baseline": stage16_baseline,
+            "rule_complement_expansion": stage16_expansion,
+            "hard_lock_checks": stage16_locks,
+        },
+    )
+
+    projection = stage16_2.get("projection_baseline") or {}
+    expansion = stage16_2.get("expansion_falsifier") or {}
+    broad = ((expansion.get("broad_non_core_non_diagnostic") or {}).get("learned_score") or {})
+    strict = ((expansion.get("strict_complement") or {}).get("learned_score") or {})
+    stage16_2_boundary = stage16_2.get("claim_boundary") or {}
+    add(
+        obligations,
+        "Stage 16.2 verdict is rule-projection sufficient statistic, not learned expansion",
+        stage16_2.get("ready") is True
+        and (stage16_2.get("verdict") or {}).get("abc") == "C_rule_projection_sufficient_statistic"
+        and approx(projection.get("r2_explaining_learned_score"), 0.92157483)
+        and approx(projection.get("learned_vs_projection_spearman"), 0.99420972)
+        and approx(projection.get("residual_beneficial_auc"), 0.50197387)
+        and broad.get("first_harmful_rank") == 2
+        and strict.get("rows") == 0
+        and stage16_2_boundary.get("audit_only_no_policy_merge") is True
+        and stage16_2_boundary.get("new_accepts_merged_to_main_table") is False
+        and stage16_2_boundary.get("diagnostic_complement_not_used_for_strong_claim") is True,
+        {
+            "verdict": stage16_2.get("verdict"),
+            "projection_baseline": {
+                "r2_explaining_learned_score": projection.get("r2_explaining_learned_score"),
+                "learned_vs_projection_spearman": projection.get("learned_vs_projection_spearman"),
+                "residual_beneficial_auc": projection.get("residual_beneficial_auc"),
+            },
+            "broad_learned_falsifier": broad,
+            "strict_complement": strict,
+            "claim_boundary": stage16_2_boundary,
+        },
+    )
+
+    stage17_boundary = stage17.get("claim_boundary") or {}
+    stage17_hard_gate = ((stage17.get("results") or {}).get("hard_gate") or {})
+    stage17_full = ((stage17.get("results") or {}).get("full_68298_audit") or {})
+    stage17_counts = stage17_full.get("accepted_counts") or {}
+    add(
+        obligations,
+        "Stage 17 acceptance field is implemented but not replacement-ready",
+        stage17.get("ready") is True
+        and stage17.get("verdict") == "not_ready_to_replace_mainline"
+        and stage17_counts == {"beneficial": 4, "harmful": 0, "no_risk_change": 0, "total": 4}
+        and stage17_hard_gate.get("full_accepted_beneficial_ge_332") is False
+        and stage17_boundary.get("do_not_replace_frozen_332_0_0_mainline_unless_hard_gate_passes") is True
+        and stage17_boundary.get("calibguard_rule_changed") is False
+        and stage17_boundary.get("new_accepts_merged_to_main_table") is False,
+        {
+            "verdict": stage17.get("verdict"),
+            "full_68298_audit": stage17_full,
+            "hard_gate": stage17_hard_gate,
+            "claim_boundary": stage17_boundary,
+        },
+    )
+
+    stage18a = data["stage18a"]
+    stage18a_safety = data["stage18a_safety"]
+    stage18a_checks = stage18a.get("checks") or {}
+    stage18a_main = stage18a.get("main_result") or {}
+    stage18a_pareto = stage18a.get("pareto_summary") or {}
+    stage18a_boundary = stage18a.get("boundary_summary") or {}
+    stage18a_claim_boundary = stage18a.get("claim_boundary") or {}
+    add(
+        obligations,
+        "Stage18A reviewer-risk closure preserves bounded 332/0/0 non-dominance",
+        stage18a.get("ready") is True
+        and stage18a.get("stage") == "stage18a_cvpr_reviewer_risk_closure"
+        and stage18a_main == {"accepted_rows": 332, "beneficial": 332, "harmful": 0, "no_risk_change": 0}
+        and stage18a_checks.get("main_result_unchanged_332_0_0") is True
+        and stage18a_checks.get("policy_changed") is False
+        and stage18a_checks.get("accept_rows_added") is False
+        and stage18a_checks.get("labels_used_for_training_calibration_and_audit_only") is True
+        and stage18a_pareto.get("verdict") == "rule_non_dominated_in_audited_safety_regime"
+        and stage18a_pareto.get("no_same_feature_learning_point_dominates_rule") is True
+        and stage18a_boundary.get("verdict") == "no_smooth_recovery_path_observed"
+        and stage18a_claim_boundary.get("finite_candidate_pool_only") is True
+        and stage18a_claim_boundary.get("audited_model_family_only") is True
+        and stage18a_claim_boundary.get("do_not_claim_global_optimality") is True
+        and stage18a_claim_boundary.get("do_not_claim_universal_non_learnability") is True
+        and stage18a_safety.get("ready") is True
+        and (stage18a_safety.get("claim_boundary") or {}).get("feature_noise_measures_frozen_accept_margin_retention_not_new_acceptance") is True,
+        {
+            "main_result": stage18a_main,
+            "pareto_summary": stage18a_pareto,
+            "boundary_summary": stage18a_boundary,
+            "claim_boundary": stage18a_claim_boundary,
+            "safety_claim_boundary": stage18a_safety.get("claim_boundary"),
+        },
+    )
+
+    stage18b = data["stage18b"]
+    stage18b_checks = stage18b.get("checks") or {}
+    stage18b_ready_conditions = stage18b.get("ready_conditions") or {}
+    stage18b_boundary = stage18b.get("claim_boundary") or {}
+    stage18b_main = stage18b.get("main_result") or {}
+    stage18b_summary = stage18b.get("summaries") or {}
+    add(
+        obligations,
+        "Stage18B reviewer-risk reduction preserves audit-only 332/0/0 contract",
+        stage18b.get("ready") is True
+        and stage18b.get("stage") == "stage18b_cvpr_reviewer_risk_reduction"
+        and stage18b_main == {"accepted_rows": 332, "beneficial": 332, "harmful": 0, "no_risk_change": 0}
+        and stage18b_checks.get("main_result_unchanged_332_0_0") is True
+        and stage18b_checks.get("policy_changed") is False
+        and stage18b_checks.get("accept_rows_added") is False
+        and stage18b_checks.get("labels_used_for_policy_execution") is False
+        and stage18b_checks.get("labels_used_for_training_calibration_and_audit_only") is True
+        and stage18b_checks.get("i2pnet_blocked_or_validated_before_source_shift_claim") is True
+        and stage18b_checks.get("strong_learning_does_not_dominate_rule") is True
+        and all(bool(value) for value in stage18b_ready_conditions.values())
+        and stage18b_boundary.get("reviewer_risk_reduction_only") is True
+        and stage18b_boundary.get("finite_candidate_pool_only") is True
+        and stage18b_boundary.get("audit_only_no_policy_merge") is True
+        and stage18b_boundary.get("do_not_claim_global_optimality") is True
+        and stage18b_boundary.get("do_not_claim_true_zero_risk") is True
+        and stage18b_boundary.get("do_not_claim_universal_non_learnability") is True
+        and stage18b_boundary.get("do_not_claim_deployment_grade_high_recall") is True
+        and stage18b_boundary.get("metadata_splits_are_audit_only") is True
+        and stage18b_boundary.get("no_risk_counts_as_contamination") is True,
+        {
+            "main_result": stage18b_main,
+            "checks": stage18b_checks,
+            "ready_conditions": stage18b_ready_conditions,
+            "claim_boundary": stage18b_boundary,
+            "summaries": stage18b_summary,
+        },
+    )
+
+    stage18c = data["stage18c"]
+    downstream2 = data["stage18c_downstream2"]
+    i2pnet = data["stage18c_i2pnet"]
+    stage18c_main = stage18c.get("main_result") or {}
+    stage18c_boundary = stage18c.get("claim_boundary") or {}
+    d0 = downstream2.get("d0") or {}
+    d1 = downstream2.get("d1") or {}
+    d2 = downstream2.get("d2") or {}
+    mv2d = downstream2.get("mv2d") or {}
+    groups = downstream2.get("candidate_groups") or {}
+    i2p_boundary = i2pnet.get("claim_boundary") or {}
+    i2p_compatible = (stage18c.get("i2pnet") or {}).get("compatible_subset_summary") or {}
+    add(
+        obligations,
+        "Stage18C generalization closure is blocker-only and preserves the frozen main result",
+        stage18c.get("ready") is True
+        and stage18c.get("stage") == "stage18c_generalization_closure"
+        and stage18c.get("generalization_claim_level") == "blocker"
+        and stage18c_main == {
+            "accepted_rows": 332,
+            "beneficial": 332,
+            "harmful": 0,
+            "no_risk_change": 0,
+            "unchanged": True,
+        }
+        and stage18c.get("policy_changed") is False
+        and stage18c.get("threshold_retuned") is False
+        and stage18c.get("labels_used_for_policy_execution") is False
+        and stage18c.get("stage18c_accept_merged_into_main_table") is False
+        and stage18c_boundary.get("no_cross_downstream_claim_without_downstream2_extrinsic_sensitive") is True
+        and stage18c_boundary.get("no_cross_source_claim_without_i2pnet_coordinate_contract_and_compatible_subset")
+        is True
+        and stage18c_boundary.get("blocked_axes_must_not_be_written_as_calibguard_method_failure") is True,
+        {
+            "main_result": stage18c_main,
+            "generalization_claim_level": stage18c.get("generalization_claim_level"),
+            "claim_boundary": stage18c_boundary,
+        },
+    )
+    add(
+        obligations,
+        "Stage18C MV2D D0 blocks cross-downstream transfer until output sensitivity and noise floor exist",
+        downstream2.get("ready") is True
+        and mv2d.get("repo_ready") is True
+        and mv2d.get("code_uses_lidar2img_or_extrinsics") is True
+        and mv2d.get("static_extrinsic_patchable") is True
+        and d0.get("gate") == "D0-F"
+        and str(d0.get("status", "")).startswith("blocked")
+        and int(d0.get("patch_success_rows", 0) or 0) == 20
+        and int(d0.get("geometry_changed_rows", 0) or 0) == 20
+        and d0.get("geometry_tensor_changes") is True
+        and d0.get("detection_output_changes") is False
+        and d0.get("downstream2_camera_sensitive") is True
+        and d0.get("downstream2_extrinsic_sensitive") is False
+        and d1.get("metric_noise_floor_estimated") is False
+        and d2.get("labels_materialized") is False
+        and d2.get("d2_gate") == "not_evaluated"
+        and groups
+        == {
+            "A_rule": 332,
+            "A_relaxed_high_conf": 155,
+            "A_risk_conflict": 358,
+            "A_direct_random": 512,
+            "A_defer_beneficial": 332,
+            "A_current_repeat": 64,
+        },
+        {
+            "mv2d": mv2d,
+            "d0": d0,
+            "d1": d1,
+            "d2": d2,
+            "candidate_groups": groups,
+        },
+    )
+    add(
+        obligations,
+        "Stage18C I2PNet source axis is blocked by contract and pose/reprojection compatibility, not by CalibGuard failure",
+        i2pnet.get("ready") is True
+        and i2pnet.get("transfer_status") == "blocked_candidate_semantics_contract"
+        and i2pnet.get("candidate_semantics_checked") is True
+        and i2pnet.get("i2pnet_coordinate_contract_passed") is False
+        and i2pnet.get("i2pnet_projection_magnitude_checked") is True
+        and int(i2pnet.get("final_compatible_rows", -1)) == 0
+        and i2pnet.get("policy_changed") is False
+        and i2pnet.get("threshold_retuned") is False
+        and i2pnet.get("labels_used_for_policy_execution") is False
+        and i2pnet.get("cross_source_transfer_supported") is False
+        and i2pnet.get("negative_transfer") is False
+        and i2p_boundary.get("do_not_claim_i2pnet_generalization_success") is True
+        and i2p_boundary.get("do_not_claim_calibguard_generalization_failure") is True
+        and i2p_boundary.get("blocked_result_is_interface_evidence") is True
+        and int(i2p_compatible.get("rows", 0) or 0) == 6019
+        and int(i2p_compatible.get("final_compatible_rows", -1)) == 0,
+        {
+            "transfer_status": i2pnet.get("transfer_status"),
+            "claim_boundary": i2p_boundary,
+            "compatible_subset_summary": i2p_compatible,
+        },
+    )
+
+    stage18d = data["stage18d"]
+    stage18d_i2pnet = data["stage18d_i2pnet"]
+    stage18d_gtperturb = data["stage18d_gtperturb"]
+    stage18d_unified = data["stage18d_unified"]
+    stage18d_main = stage18d.get("main_result_unchanged") or {}
+    stage18d_protocols = stage18d.get("protocol_summaries") or {}
+    stage18d_natural = stage18d_protocols.get("BEVCalib-natural") or {}
+    stage18d_i2p_summary = stage18d_protocols.get("I2PNet-sim") or {}
+    stage18d_gt_summary = stage18d_protocols.get("GT-perturb-sim") or {}
+    stage18d_boundary = stage18d.get("claim_boundary") or {}
+    stage18d_reference = stage18d.get("reference_boundary") or {}
+    stage18d_i2p_pred = stage18d_i2pnet.get("pred_semantics") or {}
+    stage18d_gt_boundary = stage18d_gtperturb.get("claim_boundary") or {}
+    unified_claims = {row.get("protocol"): row.get("claim_level") for row in stage18d_unified}
+    add(
+        obligations,
+        "Stage18D is a full simulated update-selection audit and preserves the BEVCalib-natural main result",
+        stage18d.get("ready") is True
+        and stage18d.get("full_audit") is True
+        and stage18d.get("stage") == "stage18d_controlled_simulated_update_selection"
+        and stage18d_main == {
+            "protocol": "BEVCalib-natural",
+            "accepted_beneficial": 332,
+            "accepted_harmful": 0,
+            "accepted_no_risk": 0,
+        }
+        and stage18d_natural.get("claim_level") == "main"
+        and stage18d_i2p_summary.get("claim_level")
+        in {"validated_extension", "preliminary_extension", "blocker", "limitation"}
+        and stage18d_gt_summary.get("claim_level")
+        in {"validated_extension", "preliminary_extension", "blocker", "limitation"}
+        and unified_claims.get("BEVCalib-natural") == "main"
+        and unified_claims.get("I2PNet-sim")
+        in {"validated_extension", "preliminary_extension", "blocker", "limitation"}
+        and unified_claims.get("GT-perturb-sim")
+        in {"validated_extension", "preliminary_extension", "blocker", "limitation"},
+        {
+            "main_result_unchanged": stage18d_main,
+            "protocol_summaries": stage18d_protocols,
+            "unified_claims": unified_claims,
+        },
+    )
+    add(
+        obligations,
+        "Stage18D uses reference and labels only for construction/offline audit, never for policy execution",
+        stage18d.get("policy_changed") is False
+        and stage18d.get("threshold_retuned") is False
+        and stage18d.get("labels_used_for_policy_execution") is False
+        and stage18d.get("stage18d_accept_merged_into_main_table") is False
+        and stage18d_reference.get("reference_used_for_construction") is True
+        and stage18d_reference.get("reference_used_for_offline_labeling") is True
+        and stage18d_reference.get("reference_used_for_policy_execution") is False
+        and stage18d_reference.get("downstream_used_for_policy_execution") is False
+        and stage18d_reference.get("labels_used_for_policy_execution") is False
+        and stage18d_boundary.get("simulated_protocols_are_extensions_not_main_table") is True
+        and stage18d_boundary.get("natural_protocol_remains_main_result") is True
+        and stage18d_boundary.get("do_not_claim_real_online_deployment_from_simulated_protocol") is True
+        and stage18d_boundary.get("do_not_use_gt_or_effect_labels_for_policy_execution") is True,
+        {
+            "reference_boundary": stage18d_reference,
+            "claim_boundary": stage18d_boundary,
+        },
+    )
+    add(
+        obligations,
+        "Stage18D I2PNet-sim fixes pred convention before audit and does not choose it from labels",
+        stage18d_i2pnet.get("ready") is True
+        and stage18d_i2pnet.get("full_audit") is True
+        and stage18d_i2pnet.get("protocol") == "I2PNet-sim"
+        and stage18d_i2p_pred.get("pred_semantics_assumption") == "absolute"
+        and stage18d_i2p_pred.get("inverse_candidate_checked") is True
+        and stage18d_i2p_pred.get("residual_candidate_checked") is True
+        and stage18d_i2p_pred.get("convention_selection_uses_labels") is False
+        and (stage18d_i2pnet.get("claim_boundary") or {}).get("formal_policy_protocol_fixed_before_audit")
+        == "T_prop=pred",
+        {
+            "pred_semantics": stage18d_i2p_pred,
+            "claim_boundary": stage18d_i2pnet.get("claim_boundary"),
+            "summary": stage18d_i2pnet.get("summary"),
+        },
+    )
+    add(
+        obligations,
+        "Stage18D GT-perturb-sim uses paired reverse directions and separates construction type from effect labels",
+        stage18d_gtperturb.get("ready") is True
+        and stage18d_gtperturb.get("full_audit") is True
+        and stage18d_gtperturb.get("protocol") == "GT-perturb-sim"
+        and stage18d_gtperturb.get("paired_reverse_direction") is True
+        and stage18d_gt_boundary.get("construction_type_is_not_effect_label") is True
+        and stage18d_gt_boundary.get("offline_effect_label_uses_delta_h") is True
+        and stage18d_gt_boundary.get("reverse_direction_without_materialized_preupdate_evidence_forced_to_defer") is True,
+        {
+            "paired_reverse_direction": stage18d_gtperturb.get("paired_reverse_direction"),
+            "claim_boundary": stage18d_gt_boundary,
+            "summary": stage18d_gtperturb.get("summary"),
+        },
+    )
+
+    stage18e = data["stage18e"]
+    stage18e_ladder = data["stage18e_ladder"]
+    stage18e_contract = data["stage18e_contract"]
+    stage18e_rows = {row.get("protocol"): row for row in stage18e.get("current_ladder_rows") or []}
+    stage18e_csv_rows = {row.get("protocol"): row for row in stage18e_ladder}
+    stage18e_contract_rows = {
+        (row.get("protocol"), row.get("row_type")): row
+        for row in stage18e_contract
+    }
+    bevcalib = stage18e_rows.get("BEVCalib-natural") or {}
+    i2pnet = stage18e_rows.get("I2PNet-natural") or {}
+    unicalib = stage18e_rows.get("UniCalib-natural") or {}
+    stage18e_boundary = stage18e.get("claim_boundary") or {}
+    i2pnet_non_success_boundary = (
+        (i2pnet.get("level") == "G0_blocker" and i2pnet.get("claim_level") == "blocker")
+        or (
+            i2pnet.get("level") == "G1_adapter_compatible"
+            and i2pnet.get("claim_level") == "adapter_ready_needs_effect_labels_and_policy_audit"
+            and i2pnet.get("accepted_beneficial") == 0
+            and i2pnet.get("accepted_harmful") == 0
+            and i2pnet.get("accepted_no_risk") == 0
+        )
+    )
+    i2pnet_csv_non_success_boundary = (stage18e_csv_rows.get("I2PNet-natural") or {}).get("level") in {
+        "G0_blocker",
+        "G1_adapter_compatible",
+    }
+    add(
+        obligations,
+        "Stage18E is a real multi-upstream scaffold, not a positive multi-upstream generalization result",
+        stage18e.get("ready") is True
+        and stage18e.get("stage") == "stage18e_real_multi_upstream_generalization_scaffold"
+        and stage18e.get("real_multi_upstream_generalization_ready") is False
+        and stage18e.get("policy_changed") is False
+        and stage18e.get("threshold_retuned") is False
+        and stage18e.get("stage10_12_main_table_changed") is False
+        and bevcalib.get("level") == "G3_frozen_zero_shot"
+        and bevcalib.get("claim_level") == "main_anchor"
+        and bevcalib.get("accepted_beneficial") == 332
+        and bevcalib.get("accepted_harmful") == 0
+        and bevcalib.get("accepted_no_risk") == 0
+        and i2pnet_non_success_boundary
+        and i2pnet.get("recovery_cache_rows_not_counted_as_natural_protocol") >= 34149
+        and unicalib.get("level") == "G0_blocker"
+        and unicalib.get("claim_level") == "blocker"
+        and stage18e_boundary.get("bevcalib_natural_remains_main_anchor") is True
+        and stage18e_boundary.get("i2pnet_sim_is_not_i2pnet_natural") is True
+        and stage18e_boundary.get("engineering_reconstruction_is_not_official_reproduction") is True
+        and stage18e_boundary.get("fixed_downstream_first_stage_only") is True
+        and stage18e_boundary.get("mv2d_is_deferred_until_upstream_axis_is_valid") is True
+        and stage18e_boundary.get("do_not_claim_real_multi_upstream_success_until_all_new_upstreams_leave_G0")
+        is True
+        and (stage18e_csv_rows.get("BEVCalib-natural") or {}).get("level") == "G3_frozen_zero_shot"
+        and i2pnet_csv_non_success_boundary
+        and (stage18e_csv_rows.get("UniCalib-natural") or {}).get("level") == "G0_blocker"
+        and (stage18e_contract_rows.get(("I2PNet-recovery", "disallowed_existing_cache")) or {}).get(
+            "contract_passed"
+        )
+        == "False",
+        {
+            "current_ladder_rows": stage18e.get("current_ladder_rows"),
+            "claim_boundary": stage18e_boundary,
+            "ladder_csv": stage18e_ladder,
+            "i2pnet_recovery_contract": stage18e_contract_rows.get(
+                ("I2PNet-recovery", "disallowed_existing_cache")
+            ),
+        },
+        severity="P1",
+    )
+
+    stage18f = data["stage18f_i2pnet_natural"]
+    stage18f_boundary = stage18f.get("claim_boundary") or {}
+    stage18f_compatibility = stage18f.get("compatibility") or {}
+    add(
+        obligations,
+        "Stage18F materializes I2PNet-natural only to G1 without changing policy or claiming second-upstream success",
+        stage18f.get("ready") is True
+        and stage18f.get("stage") == "stage18f_i2pnet_natural_materialization"
+        and stage18f.get("generalization_level") == "G1_adapter_compatible"
+        and stage18f.get("policy_changed") is False
+        and stage18f.get("threshold_retuned") is False
+        and stage18f.get("stage10_12_main_table_changed") is False
+        and stage18f.get("labels_used_for_policy_execution") is False
+        and stage18f.get("downstream_used_for_policy_execution") is False
+        and stage18f.get("reference_used_for_policy_execution") is False
+        and stage18f.get("effect_label_audit_materialized") is False
+        and stage18f.get("frozen_policy_audit_materialized") is False
+        and stage18f.get("accepted_beneficial") == 0
+        and stage18f.get("accepted_harmful") == 0
+        and stage18f.get("accepted_no_risk") == 0
+        and int((stage18f.get("run_scope") or {}).get("natural_rows_written", 0) or 0) >= 34149
+        and int((stage18f.get("run_scope") or {}).get("unique_samples_written", 0) or 0) == 34149
+        and int(stage18f_compatibility.get("compatible_rows", 0) or 0) > 0
+        and stage18f_boundary.get("i2pnet_artificial_init_not_used_as_T_base") is True
+        and stage18f_boundary.get("i2pnet_pred_fixed_as_absolute_T_prop") is True
+        and stage18f_boundary.get("do_not_claim_second_upstream_success_without_effect_label_and_policy_audit")
+        is True,
+        {
+            "generalization_level": stage18f.get("generalization_level"),
+            "run_scope": stage18f.get("run_scope"),
+            "compatibility": stage18f_compatibility,
+            "claim_boundary": stage18f_boundary,
+        },
+        severity="P1",
+    )
+
+    stage18g = data["stage18g_universal_pool"]
+    stage18g_coverage = {
+        row.get("protocol"): row
+        for row in stage18g.get("coverage") or []
+        if isinstance(row, dict)
+    }
+    stage18g_boundary = stage18g.get("claim_boundary") or {}
+    bevcalib_cov = stage18g_coverage.get("BEVCalib-natural") or {}
+    i2pnet_cov = stage18g_coverage.get("I2PNet-natural") or {}
+    unicalib_cov = stage18g_coverage.get("UniCalib-natural") or {}
+    add(
+        obligations,
+        "Stage18G fixes the universal upstream pool at 34,149 samples and admits I2PNet-natural only after real trainval T_prop materialization",
+        stage18g.get("ready") is True
+        and stage18g.get("stage") == "stage18g_universal_common_input_protocol"
+        and stage18g.get("target_common_input_pool") == 34149
+        and stage18g.get("target_common_input_pool_expected") == 34149
+        and stage18g.get("target_pool_fixed_to_bevcalib_natural_trainval") is True
+        and stage18g.get("candidate_per_sample_main") == 1
+        and stage18g.get("full_common_input_comparison_ready") is True
+        and stage18g.get("current_executable_pool") == 34149
+        and bevcalib_cov.get("admission_level") == "U3_full_common_input_ready"
+        and bevcalib_cov.get("covered_samples") == 34149
+        and bevcalib_cov.get("native_candidate_rows") == 68298
+        and bevcalib_cov.get("common_input_main_candidates") == 34149
+        and i2pnet_cov.get("admission_level") == "U3_full_common_input_ready"
+        and i2pnet_cov.get("covered_samples") == 34149
+        and i2pnet_cov.get("missing_samples") == 0
+        and unicalib_cov.get("admission_level") == "U0_blocker"
+        and stage18g_boundary.get("target_pool_not_reduced_to_current_second_upstream") is True
+        and stage18g_boundary.get("i2pnet_trainval_pool_requires_real_T_prop_materialization") is True
+        and stage18g_boundary.get("i2pnet_U3_pool_ready_is_not_zero_shot_transfer_success") is True
+        and stage18g_boundary.get("full_upstream_generalization_requires_U3_full_common_input_ready") is True
+        and stage18g_boundary.get("rank0_only_in_common_input_main") is True
+        and stage18g_boundary.get("native_extra_candidates_are_supplement_only") is True,
+        {
+            "target_common_input_pool": stage18g.get("target_common_input_pool"),
+            "current_executable_pool": stage18g.get("current_executable_pool"),
+            "coverage": stage18g.get("coverage"),
+            "claim_boundary": stage18g_boundary,
+        },
+        severity="P1",
+    )
+
+    stage18h = data["stage18h_i2pnet_natural"]
+    stage18h_counts = stage18h.get("primary_effect_label_counts") or {}
+    stage18h_count_sum = sum(int(stage18h_counts.get(label, 0) or 0) for label in ("beneficial", "harmful", "no_risk_change"))
+    stage18h_full = stage18h.get("full_pool_effect_labels_materialized") is True
+    add(
+        obligations,
+        "Stage18H materializes I2PNet-natural direct-writeback labels separately from frozen-policy transfer",
+        stage18h.get("audit_ready") is True
+        and stage18h.get("stage") == "stage18h_i2pnet_natural_direct_writeback_effect_labels"
+        and stage18h.get("protocol") == "I2PNet-natural"
+        and stage18h.get("target_common_input_pool") == 34149
+        and stage18h.get("rank0_only") is True
+        and stage18h.get("T_prop_convention") == "fixed_absolute_pred"
+        and stage18h.get("labels_used_for_convention_selection") is False
+        and stage18h.get("policy_executed") is False
+        and stage18h.get("threshold_retuned") is False
+        and stage18h.get("stage10_policy_changed") is False
+        and stage18h.get("stage10_12_main_table_changed") is False
+        and stage18h.get("frozen_policy_audit_materialized") is False
+        and 0 < int(stage18h.get("effect_label_rows", 0) or 0) <= 34149
+        and int(stage18h.get("metric_harm_rows", 0) or 0) == int(stage18h.get("effect_label_rows", 0) or 0)
+        and stage18h_count_sum == int(stage18h.get("effect_label_rows", 0) or 0)
+        and (not stage18h_full or (stage18h.get("ready") is True and int(stage18h.get("effect_label_rows", 0) or 0) == 34149)),
+        {
+            "ready": stage18h.get("ready"),
+            "metric_harm_rows": stage18h.get("metric_harm_rows"),
+            "effect_label_rows": stage18h.get("effect_label_rows"),
+            "primary_effect_label_counts": stage18h_counts,
+            "full_pool_effect_labels_materialized": stage18h.get("full_pool_effect_labels_materialized"),
+            "claim_boundary": stage18h.get("claim_boundary"),
+        },
+        severity="P1",
+    )
+
+    stage18i = data["stage18i_i2pnet_natural"]
+    stage18i_raw = data["stage18i_i2pnet_natural_raw"]
+    stage18i_table = data["stage18i_i2pnet_natural_table"]
+    direct_counts = stage18i.get("direct_writeback_counts") or {}
+    accepted_counts = stage18i.get("accepted_counts") or {}
+    stage18i_boundary = stage18i.get("claim_boundary") or {}
+    bucket_counts = stage18i_raw.get("overall_policy_bucket_counts") or {}
+    r0_counts = bucket_counts.get("R0_safe_accept") or {}
+    add(
+        obligations,
+        "Stage18I materializes I2PNet-natural frozen-policy supplement evidence without policy retuning or main-table merge",
+        stage18i.get("ready") is True
+        and stage18i.get("audit_ready") is True
+        and stage18i.get("stage") == "stage18i_i2pnet_natural_frozen_policy_audit"
+        and stage18i.get("protocol") == "I2PNet-natural"
+        and stage18i.get("target_common_input_pool") == 34149
+        and stage18i.get("canonical_full_pool") == 34149
+        and stage18i.get("policy_rows") == 34149
+        and stage18i.get("unique_samples") == 34149
+        and stage18i.get("rank0_only") is True
+        and stage18i.get("policy_changed") is False
+        and stage18i.get("stage10_policy_changed") is False
+        and stage18i.get("threshold_retuned") is False
+        and stage18i.get("labels_used_for_policy_execution") is False
+        and stage18i.get("stage18h_labels_used_for_audit_only") is True
+        and stage18i.get("stage18i_accept_merged_into_main_table") is False
+        and stage18i.get("accepted_definition") == "R0_safe_accept"
+        and stage18i.get("transfer_status") == "clean_transfer_with_supplement_level_coverage"
+        and int(direct_counts.get("rows", 0) or 0) == 34149
+        and int(direct_counts.get("beneficial", 0) or 0) == 2521
+        and int(direct_counts.get("harmful", 0) or 0) == 3848
+        and int(direct_counts.get("no_risk_change", 0) or 0) == 27780
+        and int(accepted_counts.get("rows", 0) or 0) == 186
+        and int(accepted_counts.get("beneficial", 0) or 0) == 186
+        and int(accepted_counts.get("harmful", 0) or 0) == 0
+        and int(accepted_counts.get("no_risk_change", 0) or 0) == 0
+        and int(accepted_counts.get("missing", 0) or 0) == 0
+        and int(stage18i.get("stage18f_compatible_rows", 0) or 0) == 4918
+        and int(stage18i.get("stage18h_rank0_compatible_subset", 0) or 0) == 2463
+        and stage18i_boundary.get("stage10_main_table_unchanged") is True
+        and stage18i_boundary.get("high_conf_quality_buckets_diagnostic_only") is True
+        and stage18i_boundary.get("compatible_subset_diagnostic_only") is True
+        and stage18i_raw.get("ready") is True
+        and stage18i_raw.get("source_scope") == "stage18i_i2pnet_natural_full_common_input"
+        and int(stage18i_raw.get("validation_rows", 0) or 0) == 34149
+        and int(r0_counts.get("rows", 0) or 0) == 186
+        and stage18i_table.get("ready") is True
+        and stage18i_table.get("source_scope") == "stage18i_i2pnet_natural_full_common_input"
+        and len(stage18i_table.get("rows") or []) == 34149,
+        {
+            "transfer_status": stage18i.get("transfer_status"),
+            "direct_writeback_counts": direct_counts,
+            "accepted_counts": accepted_counts,
+            "stage18f_compatible_rows": stage18i.get("stage18f_compatible_rows"),
+            "stage18h_rank0_compatible_subset": stage18i.get("stage18h_rank0_compatible_subset"),
+            "claim_boundary": stage18i_boundary,
+        },
+        severity="P1",
+    )
+
+    stage21a = data["stage21a_certificate_compiler"]
+    stage21a_checks = stage21a.get("checks") or {}
+    stage21a_boundary = stage21a.get("claim_boundary") or {}
+    compiled_full = stage21a.get("compiled_full_counts") or {}
+    compiled_i2pnet = stage21a.get("compiled_i2pnet_counts") or {}
+    add(
+        obligations,
+        "Stage21-A compiler is a bounded methodization audit without Stage10 policy mutation",
+        stage21a.get("ready") is True
+        and stage21a.get("stage") == "stage21a_safety_certificate_compiler"
+        and stage21a.get("result_level") in {"A-level", "B-level", "C-level", "Fail"}
+        and stage21a_checks.get("policy_changed") is False
+        and stage21a_checks.get("stage10_main_table_unchanged") is True
+        and stage21a_checks.get("stage10_main_anchor_consistent") is True
+        and stage21a_checks.get("labels_used_for_policy_execution") is False
+        and stage21a_checks.get("threshold_retuned") is False
+        and stage21a_checks.get("full_pool_used_for_compilation") is False
+        and stage21a_checks.get("scene_split_overlap") is False
+        and stage21a_checks.get("forbidden_leakage_fields_used") == []
+        and stage21a_boundary.get("methodization_audit") is True
+        and stage21a_boundary.get("stage10_main_table_unchanged") is True
+        and stage21a_boundary.get("stage21a_accept_merged_into_stage10_main_table") is False
+        and stage21a_boundary.get("labels_used_for_policy_execution") is False
+        and stage21a_boundary.get("labels_used_for_calibration_search") is True
+        and stage21a_boundary.get("full_pool_used_for_compilation") is False
+        and stage21a_boundary.get("heldout_used_for_compilation") is False
+        and stage21a_boundary.get("i2pnet_used_for_compilation") is False,
+        {
+            "result_level": stage21a.get("result_level"),
+            "compiled_full_counts": compiled_full,
+            "compiled_i2pnet_counts": compiled_i2pnet,
+            "checks": stage21a_checks,
+            "claim_boundary": stage21a_boundary,
+        },
+        severity="P1",
+    )
+
+    stage21b = data["stage21b_token_evidence"]
+    stage21b_checks = stage21b.get("checks") or {}
+    stage21b_boundary = stage21b.get("claim_boundary") or {}
+    stage21b_coverage = stage21b.get("coverage_audit") or {}
+    stage21b_leakage = stage21b.get("leakage_checks") or {}
+    stage21b_findings = stage21b.get("audit_findings") or {}
+    stage21b_subthreshold = stage21b_findings.get("subthreshold_clean_certificate_diagnostic") or {}
+    add(
+        obligations,
+        "Stage21-B token evidence head is a bounded learning audit without Stage10 policy mutation",
+        stage21b.get("ready") is True
+        and stage21b.get("stage") == "stage21b_token_evidence_head"
+        and stage21b.get("result_level") in {"A-level", "B-level", "C-level", "Fail"}
+        and stage21b_checks.get("policy_changed") is False
+        and stage21b_checks.get("stage10_main_table_unchanged") is True
+        and stage21b_checks.get("stage10_main_anchor_consistent") is True
+        and stage21b_checks.get("labels_used_for_policy_execution") is False
+        and stage21b_checks.get("buckets_used_for_policy_execution") is False
+        and stage21b_checks.get("threshold_retuned") is False
+        and stage21b_checks.get("threshold_source_calibration_only") is True
+        and stage21b_checks.get("full_pool_used_for_training") is False
+        and stage21b_checks.get("full_pool_used_for_threshold_selection") is False
+        and stage21b_checks.get("validation_used_for_threshold_selection") is False
+        and stage21b_checks.get("heldout_used_for_threshold_selection") is False
+        and stage21b_checks.get("i2pnet_used_for_training") is False
+        and stage21b_checks.get("i2pnet_used_for_threshold_selection") is False
+        and stage21b_checks.get("scene_split_overlap") is False
+        and stage21b_checks.get("forbidden_execution_fields_used") == []
+        and stage21b_leakage.get("forbidden_execution_fields_used") == []
+        and stage21b_leakage.get("labels_or_buckets_in_execution_features") is False
+        and stage21b_leakage.get("labels_used_for_policy_execution") is False
+        and stage21b_subthreshold.get("diagnostic_only") is True
+        and stage21b_subthreshold.get("used_for_decision") is False
+        and int(stage21b_subthreshold.get("non_trivial_min_accept", 0) or 0) >= 20
+        and stage21b_boundary.get("methodization_audit") is True
+        and stage21b_boundary.get("stage10_main_table_unchanged") is True
+        and stage21b_boundary.get("stage21b_accept_merged_into_stage10_main_table") is False
+        and stage21b_boundary.get("labels_used_for_policy_execution") is False
+        and stage21b_boundary.get("full_pool_used_for_training") is False
+        and stage21b_boundary.get("full_pool_used_for_threshold_selection") is False
+        and stage21b_boundary.get("heldout_used_for_training") is False
+        and stage21b_boundary.get("heldout_used_for_threshold_selection") is False
+        and stage21b_boundary.get("i2pnet_used_for_training") is False
+        and stage21b_boundary.get("i2pnet_used_for_threshold_selection") is False
+        and stage21b_boundary.get("stage21a_remains_boundary_evidence") is True
+        and int(stage21b_coverage.get("stage10_policy_rows", 0) or 0) == 68298
+        and int(stage21b_coverage.get("stage10_token_rows_available", 0) or 0) == 64850
+        and int(stage21b_coverage.get("i2pnet_policy_rows", 0) or 0) == 34149
+        and int(stage21b_coverage.get("i2pnet_token_rows_available", 0) or 0) == 32430,
+        {
+            "result_level": stage21b.get("result_level"),
+            "audit_findings": stage21b.get("audit_findings"),
+            "full_counts": stage21b.get("full_counts"),
+            "i2pnet_counts": stage21b.get("i2pnet_counts"),
+            "coverage_audit": stage21b_coverage,
+            "checks": stage21b_checks,
+            "claim_boundary": stage21b_boundary,
+        },
+        severity="P1",
+    )
+
+    stage21c = data["stage21c_clause_veto"]
+    stage21c_checks = stage21c.get("checks") or {}
+    stage21c_boundary = stage21c.get("claim_boundary") or {}
+    stage21c_full = stage21c.get("full_counts") or {}
+    stage21c_heldout = stage21c.get("heldout_counts") or {}
+    stage21c_i2pnet = stage21c.get("i2pnet_counts") or {}
+    add(
+        obligations,
+        "Stage21-C clause/veto induction is a bounded structure audit without Stage10 policy mutation",
+        stage21c.get("ready") is True
+        and stage21c.get("stage") == "stage21c_clause_veto_induction"
+        and stage21c.get("result_level") in {"A-level", "B-level", "C-level", "Fail"}
+        and stage21c_checks.get("policy_changed") is False
+        and stage21c_checks.get("stage10_main_table_unchanged") is True
+        and stage21c_checks.get("stage10_main_anchor_consistent") is True
+        and stage21c_checks.get("labels_used_for_policy_execution") is False
+        and stage21c_checks.get("threshold_retuned") is False
+        and stage21c_checks.get("full_pool_used_for_threshold_selection") is False
+        and stage21c_checks.get("validation_used_for_threshold_selection") is False
+        and stage21c_checks.get("heldout_used_for_threshold_selection") is False
+        and stage21c_checks.get("i2pnet_used_for_threshold_selection") is False
+        and stage21c_checks.get("stage21b_scores_used_for_execution") is False
+        and stage21c_checks.get("forbidden_leakage_fields_used") == []
+        and stage21c_boundary.get("methodization_audit") is True
+        and stage21c_boundary.get("stage10_main_table_unchanged") is True
+        and stage21c_boundary.get("stage21c_accept_merged_into_stage10_main_table") is False
+        and stage21c_boundary.get("labels_used_for_policy_execution") is False
+        and stage21c_boundary.get("full_pool_used_for_threshold_selection") is False
+        and stage21c_boundary.get("heldout_used_for_threshold_selection") is False
+        and stage21c_boundary.get("i2pnet_used_for_threshold_selection") is False
+        and stage21c_boundary.get("stage21a_remains_boundary_evidence") is True
+        and stage21c_boundary.get("stage21b_remains_learning_boundary_evidence") is True
+        and int(stage21c_full.get("beneficial", 0) or 0) == 6
+        and int(stage21c_full.get("harmful", 0) or 0) == 1
+        and int(stage21c_full.get("no_risk_change", 0) or 0) == 11
+        and int(stage21c_heldout.get("harmful", 0) or 0) == 1
+        and int(stage21c_heldout.get("no_risk_change", 0) or 0) == 10
+        and int(stage21c_i2pnet.get("beneficial", 0) or 0) == 3
+        and int(stage21c_i2pnet.get("harmful", 0) or 0) == 4
+        and int(stage21c_i2pnet.get("no_risk_change", 0) or 0) == 17,
+        {
+            "result_level": stage21c.get("result_level"),
+            "full_counts": stage21c_full,
+            "heldout_counts": stage21c_heldout,
+            "i2pnet_counts": stage21c_i2pnet,
+            "checks": stage21c_checks,
+            "claim_boundary": stage21c_boundary,
+        },
+        severity="P1",
+    )
+
+
+def check_auxiliary_tables(obligations: list[dict[str, Any]], data: dict[str, Any]) -> None:
+    stage15_topk = data["stage15_topk"]
+    stage16_curve = data["stage16_curve"]
+    stage16_2_curve = data["stage16_2_curve"]
+    stage17_ablation = data["stage17_ablation"]
+
+    stage15_by_k = {int(row["k"]): row for row in stage15_topk if row.get("k", "").isdigit()}
+    add(
+        obligations,
+        "Stage 15 top-k table agrees with no clean SSL extension",
+        5 in stage15_by_k
+        and 50 in stage15_by_k
+        and int(stage15_by_k[5]["beneficial"]) == 0
+        and int(stage15_by_k[5]["harmful"]) == 0
+        and int(stage15_by_k[5]["no_risk_change"]) == 5
+        and int(stage15_by_k[50]["harmful"]) == 1,
+        {"k5": stage15_by_k.get(5), "k50": stage15_by_k.get(50)},
+        severity="P1",
+    )
+    first_stage16 = stage16_curve[0] if stage16_curve else {}
+    add(
+        obligations,
+        "Stage 16 expansion curve is audit-only even when a diagnostic delta is zero-harmful",
+        bool(first_stage16)
+        and first_stage16.get("policy_action") == "audit_only_no_policy_merge"
+        and first_stage16.get("baseline_preserved") == "True",
+        {"first_row": first_stage16},
+        severity="P1",
+    )
+    broad_learned_k2 = [
+        row
+        for row in stage16_2_curve
+        if row.get("domain") == "broad_non_core_non_diagnostic"
+        and row.get("score") == "learned_score"
+        and row.get("delta_k") == "2"
+    ]
+    add(
+        obligations,
+        "Stage 16.2 expansion curve has harmful by learned-score top-2",
+        len(broad_learned_k2) == 1
+        and int(broad_learned_k2[0].get("delta_harmful", -1)) == 1
+        and broad_learned_k2[0].get("policy_action") == "audit_only_no_policy_merge",
+        {"broad_learned_k2": broad_learned_k2[0] if broad_learned_k2 else None},
+        severity="P1",
+    )
+    stage17_top332 = [
+        row
+        for row in stage17_ablation
+        if row.get("ablation") == "remove_calibration_accept_top332_by_field"
+    ]
+    add(
+        obligations,
+        "Stage 17 top-332 uncalibrated field is contaminated",
+        len(stage17_top332) == 1
+        and int(stage17_top332[0].get("embedded_full_accepted_beneficial", -1)) == 135
+        and int(stage17_top332[0].get("embedded_full_accepted_harmful", -1)) == 17
+        and int(stage17_top332[0].get("embedded_full_accepted_no_risk_change", -1)) == 180,
+        {"stage17_top332": stage17_top332[0] if stage17_top332 else None},
+        severity="P1",
+    )
+
+
+def context_is_negated(text: str, start: int, end: int) -> bool:
+    context = text[max(0, start - 500) : min(len(text), end + 40)].lower()
+    return any(marker in context for marker in NEGATION_MARKERS)
+
+
+def check_active_docs(obligations: list[dict[str, Any]]) -> None:
+    doc_texts = {rel(path): path.read_text(encoding="utf-8") for path in ACTIVE_DOCS if path.exists()}
+    combined = "\n".join(doc_texts.values())
+    required_phrases = [
+        "332 beneficial / 0 harmful / 0 no-risk",
+        "C_rule_projection_sufficient_statistic",
+        "Stage17 constrained level-set acceptance field",
+        "not_ready_to_replace_mainline",
+        "Stage18A",
+        "Stage18B",
+        "Stage18C",
+        "Stage18D",
+        "Stage18E",
+        "Stage18I",
+        "Stage21-A",
+        "stage21a_safety_certificate_compiler",
+        "full_pool_used_for_compilation=false",
+        "Stage21-A 当前是 Fail",
+        "Stage18G",
+        "target_common_input_pool",
+        "34,149",
+        "full_common_input_comparison_ready",
+        "R0_safe_accept",
+        "186 beneficial / 0 harmful / 0 no-risk",
+        "supplement-level",
+        "stage18i_accept_merged_into_main_table=false",
+        "extrinsic update selection",
+        "T_base / T_prop / T_ref",
+        "controlled simulated switch",
+        "真实多上游接入 scaffold",
+        "I2PNet-natural 是 `G1_adapter_compatible`",
+        "UniCalib-natural 仍是 `G0_blocker`",
+        "stage18d_accept_merged_into_main_table=false",
+        "reference_used_for_policy_execution=false",
+        "labels_used_for_policy_execution=false",
+        "MV2D D0",
+        "downstream2_extrinsic_sensitive=false",
+        "i2pnet_coordinate_contract_passed=false",
+        "generalization_claim_level=blocker",
+        "当前有限候选池和已审计规则/学习模型族",
+        "global optimality",
+        "不能新增 accept",
+        "不能合入 policy",
+        "不是部署级高召回在线更新",
+        "不能写成 CalibGuard 方法泛化失败",
+        "观测 0 harmful 不等于真实风险严格为 0",
+        "Stage 6 已冻结",
+    ]
+    missing = [phrase for phrase in required_phrases if phrase not in combined]
+    add(
+        obligations,
+        "active docs expose required claim boundaries",
+        not missing,
+        {"missing_phrases": missing},
+        severity="P1",
+    )
+
+    overclaim_patterns = {
+        "deployment_ready_online_update": r"(部署级|deployment[- ]ready)[^。\n]{0,60}(在线|online)[^。\n]{0,60}(更新|update)",
+        "cross_source_generalization_success": r"(跨候选源|cross-source)[^。\n]{0,60}(泛化成功|generalization supported|generalization success)",
+        "learned_replaces_rule": r"(learned|SSL|学习)[^。\n]{0,80}(替代|replace)[^。\n]{0,80}(CalibGuard-Rule|冻结规则|rule)",
+        "stage16_safe_expansion": r"(Stage 16|Stage 16\.2)[^。\n]{0,80}(新增 accept|safe expansion|learned manifold exists)",
+        "true_zero_risk": r"(真实风险|true risk)[^。\n]{0,40}(严格为 0|zero)",
+        "mv2d_cross_downstream_success": r"MV2D[^。\n]{0,80}(证明|proves|validated|validates|支持)[^。\n]{0,80}(跨下游|cross-downstream|second downstream)",
+        "i2pnet_cross_source_success": r"I2PNet[^。\n]{0,80}(证明|proves|validated|validates|支持)[^。\n]{0,80}(跨候选源|cross-source|source transfer)",
+        "real_multi_upstream_success": r"(真实多上游|multi-upstream)[^。\n]{0,80}(泛化成功|generalization success|generalization ready|ready=true)",
+    }
+    positive_hits: list[dict[str, str]] = []
+    for doc_name, text in doc_texts.items():
+        for label, pattern in overclaim_patterns.items():
+            for match in re.finditer(pattern, text, flags=re.IGNORECASE):
+                if not context_is_negated(text, match.start(), match.end()):
+                    positive_hits.append(
+                        {
+                            "doc": doc_name,
+                            "pattern": label,
+                            "hit": text[match.start() : match.end()],
+                        }
+                    )
+    add(
+        obligations,
+        "active docs do not contain un-negated overclaim phrases",
+        not positive_hits,
+        {"positive_hits": positive_hits},
+        severity="P1",
+    )
+
+
+def load_data() -> dict[str, Any]:
+    return {
+        "opening": read_json(OPENING_READINESS),
+        "local_pair": (read_json(LOCAL_PAIR_READINESS).get("state") or read_json(LOCAL_PAIR_READINESS)),
+        "reproduction": read_json(REPRODUCTION_READINESS),
+        "consistency": read_json(WORKSPACE_CONSISTENCY),
+        "stage6": read_json(STAGE6_BOUNDARY),
+        "stage10_12_table": read_json(STAGE10_12_TABLE),
+        "stage10_12_summary": read_json(STAGE10_12_SUMMARY),
+        "stage12_6": read_json(STAGE12_6_PACKAGE),
+        "stage13": read_json(STAGE13_ADDENDUM),
+        "stage13_semantics": read_json(STAGE13_I2PNET_SEMANTICS),
+        "stage13_transfer": read_json(STAGE13_I2PNET_TRANSFER),
+        "stage13_5": read_json(STAGE13_5_BASELINE),
+        "stage15": read_json(STAGE15_EXTENSION),
+        "stage16": read_json(STAGE16_FINAL),
+        "stage16_2": read_json(STAGE16_2_FREEDOM),
+        "stage17": read_json(STAGE17_ACCEPTANCE_FIELD),
+        "stage18a": read_json(STAGE18A_CVPR_CLOSURE),
+        "stage18a_safety": read_json(STAGE18A_SAFETY_BASIN),
+        "stage18b": read_json(STAGE18B_REVIEWER_RISK),
+        "stage18c": read_json(STAGE18C_GENERALIZATION),
+        "stage18c_downstream2": read_json(STAGE18C_DOWNSTREAM2),
+        "stage18c_i2pnet": read_json(STAGE18C_I2PNET_TRANSFER),
+        "stage18d": read_json(STAGE18D_SIMULATED_UPDATE),
+        "stage18d_i2pnet": read_json(STAGE18D_I2PNET_REPORT),
+        "stage18d_gtperturb": read_json(STAGE18D_GTPERTURB_REPORT),
+        "stage18e": read_json(STAGE18E_MULTI_UPSTREAM),
+        "stage18f_i2pnet_natural": read_json(STAGE18F_I2PNET_NATURAL),
+        "stage18g_universal_pool": read_json(STAGE18G_UNIVERSAL_POOL),
+        "stage18h_i2pnet_natural": read_json(STAGE18H_I2PNET_NATURAL),
+        "stage18i_i2pnet_natural": read_json(STAGE18I_I2PNET_NATURAL),
+        "stage18i_i2pnet_natural_raw": read_json(STAGE18I_I2PNET_NATURAL_RAW),
+        "stage18i_i2pnet_natural_table": read_json(STAGE18I_I2PNET_NATURAL_TABLE),
+        "stage21a_certificate_compiler": read_json(STAGE21A_CERTIFICATE_COMPILER),
+        "stage21b_token_evidence": read_json(STAGE21B_TOKEN_EVIDENCE),
+        "stage21c_clause_veto": read_json(STAGE21C_CLAUSE_VETO),
+        "stage15_topk": read_csv_rows(STAGE15_TOPK_TABLE),
+        "stage16_curve": read_csv_rows(STAGE16_EXPANSION_CURVE),
+        "stage16_2_curve": read_csv_rows(STAGE16_2_EXPANSION_CURVE),
+        "stage17_ablation": read_csv_rows(STAGE17_ABLATION),
+        "stage18a_pareto": read_csv_rows(STAGE18A_PARETO),
+        "stage18a_boundary": read_csv_rows(STAGE18A_BOUNDARY),
+        "stage18a_recovery": read_csv_rows(STAGE18A_RECOVERY),
+        "stage18b_cross_distribution": read_csv_rows(STAGE18B_CROSS_DISTRIBUTION),
+        "stage18b_minimal_sufficiency": read_csv_rows(STAGE18B_MINIMAL_SUFFICIENCY),
+        "stage18b_strong_learning": read_csv_rows(STAGE18B_STRONG_LEARNING),
+        "stage18d_unified": read_csv_rows(STAGE18D_UNIFIED_AUDIT),
+        "stage18e_contract": read_csv_rows(STAGE18E_MULTI_UPSTREAM_CONTRACT),
+        "stage18e_ladder": read_csv_rows(STAGE18E_MULTI_UPSTREAM_LADDER),
+    }
+
+
+def main() -> None:
+    obligations: list[dict[str, Any]] = []
+    require_files(obligations)
+    data = load_data()
+    check_route_state(obligations, data)
+    derived_counts = check_main_policy(obligations, data)
+    check_boundaries(obligations, data)
+    check_auxiliary_tables(obligations, data)
+    check_active_docs(obligations)
+
+    failures = [item for item in obligations if not item["passed"]]
+    report = {
+        "schema_version": "calibguard.mathematical_claim_contract.stage18i.v1",
+        "ready": not failures,
+        "mathematical_scope": (
+            "This is a bounded proof over current local finite artifacts. It does "
+            "not prove later code changes, external dependency correctness, hidden "
+            "dataset corruption, or true-world risk being mathematically zero."
+        ),
+        "checked_artifacts": {
+            "opening_readiness": rel(OPENING_READINESS),
+            "local_pair_readiness": rel(LOCAL_PAIR_READINESS),
+            "reproduction_readiness": rel(REPRODUCTION_READINESS),
+            "workspace_consistency": rel(WORKSPACE_CONSISTENCY),
+            "stage10_12_policy_table": rel(STAGE10_12_TABLE),
+            "stage16_2_freedom_report": rel(STAGE16_2_FREEDOM),
+            "stage17_acceptance_field_report": rel(STAGE17_ACCEPTANCE_FIELD),
+            "stage17_acceptance_field_ablation": rel(STAGE17_ABLATION),
+            "stage18a_cvpr_closure_report": rel(STAGE18A_CVPR_CLOSURE),
+            "stage18a_safety_basin_report": rel(STAGE18A_SAFETY_BASIN),
+            "stage18a_safety_recall_pareto": rel(STAGE18A_PARETO),
+            "stage18a_boundary_stress_curve": rel(STAGE18A_BOUNDARY),
+            "stage18a_recovery_decomposition_curve": rel(STAGE18A_RECOVERY),
+            "stage18b_reviewer_risk_report": rel(STAGE18B_REVIEWER_RISK),
+            "stage18b_cross_distribution": rel(STAGE18B_CROSS_DISTRIBUTION),
+            "stage18b_minimal_sufficiency": rel(STAGE18B_MINIMAL_SUFFICIENCY),
+            "stage18b_strong_learning": rel(STAGE18B_STRONG_LEARNING),
+            "stage18b_calibration_summary": rel(STAGE18B_CALIBRATION),
+            "stage18b_boundary_hardness": rel(STAGE18B_BOUNDARY),
+            "stage18b_geometry": rel(STAGE18B_GEOMETRY),
+            "stage18c_generalization_closure": rel(STAGE18C_GENERALIZATION),
+            "stage18c_downstream2_report": rel(STAGE18C_DOWNSTREAM2),
+            "stage18c_i2pnet_transfer_report": rel(STAGE18C_I2PNET_TRANSFER),
+            "stage18c_mv2d_calibration_contract": rel(STAGE18C_MV2D_CONTRACT),
+            "stage18c_mv2d_extrinsic_sensitivity_smoke": rel(STAGE18C_MV2D_SMOKE),
+            "stage18c_downstream2_metric_noise_floor": rel(STAGE18C_DOWNSTREAM2_NOISE),
+            "stage18c_downstream2_candidate_manifest": rel(STAGE18C_DOWNSTREAM2_MANIFEST),
+            "stage18c_downstream2_effect_labels": rel(STAGE18C_DOWNSTREAM2_LABELS),
+            "stage18c_downstream2_transfer_audit": rel(STAGE18C_DOWNSTREAM2_AUDIT),
+            "stage18c_i2pnet_candidate_contract": rel(STAGE18C_I2PNET_CONTRACT),
+            "stage18c_i2pnet_compatible_subset": rel(STAGE18C_I2PNET_COMPATIBLE),
+            "stage18c_audit_md": rel(STAGE18C_AUDIT_MD),
+            "stage18d_simulated_update_selection": rel(STAGE18D_SIMULATED_UPDATE),
+            "stage18d_i2pnet_report": rel(STAGE18D_I2PNET_REPORT),
+            "stage18d_gtperturb_report": rel(STAGE18D_GTPERTURB_REPORT),
+            "stage18d_i2pnet_candidate_contract": rel(STAGE18D_I2PNET_CONTRACT),
+            "stage18d_i2pnet_magnitude_bins": rel(STAGE18D_I2PNET_BINS),
+            "stage18d_i2pnet_policy_audit": rel(STAGE18D_I2PNET_POLICY),
+            "stage18d_gtperturb_candidate_manifest": rel(STAGE18D_GTPERTURB_MANIFEST),
+            "stage18d_gtperturb_effect_labels": rel(STAGE18D_GTPERTURB_LABELS),
+            "stage18d_gtperturb_policy_audit": rel(STAGE18D_GTPERTURB_POLICY),
+            "stage18d_gtperturb_magnitude_bins": rel(STAGE18D_GTPERTURB_BINS),
+            "stage18d_unified_audit": rel(STAGE18D_UNIFIED_AUDIT),
+            "stage18e_multi_upstream_report": rel(STAGE18E_MULTI_UPSTREAM),
+            "stage18e_multi_upstream_contract": rel(STAGE18E_MULTI_UPSTREAM_CONTRACT),
+            "stage18e_multi_upstream_ladder": rel(STAGE18E_MULTI_UPSTREAM_LADDER),
+            "stage18e_multi_upstream_smoke": rel(STAGE18E_MULTI_UPSTREAM_SMOKE),
+            "stage18f_i2pnet_natural_report": rel(STAGE18F_I2PNET_NATURAL),
+            "stage18f_i2pnet_natural_contract": rel(STAGE18F_I2PNET_NATURAL_CONTRACT),
+            "stage18f_i2pnet_natural_compatible": rel(STAGE18F_I2PNET_NATURAL_COMPATIBLE),
+            "stage18g_universal_pool_report": rel(STAGE18G_UNIVERSAL_POOL),
+            "stage18g_universal_pool_manifest": rel(STAGE18G_UNIVERSAL_POOL_MANIFEST),
+            "stage18g_coverage_audit": rel(STAGE18G_COVERAGE_AUDIT),
+            "stage18g_missing_samples": rel(STAGE18G_MISSING_SAMPLES),
+            "stage18g_common_input_candidates": rel(STAGE18G_COMMON_INPUT_CANDIDATES),
+            "stage18h_i2pnet_natural_report": rel(STAGE18H_I2PNET_NATURAL),
+            "stage18h_i2pnet_natural_manifest": rel(STAGE18H_I2PNET_NATURAL_MANIFEST),
+            "stage18h_i2pnet_natural_metric_harm": rel(STAGE18H_I2PNET_NATURAL_METRIC_HARM),
+            "stage18h_i2pnet_natural_labels": rel(STAGE18H_I2PNET_NATURAL_LABELS),
+            "stage18h_i2pnet_natural_direct_audit": rel(STAGE18H_I2PNET_NATURAL_DIRECT_AUDIT),
+            "stage18h_i2pnet_natural_bins": rel(STAGE18H_I2PNET_NATURAL_BINS),
+            "stage18h_i2pnet_natural_compatible": rel(STAGE18H_I2PNET_NATURAL_COMPATIBLE),
+            "stage18h_i2pnet_natural_audit_md": rel(STAGE18H_I2PNET_NATURAL_AUDIT_MD),
+            "stage18i_i2pnet_natural_report": rel(STAGE18I_I2PNET_NATURAL),
+            "stage18i_i2pnet_natural_run": rel(STAGE18I_I2PNET_NATURAL_RUN),
+            "stage18i_i2pnet_natural_raw": rel(STAGE18I_I2PNET_NATURAL_RAW),
+            "stage18i_i2pnet_natural_table": rel(STAGE18I_I2PNET_NATURAL_TABLE),
+            "stage18i_i2pnet_natural_audit": rel(STAGE18I_I2PNET_NATURAL_AUDIT),
+            "stage18i_i2pnet_natural_buckets": rel(STAGE18I_I2PNET_NATURAL_BUCKETS),
+            "stage18i_i2pnet_natural_magnitude": rel(STAGE18I_I2PNET_NATURAL_MAGNITUDE),
+            "stage18i_i2pnet_natural_compatible": rel(STAGE18I_I2PNET_NATURAL_COMPATIBLE),
+            "stage18i_i2pnet_natural_audit_md": rel(STAGE18I_I2PNET_NATURAL_AUDIT_MD),
+            "stage21a_certificate_compiler": rel(STAGE21A_CERTIFICATE_COMPILER),
+            "stage21a_primitive_library": rel(STAGE21A_PRIMITIVE_LIBRARY),
+            "stage21a_compiled_certificates": rel(STAGE21A_COMPILED_CERTIFICATES),
+            "stage21a_scene_split_audit": rel(STAGE21A_SCENE_SPLIT_AUDIT),
+            "stage21a_full_audit_comparison": rel(STAGE21A_FULL_AUDIT_COMPARISON),
+            "stage21a_i2pnet_transfer_audit": rel(STAGE21A_I2PNET_TRANSFER_AUDIT),
+            "stage21a_search_frontier": rel(STAGE21A_SEARCH_FRONTIER),
+            "stage21a_audit_md": rel(STAGE21A_AUDIT_MD),
+            "stage21a_tex_table": rel(STAGE21A_TEX_TABLE),
+            "stage21a_frontier_figure": rel(STAGE21A_FRONTIER_FIGURE),
+            "stage21b_token_evidence": rel(STAGE21B_TOKEN_EVIDENCE),
+            "stage21b_token_manifest": rel(STAGE21B_TOKEN_MANIFEST),
+            "stage21b_split_audit": rel(STAGE21B_SPLIT_AUDIT),
+            "stage21b_calibration_curve": rel(STAGE21B_CALIBRATION_CURVE),
+            "stage21b_full_policy_audit": rel(STAGE21B_FULL_POLICY_AUDIT),
+            "stage21b_i2pnet_transfer_audit": rel(STAGE21B_I2PNET_TRANSFER_AUDIT),
+            "stage21b_case_panel": rel(STAGE21B_CASE_PANEL),
+            "stage21b_audit_md": rel(STAGE21B_AUDIT_MD),
+            "stage21c_clause_veto": rel(STAGE21C_CLAUSE_VETO),
+            "stage21c_positive_islands": rel(STAGE21C_POSITIVE_ISLANDS),
+            "stage21c_veto_clauses": rel(STAGE21C_VETO_CLAUSES),
+            "stage21c_compiled_certificates": rel(STAGE21C_COMPILED_CERTIFICATES),
+            "stage21c_calibration_audit": rel(STAGE21C_CALIBRATION_AUDIT),
+            "stage21c_full_audit": rel(STAGE21C_FULL_AUDIT),
+            "stage21c_i2pnet_audit": rel(STAGE21C_I2PNET_AUDIT),
+            "stage21c_audit_md": rel(STAGE21C_AUDIT_MD),
+            "stage21c_tex_table": rel(STAGE21C_TEX_TABLE),
+            "stage21c_frontier_figure": rel(STAGE21C_FRONTIER_FIGURE),
+            "stage21c_diagram_figure": rel(STAGE21C_DIAGRAM_FIGURE),
+            "active_docs": [rel(path) for path in ACTIVE_DOCS],
+        },
+        "derived_counts": derived_counts,
+        "proof_obligation_count": len(obligations),
+        "failures": failures,
+        "proof_obligations": obligations,
+        "unprovable_residuals": [
+            "The empirical label protocol itself is assumed correct once its local artifacts pass their audits.",
+            "A finite observed 0 harmful count is not a proof that the true risk probability is exactly zero.",
+            "This contract does not cover later edits unless it is rerun after those edits.",
+            "This contract does not replace full retraining or new cross-source/cross-detector experiments.",
+        ],
+    }
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(json.dumps({"ready": report["ready"], "failures": len(failures)}, indent=2, ensure_ascii=False))
+    print(f"wrote {rel(REPORT)}")
+    if failures:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

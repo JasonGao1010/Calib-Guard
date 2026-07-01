@@ -9,8 +9,20 @@ __pycache__/
 *:Zone.Identifier
 
 # Generated evidence, cloned upstream repos, and local caches are indexed in
-# docs/artifacts but should not become source-control noise.
+# artifact_index.md but should not become source-control noise.
 outputs/
 external/
 data/
 logs/
+
+# LaTeX build products.
+paper/**/build/
+reports/build/
+*.aux
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.out
+*.toc
+*.synctex.gz

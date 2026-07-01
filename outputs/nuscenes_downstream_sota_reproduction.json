@@ -156,5 +156,5 @@
       "info_rows": 34149
     }
   },
-  "next_action": "lock_downstream_models"
+  "state_marker": "lock_downstream_models"
 }

@@ -368,7 +368,7 @@ def main() -> None:
         "current_info": str(current_path),
         "candidate_info": str(candidate_path),
         "output": str(args.output),
-        "next_action": "audit_metric_harm_then_scale_subset",
+        "state_marker": "audit_metric_harm_then_scale_subset",
     }
     args.report.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({"ready": True, "rows": len(run_rows), "output": str(args.output)}, indent=2))

@@ -425,5 +425,5 @@
       "projection_harm_audit": {}
     }
   },
-  "next_action": "lock_selected_bevcalib_and_i2pnet_upstream_reproduction"
+  "state_marker": "lock_selected_bevcalib_and_i2pnet_upstream_reproduction"
 }

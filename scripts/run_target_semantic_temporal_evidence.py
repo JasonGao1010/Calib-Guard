@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build target-semantic temporal CalibGuard evidence.
+"""Build Stage 9 v2 paired semantic-temporal CalibGuard evidence.
 
-This script is intentionally a smoke-scale entrypoint first. It uses only
-pre-writeback inputs: raw images, LiDAR points, current/candidate extrinsics,
-a frozen semantic segmenter, and neighboring nuScenes keyframes.
-Evaluation targets are not loaded here.
+The evidence unit is a semantic connected component in one frame, compared
+under current and candidate extrinsics. The script uses only pre-writeback
+inputs: raw images, LiDAR points, current/candidate extrinsics, a frozen
+semantic segmenter, and neighboring nuScenes keyframes. Evaluation targets are
+not loaded here.
 """
 
 from __future__ import annotations
@@ -38,8 +39,8 @@ DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
 NUSCENES_ROOT = DATA_ROOT / "nuscenes"
 DEFAULT_CANDIDATES = DATA_ROOT / "cache" / "candidates" / "bevcalib_candidates_nuscenes_trainval.jsonl"
 DEFAULT_MANIFEST = ROOT / "outputs" / "local_pair_conflict_probe_manifest.jsonl"
-DEFAULT_OUTPUT = ROOT / "outputs" / "target_semantic_temporal_evidence_smoke.jsonl"
-DEFAULT_REPORT = ROOT / "outputs" / "target_semantic_temporal_evidence_smoke_report.json"
+DEFAULT_OUTPUT = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_smoke.jsonl"
+DEFAULT_REPORT = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_smoke_report.json"
 DEFAULT_SEMANTIC_CACHE_DIR = DATA_ROOT / "cache" / "semantic_segmentation" / "segformer_cityscapes_b0"
 DEFAULT_SEMANTIC_MODEL = "nvidia/segformer-b0-finetuned-cityscapes-1024-1024"
 DEFAULT_SEMANTIC_MODEL_DIR = DATA_ROOT / "models" / "segformer_cityscapes_b0"
@@ -407,11 +408,13 @@ def semantic_model_dir_ready(path: Path) -> bool:
 
 def write_blocked_report(args: argparse.Namespace, *, status: str, failure: str) -> None:
     report = {
-        "schema_version": "calibguard.target_semantic_temporal_evidence_report.v1",
+        "schema_version": "calibguard.stage9_paired_semantic_temporal_fusion_report.v2",
         "ready": False,
-        "active_mainline": "target semantic temporal tri-head safety gate",
+        "active_mainline": "risk-aware paired semantic-temporal evidence fusion",
+        "evidence_version": "stage9_paired_semantic_temporal.v2",
+        "stage9_variant": "paired_semantic_temporal_fusion_v2",
         "claim_boundary": (
-            "pre-writeback frozen semantic segmentation, LiDAR projection, "
+            "pre-writeback frozen semantic segmentation, LiDAR projection, current-vs-candidate paired geometry, "
             "and same-scene temporal stability only; effect targets are not used here"
         ),
         "status": status,
@@ -428,7 +431,7 @@ def write_blocked_report(args: argparse.Namespace, *, status: str, failure: str)
         "max_points_per_frame": args.max_points_per_frame,
         "failures": [failure],
         "failure_count": 1,
-        "next_action": "place_frozen_model_files_in_local_model_dir_or_restore_hf_cache_then_rerun_smoke",
+        "state_marker": "place_frozen_model_files_in_local_model_dir_or_restore_hf_cache_then_rerun_smoke",
     }
     write_json(args.report, report)
 
@@ -1213,6 +1216,438 @@ def stability(values: list[float]) -> float:
     return max(0.0, 1.0 - std_value / (abs(mean_value) + 1e-6))
 
 
+def semantic_risk_group(token: dict[str, Any]) -> str:
+    group = str((token.get("semantic") or {}).get("dominant_group") or "uncertain")
+    class_name = str(token.get("component_class") or (token.get("semantic") or {}).get("dominant_class") or "").lower()
+    if group == "target_object":
+        return "target"
+    if group == "target_adjacent_geometry":
+        return "structure"
+    if group == "background_low_value":
+        return "background"
+    if class_name in TARGET_CLASSES:
+        return "target"
+    if class_name in TARGET_GEOMETRY_CLASSES:
+        return "structure"
+    if class_name in LOW_VALUE_CLASSES:
+        return "background"
+    return "weak"
+
+
+def semantic_risk_weight(token: dict[str, Any]) -> float:
+    risk_group = semantic_risk_group(token)
+    semantic = token.get("semantic") or {}
+    confidence = float(semantic.get("high_confidence_mean") or semantic.get("semantic_confidence") or 0.0)
+    low_conf = float(semantic.get("low_confidence_ratio") or 0.0)
+    confidence_gate = clipped01(0.35 + 0.65 * confidence) * clipped01(1.0 - low_conf)
+    base = {
+        "target": 1.0,
+        "structure": 0.62,
+        "background": 0.18,
+        "weak": 0.10,
+    }.get(risk_group, 0.10)
+    return clipped01(base * confidence_gate)
+
+
+def mean_or_zero(values: list[float]) -> float:
+    return round(float(np.mean(values)) if values else 0.0, 6)
+
+
+def sum_values(values: list[float]) -> float:
+    return round(float(sum(values)), 6)
+
+
+def build_region_frame_units(top_regions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    units: list[dict[str, Any]] = []
+    for token in top_regions:
+        quality = float(token.get("quality") or 0.0)
+        current_count = int(token.get("current_count") or 0)
+        candidate_count = int(token.get("candidate_count") or 0)
+        count_denominator = max(1, current_count, candidate_count)
+        enter_magnitude = float(token.get("enter_magnitude") or 0.0)
+        exit_magnitude = float(token.get("exit_magnitude") or 0.0)
+        stay_ratio = float(token.get("stay_ratio") or 0.0)
+        boundary_gain = float(token.get("gain_boundary_flow") or 0.0)
+        cluster_gain = float(token.get("gain_soft_cluster") or 0.0)
+        stable_shift_break = float(token.get("stable_shift_break") or 0.0)
+        body_quality_delta = float(token.get("body_quality_delta") or 0.0)
+        exit_low_value_ratio = float(token.get("exit_low_value_ratio") or 0.0)
+        shift_p90 = float(token.get("shift_p90_px") or 0.0)
+        risk_weight = semantic_risk_weight(token)
+        risk_group = semantic_risk_group(token)
+
+        inside_gain = clipped01(enter_magnitude * quality * risk_weight)
+        inside_loss = clipped01(exit_magnitude * quality * risk_weight)
+        coverage_delta = (candidate_count - current_count) / count_denominator
+        coverage_gain = clipped01(max(0.0, coverage_delta) * quality * risk_weight)
+        coverage_loss = clipped01(max(0.0, -coverage_delta) * quality * risk_weight)
+        center_alignment_gain = clipped01((body_quality_delta + cluster_gain) * risk_weight)
+        boundary_loss = clipped01((stable_shift_break + max(0.0, shift_p90 - 18.0) / 70.0) * quality * risk_weight)
+        semantic_switch_loss = clipped01(exit_magnitude * exit_low_value_ratio * quality * risk_weight)
+        recovery_gain = clipped01(0.34 * inside_gain + 0.24 * coverage_gain + 0.24 * center_alignment_gain + 0.18 * boundary_gain)
+        damage_hazard = clipped01(0.42 * inside_loss + 0.26 * coverage_loss + 0.22 * semantic_switch_loss + 0.10 * boundary_loss)
+        paired_quality_delta = recovery_gain - damage_hazard
+
+        unit = {
+            "unit_id": token.get("token"),
+            "frame_offset": int(token.get("frame_offset") or 0),
+            "sample_token": token.get("sample_token"),
+            "semantic_class": (token.get("semantic") or {}).get("dominant_class"),
+            "semantic_group": (token.get("semantic") or {}).get("dominant_group"),
+            "risk_group": risk_group,
+            "risk_weight": round(float(risk_weight), 6),
+            "semantic_confidence": round(float((token.get("semantic") or {}).get("semantic_confidence") or 0.0), 6),
+            "low_confidence_ratio": round(float((token.get("semantic") or {}).get("low_confidence_ratio") or 0.0), 6),
+            "current_count": current_count,
+            "candidate_count": candidate_count,
+            "stay_ratio": round(float(stay_ratio), 6),
+            "inside_gain": round(float(inside_gain), 6),
+            "inside_loss": round(float(inside_loss), 6),
+            "boundary_gain": round(float(boundary_gain), 6),
+            "boundary_loss": round(float(boundary_loss), 6),
+            "coverage_gain": round(float(coverage_gain), 6),
+            "coverage_loss": round(float(coverage_loss), 6),
+            "center_alignment_gain": round(float(center_alignment_gain), 6),
+            "semantic_switch_loss": round(float(semantic_switch_loss), 6),
+            "recovery_gain": round(float(recovery_gain), 6),
+            "damage_hazard": round(float(damage_hazard), 6),
+            "paired_quality_delta": round(float(paired_quality_delta), 6),
+            "region_gain_raw": round(float(token.get("region_gain") or 0.0), 6),
+            "region_hazard_raw": round(float(token.get("region_hazard") or 0.0), 6),
+            "region_uncertainty_raw": round(float(token.get("region_uncertainty") or 0.0), 6),
+        }
+        units.append(unit)
+    return units
+
+
+def support_tier(point_count: int, semantic_confidence: float) -> str:
+    weighted_support = point_count * semantic_confidence
+    if point_count <= 4 or weighted_support < 4.0:
+        return "weak"
+    if point_count >= 8 and semantic_confidence >= 0.50 and weighted_support >= 4.0:
+        return "strong"
+    return "medium"
+
+
+def support_transition_evidence(units: list[dict[str, Any]]) -> dict[str, Any]:
+    transitions: list[dict[str, Any]] = []
+    transition_gain = 0.0
+    for unit in units:
+        if unit.get("risk_group") != "target":
+            continue
+        semantic_confidence = float(unit.get("semantic_confidence") or 0.0)
+        current_count = int(unit.get("current_count") or 0)
+        candidate_count = int(unit.get("candidate_count") or 0)
+        paired_quality_delta = float(unit.get("paired_quality_delta") or 0.0)
+        recovery_gain = float(unit.get("recovery_gain") or 0.0)
+        current_tier = support_tier(current_count, semantic_confidence)
+        candidate_tier = support_tier(candidate_count, semantic_confidence)
+        is_rescue_transition = (
+            current_tier == "weak"
+            and candidate_tier == "strong"
+            and paired_quality_delta > 0.035
+            and recovery_gain > 0.0
+        )
+        if not is_rescue_transition:
+            continue
+        contribution = recovery_gain * max(0.20, semantic_confidence)
+        transition_gain += contribution
+        if len(transitions) < 12:
+            transitions.append(
+                {
+                    "unit_id": unit.get("unit_id"),
+                    "frame_offset": unit.get("frame_offset"),
+                    "semantic_class": unit.get("semantic_class"),
+                    "current_support_tier": current_tier,
+                    "candidate_support_tier": candidate_tier,
+                    "current_count": current_count,
+                    "candidate_count": candidate_count,
+                    "semantic_confidence": round(float(semantic_confidence), 6),
+                    "paired_quality_delta": round(float(paired_quality_delta), 6),
+                    "support_transition_gain": round(float(contribution), 6),
+                }
+            )
+    return {
+        "support_transition_gain": round(float(transition_gain), 6),
+        "support_transition_count": len(transitions),
+        "support_transition_units": transitions,
+    }
+
+
+def build_stage9_v2_package(
+    *,
+    frame_summaries: list[dict[str, Any]],
+    top_regions: list[dict[str, Any]],
+    gain_values: list[float],
+    hazard_values: list[float],
+    uncertainty_values: list[float],
+    gain_sign_consistency: float,
+    sign_flip_rate: float,
+    center_only_gain: float,
+    multi_frame_hazard: float,
+    temporal_disagreement: float,
+    motion_prior_risk: float,
+    expected_frame_count: int,
+) -> dict[str, Any]:
+    units = build_region_frame_units(top_regions)
+    valid_frame_count = sum(1 for frame in frame_summaries if int(frame.get("token_count") or 0) > 0)
+    valid_region_count = sum(int(frame.get("token_count") or 0) for frame in frame_summaries)
+    target_region_count = sum(int(frame.get("target_region_count") or 0) for frame in frame_summaries)
+    lidar_point_count = sum(int(frame.get("shared_projected_points") or 0) for frame in frame_summaries)
+    shift_values = [float(token.get("shift_p90_px") or 0.0) for token in top_regions]
+    max_shift = max(shift_values) if shift_values else 0.0
+    candidate_shift_visible = max_shift >= 2.0 or motion_prior_risk >= 0.08
+    temporal_coverage = valid_frame_count / max(1, expected_frame_count)
+    region_score = clipped01(valid_region_count / 36.0)
+    target_score = clipped01(target_region_count / 18.0)
+    point_score = clipped01(lidar_point_count / 2400.0)
+    shift_score = clipped01(max_shift / 12.0) if candidate_shift_visible else 0.0
+    obs_score = clipped01(0.26 * region_score + 0.24 * target_score + 0.24 * point_score + 0.18 * temporal_coverage + 0.08 * shift_score)
+    obs_failures: list[str] = []
+    if valid_frame_count < expected_frame_count:
+        obs_failures.append("incomplete_temporal_window")
+    if valid_region_count < 6:
+        obs_failures.append("few_valid_semantic_regions")
+    if target_region_count < 3:
+        obs_failures.append("few_target_or_structure_regions")
+    if lidar_point_count < 450:
+        obs_failures.append("sparse_lidar_projection")
+    if not candidate_shift_visible:
+        obs_failures.append("candidate_current_shift_not_visible")
+
+    by_group = {
+        "target": {"gain": [], "hazard": []},
+        "structure": {"gain": [], "hazard": []},
+        "background": {"gain": [], "hazard": []},
+        "weak": {"gain": [], "hazard": []},
+    }
+    semantic_uncertainty_terms: list[float] = []
+    point_uncertainty_terms: list[float] = []
+    for unit in units:
+        group = str(unit["risk_group"])
+        by_group.setdefault(group, {"gain": [], "hazard": []})
+        by_group[group]["gain"].append(float(unit["recovery_gain"]))
+        by_group[group]["hazard"].append(float(unit["damage_hazard"]))
+        semantic_uncertainty_terms.append(float(unit["low_confidence_ratio"]) + (0.45 if group == "weak" else 0.0))
+        total_points = max(1, int(unit["current_count"]) + int(unit["candidate_count"]))
+        point_uncertainty_terms.append(1.0 / (1.0 + total_points))
+
+    paired_gain_target = sum_values(by_group["target"]["gain"])
+    paired_gain_structure = sum_values(by_group["structure"]["gain"])
+    paired_gain_background = sum_values(by_group["background"]["gain"])
+    paired_hazard_target = sum_values(by_group["target"]["hazard"])
+    paired_hazard_structure = sum_values(by_group["structure"]["hazard"])
+    paired_hazard_background = sum_values(by_group["background"]["hazard"])
+    recovery_gain = sum_values([float(unit["recovery_gain"]) for unit in units])
+    alignment_gain = sum_values([float(unit["center_alignment_gain"]) + float(unit["boundary_gain"]) for unit in units])
+    damage_hazard = sum_values([float(unit["damage_hazard"]) for unit in units])
+    max_local_hazard = round(max([float(unit["damage_hazard"]) for unit in units] or [0.0]), 6)
+    max_target_hazard = round(max(by_group["target"]["hazard"] or [0.0]), 6)
+
+    positive_frames = sum(1 for gain, hazard in zip(gain_values, hazard_values, strict=True) if gain > hazard + 0.018)
+    hazard_frames = sum(1 for gain, hazard in zip(gain_values, hazard_values, strict=True) if hazard > gain + 0.018 or hazard > 0.08)
+    temporal_gain_consistency = positive_frames / max(1, len(gain_values))
+    temporal_hazard_consistency = hazard_frames / max(1, len(hazard_values))
+    single_frame_hazard = 1.0 if any(value > 0.12 for value in hazard_values) else 0.0
+    temporal_conflict_score = clipped01(0.55 * sign_flip_rate + 0.30 * min(1.0, temporal_disagreement) + 0.15 * center_only_gain)
+
+    semantic_uncertainty = clipped01(mean_or_zero(semantic_uncertainty_terms))
+    point_uncertainty = clipped01(mean_or_zero(point_uncertainty_terms) + max(0.0, 0.15 - point_score))
+    temporal_uncertainty = clipped01((1.0 - temporal_coverage) + temporal_conflict_score + 0.20 * center_only_gain)
+    shift_uncertainty = clipped01(1.0 - shift_score if not candidate_shift_visible else max(0.0, 0.10 - shift_score))
+
+    structure_only_gain_flag = bool(paired_gain_structure + paired_gain_background > paired_gain_target * 1.8 and paired_gain_target < 0.08)
+    weak_semantic_flag = bool(
+        sum_values(by_group["weak"]["gain"]) + paired_gain_background > paired_gain_target + paired_gain_structure
+        or semantic_uncertainty > 0.35
+    )
+    target_damage_flag = bool(max_target_hazard >= 0.10 or paired_hazard_target >= 0.18)
+    center_only_gain_flag = bool(center_only_gain >= 1.0)
+    single_frame_hazard_flag = bool(single_frame_hazard >= 1.0)
+
+    raw_gain_base = paired_gain_target + 0.52 * paired_gain_structure + 0.12 * paired_gain_background + 0.18 * alignment_gain
+    raw_gain_temporal_gate = 0.58 + 0.42 * temporal_gain_consistency
+    raw_gain_penalty = 0.18 * float(structure_only_gain_flag) + 0.12 * float(weak_semantic_flag)
+    raw_positive_evidence = clipped01(raw_gain_base * raw_gain_temporal_gate * (0.55 + 0.45 * obs_score) - raw_gain_penalty)
+
+    positive_frame_count = positive_frames
+    negative_frame_count = hazard_frames
+    total_semantic_gain = paired_gain_target + paired_gain_structure + paired_gain_background
+    target_gain_share = paired_gain_target / max(1e-9, total_semantic_gain)
+    paired_delta_margin = paired_gain_target - paired_hazard_target
+    recovery_delta_margin = recovery_gain - damage_hazard
+    target_region_gate = bool(target_region_count >= 3 and paired_gain_target >= 0.35)
+    paired_delta_margin_gate = bool(paired_delta_margin >= 0.30 and recovery_delta_margin >= 0.38)
+    temporal_consistency_gate = bool(
+        positive_frame_count >= 2
+        and negative_frame_count == 0
+        and gain_sign_consistency >= 0.67
+        and temporal_conflict_score <= 0.16
+        and not center_only_gain_flag
+    )
+    low_local_risk_gate = bool(paired_hazard_target <= 0.25 and max_local_hazard <= 0.16 and not target_damage_flag)
+    target_dominates_structure_gate = bool(target_gain_share >= 0.56 and not weak_semantic_flag)
+    positive_qualification_gate_pass = bool(
+        target_region_gate
+        and paired_delta_margin_gate
+        and temporal_consistency_gate
+        and low_local_risk_gate
+        and target_dominates_structure_gate
+    )
+
+    support_transition = support_transition_evidence(units)
+    strong_rescue_gate_pass = bool(
+        positive_qualification_gate_pass
+        and int(support_transition["support_transition_count"]) >= 1
+        and float(support_transition["support_transition_gain"]) >= 0.09
+        and paired_gain_target >= 0.70
+        and recovery_gain >= 0.75
+    )
+    strong_rescue_evidence = (
+        clipped01(
+            0.95
+            + 0.05
+            * clipped01(
+                0.62 * (float(support_transition["support_transition_gain"]) / 0.30)
+                + 0.20 * (paired_gain_target / 1.00)
+                + 0.18 * temporal_gain_consistency
+            )
+        )
+        if strong_rescue_gate_pass
+        else 0.0
+    )
+
+    unqualified_positive_residual = raw_positive_evidence
+    if center_only_gain_flag:
+        unqualified_positive_residual *= 0.65
+    if temporal_conflict_score > 0.16 or gain_sign_consistency < 0.67 or negative_frame_count > 0:
+        unqualified_positive_residual *= 0.70
+    if not target_dominates_structure_gate:
+        unqualified_positive_residual *= 0.75
+    if not low_local_risk_gate:
+        unqualified_positive_residual *= 0.75
+    unqualified_positive_residual = min(0.88, clipped01(unqualified_positive_residual))
+
+    qualified_positive_evidence = (
+        min(0.94, raw_positive_evidence) if positive_qualification_gate_pass else 0.0
+    )
+    gain_v2 = max(qualified_positive_evidence, strong_rescue_evidence, unqualified_positive_residual)
+
+    hazard_v2 = clipped01(
+        max(max_local_hazard, max_target_hazard)
+        + 0.48 * paired_hazard_target
+        + 0.30 * paired_hazard_structure
+        + 0.14 * temporal_hazard_consistency
+        + 0.10 * float(single_frame_hazard_flag)
+    )
+    uncertainty_v2 = clipped01(
+        0.26 * (1.0 - obs_score)
+        + 0.23 * semantic_uncertainty
+        + 0.17 * point_uncertainty
+        + 0.22 * temporal_uncertainty
+        + 0.12 * shift_uncertainty
+    )
+    stage10_interface_score = round(float(gain_v2 - hazard_v2 - 0.35 * uncertainty_v2), 6)
+
+    return {
+        "stage9_v2": {
+            "method_name": "Risk-Aware Paired Semantic-Temporal Evidence Fusion",
+            "minimal_unit": "semantic_region_x_frame_x_current_candidate_pair",
+            "fusion_rule": "Raw positive evidence is retained for diagnosis; high-confidence Gain is qualified by target-region support, paired improvement margin, temporal consistency, local risk, and target-dominance gates. Strong rescue additionally requires current-weak to candidate-strong target support transition.",
+        },
+        "observability": {
+            "obs_valid_region_count": int(valid_region_count),
+            "obs_target_region_count": int(target_region_count),
+            "obs_lidar_point_count": int(lidar_point_count),
+            "obs_temporal_coverage": round(float(temporal_coverage), 6),
+            "obs_candidate_shift_visible": bool(candidate_shift_visible),
+            "obs_score": round(float(obs_score), 6),
+            "obs_failure_type": obs_failures or ["observable"],
+            "valid_frame_count": int(valid_frame_count),
+            "valid_region_count": int(valid_region_count),
+        },
+        "paired_projection_evidence": {
+            "paired_gain_target": round(float(paired_gain_target), 6),
+            "paired_gain_structure": round(float(paired_gain_structure), 6),
+            "paired_gain_background": round(float(paired_gain_background), 6),
+            "recovery_gain": round(float(recovery_gain), 6),
+            "alignment_gain": round(float(alignment_gain), 6),
+            "paired_hazard_target": round(float(paired_hazard_target), 6),
+            "paired_hazard_structure": round(float(paired_hazard_structure), 6),
+            "paired_hazard_background": round(float(paired_hazard_background), 6),
+            "damage_hazard": round(float(damage_hazard), 6),
+            "max_local_hazard": round(float(max_local_hazard), 6),
+            "paired_delta_margin": round(float(paired_delta_margin), 6),
+            "recovery_delta_margin": round(float(recovery_delta_margin), 6),
+            "target_gain_share": round(float(target_gain_share), 6),
+        },
+        "semantic_risk_weighting": {
+            "target_gain_sum": round(float(paired_gain_target), 6),
+            "structure_gain_sum": round(float(paired_gain_structure), 6),
+            "background_gain_sum": round(float(paired_gain_background), 6),
+            "target_hazard_sum": round(float(paired_hazard_target), 6),
+            "structure_hazard_sum": round(float(paired_hazard_structure), 6),
+            "background_hazard_sum": round(float(paired_hazard_background), 6),
+            "max_target_hazard": round(float(max_target_hazard), 6),
+            "structure_only_gain_flag": structure_only_gain_flag,
+            "weak_semantic_flag": weak_semantic_flag,
+            "target_damage_flag": target_damage_flag,
+        },
+        "positive_evidence_interface": {
+            "raw_positive_evidence": round(float(raw_positive_evidence), 6),
+            "qualified_positive_evidence": round(float(qualified_positive_evidence), 6),
+            "strong_rescue_evidence": round(float(strong_rescue_evidence), 6),
+            "unqualified_positive_residual": round(float(unqualified_positive_residual), 6),
+            "positive_qualification_gate_pass": positive_qualification_gate_pass,
+            "strong_rescue_gate_pass": strong_rescue_gate_pass,
+            "target_region_gate": target_region_gate,
+            "paired_delta_margin_gate": paired_delta_margin_gate,
+            "temporal_consistency_gate": temporal_consistency_gate,
+            "low_local_risk_gate": low_local_risk_gate,
+            "target_dominates_structure_gate": target_dominates_structure_gate,
+            "support_transition_required_for_strong_rescue": True,
+            "support_transition_evidence": support_transition,
+        },
+        "temporal_evidence": {
+            "temporal_gain_consistency": round(float(temporal_gain_consistency), 6),
+            "temporal_hazard_consistency": round(float(temporal_hazard_consistency), 6),
+            "positive_frame_count": int(positive_frame_count),
+            "negative_frame_count": int(negative_frame_count),
+            "center_only_gain_flag": center_only_gain_flag,
+            "single_frame_hazard_flag": single_frame_hazard_flag,
+            "temporal_conflict_score": round(float(temporal_conflict_score), 6),
+            "temporal_observability": round(float(temporal_coverage), 6),
+            "gain_values": [round(float(value), 6) for value in gain_values],
+            "hazard_values": [round(float(value), 6) for value in hazard_values],
+            "uncertainty_values": [round(float(value), 6) for value in uncertainty_values],
+            "gain_sign_consistency": round(float(gain_sign_consistency), 6),
+            "multi_frame_hazard": bool(multi_frame_hazard >= 1.0),
+        },
+        "uncertainty_decomposition": {
+            "semantic_uncertainty": round(float(semantic_uncertainty), 6),
+            "point_uncertainty": round(float(point_uncertainty), 6),
+            "temporal_uncertainty": round(float(temporal_uncertainty), 6),
+            "shift_uncertainty": round(float(shift_uncertainty), 6),
+        },
+        "explanation_flags": {
+            "structure_only_gain_flag": structure_only_gain_flag,
+            "center_only_gain_flag": center_only_gain_flag,
+            "weak_semantic_flag": weak_semantic_flag,
+            "target_damage_flag": target_damage_flag,
+        },
+        "stage10_interface": {
+            "hazard_veto_fields": ["max_local_hazard", "paired_hazard_target", "target_damage_flag"],
+            "defer_fields": ["obs_score", "temporal_conflict_score", "weak_semantic_flag"],
+            "accept_fields": ["paired_gain_target", "recovery_gain", "temporal_gain_consistency"],
+            "stage10_interface_score": stage10_interface_score,
+        },
+        "Gain_v2": round(float(gain_v2), 6),
+        "Hazard_v2": round(float(hazard_v2), 6),
+        "Uncertainty_v2": round(float(uncertainty_v2), 6),
+        "region_frame_units": units,
+    }
+
+
 def build_temporal_evidence(
     manifest_row: dict[str, Any],
     candidate_row: dict[str, Any],
@@ -1220,7 +1655,7 @@ def build_temporal_evidence(
     intrinsics: dict[str, np.ndarray],
     args: argparse.Namespace,
     segmenter: SemanticSegmenter,
-) -> LocalPairEvidenceRecord:
+) -> dict[str, Any]:
     current = matrix(candidate_row["current_extrinsic"])
     candidate = matrix(candidate_row["candidate_extrinsic"])
     translation_delta = float(np.linalg.norm(candidate[:3, 3] - current[:3, 3]))
@@ -1322,17 +1757,37 @@ def build_temporal_evidence(
         key=lambda row: max(float(row["region_hazard"]), float(row["region_gain"])),
         reverse=True,
     )[: args.top_tokens]
+    stage9_v2_payload = build_stage9_v2_package(
+        frame_summaries=frame_summaries,
+        top_regions=top_regions,
+        gain_values=gain_values,
+        hazard_values=hazard_values,
+        uncertainty_values=uncertainty_values,
+        gain_sign_consistency=gain_sign_consistency,
+        sign_flip_rate=sign_flip_rate,
+        center_only_gain=center_only_gain,
+        multi_frame_hazard=multi_frame_hazard,
+        temporal_disagreement=temporal_disagreement,
+        motion_prior_risk=motion_prior_risk,
+        expected_frame_count=2 * args.window_radius + 1,
+    )
+    gain_v2 = float(stage9_v2_payload["Gain_v2"])
+    hazard_v2 = float(stage9_v2_payload["Hazard_v2"])
+    uncertainty_v2 = float(stage9_v2_payload["Uncertainty_v2"])
+    accept_score_v2 = float(stage9_v2_payload["stage10_interface"]["stage10_interface_score"])
+    reject_score_v2 = round(float(hazard_v2 + 0.35 * uncertainty_v2), 6)
+    decision, reason = decide(gain_v2, hazard_v2, uncertainty_v2, sum(int(row["token_count"]) for row in frame_summaries))
     record = LocalPairEvidenceRecord(
         candidate_id=str(manifest_row["candidate_id"]),
         sample_token=str(manifest_row.get("sample_token") or candidate_row["sample"].get("sample_token")),
         split=manifest_row.get("split"),
-        evidence_version="target_semantic_temporal.v1",
+        evidence_version="stage9_paired_semantic_temporal.v2",
         token_count=int(token_summary["token_count"]),
-        gain_score=round(float(gain_score), 6),
-        hazard_score=round(float(hazard_score), 6),
-        uncertainty_score=round(float(uncertainty_score), 6),
-        accept_score=round(float(accept_score), 6),
-        reject_score=round(float(reject_score), 6),
+        gain_score=round(float(gain_v2), 6),
+        hazard_score=round(float(hazard_v2), 6),
+        uncertainty_score=round(float(uncertainty_v2), 6),
+        accept_score=round(float(accept_score_v2), 6),
+        reject_score=round(float(reject_score_v2), 6),
         decision=decision,  # type: ignore[arg-type]
         decision_reason=reason,
         global_context={
@@ -1340,7 +1795,7 @@ def build_temporal_evidence(
             "translation_delta_m": round(translation_delta, 6),
             "rotation_delta_deg": round(rotation_delta, 6),
             "point_source": "single_lidar_frame_per_temporal_keyframe",
-            "variant": "target_semantic_temporal_v1",
+            "variant": "paired_semantic_temporal_fusion_v2",
             "proposal_source": "frozen_semantic_segmentation_connected_components",
             "region_source": "semantic_components",
             "semantic_source": "frozen_cityscapes_semantic_segmenter",
@@ -1355,15 +1810,17 @@ def build_temporal_evidence(
         token_summary=token_summary,
         top_local_tokens=top_regions,
         notes=[
-            "target_semantic_regions_plus_lidar_projection_plus_temporal_stability",
+            "risk_aware_paired_semantic_temporal_evidence_fusion",
+            "semantic_region_frame_current_candidate_pair_units",
             "no_gt_no_effect_targets_no_downstream_detector_features",
             "semantic_segmenter_is_frozen_prewriteback_input",
             "semantic_components_only",
         ],
     )
     payload = record.to_dict()
-    assert_no_prewriteback_leakage(payload, context="target semantic temporal evidence")
-    return record
+    payload.update(stage9_v2_payload)
+    assert_no_prewriteback_leakage(payload, context="Stage 9 v2 paired semantic-temporal evidence")
+    return payload
 
 
 def main() -> None:
@@ -1415,19 +1872,41 @@ def main() -> None:
         except Exception as exc:  # noqa: BLE001
             failures.append(f"{args.start_index + offset}:{candidate_id}: {type(exc).__name__}: {exc}")
             continue
-        rows.append(record.to_dict())
+        rows.append(record)
 
     written = write_jsonl(args.output, rows)
     report = {
-        "schema_version": "calibguard.target_semantic_temporal_evidence_report.v1",
+        "schema_version": "calibguard.stage9_paired_semantic_temporal_fusion_report.v2",
         "ready": written > 0 and not failures,
-        "active_mainline": "target semantic temporal tri-head safety gate",
-        "evidence_version": "target_semantic_temporal.v1",
-        "stage9_variant": "canonical_semantic_temporal",
+        "active_mainline": "risk-aware paired semantic-temporal evidence fusion",
+        "evidence_version": "stage9_paired_semantic_temporal.v2",
+        "stage9_variant": "paired_semantic_temporal_fusion_v2",
         "claim_boundary": (
-            "pre-writeback frozen semantic segmentation, LiDAR projection, and same-scene temporal stability only; "
-            "effect targets are not used here"
+            "pre-writeback frozen semantic segmentation, LiDAR projection, current-vs-candidate paired geometry, "
+            "and same-scene temporal stability only; effect targets are not used here"
         ),
+        "minimal_evidence_unit": "semantic_region_x_frame_x_current_candidate_pair",
+        "stage9_v2_modules": [
+            "observability_gating",
+            "paired_projection_evidence",
+            "semantic_risk_weighting",
+            "qualified_positive_evidence_interface",
+            "temporal_evidence_fusion",
+            "evidence_packaging",
+        ],
+        "stage10_interface_fields": [
+            "max_local_hazard",
+            "paired_hazard_target",
+            "obs_score",
+            "temporal_conflict_score",
+            "paired_gain_target",
+            "temporal_gain_consistency",
+            "structure_only_gain_flag",
+            "recovery_gain",
+            "weak_semantic_flag",
+            "qualified_positive_evidence",
+            "strong_rescue_evidence",
+        ],
         "input_manifest": rel(args.manifest),
         "input_candidates": str(args.candidates),
         "output": rel(args.output),
@@ -1454,9 +1933,9 @@ def main() -> None:
         "max_points_per_frame": args.max_points_per_frame,
         "failures": failures[:20],
         "failure_count": len(failures),
-        "next_action": "audit_target_semantic_temporal_pairwise_then_ordinary_risk_coverage"
+        "state_marker": "audit_stage9_paired_semantic_temporal_fusion"
         if written
-        else "repair_target_semantic_temporal_evidence",
+        else "repair_stage9_paired_semantic_temporal_fusion",
     }
     write_json(args.report, report)
     print(

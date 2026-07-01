@@ -14,15 +14,17 @@ def read_json(path: Path) -> dict[str, Any]:
 
 
 def iter_jsonl(path: Path, limit: int | None = None) -> Iterator[dict[str, Any]]:
+    if limit is not None and limit <= 0:
+        return
     count = 0
     with path.open(encoding="utf-8") as handle:
         for line in handle:
             if not line.strip():
                 continue
-            yield json.loads(line)
-            count += 1
             if limit is not None and count >= limit:
                 break
+            yield json.loads(line)
+            count += 1
 
 
 def write_json(path: Path, payload: dict[str, Any]) -> None:

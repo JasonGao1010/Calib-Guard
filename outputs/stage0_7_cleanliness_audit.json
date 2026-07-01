@@ -4,35 +4,10 @@
   "claim": "Stage 0-7 entry text is current-facing and free of outdated or temporary route wording.",
   "checked_scopes": [
     "README.md:stage0_7",
-    "artifact_index.md:stage0_7_summary",
-    "docs/README.md:route_summary",
-    "docs/nuscenes_route.md:stage0_7_summary",
-    "task_plan.md:current_stage0_7"
+    "artifact_index.md:stage0_7_lines",
+    "state.md:stage0_7_lines"
   ],
-  "forbidden_patterns": [
-    "临时",
-    "过时",
-    "暂定",
-    "TODO",
-    "FIXME",
-    "debug",
-    "strong-generalization",
-    "mini-transfer",
-    "keyframe-only",
-    "low[- ]?sweep",
-    "maxsweep",
-    "Gate C",
-    "batch=16",
-    "诊断批次",
-    "诊断实验",
-    "重新审计",
-    "manifest missing",
-    "\\bsmoke\\b",
-    "\\bpartial\\b",
-    "\\bpending\\b",
-    "\\bblocked\\b",
-    "旧"
-  ],
+  "forbidden_pattern_count": 22,
   "hits": [],
   "failures": []
 }

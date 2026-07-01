@@ -36,7 +36,7 @@
     "direct_writeback_safe_without_guard": false,
     "camera_fusion_downstream_sensitive": true,
     "gate_status": "ready",
-    "gate_next_action": "lock_raw_direct_writeback_results",
+    "gate_status_marker": "lock_raw_direct_writeback_results",
     "summary_claim_boundary": "canonical Stage 4 uses only the retained BEVCalib to OpenPCDet-BEVFusion full 10-sweep raw direct-writeback benchmark; label partitioning is handled by Stage 5",
     "full_evidence_scope": "raw_direct_writeback_full_68298"
   },

@@ -11,5 +11,5 @@
     "harmful": 122,
     "beneficial": 122
   },
-  "next_action": "run_prewriteback_evidence_on_conflict_probe_manifest"
+  "state_marker": "run_prewriteback_evidence_on_conflict_probe_manifest"
 }

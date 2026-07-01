@@ -121,7 +121,7 @@ FUSION_PROFILES = [
 ]
 
 
-def infer_next_action(evidence_path: Path, rows_joined: int) -> str:
+def infer_state_marker(evidence_path: Path, rows_joined: int) -> str:
     name = evidence_path.name
     if rows_joined >= 16000:
         return "redesign_local_pair_evidence_and_fusion"
@@ -371,7 +371,7 @@ def main() -> None:
         "scene_fold_stability": grouped_profile_stability(rows, "scene_fold", "trihead_margin_light_uncertainty", fractions),
         "log_fold_stability": grouped_profile_stability(rows, "log_fold", "trihead_margin_light_uncertainty", fractions),
         "location_stability": grouped_profile_stability(rows, "location", "trihead_margin_light_uncertainty", fractions),
-        "next_action": infer_next_action(args.evidence, len(rows)),
+        "state_marker": infer_state_marker(args.evidence, len(rows)),
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")

@@ -23,7 +23,7 @@
   ],
   "evidence_checks": [
     {
-      "path": "outputs/target_semantic_temporal_evidence_smoke.jsonl",
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_smoke.jsonl",
       "exists": true,
       "rows": 216,
       "expected_rows": 216,
@@ -35,10 +35,34 @@
       "failures": []
     },
     {
-      "path": "outputs/target_semantic_temporal_evidence_ordinary_2048.jsonl",
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_ordinary_2048.jsonl",
       "exists": true,
       "rows": 1950,
       "expected_rows": 1950,
+      "forbidden_key_rows": 0,
+      "first_forbidden_hits": [],
+      "missing_required_rows": [],
+      "bad_versions": [],
+      "ready": true,
+      "failures": []
+    },
+    {
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_ordinary_2048_w5.jsonl",
+      "exists": true,
+      "rows": 1842,
+      "expected_rows": 1842,
+      "forbidden_key_rows": 0,
+      "first_forbidden_hits": [],
+      "missing_required_rows": [],
+      "bad_versions": [],
+      "ready": true,
+      "failures": []
+    },
+    {
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_ordinary_2048_w7.jsonl",
+      "exists": true,
+      "rows": 1744,
+      "expected_rows": 1744,
       "forbidden_key_rows": 0,
       "first_forbidden_hits": [],
       "missing_required_rows": [],
@@ -49,17 +73,92 @@
   ],
   "report_checks": [
     {
-      "path": "outputs/target_semantic_temporal_evidence_smoke_report.json",
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_smoke_report.json",
       "ready": true,
       "rows_written": 216,
-      "claim_boundary": "pre-writeback frozen semantic segmentation, LiDAR projection, and same-scene temporal stability only; effect targets are not used here",
+      "claim_boundary": "pre-writeback frozen semantic segmentation, LiDAR projection, current-vs-candidate paired geometry, and same-scene temporal stability only; effect targets are not used here",
       "failures": []
     },
     {
-      "path": "outputs/target_semantic_temporal_evidence_ordinary_2048_report.json",
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_ordinary_2048_report.json",
       "ready": true,
       "rows_written": 1950,
-      "claim_boundary": "pre-writeback frozen semantic segmentation, LiDAR projection, and same-scene temporal stability only; effect targets are not used here",
+      "claim_boundary": "pre-writeback frozen semantic segmentation, LiDAR projection, current-vs-candidate paired geometry, and same-scene temporal stability only; effect targets are not used here",
+      "failures": []
+    },
+    {
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_ordinary_2048_w5_report.json",
+      "ready": true,
+      "rows_written": 1842,
+      "claim_boundary": "pre-writeback frozen semantic segmentation, LiDAR projection, current-vs-candidate paired geometry, and same-scene temporal stability only; effect targets are not used here",
+      "failures": []
+    },
+    {
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_ordinary_2048_w7_report.json",
+      "ready": true,
+      "rows_written": 1744,
+      "claim_boundary": "pre-writeback frozen semantic segmentation, LiDAR projection, current-vs-candidate paired geometry, and same-scene temporal stability only; effect targets are not used here",
+      "failures": []
+    }
+  ],
+  "additional_prewriteback_evidence_checks": [
+    {
+      "path": "outputs/stage9_v3_raw_geometric_evidence_ordinary_2048.jsonl",
+      "exists": true,
+      "rows": 1950,
+      "expected_rows": 1950,
+      "expected_evidence_version": "stage9_v3_raw_geometric.v1",
+      "forbidden_key_rows": 0,
+      "first_forbidden_hits": [],
+      "bad_versions": [],
+      "ready": true,
+      "failures": []
+    },
+    {
+      "path": "outputs/stage9_v4_multisweep_3d_occupancy_evidence_ordinary_2048.jsonl",
+      "exists": true,
+      "rows": 1950,
+      "expected_rows": 1950,
+      "expected_evidence_version": "stage9_v4_multisweep_3d_occupancy.v1",
+      "forbidden_key_rows": 0,
+      "first_forbidden_hits": [],
+      "bad_versions": [],
+      "ready": true,
+      "failures": []
+    },
+    {
+      "path": "outputs/stage9_v5_full_sensor_feature_cache_ordinary_2048.jsonl",
+      "exists": true,
+      "rows": 1950,
+      "expected_rows": 1950,
+      "expected_evidence_version": "stage9_v5_full_sensor_prewrite_features.v1",
+      "forbidden_key_rows": 0,
+      "first_forbidden_hits": [],
+      "bad_versions": [],
+      "ready": true,
+      "failures": []
+    }
+  ],
+  "additional_prewriteback_report_checks": [
+    {
+      "path": "outputs/stage9_v3_raw_geometric_evidence_ordinary_2048_report.json",
+      "ready": true,
+      "rows_written": 1950,
+      "claim_boundary": "The output is a pre-writeback raw geometric evidence dump recovered from frozen Stage 9 v2 top-local tokens. Perturbation stability is a raw-field candidate-neighborhood stress audit, not an extrinsic optimizer and not downstream detector rescoring. Stage 5 labels are not read by this generator.",
+      "failures": []
+    },
+    {
+      "path": "outputs/stage9_v4_multisweep_3d_occupancy_evidence_ordinary_2048_report.json",
+      "ready": true,
+      "rows_written": 1950,
+      "claim_boundary": "This generator creates detector-agnostic pre-writeback 3D evidence from current/candidate extrinsics, frozen semantic regions, raw multi-sweep LiDAR, and camera intrinsics. It does not read Stage 5 labels, GT boxes, downstream results, detector internals, or upstream scores.",
+      "failures": []
+    },
+    {
+      "path": "outputs/stage9_v5_full_sensor_feature_cache_ordinary_2048_report.json",
+      "ready": true,
+      "rows_written": 1950,
+      "claim_boundary": "This generator creates a frozen pre-writeback feature cache only. It does not train with Stage 5 labels and does not read GT boxes, downstream detector outputs, downstream metrics, detector internals, or upstream scores.",
       "failures": []
     }
   ],

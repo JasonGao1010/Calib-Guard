@@ -211,15 +211,15 @@ def main() -> None:
     ready = len(results) >= args.min_rows and not failures
 
     if ready and full_manifest_result_ready and semantic_protocol_ready:
-        next_action = "build_stage5_risk_optimal_effect_labels"
+        state_marker = "build_stage5_risk_optimal_effect_labels"
     elif ready and full_manifest_result_ready:
-        next_action = "run_or_backfill_multithreshold_semantic_effect_metrics"
+        state_marker = "run_or_backfill_multithreshold_semantic_effect_metrics"
     elif ready and missing_results:
-        next_action = "run_remaining_full_metric_harm_queue"
+        state_marker = "run_remaining_full_metric_harm_queue"
     elif ready and not formal_ready:
-        next_action = "scale_metric_harm_subset_to_3000"
+        state_marker = "scale_metric_harm_subset_to_3000"
     else:
-        next_action = "repair_metric_harm_results"
+        state_marker = "repair_metric_harm_results"
 
     output = {
         "schema_version": "calibguard.nuscenes_bevfusion_metric_harm_audit.v1",
@@ -242,7 +242,7 @@ def main() -> None:
         "allow_partial_results": bool(args.allow_partial_results),
         "split_counts": dict(split_counts),
         "failures": failures,
-        "next_action": next_action,
+        "state_marker": state_marker,
     }
     args.output.write_text(json.dumps(output, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({"ready": ready, "formal_ready": formal_ready, "result_rows": len(results), "failures": failures[:5]}, indent=2))

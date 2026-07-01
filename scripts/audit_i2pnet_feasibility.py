@@ -213,7 +213,7 @@ def main() -> None:
             },
         },
         "blockers": blockers,
-        "recommended_next_action": (
+        "status_note": (
             "lock_i2pnet_nuscenes_val_reproduction"
             if local_eval_ready
             else "recreate_or_verify_i2pnet_nuscenes_val_split_report"

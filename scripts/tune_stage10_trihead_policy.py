@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tune the Stage 10 tri-head CalibGuard policy on frozen evidence.
+"""Tune a Stage 10 policy on frozen Stage 9 v2 evidence.
 
 The evidence file is pre-writeback only. Evaluation labels are joined here only
 after evidence extraction to choose and audit an operating point.
@@ -17,11 +17,11 @@ from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_ROOT = Path("/home/jasongao/Data/CalibGuard/nuscenes")
-DEFAULT_EVIDENCE = ROOT / "outputs" / "target_semantic_temporal_evidence_ordinary_2048.jsonl"
-DEFAULT_SMOKE_EVIDENCE = ROOT / "outputs" / "target_semantic_temporal_evidence_smoke.jsonl"
+DEFAULT_EVIDENCE = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_ordinary_2048.jsonl"
+DEFAULT_SMOKE_EVIDENCE = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_smoke.jsonl"
 DEFAULT_LABELS = ROOT / "outputs" / "stage5_risk_optimal_effect_labels.jsonl"
-DEFAULT_OUTPUT = ROOT / "outputs" / "stage10_trihead_policy_tuning.json"
-DEFAULT_DECISIONS = ROOT / "outputs" / "stage10_trihead_policy_decisions_ordinary_2048.jsonl"
+DEFAULT_OUTPUT = ROOT / "outputs" / "stage10_policy_from_stage9_v2_tuning.json"
+DEFAULT_DECISIONS = ROOT / "outputs" / "stage10_policy_from_stage9_v2_decisions_ordinary_2048.jsonl"
 
 DEFAULT_ACCEPT_FRACTIONS = [0.02, 0.03, 0.05, 0.075, 0.10, 0.15, 0.20]
 REJECT_HAZARD_MIN = 0.50
@@ -398,7 +398,7 @@ def build_decisions(rows: list[dict[str, Any]], profile: str, threshold: float, 
                 "sample_token": row.get("sample_token"),
                 "split": row.get("split"),
                 "evidence_version": row.get("evidence_version"),
-                "policy_version": "stage10_trihead_threshold_policy.v1",
+                "policy_version": "stage10_policy_from_stage9_v2.v1",
                 "decision": decision,
                 "decision_reason": reason,
                 "semantic_effect_label": row.get("semantic_effect_label"),
@@ -500,7 +500,7 @@ def main() -> None:
     )
 
     result = {
-        "schema_version": "calibguard.stage10_trihead_policy_tuning.v1",
+        "schema_version": "calibguard.stage10_policy_from_stage9_v2_tuning.v1",
         "ready": bool(rows) and missing == 0 and bool(selected),
         "claim_boundary": "stage-10 policy tuning audit; effect labels are used only after frozen pre-writeback evidence extraction",
         "evidence": rel(args.evidence),
@@ -522,7 +522,7 @@ def main() -> None:
         "selected_policy": selected_details,
         "hard_pair_smoke": hard_pair,
         "all_candidates": candidates,
-        "next_action": "run_stage11_hard_pair_and_stage12_ordinary_policy_validation",
+        "state_marker": "run_stage11_hard_pair_and_stage12_ordinary_policy_validation",
     }
 
     args.output.parent.mkdir(parents=True, exist_ok=True)

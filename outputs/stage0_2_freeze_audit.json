@@ -8,7 +8,7 @@
     "stage0": {
       "claim": "CalibGuard is frozen as the pre-writeback safety gate for candidate extrinsic updates.",
       "evidence": [
-        "README and route docs keep CalibGuard at the pre-writeback decision point.",
+        "Root docs keep CalibGuard at the pre-writeback decision point.",
         "The fixed output actions are accept, defer, and reject."
       ],
       "boundary": [

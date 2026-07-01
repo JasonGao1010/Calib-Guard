@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the frozen semantic model cache for target-temporal evidence."""
+"""Check the frozen semantic model cache for current Stage 9 evidence."""
 
 from __future__ import annotations
 
@@ -92,7 +92,7 @@ def main() -> None:
             "cache preflight only; no evaluation labels, GT boxes, or downstream detector outputs are loaded"
         ),
         "network_probe": probe_hosts(DEFAULT_HOSTS, probe_tcp=args.probe_tcp, timeout_s=args.tcp_timeout_s),
-        "next_action": "place_frozen_model_files_in_local_model_dir_or_restore_hf_cache_then_rerun_smoke",
+        "state_marker": "restore_frozen_model_files_before_stage9_semantic_cache_checks",
     }
 
     try:
@@ -107,7 +107,7 @@ def main() -> None:
             result["ready"] = True
             result["status"] = "local_cache_ready"
             result["class_count"] = len(getattr(model.config, "id2label", {}) or {})
-            result["next_action"] = "run_target_semantic_temporal_evidence_smoke_offline"
+            result["state_marker"] = "use_frozen_semantic_model_for_multicam_cache_verification_then_stage9_v6_probe"
         except Exception as exc:  # noqa: BLE001
             result["status"] = "missing_local_model_dir_or_hf_cache"
             result["failure"] = f"{type(exc).__name__}: {exc}"

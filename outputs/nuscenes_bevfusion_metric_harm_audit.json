@@ -23,5 +23,5 @@
     "val": 13602
   },
   "failures": [],
-  "next_action": "build_stage5_risk_optimal_effect_labels"
+  "state_marker": "build_stage5_risk_optimal_effect_labels"
 }

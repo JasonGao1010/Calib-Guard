@@ -103,7 +103,7 @@ def main() -> None:
             if blockers
             else "full_trainval_local_evidence_available"
         ),
-        "recommended_next_action": (
+        "status_note": (
             "Keep the formal nuScenes route blocked, then increase storage or mount "
             "a complete trainval source before rebuilding upstream/downstream SOTA. "
             "Do not treat partial archives as trainval-scale CalibGuard evidence."

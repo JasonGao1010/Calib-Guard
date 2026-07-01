@@ -23,10 +23,10 @@ CANDIDATES = DATA_ROOT / "cache" / "candidates" / "bevcalib_candidates_nuscenes_
 OUTPUT = ROOT / "outputs" / "stage8_temporal_window_freeze_audit.json"
 TEMPORAL_READINESS = ROOT / "outputs" / "temporal_window_readiness.json"
 TEN_SWEEP_AUDIT = ROOT / "outputs" / "nuscenes_10sweep_blob_requirement_audit.json"
-SMOKE_EVIDENCE = ROOT / "outputs" / "target_semantic_temporal_evidence_smoke.jsonl"
-SMOKE_REPORT = ROOT / "outputs" / "target_semantic_temporal_evidence_smoke_report.json"
-ORDINARY_EVIDENCE = ROOT / "outputs" / "target_semantic_temporal_evidence_ordinary_2048.jsonl"
-ORDINARY_REPORT = ROOT / "outputs" / "target_semantic_temporal_evidence_ordinary_2048_report.json"
+SMOKE_EVIDENCE = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_smoke.jsonl"
+SMOKE_REPORT = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_smoke_report.json"
+ORDINARY_EVIDENCE = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_ordinary_2048.jsonl"
+ORDINARY_REPORT = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_ordinary_2048_report.json"
 
 MIN_SAMPLE_ROWS = 34149
 MIN_SCENE_ROWS = 850
@@ -346,8 +346,8 @@ def main() -> None:
         "frozen": not failures,
         "stage": "Stage 8 temporal keyframe window support",
         "claim": (
-            "Stage 8 is frozen as same-scene temporal keyframe availability for target-semantic "
-            "CalibGuard evidence. The default method window is three frames: previous, current, next."
+            "Stage 8 is frozen as same-scene temporal keyframe availability for Stage 9 v2 paired "
+            "semantic-temporal CalibGuard evidence. The default method window is three frames: previous, current, next."
         ),
         "boundary": (
             "Stage 8 only proves temporal data support and same-scene window coverage. It does not prove "
@@ -380,7 +380,7 @@ def main() -> None:
             "10-sweep LiDAR support is the same thing as temporal keyframe evidence",
             "Stage 8 proves harmful accept rate or beneficial retention",
         ],
-        "next_action": "keep Stage 8 frozen and improve Stage 10 policy" if not failures else "repair temporal window support",
+        "state_marker": "keep Stage 8 frozen and audit Stage 9 v2 paired evidence" if not failures else "repair temporal window support",
         "failures": failures,
     }
     write_json(OUTPUT, result)

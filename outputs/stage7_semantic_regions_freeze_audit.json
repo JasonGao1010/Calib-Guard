@@ -13,7 +13,7 @@
       "semantic_model_source": "/home/jasongao/Data/CalibGuard/models/segformer_cityscapes_b0",
       "semantic_model_dir_ready": true,
       "semantic_cache_dir": "/home/jasongao/Data/CalibGuard/cache/semantic_segmentation/segformer_cityscapes_b0",
-      "semantic_cache_npz_count": 5781,
+      "semantic_cache_npz_count": 572,
       "low_confidence_frame_fraction": 0.0,
       "target_fragmentation_frame_fraction": 0.012579,
       "weak_target_frame_fraction": 0.053459,
@@ -25,7 +25,7 @@
         "target_fragmentation_risk": 4,
         "weak_or_absent_target_semantics": 17
       },
-      "next_action": "use_confidence_gated_semantics_inside_canonical_temporal_gate"
+      "state_marker": "keep_frozen_semantics_and_run_stage9_v6_multicam_semantic_cache_and_visibility_guided_dense_probe"
     },
     "ordinary_256": {
       "path": "outputs/semantic_segmentation_quality_audit_ordinary_256.json",
@@ -34,7 +34,7 @@
       "semantic_model_source": "/home/jasongao/Data/CalibGuard/models/segformer_cityscapes_b0",
       "semantic_model_dir_ready": true,
       "semantic_cache_dir": "/home/jasongao/Data/CalibGuard/cache/semantic_segmentation/segformer_cityscapes_b0",
-      "semantic_cache_npz_count": 5781,
+      "semantic_cache_npz_count": 572,
       "low_confidence_frame_fraction": 0.0,
       "target_fragmentation_frame_fraction": 0.015625,
       "weak_target_frame_fraction": 0.136719,
@@ -46,62 +46,116 @@
         "target_fragmentation_risk": 4,
         "weak_or_absent_target_semantics": 35
       },
-      "next_action": "use_confidence_gated_semantics_inside_canonical_temporal_gate"
+      "state_marker": "keep_frozen_semantics_and_run_stage9_v6_multicam_semantic_cache_and_visibility_guided_dense_probe"
     }
   },
   "evidence_scans": {
     "smoke": {
-      "path": "outputs/target_semantic_temporal_evidence_smoke.jsonl",
-      "report": "outputs/target_semantic_temporal_evidence_smoke_report.json",
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_smoke.jsonl",
+      "report": "outputs/stage9_paired_semantic_temporal_fusion_smoke_report.json",
       "rows": 216,
       "report_rows": 216,
       "rows_with_semantic_tokens": 216,
       "rows_with_semantic_tokens_ratio": 1.0,
       "semantic_component_tokens": 2579,
       "dominant_group_counts": {
-        "target_adjacent_geometry": 1374,
-        "target_object": 1205
+        "target_adjacent_geometry": 1365,
+        "target_object": 1214
       },
       "top_dominant_classes": {
-        "car": 641,
-        "sidewalk": 484,
-        "pole": 411,
-        "fence": 227,
-        "person": 213,
-        "wall": 165,
-        "truck": 126,
-        "traffic sign": 70,
-        "train": 61,
-        "bicycle": 58,
-        "bus": 58,
-        "motorcycle": 25
+        "car": 757,
+        "sidewalk": 511,
+        "fence": 325,
+        "wall": 233,
+        "pole": 213,
+        "truck": 189,
+        "person": 82,
+        "bus": 71,
+        "train": 71,
+        "traffic sign": 64,
+        "bicycle": 27,
+        "traffic light": 19
       }
     },
     "ordinary_2048": {
-      "path": "outputs/target_semantic_temporal_evidence_ordinary_2048.jsonl",
-      "report": "outputs/target_semantic_temporal_evidence_ordinary_2048_report.json",
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_ordinary_2048.jsonl",
+      "report": "outputs/stage9_paired_semantic_temporal_fusion_ordinary_2048_report.json",
       "rows": 1950,
       "report_rows": 1950,
       "rows_with_semantic_tokens": 1950,
       "rows_with_semantic_tokens_ratio": 1.0,
       "semantic_component_tokens": 23164,
       "dominant_group_counts": {
-        "target_adjacent_geometry": 13919,
-        "target_object": 9245
+        "target_adjacent_geometry": 13315,
+        "target_object": 9849
       },
       "top_dominant_classes": {
-        "car": 5608,
-        "sidewalk": 4658,
-        "pole": 4502,
-        "fence": 2020,
-        "person": 1659,
-        "wall": 1540,
-        "traffic sign": 870,
-        "truck": 612,
-        "bicycle": 444,
-        "traffic light": 329,
-        "train": 321,
-        "bus": 262
+        "car": 6706,
+        "sidewalk": 5151,
+        "pole": 2776,
+        "fence": 2708,
+        "wall": 1789,
+        "truck": 993,
+        "person": 986,
+        "traffic sign": 660,
+        "bus": 383,
+        "train": 376,
+        "traffic light": 231,
+        "bicycle": 207
+      }
+    },
+    "ordinary_2048_w5": {
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_ordinary_2048_w5.jsonl",
+      "report": "outputs/stage9_paired_semantic_temporal_fusion_ordinary_2048_w5_report.json",
+      "rows": 1842,
+      "report_rows": 1842,
+      "rows_with_semantic_tokens": 1842,
+      "rows_with_semantic_tokens_ratio": 1.0,
+      "semantic_component_tokens": 22045,
+      "dominant_group_counts": {
+        "target_adjacent_geometry": 9394,
+        "target_object": 12651
+      },
+      "top_dominant_classes": {
+        "car": 8933,
+        "sidewalk": 4334,
+        "fence": 1960,
+        "pole": 1347,
+        "wall": 1290,
+        "truck": 1260,
+        "person": 1046,
+        "bus": 501,
+        "train": 471,
+        "traffic sign": 336,
+        "bicycle": 228,
+        "motorcycle": 149
+      }
+    },
+    "ordinary_2048_w7": {
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_ordinary_2048_w7.jsonl",
+      "report": "outputs/stage9_paired_semantic_temporal_fusion_ordinary_2048_w7_report.json",
+      "rows": 1744,
+      "report_rows": 1744,
+      "rows_with_semantic_tokens": 1744,
+      "rows_with_semantic_tokens_ratio": 1.0,
+      "semantic_component_tokens": 20898,
+      "dominant_group_counts": {
+        "target_adjacent_geometry": 6948,
+        "target_object": 13950
+      },
+      "top_dominant_classes": {
+        "car": 9971,
+        "sidewalk": 3502,
+        "truck": 1376,
+        "fence": 1303,
+        "person": 1056,
+        "wall": 1000,
+        "pole": 839,
+        "train": 547,
+        "bus": 533,
+        "bicycle": 248,
+        "traffic sign": 224,
+        "motorcycle": 157
       }
     }
   },
@@ -117,13 +171,14 @@
   "allowed_use": [
     "target and adjacent-structure semantic connected components",
     "confidence and area filtering",
-    "semantic regions used by LiDAR projection and temporal stability evidence"
+    "semantic regions used by LiDAR projection and temporal stability evidence",
+    "semantic regions used by Stage 9 v2 current-vs-candidate paired comparison"
   ],
   "not_claimed": [
     "semantic segmentation is a standalone detector",
     "weak or fragmented regions are automatically safe",
     "Stage 7 uses GT boxes, effect labels, detector outputs, or downstream metrics"
   ],
-  "next_action": "keep Stage 7 frozen and improve Stage 10 policy",
+  "state_marker": "keep Stage 7 frozen and audit Stage 9 v2 paired evidence",
   "failures": []
 }

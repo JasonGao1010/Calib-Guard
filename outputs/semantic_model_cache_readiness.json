@@ -22,17 +22,17 @@
   "network_probe": {
     "huggingface.co": {
       "resolved_ips": [
-        "198.18.0.85"
+        "198.18.0.101"
       ],
       "fake_ip_detected": true
     },
     "hf-mirror.com": {
       "resolved_ips": [
-        "198.18.0.86"
+        "198.18.0.102"
       ],
       "fake_ip_detected": true
     }
   },
-  "next_action": "run_target_semantic_temporal_evidence_smoke_offline",
+  "state_marker": "use_frozen_semantic_model_for_multicam_cache_verification_then_stage9_v6_probe",
   "class_count": 19
 }

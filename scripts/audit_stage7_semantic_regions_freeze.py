@@ -18,10 +18,14 @@ from calibguard.leakage import assert_no_prewriteback_leakage  # noqa: E402
 OUTPUT = ROOT / "outputs" / "stage7_semantic_regions_freeze_audit.json"
 SMOKE_QUALITY = ROOT / "outputs" / "semantic_segmentation_quality_audit.json"
 ORDINARY_QUALITY = ROOT / "outputs" / "semantic_segmentation_quality_audit_ordinary_256.json"
-SMOKE_EVIDENCE = ROOT / "outputs" / "target_semantic_temporal_evidence_smoke.jsonl"
-ORDINARY_EVIDENCE = ROOT / "outputs" / "target_semantic_temporal_evidence_ordinary_2048.jsonl"
-SMOKE_REPORT = ROOT / "outputs" / "target_semantic_temporal_evidence_smoke_report.json"
-ORDINARY_REPORT = ROOT / "outputs" / "target_semantic_temporal_evidence_ordinary_2048_report.json"
+SMOKE_EVIDENCE = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_smoke.jsonl"
+ORDINARY_EVIDENCE = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_ordinary_2048.jsonl"
+ORDINARY_W5_EVIDENCE = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_ordinary_2048_w5.jsonl"
+ORDINARY_W7_EVIDENCE = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_ordinary_2048_w7.jsonl"
+SMOKE_REPORT = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_smoke_report.json"
+ORDINARY_REPORT = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_ordinary_2048_report.json"
+ORDINARY_W5_REPORT = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_ordinary_2048_w5_report.json"
+ORDINARY_W7_REPORT = ROOT / "outputs" / "stage9_paired_semantic_temporal_fusion_ordinary_2048_w7_report.json"
 
 MIN_SMOKE_FRAMES = 300
 MIN_ORDINARY_FRAMES = 256
@@ -109,7 +113,7 @@ def require_quality(
         "target_area_ratio_mean": aggregate.get("target_area_ratio_mean"),
         "target_component_count_p90": aggregate.get("target_component_count_p90"),
         "warning_counts": aggregate.get("warning_counts", {}),
-        "next_action": audit.get("next_action"),
+        "state_marker": audit.get("state_marker"),
     }
 
 
@@ -206,6 +210,8 @@ def main() -> None:
     ordinary_quality = require_quality(ORDINARY_QUALITY, min_frames=MIN_ORDINARY_FRAMES, failures=failures)
     smoke_evidence = scan_evidence(SMOKE_EVIDENCE, SMOKE_REPORT, failures)
     ordinary_evidence = scan_evidence(ORDINARY_EVIDENCE, ORDINARY_REPORT, failures)
+    ordinary_w5_evidence = scan_evidence(ORDINARY_W5_EVIDENCE, ORDINARY_W5_REPORT, failures)
+    ordinary_w7_evidence = scan_evidence(ORDINARY_W7_EVIDENCE, ORDINARY_W7_REPORT, failures)
 
     result = {
         "schema_version": "calibguard.stage7.semantic_regions_freeze.v1",
@@ -227,6 +233,8 @@ def main() -> None:
         "evidence_scans": {
             "smoke": smoke_evidence,
             "ordinary_2048": ordinary_evidence,
+            "ordinary_2048_w5": ordinary_w5_evidence,
+            "ordinary_2048_w7": ordinary_w7_evidence,
         },
         "thresholds": {
             "min_smoke_frames": MIN_SMOKE_FRAMES,
@@ -241,14 +249,15 @@ def main() -> None:
             "target and adjacent-structure semantic connected components",
             "confidence and area filtering",
             "semantic regions used by LiDAR projection and temporal stability evidence",
+            "semantic regions used by Stage 9 v2 current-vs-candidate paired comparison",
         ],
         "not_claimed": [
             "semantic segmentation is a standalone detector",
             "weak or fragmented regions are automatically safe",
             "Stage 7 uses GT boxes, effect labels, detector outputs, or downstream metrics",
         ],
-        "next_action": (
-            "keep Stage 7 frozen and improve Stage 10 policy"
+        "state_marker": (
+            "keep Stage 7 frozen and audit Stage 9 v2 paired evidence"
             if not failures
             else "repair semantic-region extraction before Stage 9/10 claims"
         ),

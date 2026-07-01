@@ -3,7 +3,7 @@
   "ready": true,
   "frozen": true,
   "stage": "Stage 8 temporal keyframe window support",
-  "claim": "Stage 8 is frozen as same-scene temporal keyframe availability for target-semantic CalibGuard evidence. The default method window is three frames: previous, current, next.",
+  "claim": "Stage 8 is frozen as same-scene temporal keyframe availability for Stage 9 v2 paired semantic-temporal CalibGuard evidence. The default method window is three frames: previous, current, next.",
   "boundary": "Stage 8 only proves temporal data support and same-scene window coverage. It does not prove that the Stage 10 policy improves harmful accept rate or beneficial retention.",
   "thresholds": {
     "min_sample_rows": 34149,
@@ -106,8 +106,8 @@
   },
   "stage9_consumers": {
     "smoke": {
-      "path": "outputs/target_semantic_temporal_evidence_smoke.jsonl",
-      "report": "outputs/target_semantic_temporal_evidence_smoke_report.json",
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_smoke.jsonl",
+      "report": "outputs/stage9_paired_semantic_temporal_fusion_smoke_report.json",
       "report_ready": true,
       "rows": 216,
       "report_rows": 216,
@@ -122,8 +122,8 @@
       }
     },
     "ordinary_2048": {
-      "path": "outputs/target_semantic_temporal_evidence_ordinary_2048.jsonl",
-      "report": "outputs/target_semantic_temporal_evidence_ordinary_2048_report.json",
+      "path": "outputs/stage9_paired_semantic_temporal_fusion_ordinary_2048.jsonl",
+      "report": "outputs/stage9_paired_semantic_temporal_fusion_ordinary_2048_report.json",
       "report_ready": true,
       "rows": 1950,
       "report_rows": 1950,
@@ -143,6 +143,6 @@
     "10-sweep LiDAR support is the same thing as temporal keyframe evidence",
     "Stage 8 proves harmful accept rate or beneficial retention"
   ],
-  "next_action": "keep Stage 8 frozen and improve Stage 10 policy",
+  "state_marker": "keep Stage 8 frozen and audit Stage 9 v2 paired evidence",
   "failures": []
 }

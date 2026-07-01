@@ -29,7 +29,7 @@
       "SparseLIF route is not selected because code is not present locally"
     ],
     "gate_status": "ready",
-    "gate_next_action": "lock_downstream_models"
+    "gate_state_marker": "lock_downstream_models"
   },
   "metrics": {
     "openpcdet_bevfusion": {

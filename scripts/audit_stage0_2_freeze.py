@@ -97,7 +97,7 @@ def main() -> None:
         failures,
     )
     require_text(
-        ROOT / "task_plan.md",
+        ROOT / "state.md",
         [
             "Stage 0 已冻结",
             "Stage 1 已冻结",
@@ -115,17 +115,6 @@ def main() -> None:
         ],
         failures,
     )
-    require_text(
-        ROOT / "docs" / "nuscenes_route.md",
-        [
-            "Stage 0 已冻结",
-            "Stage 1 已冻结",
-            "Stage 2 已冻结",
-            "选定上游候选来源已经可复现、可审计",
-        ],
-        failures,
-    )
-
     checks = {
         "stage0_position_frozen": True,
         "stage1_trainval_ready": bool(trainval.get("ready_for_full_trainval")),
@@ -185,7 +174,7 @@ def main() -> None:
             "stage0": {
                 "claim": "CalibGuard is frozen as the pre-writeback safety gate for candidate extrinsic updates.",
                 "evidence": [
-                    "README and route docs keep CalibGuard at the pre-writeback decision point.",
+                    "Root docs keep CalibGuard at the pre-writeback decision point.",
                     "The fixed output actions are accept, defer, and reject.",
                 ],
                 "boundary": [
