@@ -138,6 +138,9 @@
 - Stage23-C2 只解剖 held-out source-arbitration top-500 中的 423 个 no-risk rows；它不训练新模型、不选择 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游。
 - Stage23-C2 的主要定位是：held-out no-risk 假高分来自 split 内相对排序污染、positive evidence 与 beneficial 高度重合、完整证据缺少语义区分力，以及 hazard/no-risk 头没有给足惩罚。计数上，`hazard_score_too_low` 为 423/423，`split_distribution_shift` 为 423/423，`positive_evidence_high_but_no_actual_gain` 为 395/423，`evidence_complete_but_semantically_uninformative` 为 392/423，`counterpart_relation_misleading` 为 341/423。
 - Stage23-C2 没有显示 uncertainty 本身是主因：`uncertainty_score_too_low` 为 0/423；也没有显示 source-switch 错源是唯一主因：`source_arbitration_chose_wrong_source` 为 21/423。C3 方向记录为 split-stable calibration plus no-gain/evidence-informativeness head，而不是直接进入 Stage23-D。
+- Stage23-C3 split-stable no-gain / evidence-informativeness head diagnostic 已完成，stage 为 `stage23c3_split_stable_no_gain_head_diagnostic`，当前 `ready=true`、`result_level=NoGainHeadDiagnosticMixedStillBlocked`。
+- Stage23-C3 训练 benefit、harmful-risk、no-gain、evidence-informativeness 和 split-instability 诊断头；labels 只用于 training / calibration / audit，held-out labels 只用于 audit。它不选择 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游。
+- Stage23-C3 primary held-out top-500 为 80 beneficial / 1 harmful / 419 no-risk；相对 Stage23-C baseline 的 77 / 0 / 423，只减少 4 个 no-risk、增加 1 个 harmful，held-out clean prefix delta 为 0。这个结果说明当前 no-gain head 只能轻微改变排序，不能形成 split-stable clean prefix，Stage23-D 继续暂停。
 
 ## 论文口径
 
@@ -164,6 +167,7 @@
 - 可写事实：Stage22-A/B materialize the data-to-downstream contract and candidate-bank headroom oracle without policy mutation. The BEVCalib+I2PNet rank0 bank has an offline-label oracle upper bound of 4,586 / 0 / 0, while I2PNet rank1/top-m labels remain missing and require Stage22-C。
 - 可写事实：Stage23-C audits a rank0 Tri-safe Moat Ranker score: full top-500 is 500/0/0, but held-out top-500 is 77/0/423, so the score is diagnostic-only and not threshold-ready。
 - 可写事实：Stage23-C2 localizes the Stage23-C held-out no-risk false-moat contamination. It reports 423/423 held-out top-500 no-risk rows with low hazard penalties relative to calibration unsafe rows, split-local score shift, and evidence-complete but weakly discriminative positive support; it does not define an executable selector。
+- 可写事实：Stage23-C3 trains diagnostic no-gain / evidence-informativeness heads, but the primary held-out top-500 remains contaminated at 80 / 1 / 419 and does not improve the held-out clean prefix, so Stage23-D is still not ready。
 - 无证据支撑：部署级高召回在线更新。
 - 无证据支撑：完整跨候选源或跨检测器泛化已成立。
 - 无证据支撑：替代第二下游 detection output sensitivity 已建立。
@@ -176,6 +180,7 @@
 - 无证据支撑：Stage22-B oracle 是可执行 policy、Stage22-A/B 已经训练 CalibGuard-v2、4,586/0/0 已经可以合入 Stage10 主表，或 I2PNet top-m label 缺口已经解决。
 - 无证据支撑：Stage23-C 已经形成可执行 selector、已经选择 threshold、已经新增 accept，或可以进入 Stage23-D。
 - 无证据支撑：Stage23-C2 已经修复 Stage23-C、已经训练 no-risk veto head、已经选择 split-stable threshold，或已经允许进入 Stage23-D。
+- 无证据支撑：Stage23-C3 已经修复 no-risk false moat、已经得到 split-stable clean prefix、已经选择 policy threshold、已经新增 accept，或已经允许进入 Stage23-D。
 - 无证据支撑：真实风险严格为 0。
 
 ## 已验证状态
@@ -205,3 +210,4 @@
 - `outputs/stage23b_unified_prewriteback_evidence_report.json` 当前为 `ready=true`，包含 136,596 行 pre-writeback evidence table、34,149 行 rank0 relation table 和 19 组 feature-availability composition，且 `policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`。
 - `outputs/stage23c_rank0_moat_ranker_report.json` 当前为 `ready=true`、`result_level=DiagnosticBlockedHeldoutTop500Contaminated`，包含 68,298 个 rank0 candidate scores 和 34,149 个 source-arbitration rows；full top-500 为 500/0/0，held-out top-500 为 77/0/423，且 `threshold_selected_for_policy=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`。
 - `outputs/stage23c2_no_risk_contamination_report.json` 当前为 `ready=true`、`result_level=NoRiskAutopsyReady`，held-out top-500 no-risk autopsy rows 为 423；主要原因桶为 hazard too low、split distribution shift、positive evidence high without actual gain、evidence complete but semantically uninformative 和 counterpart relation misleading；`threshold_selected_for_policy=false`、`new_accepts=0`、`new_selector_trained=false`、`stage23d_entered=false`。
+- `outputs/stage23c3_split_stability_report.json` 当前为 `ready=true`、`result_level=NoGainHeadDiagnosticMixedStillBlocked`，primary held-out top-500 为 80 beneficial / 1 harmful / 419 no-risk；相对 Stage23-C baseline 77 / 0 / 423 的 delta 为 +3 beneficial、+1 harmful、-4 no-risk、clean-prefix delta 0，且 `threshold_selected_for_policy=false`、`new_accepts=0`、`stage23d_ready=false`、`stage23d_entered=false`。
