@@ -2,6 +2,14 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-02 Stage23-C4 legal-feature separability audit
+
+- 新增 Stage23-C4 legal-feature separability / representation bottleneck audit。它把 current legal pre-writeback features 拆成 geometry、positive evidence、risk evidence、availability、temporal/multicamera、source relation、Stage23-C score、Stage23-C3 score 和 all-legal feature families，做 neighbor、separability、C3 delta、Stage10 anchor 对照和 clean-prefix upper-bound 审计。
+- 协议边界固定为：calibration + validation 合称 development；held-out 只作 audit；不训练 executable selector、不选 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游、不进入 Stage23-D。
+- 当前结论为 `MixedNeedEvidenceAndProtocol`。最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408；C3 对 Stage23-C held-out false-moat no-risk 的改变主要是局部重排：423 个 no-risk 中 32 个被压下、391 个保留，同时新换入 28 个 no-risk 和 1 个 harmful。
+- 研究判断：当前 legal feature space 有局部可用 signal，但不足以直接做 threshold selection。下一步不应进入 Stage23-D；更稳的路线是 Stage23-C5 targeted verifier 加 Stage24-A targeted evidence enrichment。
+- 同步更新了 workspace consistency 和 mathematical claim contract gate；两者均已回归为 ready。
+
 ## 2026-07-02 Stage23-QA substrate integrity audit before C4
 
 - 新增 Stage23-QA deep substrate integrity audit。它插在 Stage23-C4 之前，只检查 Stage23-A/B/C/C2/C3 的底座契约：candidate/sample/source/rank/label/score/split/arbitration/counterpart relation/policy evidence merge 是否一致。
