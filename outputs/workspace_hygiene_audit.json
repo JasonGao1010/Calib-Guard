@@ -1,6 +1,6 @@
 {
   "schema_version": "calibguard.workspace_hygiene.v1",
-  "ready": false,
+  "ready": true,
   "core_files": [
     "README.md",
     "state.md",
@@ -30,9 +30,7 @@
     "*.toc"
   ],
   "missing_gitignore_entries": [],
-  "unexpected_root_entries": [
-    "AGENTS.md"
-  ],
+  "unexpected_root_entries": [],
   "canonical_outputs": {
     "outputs/opening_readiness.json": {
       "exists": true,
@@ -890,6 +888,186 @@
       "exists": true,
       "valid_json": true
     },
+    "outputs/stage10_19_final_locked_full_audit_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_19_final_locked_method_table.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_19_final_locked_candidate_audit.jsonl": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_20_accepted_update_nontriviality_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_20_accepted_update_metrics.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_21_finite_sample_reliability_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_21_scene_bootstrap.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_21_leave_one_scene_out.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_21_stratified_upper_bounds.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_22_certificate_ablation_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_22_certificate_ablation_final_table.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_23_defer_boundary_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_23_bucket_label_composition.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_23_nearest_neighbor_ambiguity.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_23_promotion_contamination_curve.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_24_qualitative_case_manifest.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_24_case_metadata.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_24_case_panels.jsonl": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_25_paper_facing_closure_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_25_claim_consistency_scan.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage10_25_main_table_figure_inventory.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage18c_generalization_closure_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage18d_simulated_update_selection_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage18d_unified_io_contract_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage18e_multi_upstream_generalization_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage18f_i2pnet_natural_transfer_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage18g_universal_common_input_protocol_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage18h_i2pnet_natural_effect_label_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage18h_i2pnet_natural_effect_labels.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage18i_i2pnet_natural_transfer_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage18i_i2pnet_natural_frozen_policy_audit.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage20b_second_downstream_screening_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage20b_downstream_ladder.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage20c0_pointpainting_detector_consumer_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage21a_certificate_compiler_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage21b_token_evidence_head_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage21c_clause_veto_induction_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage21d_evidence_utilization_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage21e_bounded_fullres_fullpoint_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage22a_full_data_to_downstream_contract_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage22a_candidate_bank_contract.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage22a_downstream_packet_contract.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage22b_candidate_bank_oracle_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage22b_oracle_method_table.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage22b_label_availability_audit.csv": {
+      "exists": true,
+      "valid_json": true
+    },
     "outputs/readme_visualization_integrity_audit.json": {
       "exists": true,
       "valid_json": true
@@ -901,7 +1079,7 @@
       "path": "outputs",
       "exists": true,
       "file_count": 2498,
-      "size_bytes": 51227257126
+      "size_bytes": 51227246239
     },
     {
       "path": "external",
@@ -1040,7 +1218,5 @@
     "calibguard/prewriteback/__pycache__"
   ],
   "cleanup_policy": "generated caches are ignored by git and can be removed later, but they are not evidence blockers",
-  "failures": [
-    "unexpected root entry: AGENTS.md"
-  ]
+  "failures": []
 }

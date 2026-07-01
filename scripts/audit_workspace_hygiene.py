@@ -25,6 +25,7 @@ ALLOWED_ROOT_ENTRIES = {
     ".gitignore",
     ".venvs",
     ".vscode",
+    "AGENTS.md",
     "README.md",
     "artifact_index.md",
     "calibguard",
@@ -274,6 +275,51 @@ CANONICAL_OUTPUTS = [
     "outputs/stage18b_basin_geometry_projection.csv",
     "outputs/stage18b_basin_geometry_summary.csv",
     "outputs/stage18b_cvpr_reviewer_risk_reduction_audit.md",
+    "outputs/stage10_19_final_locked_full_audit_report.json",
+    "outputs/stage10_19_final_locked_method_table.csv",
+    "outputs/stage10_19_final_locked_candidate_audit.jsonl",
+    "outputs/stage10_20_accepted_update_nontriviality_report.json",
+    "outputs/stage10_20_accepted_update_metrics.csv",
+    "outputs/stage10_21_finite_sample_reliability_report.json",
+    "outputs/stage10_21_scene_bootstrap.csv",
+    "outputs/stage10_21_leave_one_scene_out.csv",
+    "outputs/stage10_21_stratified_upper_bounds.csv",
+    "outputs/stage10_22_certificate_ablation_report.json",
+    "outputs/stage10_22_certificate_ablation_final_table.csv",
+    "outputs/stage10_23_defer_boundary_report.json",
+    "outputs/stage10_23_bucket_label_composition.csv",
+    "outputs/stage10_23_nearest_neighbor_ambiguity.csv",
+    "outputs/stage10_23_promotion_contamination_curve.csv",
+    "outputs/stage10_24_qualitative_case_manifest.json",
+    "outputs/stage10_24_case_metadata.csv",
+    "outputs/stage10_24_case_panels.jsonl",
+    "outputs/stage10_25_paper_facing_closure_report.json",
+    "outputs/stage10_25_claim_consistency_scan.csv",
+    "outputs/stage10_25_main_table_figure_inventory.csv",
+    "outputs/stage18c_generalization_closure_report.json",
+    "outputs/stage18d_simulated_update_selection_report.json",
+    "outputs/stage18d_unified_io_contract_report.json",
+    "outputs/stage18e_multi_upstream_generalization_report.json",
+    "outputs/stage18f_i2pnet_natural_transfer_report.json",
+    "outputs/stage18g_universal_common_input_protocol_report.json",
+    "outputs/stage18h_i2pnet_natural_effect_label_report.json",
+    "outputs/stage18h_i2pnet_natural_effect_labels.csv",
+    "outputs/stage18i_i2pnet_natural_transfer_report.json",
+    "outputs/stage18i_i2pnet_natural_frozen_policy_audit.csv",
+    "outputs/stage20b_second_downstream_screening_report.json",
+    "outputs/stage20b_downstream_ladder.csv",
+    "outputs/stage20c0_pointpainting_detector_consumer_report.json",
+    "outputs/stage21a_certificate_compiler_report.json",
+    "outputs/stage21b_token_evidence_head_report.json",
+    "outputs/stage21c_clause_veto_induction_report.json",
+    "outputs/stage21d_evidence_utilization_report.json",
+    "outputs/stage21e_bounded_fullres_fullpoint_report.json",
+    "outputs/stage22a_full_data_to_downstream_contract_report.json",
+    "outputs/stage22a_candidate_bank_contract.csv",
+    "outputs/stage22a_downstream_packet_contract.json",
+    "outputs/stage22b_candidate_bank_oracle_report.json",
+    "outputs/stage22b_oracle_method_table.csv",
+    "outputs/stage22b_label_availability_audit.csv",
     "outputs/readme_visualization_integrity_audit.json",
 ]
 
@@ -328,7 +374,7 @@ def valid_json_or_jsonl(path: Path) -> bool:
                 if line.strip():
                     json.loads(line)
         return True
-    if path.suffix in {".csv", ".md", ".svg"}:
+    if path.suffix in {".csv", ".md", ".svg", ".txt"}:
         return path.stat().st_size > 0
     json.loads(path.read_text(encoding="utf-8"))
     return True

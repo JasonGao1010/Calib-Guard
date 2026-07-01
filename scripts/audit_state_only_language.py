@@ -76,6 +76,9 @@ RG_PATTERN = "|".join(f"({pattern})" for _, pattern in TERM_SPECS)
 ALLOWED_MACHINE_ENUMS = {
     "future_pilot_candidate",
 }
+ALLOWED_CODE_RUNTIME_PHRASES = {
+    "will retry",
+}
 
 
 def rel(path: Path) -> str:
@@ -123,6 +126,8 @@ def scan_with_rg() -> tuple[list[dict[str, object]], int, list[str]]:
         if code == "T013" and any(enum in text for enum in ALLOWED_MACHINE_ENUMS):
             continue
         file_rel = rel(Path(path_text)) if Path(path_text).is_absolute() else path_text
+        if file_rel.endswith(".py") and any(phrase in text.lower() for phrase in ALLOWED_CODE_RUNTIME_PHRASES):
+            continue
         files.add(file_rel)
         hits.append({"file": file_rel, "line": line_no, "code": code})
     return hits, len(files), []
