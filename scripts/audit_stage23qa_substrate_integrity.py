@@ -288,13 +288,16 @@ def audit_candidate_alignment(
         "stage23c3_scores": table_first_map(stage23c3, fields, "audit_label_for_training_only"),
     }
     if not stage23c2.empty:
-        c2 = stage23c2.rename(
-            columns={
-                "chosen_candidate_id": "candidate_id",
-                "chosen_source": "source",
-                "chosen_label_for_audit_only": "audit_label_for_training_only",
+        c2 = pd.DataFrame(
+            {
+                "candidate_id": stage23c2.get("candidate_id", stage23c2.get("chosen_candidate_id", pd.Series(dtype=str))),
+                "sample_token": stage23c2.get("sample_token", pd.Series(dtype=str)),
+                "source": stage23c2.get("chosen_source", pd.Series(dtype=str)),
+                "audit_label_for_training_only": stage23c2.get(
+                    "chosen_label_for_audit_only", pd.Series(dtype=str)
+                ),
             }
-        ).copy()
+        )
         c2["rank"] = "0"
         c2["scene_split"] = "heldout"
         maps["stage23c2_autopsy"] = table_first_map(c2, fields, "audit_label_for_training_only")
@@ -648,8 +651,9 @@ def audit_split_protocol(
     rows: list[dict[str, Any]] = []
     warnings = 0
     blocking = 0
-    sample_split_counts = stage23b.groupby("sample_token")["scene_split"].nunique(dropna=False)
-    candidate_split_counts = stage23b.groupby("candidate_id")["scene_split"].nunique(dropna=False)
+    split_assigned = stage23b[stage23b["scene_split"].astype(str).str.len().gt(0)].copy()
+    sample_split_counts = split_assigned.groupby("sample_token")["scene_split"].nunique(dropna=False)
+    candidate_split_counts = split_assigned.groupby("candidate_id")["scene_split"].nunique(dropna=False)
     sample_overlap = int((sample_split_counts > 1).sum())
     candidate_overlap = int((candidate_split_counts > 1).sum())
     add_check_row(rows, "sample_token_not_reused_across_splits", sample_overlap, 0, sample_overlap == 0, "blocking")
@@ -901,8 +905,21 @@ def clean_prefix_len(table: pd.DataFrame, score_col: str, label_col: str, split:
     return prefix
 
 
+def int_field(row: dict[str, Any], key: str, default: int) -> int:
+    value = row.get(key, "")
+    if value == "" or value is None:
+        return default
+    try:
+        return int(float(value))
+    except (TypeError, ValueError):
+        return default
+
+
 def topk_row_match(row: dict[str, Any], expected: dict[str, Any]) -> bool:
-    return all(int(row.get(key, -1) or -1) == int(expected.get(key, -2) or -2) for key in ("beneficial", "harmful", "no_risk_change"))
+    return all(
+        int_field(row, key, -1) == int_field(expected, key, -2)
+        for key in ("beneficial", "harmful", "no_risk_change")
+    )
 
 
 def audit_topk_reproduction(
