@@ -148,6 +148,11 @@
 - Stage23-C4 legal-feature separability / representation bottleneck audit 已完成，stage 为 `stage23c4_legal_feature_separability_audit`，当前 `ready=true`、`result_level=MixedNeedEvidenceAndProtocol`。
 - Stage23-C4 把 calibration + validation 合成 development 来拟合诊断 probe，held-out 只用于 audit。它不训练 executable selector、不选择 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游，也没有进入 Stage23-D。
 - Stage23-C4 当前关键读数是：最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408；Stage23-C 的 423 个 held-out false-moat no-risk 中，C3 压下 32 个、保留 391 个，并换入 28 个新的 no-risk 和 1 个 harmful。这个结果说明 current legal features 有局部 signal，但不足以直接 threshold；当前分叉口径是 Stage23-C5 targeted verifier plus Stage24-A targeted evidence enrichment。
+- Stage23-L label objective sensitivity audit 已完成，stage 为 `stage23l_label_objective_sensitivity`，当前 `ready=true`、`result_level=ObjectiveMismatchLikely`。
+- Stage23-L 只重新统计已有结果的评价目标，不训练 selector、不选择 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游，也没有进入 Stage23-D。
+- Stage23-L 确认 no-risk 在标签语义上对应 `DeltaH` 近 0、`optimal_action=indifferent`，不是 harmful；但在 strict-benefit 主目标下 no-risk 仍是无收益污染，不能写成 beneficial。
+- Stage23-L 当前关键读数是：Stage23-C held-out top-500 在 strict-benefit 下为 77 beneficial / 0 harmful / 423 no-risk，strict contamination rate 为 0.846；在 safe-nondegrading 下为 500 safe / 0 harmful，benefit rate 为 0.154，safe prefix 为 603。Stage23-C3 primary held-out top-500 为 80 / 1 / 419，safe prefix 为 441，因此 C3 不能写成更安全的 controller。
+- Stage23-L 的当前解释是 `ObjectiveMismatchLikely`：Stage23-C 的失败有目标定义成分，主要是安全不变坏和收益筛选被混在一起；但 C3 的 1 个 harmful 说明 harmful-risk veto 仍必须作为第一层。推荐下一步是 Stage23-M two-objective controller audit，而不是 Stage23-D threshold selection。
 
 ## 论文口径
 
@@ -177,6 +182,7 @@
 - 可写事实：Stage23-C3 trains diagnostic no-gain / evidence-informativeness heads, but the primary held-out top-500 remains contaminated at 80 / 1 / 419 and does not improve the held-out clean prefix, so Stage23-D is still not ready。
 - 可写事实：Stage23-QA audits the Stage23-A/B/C/C2/C3 substrate before C4. It finds no blocking candidate/label/source/score/top-k/counterpart/policy-merge mismatch and reproduces the critical C/C2/C3 counts, but records C3 validation metrics as development diagnostics because validation labels were used in C3 diagnostic-head training。
 - 可写事实：Stage23-C4 audits legal-feature separability after QA. It finds mixed evidence: the best held-out clean prefix is 36 and the best held-out top-500 still has 408 contaminated rows; the current route boundary is targeted verifier design plus targeted evidence enrichment rather than Stage23-D threshold selection。
+- 可写事实：Stage23-L audits label-objective sensitivity. It shows no-risk is not harmful by label semantics, but also not beneficial. Stage23-C held-out top-500 is safe-clean under safe-nondegrading with 0 harmful and benefit rate 0.154, while C3 introduces 1 harmful and therefore does not become a safer controller。
 - 无证据支撑：部署级高召回在线更新。
 - 无证据支撑：完整跨候选源或跨检测器泛化已成立。
 - 无证据支撑：替代第二下游 detection output sensitivity 已建立。
@@ -192,6 +198,7 @@
 - 无证据支撑：Stage23-C3 已经修复 no-risk false moat、已经得到 split-stable clean prefix、已经选择 policy threshold、已经新增 accept，或已经允许进入 Stage23-D。
 - 无证据支撑：Stage23-QA 改进了方法、增加了 accept、证明了 representation bottleneck，或可以替代 Stage23-C4。
 - 无证据支撑：Stage23-C4 已经训练出 executable selector、已经选择 policy threshold、已经新增 accept、已经允许 Stage23-D，或已经证明只靠当前 legal feature space 就能形成稳定 clean prefix。
+- 无证据支撑：Stage23-L 已经改变评价标签、把 no-risk 变成 beneficial、修改任何现有 policy/threshold/accept，或允许 Stage23-D。
 - 无证据支撑：真实风险严格为 0。
 
 ## 已验证状态
