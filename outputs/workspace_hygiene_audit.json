@@ -1124,6 +1124,34 @@
       "exists": true,
       "valid_json": true
     },
+    "outputs/stage23c3_split_stability_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage23c3_no_gain_head_scores.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage23c3_split_stable_arbitration.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage23c3_clean_prefix_audit.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage23c3_norisk_suppression_audit.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage23c3_hard_pair_triplet_audit.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage23c3_split_stability_audit.md": {
+      "exists": true,
+      "valid_json": true
+    },
     "outputs/readme_visualization_integrity_audit.json": {
       "exists": true,
       "valid_json": true
@@ -1134,8 +1162,8 @@
     {
       "path": "outputs",
       "exists": true,
-      "file_count": 2526,
-      "size_bytes": 51400649643
+      "file_count": 2533,
+      "size_bytes": 51438470113
     },
     {
       "path": "external",
@@ -1147,7 +1175,7 @@
       "path": "scripts/__pycache__",
       "exists": true,
       "file_count": 172,
-      "size_bytes": 5677727
+      "size_bytes": 5677713
     },
     {
       "path": "calibguard/__pycache__",
@@ -1162,7 +1190,7 @@
       "size_bytes": 192
     }
   ],
-  "output_root_file_count": 878,
+  "output_root_file_count": 885,
   "output_chunk_dirs": [
     "outputs/stage18i_i2pnet_natural_chunks",
     "outputs/stage10_9_controlled_wider_chunks",
