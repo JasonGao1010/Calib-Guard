@@ -4,7 +4,7 @@
 
 ## 1. 核心文档
 
-- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B 契约审计和 candidate-bank oracle 上限，以及 Stage23-A/B/C/C2/C3/QA/C4 hard-boundary dataset、unified evidence table、rank0 Moat Ranker diagnostic、held-out no-risk autopsy、split-stable no-gain head diagnostic、substrate integrity audit 和 legal-feature separability audit。
+- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B 契约审计和 candidate-bank oracle 上限，以及 Stage23-A/B/C/C2/C3/QA/C4/L hard-boundary dataset、unified evidence table、rank0 Moat Ranker diagnostic、held-out no-risk autopsy、split-stable no-gain head diagnostic、substrate integrity audit、legal-feature separability audit 和 label-objective sensitivity audit。
 - `state.md`：当前事实、证据边界和已完成审计状态。
 - `artifact_index.md`：当前文件。
 - `worklog.md`：压缩后的关键历史。
@@ -505,6 +505,17 @@
 
 读法：Stage23-C4 是 legal-feature separability / representation bottleneck audit，不是 execution selector。当前 `ready=true`、`result_level=MixedNeedEvidenceAndProtocol`：它把 calibration + validation 作为 development，只把 held-out 作为关键泛化审计。最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408；Stage23-C 的 423 个 held-out false-moat no-risk 中，C3 压下 32 个、保留 391 个，并换入 28 个新的 no-risk 和 1 个 harmful。它说明 current legal features 有局部可用 signal，但还不足以直接 threshold；当前分叉口径是 Stage23-C5 targeted verifier 加 Stage24-A targeted evidence enrichment。`threshold_selected_for_policy=false`、`new_accepts=0`、`stage23d_entered=false`。
 
+### Stage 23-L：label objective sensitivity audit
+
+- `outputs/stage23l_label_objective_method_table.csv`
+- `outputs/stage23l_topk_objective_sensitivity.csv`
+- `outputs/stage23l_safe_vs_beneficial_prefix_audit.csv`
+- `outputs/stage23l_norisk_semantics_audit.csv`
+- `outputs/stage23l_label_objective_sensitivity_report.json`
+- `outputs/stage23l_label_objective_sensitivity_audit.md`
+
+读法：Stage23-L 是 label-objective sensitivity audit，不是 policy change。当前 `ready=true`、`result_level=ObjectiveMismatchLikely`：它确认 no-risk 在标签语义上是 `DeltaH` 近 0、`optimal_action=indifferent`，不是 harmful，也不是 beneficial。Stage23-C held-out top-500 在 strict-benefit 下为 77 / 0 / 423，strict contamination rate 为 0.846；在 safe-nondegrading 下为 500 safe / 0 harmful，benefit rate 为 0.154，safe prefix 为 603。Stage23-C3 primary held-out top-500 为 80 / 1 / 419，safe prefix 为 441，因此 C3 不能写成更安全的 controller。Stage23-L 不改 Stage10 主表、不改 Stage18I supplement、不选 threshold、不新增 accept、不进入 Stage23-D。
+
 ## 7. 关键脚本索引
 
 脚本保持在 `scripts/` 根下，不按目录移动。
@@ -601,4 +612,5 @@
 - Stage23-C3 split-stable no-gain head diagnostic 当前为 ready，`result_level=NoGainHeadDiagnosticMixedStillBlocked`；primary held-out top-500 为 80/1/419，相比 baseline 77/0/423 没有形成 clean prefix，不选 threshold、不新增 accept，Stage23-D 仍暂停。
 - Stage23-QA substrate integrity audit 当前为 ready，`result_level=MinorIssuesProceedWithCaveats`；它没有发现 blocking substrate mismatch，但把 C3 validation 降级为 development diagnostic。
 - Stage23-C4 legal-feature separability audit 当前为 ready，`result_level=MixedNeedEvidenceAndProtocol`；最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408，不选 threshold、不新增 accept，Stage23-D 仍暂停。
+- Stage23-L label objective sensitivity audit 当前为 ready，`result_level=ObjectiveMismatchLikely`；Stage23-C held-out top-500 在 safe-nondegrading 下为 500 safe / 0 harmful，benefit rate 为 0.154；C3 held-out top-500 仍有 1 harmful，不选 threshold、不新增 accept，Stage23-D 仍暂停。
 - `paper/cvpr2027/main.pdf` 是当前已编译作者稿。
