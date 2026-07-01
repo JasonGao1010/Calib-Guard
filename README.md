@@ -1212,7 +1212,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 
 ## 当前论文状态
 
-`paper/cvpr2027/` 是 bounded-controller baseline 稿，并已接入 Stage18A/18B 的 reviewer-risk 证据。Stage18C 只能作为泛化接口 blocker 写入 limitation 或 supplement。Stage18D 可以作为 protocol extension 小表或补充材料，但不能把 simulated result 合并进 BEVCalib-natural 主表。Stage18E/F/G 可以作为真实多上游评估门、I2PNet-natural G1 adapter-compatible / U3 pool-ready 状态和 UniCalib blocker 写入 limitation、supplement 或工作区状态说明。Stage18H 可以作为 full direct-writeback risk audit；Stage18I 可以作为 I2PNet-natural frozen-policy supplement evidence。Stage20-B/C0 只能作为第二下游 D0-D5 readiness ladder 和 consumer-blocker localization。Stage22-A/B 只能写成 candidate-bank upper-bound audit：它证明已有候选库里存在 label-aware headroom，但还没有学习出可执行选择器。Stage23-A/B 只能写成 hard-boundary dataset 与 unified evidence table materialization：它们把失败边界和 candidate-bank relation 转成训练/审计材料，还没有训练出可执行 selector。它们都不能改写 Stage10 主表，也不能写成完整真实多上游或跨检测器泛化已经成立。
+`paper/cvpr2027/` 是 bounded-controller baseline 稿，并已接入 Stage18A/18B 的 reviewer-risk 证据。Stage18C 只能作为泛化接口 blocker 写入 limitation 或 supplement。Stage18D 可以作为 protocol extension 小表或补充材料，但不能把 simulated result 合并进 BEVCalib-natural 主表。Stage18E/F/G 可以作为真实多上游评估门、I2PNet-natural G1 adapter-compatible / U3 pool-ready 状态和 UniCalib blocker 写入 limitation、supplement 或工作区状态说明。Stage18H 可以作为 full direct-writeback risk audit；Stage18I 可以作为 I2PNet-natural frozen-policy supplement evidence。Stage20-B/C0 只能作为第二下游 D0-D5 readiness ladder 和 consumer-blocker localization。Stage22-A/B 只能写成 candidate-bank upper-bound audit：它证明已有候选库里存在 label-aware headroom，但还没有学习出可执行选择器。Stage23-A/B 只能写成 hard-boundary dataset 与 unified evidence table materialization。Stage23-C 只能写成 rank0 score diagnostic：它显示训练 split 内有干净前缀，但 held-out no-risk 污染严重，还没有形成可执行 selector。它们都不能改写 Stage10 主表，也不能写成完整真实多上游或跨检测器泛化已经成立。
 
 论文安全口径：
 
@@ -1234,6 +1234,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 - 可以写：Stage22-A/B audits the full data-to-downstream contract and candidate-bank headroom without changing policy; the BEVCalib+I2PNet rank0 label-aware oracle reaches 4,586 beneficial / 0 harmful / 0 no-risk, while I2PNet rank1/top-m still needs label materialization before any executable CalibGuard-v2 training。
 - 可以写：Stage23-A materializes hard-boundary training and audit tables from missed beneficial, unsafe neighbors, Stage21-C pollution, Stage21-E near-boundary rows, source disagreement, and evidence-missing strata; it keeps `policy_changed=false`, `threshold_retuned=false`, and `new_accepts=0`。
 - 可以写：Stage23-B materializes a unified pre-writeback evidence table with 136,596 candidate rows and 34,149 rank0 relation rows; it aligns geometry, rule evidence, token/semantic availability, and same-sample source relation while keeping labels and old policy actions audit-only。
+- 可以写：Stage23-C audits a rank0 Tri-safe Moat Ranker score for source arbitration; full top-500 is clean, but held-out top-500 is 77 beneficial / 0 harmful / 423 no-risk, so it is diagnostic evidence rather than a threshold-ready selector。
 - 不能写：部署级高召回在线更新。
 - 不能写：完整跨候选源或跨检测器泛化已成立。
 - 不能写：Stage20-B/C0 已经建立替代第二下游 output sensitivity，或可进入 Stage20-C1 metric-label pilot。
@@ -1243,7 +1244,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 - 不能写：Stage21-C 已经用 clause/veto induction 恢复出可替代 frozen rule 的 clean certificate。
 - 不能写：Stage21-D 已经执行 full-res/raw-point pilot、candidate top-m selection 或第二下游 D2 output-sensitivity audit。
 - 不能写：Stage22-B oracle 是可执行 policy、Stage22-A/B 已经训练 CalibGuard-v2、4,586/0/0 可以直接并入 Stage10 主表、或 I2PNet top-m label 缺口已经解决。
-- 不能写：Stage23-A/B 已经训练出 Moat Ranker、已经选择新 threshold、已经新增 accept、或已经证明 CalibGuard-v2 可执行。
+- 不能写：Stage23-A/B/C 已经选择新 execution threshold、已经新增 accept、已经证明 CalibGuard-v2 可执行，或 Stage23-C 可以进入 Stage23-D。
 - 不能写：真实多上游泛化已成立。
 - 不能写：真实风险严格为 0。
 
@@ -1280,5 +1281,6 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 - Stage21-D evidence utilization inventory：ready，result_level=`DiagnosticOnly`；token coverage 为 BEVCalib 64,850 / 68,298、I2PNet 32,430 / 34,149；five non-front camera cache 为 BEVCalib 341,490 rows、I2PNet 170,745 rows；`policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`。
 - Stage22-A full data-to-downstream contract audit：ready；34,149 samples、136,596 native candidates、68,298 rank0 downstream packet rows；`generated_new_extrinsics=false`、`stage10_main_table_unchanged=true`。
 - Stage22-B candidate-bank headroom oracle：ready；BEVCalib+I2PNet rank0 bank oracle 为 4,586/0/0，`oracle_uses_offline_labels=true`、`oracle_used_for_policy_execution=false`、`headroom_verdict=strong_headroom_stage22c_first`。
+- Stage23-C rank0 Moat Ranker diagnostic：ready，result_level=`DiagnosticBlockedHeldoutTop500Contaminated`；full top-500 为 500/0/0，held-out top-500 为 77/0/423；`threshold_selected_for_policy=false`、`new_accepts=0`。
 
 这些检查通过只说明当前工作区口径一致、证据链可读。它们不代表课题已经达到 CVPR 稳定接收。
