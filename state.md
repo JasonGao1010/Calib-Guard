@@ -134,6 +134,10 @@
 - Stage23-C 的积极信号是：source-arbitration full top-500 为 500 beneficial / 0 harmful / 0 no-risk，calibration-only diagnostic threshold 在 full arbitration table 上为 2,252 / 0 / 0；hard-pair 排序中 source-disagreement beneficial-vs-unsafe 的 pairwise accuracy 为 0.879。
 - Stage23-C 的 blocker 是 held-out no-risk 污染：held-out source-arbitration top-500 为 77 beneficial / 0 harmful / 423 no-risk，validation top-500 为 92 / 2 / 406。这个结果不能进入 Stage23-D threshold selection，也不能写成 CalibGuard-v2 可执行。
 - Stage23-C 中 token/dense missing rows 被 uncertainty 压制，top-500 arbitration 中 token_missing 和 dense_token_missing 都为 0；但这没有解决 no-risk 泛化问题。
+- Stage23-C2 held-out no-risk contamination autopsy 已完成，stage 为 `stage23c2_no_risk_contamination_autopsy`，当前 `ready=true`、`result_level=NoRiskAutopsyReady`。
+- Stage23-C2 只解剖 held-out source-arbitration top-500 中的 423 个 no-risk rows；它不训练新模型、不选择 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游。
+- Stage23-C2 的主要定位是：held-out no-risk 假高分来自 split 内相对排序污染、positive evidence 与 beneficial 高度重合、完整证据缺少语义区分力，以及 hazard/no-risk 头没有给足惩罚。计数上，`hazard_score_too_low` 为 423/423，`split_distribution_shift` 为 423/423，`positive_evidence_high_but_no_actual_gain` 为 395/423，`evidence_complete_but_semantically_uninformative` 为 392/423，`counterpart_relation_misleading` 为 341/423。
+- Stage23-C2 没有显示 uncertainty 本身是主因：`uncertainty_score_too_low` 为 0/423；也没有显示 source-switch 错源是唯一主因：`source_arbitration_chose_wrong_source` 为 21/423。下一步更合适的是 Stage23-C3 split-stable calibration plus no-gain/evidence-informativeness head，而不是直接进入 Stage23-D。
 
 ## 论文口径
 
@@ -159,6 +163,7 @@
 - 可写事实：Stage21-E materializes a bounded full-res/full-point diagnostic pilot on 2786 near-boundary rows; current result is `NegativeOrMixedDiagnosticSignal`, with local held-out top-k gains but no stable I2PNet supplement pollution delay。
 - 可写事实：Stage22-A/B materialize the data-to-downstream contract and candidate-bank headroom oracle without policy mutation. The BEVCalib+I2PNet rank0 bank has an offline-label oracle upper bound of 4,586 / 0 / 0, while I2PNet rank1/top-m labels remain missing and require Stage22-C。
 - 可写事实：Stage23-C audits a rank0 Tri-safe Moat Ranker score: full top-500 is 500/0/0, but held-out top-500 is 77/0/423, so the score is diagnostic-only and not threshold-ready。
+- 可写事实：Stage23-C2 localizes the Stage23-C held-out no-risk false-moat contamination. It reports 423/423 held-out top-500 no-risk rows with low hazard penalties relative to calibration unsafe rows, split-local score shift, and evidence-complete but weakly discriminative positive support; it does not define an executable selector。
 - 无证据支撑：部署级高召回在线更新。
 - 无证据支撑：完整跨候选源或跨检测器泛化已成立。
 - 无证据支撑：替代第二下游 detection output sensitivity 已建立。
@@ -170,6 +175,7 @@
 - 无证据支撑：Stage21-E 已经证明 full-res/full-point 可以稳定推迟污染、支持 Stage22 risk-moat expansion 或新增 accept。
 - 无证据支撑：Stage22-B oracle 是可执行 policy、Stage22-A/B 已经训练 CalibGuard-v2、4,586/0/0 已经可以合入 Stage10 主表，或 I2PNet top-m label 缺口已经解决。
 - 无证据支撑：Stage23-C 已经形成可执行 selector、已经选择 threshold、已经新增 accept，或可以进入 Stage23-D。
+- 无证据支撑：Stage23-C2 已经修复 Stage23-C、已经训练 no-risk veto head、已经选择 split-stable threshold，或已经允许进入 Stage23-D。
 - 无证据支撑：真实风险严格为 0。
 
 ## 已验证状态
@@ -198,3 +204,4 @@
 - `outputs/stage23a_hard_boundary_dataset_report.json` 当前为 `ready=true`，包含 25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet 和 34,149 行 rank0 source-disagreement table，且 `policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`。
 - `outputs/stage23b_unified_prewriteback_evidence_report.json` 当前为 `ready=true`，包含 136,596 行 pre-writeback evidence table、34,149 行 rank0 relation table 和 19 组 feature-availability composition，且 `policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`。
 - `outputs/stage23c_rank0_moat_ranker_report.json` 当前为 `ready=true`、`result_level=DiagnosticBlockedHeldoutTop500Contaminated`，包含 68,298 个 rank0 candidate scores 和 34,149 个 source-arbitration rows；full top-500 为 500/0/0，held-out top-500 为 77/0/423，且 `threshold_selected_for_policy=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`。
+- `outputs/stage23c2_no_risk_contamination_report.json` 当前为 `ready=true`、`result_level=NoRiskAutopsyReady`，held-out top-500 no-risk autopsy rows 为 423；主要原因桶为 hazard too low、split distribution shift、positive evidence high without actual gain、evidence complete but semantically uninformative 和 counterpart relation misleading；`threshold_selected_for_policy=false`、`new_accepts=0`、`new_selector_trained=false`、`stage23d_entered=false`。
