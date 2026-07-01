@@ -2240,6 +2240,72 @@ def main() -> None:
     else:
         failures.append("Stage23-C3 split-stable no-gain diagnostic report is missing")
 
+    if STAGE23QA_REPORT.exists():
+        stage23qa_state = json.loads(STAGE23QA_REPORT.read_text(encoding="utf-8"))
+        checks = stage23qa_state.get("checks") or {}
+        candidate_summary = stage23qa_state.get("candidate_alignment_summary") or {}
+        arbitration_summary = stage23qa_state.get("arbitration_reconstruction_summary") or {}
+        label_summary = stage23qa_state.get("label_consistency_summary") or {}
+        split_summary = stage23qa_state.get("split_protocol_summary") or {}
+        feature_summary = stage23qa_state.get("feature_leakage_summary") or {}
+        dtype_summary = stage23qa_state.get("dtype_bool_numeric_summary") or {}
+        topk_summary = stage23qa_state.get("topk_reproduction_summary") or {}
+        counterpart_summary = stage23qa_state.get("counterpart_relation_summary") or {}
+        policy_summary = stage23qa_state.get("policy_evidence_merge_summary") or {}
+        if (
+            stage23qa_state.get("ready") is not True
+            or stage23qa_state.get("stage") != "stage23qa_substrate_integrity_audit"
+            or stage23qa_state.get("result_level") != "MinorIssuesProceedWithCaveats"
+            or stage23qa_state.get("main_verdict") != "MinorIssuesProceedWithCaveats"
+            or int(stage23qa_state.get("blocking_issue_count", -1)) != 0
+            or int(stage23qa_state.get("warning_issue_count", -1)) != 3
+            or int(candidate_summary.get("stage23b_rows", 0) or 0) != 136596
+            or int(candidate_summary.get("rank0_rows", 0) or 0) != 68298
+            or int(candidate_summary.get("rank0_samples", 0) or 0) != 34149
+            or int(candidate_summary.get("rank0_samples_with_exact_bevcalib_i2pnet_pair", 0) or 0) != 34149
+            or int(arbitration_summary.get("stage23c_recomputed_rows", 0) or 0) != 34149
+            or int(arbitration_summary.get("stage23c3_recomputed_rows", 0) or 0) != 34149
+            or int(label_summary.get("blocking", 1)) != 0
+            or int(split_summary.get("blocking", 1)) != 0
+            or int(feature_summary.get("blocking", 1)) != 0
+            or int(dtype_summary.get("blocking", 1)) != 0
+            or int(topk_summary.get("blocking", 1)) != 0
+            or int(counterpart_summary.get("blocking", 1)) != 0
+            or int(policy_summary.get("blocking", 1)) != 0
+            or checks.get("policy_changed") is not False
+            or checks.get("threshold_retuned") is not False
+            or checks.get("threshold_selected_for_policy") is not False
+            or checks.get("new_accepts") != 0
+            or checks.get("stage10_main_table_unchanged") is not True
+            or checks.get("stage18i_supplement_table_unchanged") is not True
+            or checks.get("generated_new_extrinsics") is not False
+            or checks.get("downstream_rerun") is not False
+            or checks.get("labels_used_for_policy_execution") is not False
+            or checks.get("new_model_trained") is not False
+            or checks.get("stage23c4_entered") is not False
+            or checks.get("stage23d_entered") is not False
+            or checks.get("stage23qa_is_substrate_integrity_evidence") is not True
+            or checks.get("stage23qa_is_policy_evidence") is not False
+            or checks.get("stage23c3_validation_metrics_are_development_diagnostic") is not True
+        ):
+            failures.append("Stage23-QA substrate integrity audit is not locked to the pre-C4 caveated-pass boundary")
+        for label, path in {
+            "Stage23-QA candidate alignment audit": STAGE23QA_CANDIDATE_ALIGNMENT,
+            "Stage23-QA arbitration reconstruction audit": STAGE23QA_ARBITRATION_RECONSTRUCTION,
+            "Stage23-QA label consistency audit": STAGE23QA_LABEL_CONSISTENCY,
+            "Stage23-QA split protocol audit": STAGE23QA_SPLIT_PROTOCOL,
+            "Stage23-QA feature leakage audit": STAGE23QA_FEATURE_LEAKAGE,
+            "Stage23-QA dtype/bool/numeric audit": STAGE23QA_DTYPE_BOOL_NUMERIC,
+            "Stage23-QA top-k reproduction audit": STAGE23QA_TOPK_REPRODUCTION,
+            "Stage23-QA counterpart relation audit": STAGE23QA_COUNTERPART_RELATION,
+            "Stage23-QA policy evidence merge audit": STAGE23QA_POLICY_EVIDENCE_MERGE,
+            "Stage23-QA audit md": STAGE23QA_AUDIT_MD,
+        }.items():
+            if not path.exists() or path.stat().st_size == 0:
+                failures.append(f"{label} is missing or empty")
+    else:
+        failures.append("Stage23-QA substrate integrity audit report is missing")
+
     result = {
         "schema_version": "calibguard.workspace_consistency.stage18e_multi_upstream_scaffold.v1",
         "ready": not failures,
