@@ -724,7 +724,14 @@ def topk_composition_rows(
     auc: float | None,
     ap: float | None,
 ) -> list[dict[str, Any]]:
-    ordered = scored.sort_values("_probe_score", ascending=False)
+    compact = pd.DataFrame(
+        {
+            "candidate_id": scored["candidate_id"].astype(str).to_numpy(),
+            "audit_label_for_training_only": scored["audit_label_for_training_only"].astype(str).to_numpy(),
+            "_probe_score": scored["_probe_score"].to_numpy(dtype=float),
+        }
+    )
+    ordered = compact.sort_values("_probe_score", ascending=False)
     prefix = clean_prefix_info(ordered)
     rows: list[dict[str, Any]] = []
     top500 = ordered.head(min(500, len(ordered)))
@@ -1002,8 +1009,13 @@ def evaluate_upper_bound_method(name: str, family: str, score_by_split: dict[str
         "policy_action": "diagnostic_upper_bound_only",
     }
     for split_name, table in tables.items():
-        work = table.copy()
-        work["_upper_score"] = score_by_split[split_name]
+        work = pd.DataFrame(
+            {
+                "candidate_id": table["candidate_id"].astype(str).to_numpy(),
+                "audit_label_for_training_only": table["audit_label_for_training_only"].astype(str).to_numpy(),
+                "_upper_score": score_by_split[split_name],
+            }
+        )
         ordered = work.sort_values("_upper_score", ascending=False)
         selected = ordered[ordered["_upper_score"] > threshold]
         prefix = clean_prefix_info(ordered)
