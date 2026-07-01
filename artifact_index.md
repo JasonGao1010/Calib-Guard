@@ -503,7 +503,7 @@
 - `outputs/stage23c4_representation_bottleneck_report.json`
 - `outputs/stage23c4_representation_bottleneck_audit.md`
 
-读法：Stage23-C4 是 legal-feature separability / representation bottleneck audit，不是 execution selector。当前 `ready=true`、`result_level=MixedNeedEvidenceAndProtocol`：它把 calibration + validation 作为 development，只把 held-out 作为关键泛化审计。最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408；Stage23-C 的 423 个 held-out false-moat no-risk 中，C3 压下 32 个、保留 391 个，并换入 28 个新的 no-risk 和 1 个 harmful。它说明 current legal features 有局部可用 signal，但还不足以直接 threshold；下一步是 Stage23-C5 targeted verifier 加 Stage24-A targeted evidence enrichment。`threshold_selected_for_policy=false`、`new_accepts=0`、`stage23d_entered=false`。
+读法：Stage23-C4 是 legal-feature separability / representation bottleneck audit，不是 execution selector。当前 `ready=true`、`result_level=MixedNeedEvidenceAndProtocol`：它把 calibration + validation 作为 development，只把 held-out 作为关键泛化审计。最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408；Stage23-C 的 423 个 held-out false-moat no-risk 中，C3 压下 32 个、保留 391 个，并换入 28 个新的 no-risk 和 1 个 harmful。它说明 current legal features 有局部可用 signal，但还不足以直接 threshold；当前分叉口径是 Stage23-C5 targeted verifier 加 Stage24-A targeted evidence enrichment。`threshold_selected_for_policy=false`、`new_accepts=0`、`stage23d_entered=false`。
 
 ## 7. 关键脚本索引
 

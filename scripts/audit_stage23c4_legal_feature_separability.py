@@ -1283,7 +1283,7 @@ def write_audit_md(report: dict[str, Any]) -> None:
         "",
         f"- Result level: {report['result_level']}",
         f"- Main verdict: {report['main_verdict']}",
-        f"- Recommended next stage: {report['recommended_next_stage']}",
+        f"- Route after audit: {report['recommended_next_stage']}",
         f"- QA caveat acknowledged: {report['qa_caveat_acknowledged']}",
         f"- Validation treated as development diagnostic: {report['validation_treated_as_development_diagnostic']}",
         f"- Held-out remains audit-only: {report['heldout_audit_only']}",
@@ -1401,7 +1401,7 @@ def main() -> None:
     _, c3_summary = c3_delta_autopsy_rows()
     _, anchor_summary = build_anchor_audit(rank0, families, groups)
     _, clean_summary = build_clean_prefix_upper_bound(rank0, families, groups, probe_scores)
-    verdict, next_stage = decide_verdict(separability_rows, clean_summary, neighbor_rows, anchor_summary)
+    verdict, route_after_audit = decide_verdict(separability_rows, clean_summary, neighbor_rows, anchor_summary)
 
     required_outputs = (
         NEIGHBOR_AUDIT,
@@ -1441,7 +1441,7 @@ def main() -> None:
         "c3_delta_summary": c3_summary,
         "stage10_anchor_false_moat_summary": anchor_summary,
         "clean_prefix_upper_bound_summary": clean_summary,
-        "recommended_next_stage": next_stage if not failures else "repair C4 outputs",
+        "recommended_next_stage": route_after_audit if not failures else "repair C4 outputs",
         "checks": {
             "policy_changed": False,
             "threshold_retuned": False,
