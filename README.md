@@ -95,6 +95,7 @@ CalibGuard 的输入只能来自更新前能看到的信息。离线标签、GT�
 29. Stage23-A hard-boundary dataset 已完成。它把 Stage10.23 的 missed-beneficial ambiguity、Stage21-C 的污染小岛、Stage21-E 的 near-boundary subset 和 Stage22-A/B 的 rank0 candidate-bank disagreement 合成训练/审计材料：25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet、34,149 行 source-disagreement table 和 19 组 evidence-missing composition。Stage23-A 不训练 selector、不选 threshold、不新增 accept；它的价值是把旧失败边界转成 Moat Ranker 可用的学习对象。
 30. Stage23-B unified pre-writeback evidence table 已完成。它把 Stage22-A 的 136,596 个 candidate-bank rows 与 Stage10/Stage18I policy evidence、Stage21-B token manifest、Stage23-A source relation 对齐，得到 136,596 行 evidence table、34,149 行 rank0 relation table 和 19 组 feature-availability composition。Stage23-B 不训练 selector、不选 threshold、不新增 accept；offline labels、DeltaH、旧 policy action 和 source-relation label category 只保留为 training/audit 字段，不属于 execution feature columns。
 31. Stage23-C rank0 Tri-safe Moat Ranker diagnostic 已完成。它只在 68,298 个 BEVCalib/I2PNet rank0 candidate rows 和 34,149 个 source-arbitration samples 上做 score audit；`policy_changed=false`、`threshold_selected_for_policy=false`、`new_accepts=0`。当前 full top-500 为 500/0/0，hard-pair 排序对 source-disagreement beneficial-vs-unsafe 达到 0.879，但 held-out top-500 为 77/0/423，说明 no-risk 泛化没有过关，Stage23-D 暂时不成立。
+32. Stage23-C2 held-out no-risk contamination autopsy 已完成。它只解剖 Stage23-C held-out top-500 中的 423 个 no-risk rows，不训练 selector、不调 threshold、不新增 accept。主要原因桶是 hazard too low 423/423、split distribution shift 423/423、positive evidence high but no actual gain 395/423、evidence complete but semantically uninformative 392/423、counterpart relation misleading 341/423；uncertainty too low 为 0/423，source arbitration wrong-source 为 21/423。它把 blocker 定位到 no-gain / evidence-informativeness / split-stability 问题，不修复 Stage23-C，也不进入 Stage23-D。
 
 ## 研究流程总图
 
@@ -126,6 +127,7 @@ CalibGuard 的输入只能来自更新前能看到的信息。离线标签、GT�
 24. 执行 Stage23-A：把 Stage10.23、Stage21-C/E 和 Stage22-A/B 暴露出的混叠、污染和 source disagreement 整理成 hard-boundary dataset。这个阶段只做训练材料和审计表，不执行新策略。
 25. 执行 Stage23-B：把 candidate-bank 几何、规则证据、token/semantic availability 和 rank0 source relation 对齐到统一 pre-writeback evidence table。这个阶段仍只做训练材料和审计表，不执行新策略。
 26. 执行 Stage23-C：只做 rank0 Moat Ranker diagnostic，检查 source arbitration score 是否能跨 split 稳定压住 harmful/no-risk。当前 held-out no-risk 污染很重，不进入 Stage23-D。
+27. 执行 Stage23-C2：只做 held-out no-risk contamination autopsy，解释 423 个 held-out no-risk 为什么排进 top-500。当前结论指向 split-stable calibration plus no-gain/evidence-informativeness head；这一步不是 threshold selection。
 
 ## CalibGuard 方法原理
 
@@ -1214,7 +1216,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 
 ## 当前论文状态
 
-`paper/cvpr2027/` 是 bounded-controller baseline 稿，并已接入 Stage18A/18B 的 reviewer-risk 证据。Stage18C 只能作为泛化接口 blocker 写入 limitation 或 supplement。Stage18D 可以作为 protocol extension 小表或补充材料，但不能把 simulated result 合并进 BEVCalib-natural 主表。Stage18E/F/G 可以作为真实多上游评估门、I2PNet-natural G1 adapter-compatible / U3 pool-ready 状态和 UniCalib blocker 写入 limitation、supplement 或工作区状态说明。Stage18H 可以作为 full direct-writeback risk audit；Stage18I 可以作为 I2PNet-natural frozen-policy supplement evidence。Stage20-B/C0 只能作为第二下游 D0-D5 readiness ladder 和 consumer-blocker localization。Stage22-A/B 只能写成 candidate-bank upper-bound audit：它证明已有候选库里存在 label-aware headroom，但还没有学习出可执行选择器。Stage23-A/B 只能写成 hard-boundary dataset 与 unified evidence table materialization。Stage23-C 只能写成 rank0 score diagnostic：它显示训练 split 内有干净前缀，但 held-out no-risk 污染严重，还没有形成可执行 selector。它们都不能改写 Stage10 主表，也不能写成完整真实多上游或跨检测器泛化已经成立。
+`paper/cvpr2027/` 是 bounded-controller baseline 稿，并已接入 Stage18A/18B 的 reviewer-risk 证据。Stage18C 只能作为泛化接口 blocker 写入 limitation 或 supplement。Stage18D 可以作为 protocol extension 小表或补充材料，但不能把 simulated result 合并进 BEVCalib-natural 主表。Stage18E/F/G 可以作为真实多上游评估门、I2PNet-natural G1 adapter-compatible / U3 pool-ready 状态和 UniCalib blocker 写入 limitation、supplement 或工作区状态说明。Stage18H 可以作为 full direct-writeback risk audit；Stage18I 可以作为 I2PNet-natural frozen-policy supplement evidence。Stage20-B/C0 只能作为第二下游 D0-D5 readiness ladder 和 consumer-blocker localization。Stage22-A/B 只能写成 candidate-bank upper-bound audit：它证明已有候选库里存在 label-aware headroom，但还没有学习出可执行选择器。Stage23-A/B 只能写成 hard-boundary dataset 与 unified evidence table materialization。Stage23-C 只能写成 rank0 score diagnostic：它显示训练 split 内有干净前缀，但 held-out no-risk 污染严重，还没有形成可执行 selector。Stage23-C2 只能写成 held-out no-risk false-moat contamination autopsy：它定位 no-risk 假高分原因，不提供 executable threshold。它们都不能改写 Stage10 主表，也不能写成完整真实多上游或跨检测器泛化已经成立。
 
 论文安全口径：
 
@@ -1237,6 +1239,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 - 可以写：Stage23-A materializes hard-boundary training and audit tables from missed beneficial, unsafe neighbors, Stage21-C pollution, Stage21-E near-boundary rows, source disagreement, and evidence-missing strata; it keeps `policy_changed=false`, `threshold_retuned=false`, and `new_accepts=0`。
 - 可以写：Stage23-B materializes a unified pre-writeback evidence table with 136,596 candidate rows and 34,149 rank0 relation rows; it aligns geometry, rule evidence, token/semantic availability, and same-sample source relation while keeping labels and old policy actions audit-only。
 - 可以写：Stage23-C audits a rank0 Tri-safe Moat Ranker score for source arbitration; full top-500 is clean, but held-out top-500 is 77 beneficial / 0 harmful / 423 no-risk, so it is diagnostic evidence rather than a threshold-ready selector。
+- 可以写：Stage23-C2 localizes held-out no-risk false-moat contamination: all 423 held-out top-500 no-risk rows fall below the calibration diagnostic threshold, with hazard/no-risk under-penalization, split-local score shift, and evidence-complete but weakly discriminative positive support。
 - 不能写：部署级高召回在线更新。
 - 不能写：完整跨候选源或跨检测器泛化已成立。
 - 不能写：Stage20-B/C0 已经建立替代第二下游 output sensitivity，或可进入 Stage20-C1 metric-label pilot。
@@ -1247,6 +1250,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 - 不能写：Stage21-D 已经执行 full-res/raw-point pilot、candidate top-m selection 或第二下游 D2 output-sensitivity audit。
 - 不能写：Stage22-B oracle 是可执行 policy、Stage22-A/B 已经训练 CalibGuard-v2、4,586/0/0 可以直接并入 Stage10 主表、或 I2PNet top-m label 缺口已经解决。
 - 不能写：Stage23-A/B/C 已经选择新 execution threshold、已经新增 accept、已经证明 CalibGuard-v2 可执行，或 Stage23-C 可以进入 Stage23-D。
+- 不能写：Stage23-C2 已经修复 Stage23-C、训练了 no-risk veto head、选择了 split-stable threshold，或允许 Stage23-D 启动。
 - 不能写：真实多上游泛化已成立。
 - 不能写：真实风险严格为 0。
 
@@ -1284,5 +1288,6 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 - Stage22-A full data-to-downstream contract audit：ready；34,149 samples、136,596 native candidates、68,298 rank0 downstream packet rows；`generated_new_extrinsics=false`、`stage10_main_table_unchanged=true`。
 - Stage22-B candidate-bank headroom oracle：ready；BEVCalib+I2PNet rank0 bank oracle 为 4,586/0/0，`oracle_uses_offline_labels=true`、`oracle_used_for_policy_execution=false`、`headroom_verdict=strong_headroom_stage22c_first`。
 - Stage23-C rank0 Moat Ranker diagnostic：ready，result_level=`DiagnosticBlockedHeldoutTop500Contaminated`；full top-500 为 500/0/0，held-out top-500 为 77/0/423；`threshold_selected_for_policy=false`、`new_accepts=0`。
+- Stage23-C2 held-out no-risk contamination autopsy：ready，result_level=`NoRiskAutopsyReady`；held-out top-500 no-risk autopsy rows 为 423；主要原因桶为 hazard too low、split distribution shift、positive evidence high but no actual gain、evidence complete but semantically uninformative、counterpart relation misleading；`threshold_selected_for_policy=false`、`new_accepts=0`、`new_selector_trained=false`、`stage23d_entered=false`。
 
 这些检查通过只说明当前工作区口径一致、证据链可读。它们不代表课题已经达到 CVPR 稳定接收。
