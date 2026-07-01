@@ -320,6 +320,14 @@ CANONICAL_OUTPUTS = [
     "outputs/stage22b_candidate_bank_oracle_report.json",
     "outputs/stage22b_oracle_method_table.csv",
     "outputs/stage22b_label_availability_audit.csv",
+    "outputs/stage23c_rank0_moat_ranker_report.json",
+    "outputs/stage23c_rank0_moat_scores.csv",
+    "outputs/stage23c_rank0_source_arbitration.csv",
+    "outputs/stage23c_rank0_topk_audit.csv",
+    "outputs/stage23c_rank0_calibration_threshold_audit.csv",
+    "outputs/stage23c_hard_pair_score_audit.csv",
+    "outputs/stage23c_hard_triplet_score_audit.csv",
+    "outputs/stage23c_uncertainty_suppression_audit.csv",
     "outputs/readme_visualization_integrity_audit.json",
 ]
 
