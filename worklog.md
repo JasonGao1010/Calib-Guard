@@ -2,6 +2,16 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-02 strict workspace review and checker-boundary repair
+
+- 本轮按 final-package / reviewer-risk review 重新核对根目录四件套、论文包、claim map、核心代码、gate scripts 和当前 Stage10/18/20/21/22 证据链。
+- 动态复跑 opening、local-pair、reproduction、workspace consistency、mathematical claim contract、data governance、workspace hygiene、state-only language、README visualization、Stage10.25 paper closure、Stage18G/H/I、Stage20B/C0、Stage21A-E、Stage22A/B，并做 Python compile、LaTeX build、`git diff --check` 和全量结构化产物解析。
+- 修复：`scripts/audit_workspace_hygiene.py` 原本把根目录 `AGENTS.md` 当成异常文件，且 current-route canonical output 清单停在较早 Stage18B；已允许 `AGENTS.md`，并把 Stage10.19-10.25、Stage18C-I、Stage20/21/22 关键产物纳入 hygiene 审计。
+- 修复：`scripts/audit_state_only_language.py` 对 Python 运行日志里的英文“重试”提示产生误报；已增加窄范围 runtime-log 豁免，state-only 审计重新通过。
+- 修复：`artifact_index.md` 将 `opening_readiness.json` 的 Stage18D `current_stage` 明确标成 legacy route marker，避免把旧 opening gate 误读成当前总进度。
+- 回归结果：workspace consistency、mathematical claim contract、data governance、hygiene、state-only language 和 Stage10.25 closure 均为 ready；论文 `main.pdf` 编译通过；结构化解析覆盖 874 个 JSON、786 个 JSONL、169 个 CSV，bad count 为 0。
+- 当前判断不变：BEVCalib-natural 主结果仍是 frozen 332 beneficial / 0 harmful / 0 no-risk；Stage18I 是 I2PNet-natural supplement-level 186 / 0 / 0；Stage20/21/22 仍是 blocker、boundary 或 oracle evidence，不能替代 frozen rule。
+
 ## 2026-07-01 Stage22-A/B contract audit and candidate-bank oracle
 
 - 新增 Stage22-A full data-to-downstream contract audit：把 Stage22 问题整理成 pre-writeback input、candidate bank 和 downstream calibration packet 三张契约表。
