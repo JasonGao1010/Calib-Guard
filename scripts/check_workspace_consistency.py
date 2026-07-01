@@ -2051,6 +2051,58 @@ def main() -> None:
         elif not payload.get("ready"):
             failures.append(f"{label} is not ready")
 
+    if STAGE23C_RANK0_MOAT_REPORT.exists():
+        stage23c_state = json.loads(STAGE23C_RANK0_MOAT_REPORT.read_text(encoding="utf-8"))
+        checks = stage23c_state.get("checks") or {}
+        dataset = stage23c_state.get("dataset") or {}
+        primary = stage23c_state.get("primary_audit") or {}
+        heldout_top500 = primary.get("source_arbitration_top500_heldout") or {}
+        claim_boundary = stage23c_state.get("claim_boundary") or {}
+        heldout_contamination = int(heldout_top500.get("contamination", 0) or 0)
+        if (
+            stage23c_state.get("ready") is not True
+            or stage23c_state.get("stage") != "stage23c_rank0_moat_ranker_diagnostic"
+            or stage23c_state.get("result_level")
+            not in {
+                "DiagnosticBlockedHeldoutTop500Contaminated",
+                "DiagnosticBlockedTop500Contaminated",
+                "DiagnosticCleanIslandCandidate",
+                "DiagnosticScoreAuditOnly",
+            }
+            or int(dataset.get("rank0_rows", 0) or 0) != 68298
+            or int(dataset.get("rank0_samples", 0) or 0) != 34149
+            or int(dataset.get("source_arbitration_rows", 0) or 0) != 34149
+            or checks.get("rank0_only_primary_scope") is not True
+            or checks.get("policy_changed") is not False
+            or checks.get("threshold_retuned") is not False
+            or checks.get("threshold_selected_for_policy") is not False
+            or checks.get("new_accepts") != 0
+            or checks.get("stage10_main_table_unchanged") is not True
+            or checks.get("stage18i_supplement_table_unchanged") is not True
+            or checks.get("labels_used_for_policy_execution") is not False
+            or checks.get("forbidden_execution_feature_keys") != []
+            or claim_boundary.get("stage23c_is_diagnostic_score_audit") is not True
+            or claim_boundary.get("stage23c_is_not_executable_policy") is not True
+            or claim_boundary.get("stage23c_accept_merged_into_stage10_main_table") is not False
+        ):
+            failures.append("Stage23-C rank0 moat diagnostic is not locked to the diagnostic-only boundary")
+        if heldout_contamination > 0 and stage23c_state.get("result_level") != "DiagnosticBlockedHeldoutTop500Contaminated":
+            failures.append("Stage23-C held-out contamination is not reflected in result_level")
+        for label, path in {
+            "Stage23-C rank0 moat score table": STAGE23C_RANK0_MOAT_SCORES,
+            "Stage23-C rank0 source arbitration": STAGE23C_RANK0_SOURCE_ARBITRATION,
+            "Stage23-C rank0 top-k audit": STAGE23C_RANK0_TOPK_AUDIT,
+            "Stage23-C rank0 threshold audit": STAGE23C_RANK0_THRESHOLD_AUDIT,
+            "Stage23-C hard-pair audit": STAGE23C_HARD_PAIR_AUDIT,
+            "Stage23-C hard-triplet audit": STAGE23C_HARD_TRIPLET_AUDIT,
+            "Stage23-C uncertainty audit": STAGE23C_UNCERTAINTY_AUDIT,
+            "Stage23-C audit md": STAGE23C_AUDIT_MD,
+        }.items():
+            if not path.exists() or path.stat().st_size == 0:
+                failures.append(f"{label} is missing or empty")
+    else:
+        failures.append("Stage23-C rank0 moat diagnostic report is missing")
+
     result = {
         "schema_version": "calibguard.workspace_consistency.stage18e_multi_upstream_scaffold.v1",
         "ready": not failures,
@@ -2569,6 +2621,33 @@ def main() -> None:
         else None,
         "stage21c_disjunctive_certificate_diagram": rel(STAGE21C_DIAGRAM_FIGURE)
         if STAGE21C_DIAGRAM_FIGURE.exists()
+        else None,
+        "stage23c_rank0_moat_ranker_report": rel(STAGE23C_RANK0_MOAT_REPORT)
+        if STAGE23C_RANK0_MOAT_REPORT.exists()
+        else None,
+        "stage23c_rank0_moat_scores": rel(STAGE23C_RANK0_MOAT_SCORES)
+        if STAGE23C_RANK0_MOAT_SCORES.exists()
+        else None,
+        "stage23c_rank0_source_arbitration": rel(STAGE23C_RANK0_SOURCE_ARBITRATION)
+        if STAGE23C_RANK0_SOURCE_ARBITRATION.exists()
+        else None,
+        "stage23c_rank0_topk_audit": rel(STAGE23C_RANK0_TOPK_AUDIT)
+        if STAGE23C_RANK0_TOPK_AUDIT.exists()
+        else None,
+        "stage23c_rank0_calibration_threshold_audit": rel(STAGE23C_RANK0_THRESHOLD_AUDIT)
+        if STAGE23C_RANK0_THRESHOLD_AUDIT.exists()
+        else None,
+        "stage23c_hard_pair_score_audit": rel(STAGE23C_HARD_PAIR_AUDIT)
+        if STAGE23C_HARD_PAIR_AUDIT.exists()
+        else None,
+        "stage23c_hard_triplet_score_audit": rel(STAGE23C_HARD_TRIPLET_AUDIT)
+        if STAGE23C_HARD_TRIPLET_AUDIT.exists()
+        else None,
+        "stage23c_uncertainty_suppression_audit": rel(STAGE23C_UNCERTAINTY_AUDIT)
+        if STAGE23C_UNCERTAINTY_AUDIT.exists()
+        else None,
+        "stage23c_rank0_moat_ranker_audit": rel(STAGE23C_AUDIT_MD)
+        if STAGE23C_AUDIT_MD.exists()
         else None,
         "local_pair_workspace_readiness": rel(LOCAL_PAIR_WORKSPACE_READINESS)
         if LOCAL_PAIR_WORKSPACE_READINESS.exists()
