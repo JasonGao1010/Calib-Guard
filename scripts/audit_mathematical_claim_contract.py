@@ -1642,6 +1642,62 @@ def check_boundaries(obligations: list[dict[str, Any]], data: dict[str, Any]) ->
         severity="P1",
     )
 
+    stage23l = data["stage23l_label_objective"]
+    stage23l_checks = stage23l.get("checks") or {}
+    stage23l_c = stage23l.get("stage23c_reinterpretation") or {}
+    stage23l_c3 = stage23l.get("stage23c3_reinterpretation") or {}
+    stage23l_semantics = stage23l.get("norisk_semantics_summary") or {}
+    add(
+        obligations,
+        "Stage23-L separates strict-benefit from safe-nondegrading objectives without policy mutation",
+        stage23l.get("ready") is True
+        and stage23l.get("stage") == "stage23l_label_objective_sensitivity"
+        and stage23l.get("result_level") == "ObjectiveMismatchLikely"
+        and stage23l.get("main_verdict") == "ObjectiveMismatchLikely"
+        and int(stage23l_c.get("beneficial", 0) or 0) == 77
+        and int(stage23l_c.get("harmful", 0) or 0) == 0
+        and int(stage23l_c.get("no_risk_change", 0) or 0) == 423
+        and stage23l_c.get("strict_clean") is False
+        and int(stage23l_c.get("strict_contamination", 0) or 0) == 423
+        and approx(stage23l_c.get("strict_contamination_rate"), 0.846)
+        and stage23l_c.get("safe_clean") is True
+        and int(stage23l_c.get("safe_rows", 0) or 0) == 500
+        and int(stage23l_c.get("unsafe_rows", -1) or -1) == 0
+        and approx(stage23l_c.get("benefit_rate"), 0.154)
+        and int(stage23l_c.get("safe_nondegrading_prefix_length", 0) or 0) == 603
+        and int(stage23l_c.get("first_harmful_rank", 0) or 0) == 604
+        and int(stage23l_c3.get("beneficial", 0) or 0) == 80
+        and int(stage23l_c3.get("harmful", 0) or 0) == 1
+        and int(stage23l_c3.get("no_risk_change", 0) or 0) == 419
+        and stage23l_c3.get("safe_clean") is False
+        and int(stage23l_c3.get("safe_nondegrading_prefix_length", 0) or 0) == 441
+        and int(stage23l_c3.get("first_harmful_rank", 0) or 0) == 442
+        and stage23l_semantics.get("stage18h_no_risk_actions") == ["indifferent"]
+        and approx(stage23l_semantics.get("stage18h_no_risk_max_abs_delta_h"), 0.0)
+        and stage23l_checks.get("policy_changed") is False
+        and stage23l_checks.get("threshold_retuned") is False
+        and stage23l_checks.get("threshold_selected_for_policy") is False
+        and stage23l_checks.get("new_accepts") == 0
+        and stage23l_checks.get("stage10_main_table_unchanged") is True
+        and stage23l_checks.get("stage18i_supplement_table_unchanged") is True
+        and stage23l_checks.get("generated_new_extrinsics") is False
+        and stage23l_checks.get("downstream_rerun") is False
+        and stage23l_checks.get("labels_used_for_policy_execution") is False
+        and stage23l_checks.get("objective_changed_for_existing_results") is False
+        and stage23l_checks.get("stage23l_is_objective_sensitivity_audit") is True
+        and stage23l_checks.get("stage23l_is_policy_evidence") is False
+        and stage23l_checks.get("stage23d_entered") is False
+        and stage23l_checks.get("norisk_semantics_checks_passed") is True,
+        {
+            "stage23l_result_level": stage23l.get("result_level"),
+            "stage23l_stage23c_reinterpretation": stage23l_c,
+            "stage23l_stage23c3_reinterpretation": stage23l_c3,
+            "stage23l_norisk_semantics": stage23l_semantics,
+            "stage23l_checks": stage23l_checks,
+        },
+        severity="P1",
+    )
+
 
 def check_auxiliary_tables(obligations: list[dict[str, Any]], data: dict[str, Any]) -> None:
     stage15_topk = data["stage15_topk"]
