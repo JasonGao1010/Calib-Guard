@@ -1100,6 +1100,30 @@
       "exists": true,
       "valid_json": true
     },
+    "outputs/stage23c2_no_risk_contamination_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage23c2_heldout_no_risk_autopsy.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage23c2_beneficial_vs_norisk_feature_contrast.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage23c2_false_moat_reason_table.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage23c2_split_score_distribution.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage23c2_no_risk_contamination_audit.md": {
+      "exists": true,
+      "valid_json": true
+    },
     "outputs/readme_visualization_integrity_audit.json": {
       "exists": true,
       "valid_json": true
@@ -1110,8 +1134,8 @@
     {
       "path": "outputs",
       "exists": true,
-      "file_count": 2520,
-      "size_bytes": 51399893716
+      "file_count": 2526,
+      "size_bytes": 51400648397
     },
     {
       "path": "external",
@@ -1138,7 +1162,7 @@
       "size_bytes": 192
     }
   ],
-  "output_root_file_count": 872,
+  "output_root_file_count": 878,
   "output_chunk_dirs": [
     "outputs/stage18i_i2pnet_natural_chunks",
     "outputs/stage10_9_controlled_wider_chunks",

@@ -328,6 +328,12 @@ CANONICAL_OUTPUTS = [
     "outputs/stage23c_hard_pair_score_audit.csv",
     "outputs/stage23c_hard_triplet_score_audit.csv",
     "outputs/stage23c_uncertainty_suppression_audit.csv",
+    "outputs/stage23c2_no_risk_contamination_report.json",
+    "outputs/stage23c2_heldout_no_risk_autopsy.csv",
+    "outputs/stage23c2_beneficial_vs_norisk_feature_contrast.csv",
+    "outputs/stage23c2_false_moat_reason_table.csv",
+    "outputs/stage23c2_split_score_distribution.csv",
+    "outputs/stage23c2_no_risk_contamination_audit.md",
     "outputs/readme_visualization_integrity_audit.json",
 ]
 
