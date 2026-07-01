@@ -1425,6 +1425,53 @@ def check_boundaries(obligations: list[dict[str, Any]], data: dict[str, Any]) ->
         severity="P1",
     )
 
+    stage23c3 = data["stage23c3_split_stability"]
+    stage23c3_checks = stage23c3.get("checks") or {}
+    stage23c3_primary = stage23c3.get("primary_audit") or {}
+    stage23c3_baseline = stage23c3_primary.get("baseline_heldout_top500") or {}
+    stage23c3_heldout = stage23c3_primary.get("primary_heldout_top500") or {}
+    stage23c3_delta = stage23c3_primary.get("primary_heldout_top500_delta_vs_baseline") or {}
+    add(
+        obligations,
+        "Stage23-C3 remains a mixed diagnostic no-gain head audit and does not authorize Stage23-D",
+        stage23c3.get("ready") is True
+        and stage23c3.get("stage") == "stage23c3_split_stable_no_gain_head_diagnostic"
+        and stage23c3.get("result_level") == "NoGainHeadDiagnosticMixedStillBlocked"
+        and int(stage23c3_baseline.get("beneficial", 0) or 0) == 77
+        and int(stage23c3_baseline.get("harmful", 0) or 0) == 0
+        and int(stage23c3_baseline.get("no_risk_change", 0) or 0) == 423
+        and int(stage23c3_heldout.get("beneficial", 0) or 0) == 80
+        and int(stage23c3_heldout.get("harmful", 0) or 0) == 1
+        and int(stage23c3_heldout.get("no_risk_change", 0) or 0) == 419
+        and int(stage23c3_delta.get("beneficial_delta", 0) or 0) == 3
+        and int(stage23c3_delta.get("harmful_delta", 0) or 0) == 1
+        and int(stage23c3_delta.get("no_risk_delta", 0) or 0) == -4
+        and int(stage23c3_delta.get("clean_prefix_delta", 0) or 0) == 0
+        and stage23c3_checks.get("policy_changed") is False
+        and stage23c3_checks.get("threshold_retuned") is False
+        and stage23c3_checks.get("threshold_selected_for_policy") is False
+        and stage23c3_checks.get("new_accepts") == 0
+        and stage23c3_checks.get("stage10_main_table_unchanged") is True
+        and stage23c3_checks.get("stage18i_supplement_table_unchanged") is True
+        and stage23c3_checks.get("generated_new_extrinsics") is False
+        and stage23c3_checks.get("downstream_rerun") is False
+        and stage23c3_checks.get("diagnostic_heads_trained") is True
+        and stage23c3_checks.get("new_executable_selector_trained") is False
+        and stage23c3_checks.get("labels_used_for_policy_execution") is False
+        and stage23c3_checks.get("heldout_used_for_training") is False
+        and stage23c3_checks.get("heldout_used_for_threshold_selection") is False
+        and stage23c3_checks.get("stage23d_entered") is False
+        and stage23c3_checks.get("stage23d_ready") is False,
+        {
+            "stage23c3_result_level": stage23c3.get("result_level"),
+            "stage23c3_baseline_heldout_top500": stage23c3_baseline,
+            "stage23c3_primary_heldout_top500": stage23c3_heldout,
+            "stage23c3_delta": stage23c3_delta,
+            "stage23c3_checks": stage23c3_checks,
+        },
+        severity="P1",
+    )
+
 
 def check_auxiliary_tables(obligations: list[dict[str, Any]], data: dict[str, Any]) -> None:
     stage15_topk = data["stage15_topk"]
@@ -1620,6 +1667,7 @@ def load_data() -> dict[str, Any]:
         "stage21c_clause_veto": read_json(STAGE21C_CLAUSE_VETO),
         "stage23c_rank0_moat": read_json(STAGE23C_RANK0_MOAT),
         "stage23c2_no_risk_autopsy": read_json(STAGE23C2_NO_RISK_AUTOPSY),
+        "stage23c3_split_stability": read_json(STAGE23C3_SPLIT_STABILITY),
         "stage15_topk": read_csv_rows(STAGE15_TOPK_TABLE),
         "stage16_curve": read_csv_rows(STAGE16_EXPANSION_CURVE),
         "stage16_2_curve": read_csv_rows(STAGE16_2_EXPANSION_CURVE),
@@ -1648,7 +1696,7 @@ def main() -> None:
 
     failures = [item for item in obligations if not item["passed"]]
     report = {
-        "schema_version": "calibguard.mathematical_claim_contract.stage23c2.v1",
+        "schema_version": "calibguard.mathematical_claim_contract.stage23c3.v1",
         "ready": not failures,
         "mathematical_scope": (
             "This is a bounded proof over current local finite artifacts. It does "
@@ -1766,6 +1814,13 @@ def main() -> None:
             "stage23c2_reason_table": rel(STAGE23C2_REASON_TABLE),
             "stage23c2_split_distribution": rel(STAGE23C2_SPLIT_DISTRIBUTION),
             "stage23c2_audit_md": rel(STAGE23C2_AUDIT_MD),
+            "stage23c3_split_stability_report": rel(STAGE23C3_SPLIT_STABILITY),
+            "stage23c3_no_gain_head_scores": rel(STAGE23C3_SCORES),
+            "stage23c3_split_stable_arbitration": rel(STAGE23C3_ARBITRATION),
+            "stage23c3_clean_prefix_audit": rel(STAGE23C3_CLEAN_PREFIX),
+            "stage23c3_norisk_suppression_audit": rel(STAGE23C3_NORISK_SUPPRESSION),
+            "stage23c3_hard_pair_triplet_audit": rel(STAGE23C3_HARD_PAIR_TRIPLET),
+            "stage23c3_audit_md": rel(STAGE23C3_AUDIT_MD),
             "active_docs": [rel(path) for path in ACTIVE_DOCS],
         },
         "derived_counts": derived_counts,
