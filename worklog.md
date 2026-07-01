@@ -9,6 +9,9 @@
 - 结果：`stage23a_hard_boundary_dataset` 当前 `ready=true`、`result_level=DatasetReadyNoPolicy`。产物包含 25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet、34,149 行 rank0 source-disagreement table 和 19 组 evidence-missing composition。
 - source-disagreement 关键读数：BEVCalib beneficial / I2PNet unsafe 为 2,065 个 samples，I2PNet beneficial / BEVCalib unsafe 为 1,977 个 samples，双源都 beneficial 为 544 个 samples；这解释了 Stage22-B rank0 bank oracle 的 4,586/0/0 headroom 来自 source agreement 与 source switching 的组合。
 - 当前判断：Stage23-A 还不是 CalibGuard-v2，也不是 Moat Ranker 成功。它只是把旧失败、混叠、候选上限和证据缺口变成可学习、可审计的数据结构；Stage23-B/C 的方法审计必须在不泄漏 offline labels 的执行特征上训练 gain/hazard/uncertainty/moat，并通过 split calibration 审计。
+- 新增 Stage23-B unified pre-writeback evidence table。它把 Stage22-A candidate bank、Stage10/Stage18I policy evidence、Stage21-B token manifest 和 Stage23-A source relation 对齐到 candidate_id / sample_token。
+- 结果：`stage23b_unified_prewriteback_evidence_table` 当前 `ready=true`、`result_level=EvidenceTableReadyNoPolicy`。产物包含 136,596 行 candidate evidence、34,149 行 rank0 relation table 和 19 组 feature-availability composition；policy table available rows 为 102,447，token available rows 为 97,280。
+- 当前判断：Stage23-B 补齐的是 Moat Ranker 训练前的数据对齐层。offline labels、DeltaH、旧 policy action 和 label-based source relation category 只保留为 training/audit 字段；execution feature columns 不含 forbidden leakage keys，也没有新增 accept。
 
 ## 2026-07-02 strict workspace review and checker-boundary repair
 

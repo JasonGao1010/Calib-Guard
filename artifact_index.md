@@ -4,7 +4,7 @@
 
 ## 1. 核心文档
 
-- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B 契约审计和 candidate-bank oracle 上限，以及 Stage23-A hard-boundary dataset。
+- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B 契约审计和 candidate-bank oracle 上限，以及 Stage23-A/B hard-boundary dataset 与 unified evidence table。
 - `state.md`：当前事实、证据边界和已完成审计状态。
 - `artifact_index.md`：当前文件。
 - `worklog.md`：压缩后的关键历史。
@@ -430,6 +430,16 @@
 
 读法：Stage23-A 把 Stage10.23 的 missed-beneficial ambiguity、Stage21-C 的 pollution rows、Stage21-E 的 near-boundary subset 和 Stage22-A/B 的 rank0 source disagreement 合成 hard-boundary 训练/审计材料。当前 `ready=true`、`result_level=DatasetReadyNoPolicy`：25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet、34,149 行 source-disagreement table 和 19 组 evidence-missing composition。它不训练 Moat Ranker、不选 threshold、不新增 accept、不生成新外参、不重跑下游；offline labels 只作为训练/审计 target，不进入 policy execution。
 
+### Stage 23-B：unified pre-writeback evidence table
+
+- `outputs/stage23b_prewriteback_evidence_table.csv`
+- `outputs/stage23b_sample_relation_table.csv`
+- `outputs/stage23b_feature_availability_composition.csv`
+- `outputs/stage23b_unified_prewriteback_evidence_report.json`
+- `outputs/stage23b_unified_prewriteback_evidence_audit.md`
+
+读法：Stage23-B 把 Stage22-A candidate bank、Stage10/Stage18I policy evidence、Stage21-B token manifest 和 Stage23-A source relation 对齐成统一写回前证据表。当前 `ready=true`、`result_level=EvidenceTableReadyNoPolicy`：136,596 行 candidate evidence、34,149 行 rank0 relation table、19 组 feature-availability composition；policy table available rows 为 102,447，token available rows 为 97,280。它不训练 selector、不选 threshold、不新增 accept；offline labels、DeltaH、旧 policy action 和 label-based source relation category 都是 training/audit 字段。
+
 ## 7. 关键脚本索引
 
 脚本保持在 `scripts/` 根下，不按目录移动。
@@ -490,6 +500,7 @@
 - `scripts/audit_stage22a_full_data_to_downstream_contract.py`
 - `scripts/audit_stage22b_candidate_bank_headroom_oracle.py`
 - `scripts/audit_stage23a_hard_boundary_dataset.py`
+- `scripts/audit_stage23b_unified_prewriteback_evidence_table.py`
 
 ### 图和汇报
 
@@ -515,4 +526,5 @@
 - Stage22-A full data-to-downstream contract audit 当前为 ready；它记录 34,149 sample rows、136,596 candidate-bank rows 和 68,298 rank0 downstream packet rows，不生成新外参、不改 Stage10 主表。
 - Stage22-B candidate-bank headroom oracle 当前为 ready；primary rank0 bank oracle 为 4,586 beneficial / 0 harmful / 0 no-risk，`oracle_used_for_policy_execution=false`，I2PNet top-m label missing rows 为 34,149。
 - Stage23-A hard-boundary dataset 当前为 ready；它记录 25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet 和 34,149 行 source-disagreement table，不训练 selector、不改 Stage10 主表。
+- Stage23-B unified pre-writeback evidence table 当前为 ready；它记录 136,596 行 candidate evidence 和 34,149 行 rank0 relation table，不训练 selector、不改 Stage10 主表。
 - `paper/cvpr2027/main.pdf` 是当前已编译作者稿。
