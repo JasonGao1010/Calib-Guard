@@ -2,6 +2,14 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-02 Stage23-C2 held-out no-risk contamination autopsy
+
+- 新增 Stage23-C2 held-out no-risk contamination autopsy。它只读 Stage23-C score/arbitration 结果和 Stage23-B execution features，定位 held-out top-500 no-risk 假高分来源；不训练新模型、不调 threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游。
+- 结果：`stage23c2_no_risk_contamination_autopsy` 当前 `ready=true`、`result_level=NoRiskAutopsyReady`。held-out source-arbitration top-500 仍为 77 beneficial / 0 harmful / 423 no-risk，423 个 no-risk rows 已逐候选解剖；validation top-500 为 92 / 2 / 406，full top-500 为 500 / 0 / 0。
+- 主要污染桶：`hazard_score_too_low` 为 423/423，`split_distribution_shift` 为 423/423，`positive_evidence_high_but_no_actual_gain` 为 395/423，`evidence_complete_but_semantically_uninformative` 为 392/423，`counterpart_relation_misleading` 为 341/423；`uncertainty_score_too_low` 为 0/423，`source_arbitration_chose_wrong_source` 只有 21/423。
+- 当前判断：held-out no-risk 不是因为证据缺失而被放进 top-500，而是正证据和完整证据在 no-risk 与 beneficial 间高度重合，hazard/no-risk 头没有给足惩罚，同时 held-out 的 top-k 是 split 内相对排序污染。这一步只定位 blocker，不修复 Stage23-C，也不进入 Stage23-D。
+- 下一步应先做 Stage23-C3 split-stable calibration plus no-gain/evidence-informativeness head，再考虑是否需要 source-switch verifier；不能直接做 threshold selection。
+
 ## 2026-07-02 Stage23-C rank0 Moat Ranker diagnostic
 
 - 新增 Stage23-C rank0 Tri-safe Moat Ranker diagnostic。它只用 Stage23-B 的 execution feature columns 训练和审计 rank0 source-arbitration score；offline labels 只用于训练、calibration 和 audit，不进入 policy execution。
