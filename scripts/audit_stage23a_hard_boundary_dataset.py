@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Stage23-A hard-boundary dataset materialization.
 
-This stage is a read-only bridge from prior failures to the next method route.
+This stage is a read-only bridge from prior failures to Stage23 method work.
 It turns the observed Stage10/21/22 boundary evidence into training and audit
-tables for a future risk-aware candidate selector.  It does not execute a new
+tables for a risk-aware candidate selector.  It does not execute a new
 policy, retune thresholds, or add accepts.
 """
 
