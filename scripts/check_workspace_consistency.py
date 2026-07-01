@@ -2109,6 +2109,59 @@ def main() -> None:
     else:
         failures.append("Stage23-C rank0 moat diagnostic report is missing")
 
+    if STAGE23C2_REPORT.exists():
+        stage23c2_state = json.loads(STAGE23C2_REPORT.read_text(encoding="utf-8"))
+        checks = stage23c2_state.get("checks") or {}
+        bucket_counts = stage23c2_state.get("primary_false_moat_bucket_counts") or {}
+        heldout_top500 = stage23c2_state.get("heldout_top500_counts") or {}
+        validation_top500 = stage23c2_state.get("validation_top500_counts") or {}
+        full_top500 = stage23c2_state.get("full_top500_counts") or {}
+        if (
+            stage23c2_state.get("ready") is not True
+            or stage23c2_state.get("stage") != "stage23c2_no_risk_contamination_autopsy"
+            or stage23c2_state.get("result_level") != "NoRiskAutopsyReady"
+            or int(stage23c2_state.get("heldout_top500_no_risk_count", 0) or 0) != 423
+            or int(heldout_top500.get("beneficial", 0) or 0) != 77
+            or int(heldout_top500.get("harmful", 0) or 0) != 0
+            or int(heldout_top500.get("no_risk_change", 0) or 0) != 423
+            or int(validation_top500.get("beneficial", 0) or 0) != 92
+            or int(validation_top500.get("harmful", 0) or 0) != 2
+            or int(validation_top500.get("no_risk_change", 0) or 0) != 406
+            or int(full_top500.get("beneficial", 0) or 0) != 500
+            or int(full_top500.get("harmful", 0) or 0) != 0
+            or int(full_top500.get("no_risk_change", 0) or 0) != 0
+            or int(bucket_counts.get("hazard_score_too_low", 0) or 0) != 423
+            or int(bucket_counts.get("split_distribution_shift", 0) or 0) != 423
+            or int(bucket_counts.get("positive_evidence_high_but_no_actual_gain", 0) or 0) != 395
+            or int(bucket_counts.get("evidence_complete_but_semantically_uninformative", 0) or 0) != 392
+            or int(bucket_counts.get("counterpart_relation_misleading", 0) or 0) != 341
+            or int(bucket_counts.get("uncertainty_score_too_low", -1)) != 0
+            or checks.get("policy_changed") is not False
+            or checks.get("threshold_retuned") is not False
+            or checks.get("threshold_selected_for_policy") is not False
+            or checks.get("new_accepts") != 0
+            or checks.get("stage10_main_table_unchanged") is not True
+            or checks.get("stage18i_supplement_table_unchanged") is not True
+            or checks.get("generated_new_extrinsics") is not False
+            or checks.get("downstream_rerun") is not False
+            or checks.get("labels_used_for_policy_execution") is not False
+            or checks.get("new_selector_trained") is not False
+            or checks.get("stage23d_entered") is not False
+            or checks.get("stage23c2_is_autopsy_not_selector") is not True
+        ):
+            failures.append("Stage23-C2 held-out no-risk autopsy is not locked to the diagnostic-only boundary")
+        for label, path in {
+            "Stage23-C2 held-out no-risk autopsy table": STAGE23C2_AUTOPSY,
+            "Stage23-C2 beneficial-vs-no-risk contrast table": STAGE23C2_CONTRAST,
+            "Stage23-C2 false moat reason table": STAGE23C2_REASONS,
+            "Stage23-C2 split score distribution table": STAGE23C2_SPLIT_DISTRIBUTION,
+            "Stage23-C2 audit md": STAGE23C2_AUDIT_MD,
+        }.items():
+            if not path.exists() or path.stat().st_size == 0:
+                failures.append(f"{label} is missing or empty")
+    else:
+        failures.append("Stage23-C2 held-out no-risk autopsy report is missing")
+
     result = {
         "schema_version": "calibguard.workspace_consistency.stage18e_multi_upstream_scaffold.v1",
         "ready": not failures,
@@ -2654,6 +2707,24 @@ def main() -> None:
         else None,
         "stage23c_rank0_moat_ranker_audit": rel(STAGE23C_AUDIT_MD)
         if STAGE23C_AUDIT_MD.exists()
+        else None,
+        "stage23c2_no_risk_contamination_report": rel(STAGE23C2_REPORT)
+        if STAGE23C2_REPORT.exists()
+        else None,
+        "stage23c2_heldout_no_risk_autopsy": rel(STAGE23C2_AUTOPSY)
+        if STAGE23C2_AUTOPSY.exists()
+        else None,
+        "stage23c2_beneficial_vs_norisk_feature_contrast": rel(STAGE23C2_CONTRAST)
+        if STAGE23C2_CONTRAST.exists()
+        else None,
+        "stage23c2_false_moat_reason_table": rel(STAGE23C2_REASONS)
+        if STAGE23C2_REASONS.exists()
+        else None,
+        "stage23c2_split_score_distribution": rel(STAGE23C2_SPLIT_DISTRIBUTION)
+        if STAGE23C2_SPLIT_DISTRIBUTION.exists()
+        else None,
+        "stage23c2_no_risk_contamination_audit": rel(STAGE23C2_AUDIT_MD)
+        if STAGE23C2_AUDIT_MD.exists()
         else None,
         "local_pair_workspace_readiness": rel(LOCAL_PAIR_WORKSPACE_READINESS)
         if LOCAL_PAIR_WORKSPACE_READINESS.exists()
