@@ -118,6 +118,14 @@
 - Stage22-B oracle 上限为：BEVCalib native top-m oracle 4,400 / 0 / 0，BEVCalib rank0 oracle 2,609 / 0 / 0，I2PNet rank0 oracle 2,521 / 0 / 0，BEVCalib+I2PNet rank0 bank oracle 4,586 / 0 / 0。
 - Stage22-B 当前判定为 `headroom_verdict=strong_headroom_stage22c_first`：rank0 bank 有强 headroom，但 I2PNet rank1/top-m label 缺口还没补齐，所以不能直接训练或宣称 CalibGuard-v2 已成立。
 
+## Stage23 状态
+
+- Stage23-A hard-boundary dataset 已完成，stage 为 `stage23a_hard_boundary_dataset`，当前 `ready=true`、`result_level=DatasetReadyNoPolicy`。
+- Stage23-A 只读 Stage10.23、Stage21-C、Stage21-E 和 Stage22-A/B 的既有产物，把 missed beneficial、nearest harmful/no-risk、Stage21-C pollution、Stage21-E near-boundary subset、rank0 source disagreement 和 evidence-missing strata 整理成训练/审计材料。
+- Stage23-A 当前产物包含 25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet、34,149 行 rank0 source-disagreement table 和 19 组 evidence-missing composition。
+- Stage23-A 的 rank0 source disagreement 显示：BEVCalib beneficial / I2PNet unsafe 为 2,065 个 samples，I2PNet beneficial / BEVCalib unsafe 为 1,977 个 samples，双源都 beneficial 为 544 个 samples。这个结果解释了 Stage22-B 的 4,586/0/0 oracle headroom 来自 source agreement 和 source switching 的组合。
+- Stage23-A 不训练 selector、不选择 threshold、不新增 accept、不生成新外参、不重跑下游；offline labels 只作为训练/审计 target，不进入 policy execution。
+
 ## 论文口径
 
 - 可写事实：pre-update risk control。
@@ -176,3 +184,4 @@
 - `outputs/stage21e_bounded_fullres_fullpoint_report.json` 当前为 `ready=true`、`result_level=NegativeOrMixedDiagnosticSignal`、`stage10_main_table_unchanged=true`、`policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`、`i2pnet_used_for_training=false`、`heldout_used_for_training=false`；bounded subset 为 2786 行，top-k 结果不支持进入 Stage22。
 - `outputs/stage22a_full_data_to_downstream_contract_report.json` 当前为 `ready=true`，包含 34,149 sample rows、136,596 candidate-bank rows 和 68,298 downstream packet rows，且 `generated_new_extrinsics=false`、`stage10_main_table_unchanged=true`。
 - `outputs/stage22b_candidate_bank_oracle_report.json` 当前为 `ready=true`，primary rank0 bank oracle 为 4,586 beneficial / 0 harmful / 0 no-risk，`topm_label_missing_rows=34149`，`headroom_verdict=strong_headroom_stage22c_first`。
+- `outputs/stage23a_hard_boundary_dataset_report.json` 当前为 `ready=true`，包含 25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet 和 34,149 行 rank0 source-disagreement table，且 `policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`。
