@@ -1150,6 +1150,12 @@ def build_clean_prefix_upper_bound(
         "full": rank0.copy(),
     }
     rows: list[dict[str, Any]] = []
+    rank0_id_set = set(rank0["candidate_id"].astype(str).tolist())
+    anchor_ids = [
+        candidate_id
+        for candidate_id in groups.get("stage10_accepted_332_beneficial_anchors", [])
+        if candidate_id in rank0_id_set
+    ]
     for family, features in families.items():
         if family != "all_legal_features":
             single_scores, detail = best_single_feature_scores(tables["development"], tables, features)
@@ -1169,7 +1175,6 @@ def build_clean_prefix_upper_bound(
         if (family, "development") in probe_scores:
             scores = {split: probe_scores[(family, split)] for split in tables}
             rows.append(evaluate_upper_bound_method("feature_family_score_veto", family, scores, tables, "beneficial_vs_all_unsafe logistic probe score"))
-        anchor_ids = [candidate_id for candidate_id in groups.get("stage10_accepted_332_beneficial_anchors", []) if candidate_id in set(rank0["candidate_id"])]
         if anchor_ids and family != "all_legal_features":
             anchor = rank0[rank0["candidate_id"].isin(anchor_ids)].copy()
             rows.append(
