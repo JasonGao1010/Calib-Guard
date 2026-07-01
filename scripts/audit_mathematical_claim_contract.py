@@ -176,6 +176,12 @@ STAGE23C4_C3_DELTA = OUTPUTS / "stage23c4_c3_delta_autopsy.csv"
 STAGE23C4_ANCHOR_FALSE_MOAT = OUTPUTS / "stage23c4_stage10_anchor_vs_false_moat.csv"
 STAGE23C4_CLEAN_PREFIX_UPPER_BOUND = OUTPUTS / "stage23c4_clean_prefix_upper_bound.csv"
 STAGE23C4_AUDIT_MD = OUTPUTS / "stage23c4_representation_bottleneck_audit.md"
+STAGE23L_LABEL_OBJECTIVE = OUTPUTS / "stage23l_label_objective_sensitivity_report.json"
+STAGE23L_METHOD_TABLE = OUTPUTS / "stage23l_label_objective_method_table.csv"
+STAGE23L_TOPK_SENSITIVITY = OUTPUTS / "stage23l_topk_objective_sensitivity.csv"
+STAGE23L_PREFIX_AUDIT = OUTPUTS / "stage23l_safe_vs_beneficial_prefix_audit.csv"
+STAGE23L_NORISK_SEMANTICS = OUTPUTS / "stage23l_norisk_semantics_audit.csv"
+STAGE23L_AUDIT_MD = OUTPUTS / "stage23l_label_objective_sensitivity_audit.md"
 
 EXPECTED_STAGE = "stage18d_controlled_simulated_update_selection_completed"
 EXPECTED_STATUS_MARKER = "write_stage18d_controlled_simulated_update_selection_as_extension_without_main_table_merge"
@@ -390,6 +396,19 @@ def require_files(obligations: list[dict[str, Any]]) -> None:
         STAGE23QA_COUNTERPART_RELATION,
         STAGE23QA_POLICY_EVIDENCE_MERGE,
         STAGE23QA_AUDIT_MD,
+        STAGE23C4_REPRESENTATION_BOTTLENECK,
+        STAGE23C4_NEIGHBOR_AUDIT,
+        STAGE23C4_SEPARABILITY,
+        STAGE23C4_C3_DELTA,
+        STAGE23C4_ANCHOR_FALSE_MOAT,
+        STAGE23C4_CLEAN_PREFIX_UPPER_BOUND,
+        STAGE23C4_AUDIT_MD,
+        STAGE23L_LABEL_OBJECTIVE,
+        STAGE23L_METHOD_TABLE,
+        STAGE23L_TOPK_SENSITIVITY,
+        STAGE23L_PREFIX_AUDIT,
+        STAGE23L_NORISK_SEMANTICS,
+        STAGE23L_AUDIT_MD,
         STAGE15_TOPK_TABLE,
         STAGE16_EXPANSION_CURVE,
         STAGE16_2_EXPANSION_CURVE,
@@ -1821,6 +1840,7 @@ def load_data() -> dict[str, Any]:
         "stage23c3_split_stability": read_json(STAGE23C3_SPLIT_STABILITY),
         "stage23qa_substrate_integrity": read_json(STAGE23QA_SUBSTRATE_INTEGRITY),
         "stage23c4_representation_bottleneck": read_json(STAGE23C4_REPRESENTATION_BOTTLENECK),
+        "stage23l_label_objective": read_json(STAGE23L_LABEL_OBJECTIVE),
         "stage15_topk": read_csv_rows(STAGE15_TOPK_TABLE),
         "stage16_curve": read_csv_rows(STAGE16_EXPANSION_CURVE),
         "stage16_2_curve": read_csv_rows(STAGE16_2_EXPANSION_CURVE),
