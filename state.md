@@ -129,6 +129,11 @@
 - Stage23-B 把 Stage22-A 的 136,596 个 candidate-bank rows 与 Stage10/Stage18I policy evidence、Stage21-B token manifest 和 Stage23-A source relation 对齐，得到 136,596 行 evidence table、34,149 行 rank0 relation table 和 19 组 feature-availability composition。
 - Stage23-B 当前 policy table available rows 为 102,447，token available rows 为 97,280；I2PNet rank1/top-m 的 34,149 行仍是 label missing，这个缺口仍属于 label materialization gap。
 - Stage23-B 不训练 selector、不选择 threshold、不新增 accept、不生成新外参、不重跑下游；offline labels、DeltaH、旧 policy action 和 label-based source relation category 只作为 training/audit 字段，execution feature columns 不包含 forbidden leakage keys。
+- Stage23-C rank0 Tri-safe Moat Ranker diagnostic 已完成，stage 为 `stage23c_rank0_moat_ranker_diagnostic`，当前 `ready=true`、`result_level=DiagnosticBlockedHeldoutTop500Contaminated`。
+- Stage23-C 只在 BEVCalib/I2PNet rank0 完整标签池上训练和审计 score：68,298 个 rank0 candidate rows、34,149 个 source-arbitration samples。它不生成新外参、不重跑下游、不改 Stage10 主表、不选择 execution threshold、不新增 accept。
+- Stage23-C 的积极信号是：source-arbitration full top-500 为 500 beneficial / 0 harmful / 0 no-risk，calibration-only diagnostic threshold 在 full arbitration table 上为 2,252 / 0 / 0；hard-pair 排序中 source-disagreement beneficial-vs-unsafe 的 pairwise accuracy 为 0.879。
+- Stage23-C 的 blocker 是 held-out no-risk 污染：held-out source-arbitration top-500 为 77 beneficial / 0 harmful / 423 no-risk，validation top-500 为 92 / 2 / 406。这个结果不能进入 Stage23-D threshold selection，也不能写成 CalibGuard-v2 可执行。
+- Stage23-C 中 token/dense missing rows 被 uncertainty 压制，top-500 arbitration 中 token_missing 和 dense_token_missing 都为 0；但这没有解决 no-risk 泛化问题。
 
 ## 论文口径
 
@@ -153,6 +158,7 @@
 - 可写事实：Stage21-D materializes a diagnostic evidence-utilization inventory: Stage10 main table remains 332/0/0, token coverage gaps are quantified, CAM_FRONT dense tokens are separated from five non-front camera cache rows, and the priority table stays non-executing。
 - 可写事实：Stage21-E materializes a bounded full-res/full-point diagnostic pilot on 2786 near-boundary rows; current result is `NegativeOrMixedDiagnosticSignal`, with local held-out top-k gains but no stable I2PNet supplement pollution delay。
 - 可写事实：Stage22-A/B materialize the data-to-downstream contract and candidate-bank headroom oracle without policy mutation. The BEVCalib+I2PNet rank0 bank has an offline-label oracle upper bound of 4,586 / 0 / 0, while I2PNet rank1/top-m labels remain missing and require Stage22-C。
+- 可写事实：Stage23-C audits a rank0 Tri-safe Moat Ranker score: full top-500 is 500/0/0, but held-out top-500 is 77/0/423, so the score is diagnostic-only and not threshold-ready。
 - 无证据支撑：部署级高召回在线更新。
 - 无证据支撑：完整跨候选源或跨检测器泛化已成立。
 - 无证据支撑：替代第二下游 detection output sensitivity 已建立。
@@ -163,6 +169,7 @@
 - 无证据支撑：Stage21-D 已经执行 full-res/raw-point pilot、candidate top-m selection 或第二下游 D2 output-sensitivity audit。
 - 无证据支撑：Stage21-E 已经证明 full-res/full-point 可以稳定推迟污染、支持 Stage22 risk-moat expansion 或新增 accept。
 - 无证据支撑：Stage22-B oracle 是可执行 policy、Stage22-A/B 已经训练 CalibGuard-v2、4,586/0/0 已经可以合入 Stage10 主表，或 I2PNet top-m label 缺口已经解决。
+- 无证据支撑：Stage23-C 已经形成可执行 selector、已经选择 threshold、已经新增 accept，或可以进入 Stage23-D。
 - 无证据支撑：真实风险严格为 0。
 
 ## 已验证状态
@@ -190,3 +197,4 @@
 - `outputs/stage22b_candidate_bank_oracle_report.json` 当前为 `ready=true`，primary rank0 bank oracle 为 4,586 beneficial / 0 harmful / 0 no-risk，`topm_label_missing_rows=34149`，`headroom_verdict=strong_headroom_stage22c_first`。
 - `outputs/stage23a_hard_boundary_dataset_report.json` 当前为 `ready=true`，包含 25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet 和 34,149 行 rank0 source-disagreement table，且 `policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`。
 - `outputs/stage23b_unified_prewriteback_evidence_report.json` 当前为 `ready=true`，包含 136,596 行 pre-writeback evidence table、34,149 行 rank0 relation table 和 19 组 feature-availability composition，且 `policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`。
+- `outputs/stage23c_rank0_moat_ranker_report.json` 当前为 `ready=true`、`result_level=DiagnosticBlockedHeldoutTop500Contaminated`，包含 68,298 个 rank0 candidate scores 和 34,149 个 source-arbitration rows；full top-500 为 500/0/0，held-out top-500 为 77/0/423，且 `threshold_selected_for_policy=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`。
