@@ -2169,6 +2169,66 @@ def main() -> None:
     else:
         failures.append("Stage23-C2 held-out no-risk autopsy report is missing")
 
+    if STAGE23C3_REPORT.exists():
+        stage23c3_state = json.loads(STAGE23C3_REPORT.read_text(encoding="utf-8"))
+        checks = stage23c3_state.get("checks") or {}
+        dataset = stage23c3_state.get("dataset") or {}
+        primary = stage23c3_state.get("primary_audit") or {}
+        baseline_heldout = primary.get("baseline_heldout_top500") or {}
+        c3_heldout = primary.get("primary_heldout_top500") or {}
+        delta = primary.get("primary_heldout_top500_delta_vs_baseline") or {}
+        claim_boundary = stage23c3_state.get("claim_boundary") or {}
+        if (
+            stage23c3_state.get("ready") is not True
+            or stage23c3_state.get("stage") != "stage23c3_split_stable_no_gain_head_diagnostic"
+            or stage23c3_state.get("result_level") != "NoGainHeadDiagnosticMixedStillBlocked"
+            or int(dataset.get("rank0_rows", 0) or 0) != 68298
+            or int(dataset.get("rank0_samples", 0) or 0) != 34149
+            or int(baseline_heldout.get("beneficial", 0) or 0) != 77
+            or int(baseline_heldout.get("harmful", 0) or 0) != 0
+            or int(baseline_heldout.get("no_risk_change", 0) or 0) != 423
+            or int(c3_heldout.get("beneficial", 0) or 0) != 80
+            or int(c3_heldout.get("harmful", 0) or 0) != 1
+            or int(c3_heldout.get("no_risk_change", 0) or 0) != 419
+            or int(delta.get("beneficial_delta", 0) or 0) != 3
+            or int(delta.get("harmful_delta", 0) or 0) != 1
+            or int(delta.get("no_risk_delta", 0) or 0) != -4
+            or int(delta.get("clean_prefix_delta", 0) or 0) != 0
+            or checks.get("policy_changed") is not False
+            or checks.get("threshold_retuned") is not False
+            or checks.get("threshold_selected_for_policy") is not False
+            or checks.get("new_accepts") != 0
+            or checks.get("stage10_main_table_unchanged") is not True
+            or checks.get("stage18i_supplement_table_unchanged") is not True
+            or checks.get("generated_new_extrinsics") is not False
+            or checks.get("downstream_rerun") is not False
+            or checks.get("diagnostic_heads_trained") is not True
+            or checks.get("new_executable_selector_trained") is not False
+            or checks.get("labels_used_for_policy_execution") is not False
+            or checks.get("heldout_used_for_training") is not False
+            or checks.get("heldout_used_for_threshold_selection") is not False
+            or checks.get("stage23d_entered") is not False
+            or checks.get("stage23d_ready") is not False
+            or checks.get("forbidden_execution_feature_keys") != []
+            or claim_boundary.get("stage23c3_is_diagnostic_head_audit") is not True
+            or claim_boundary.get("stage23c3_is_not_executable_policy") is not True
+            or claim_boundary.get("stage23c3_accept_merged_into_stage10_main_table") is not False
+            or claim_boundary.get("stage23d_not_entered") is not True
+        ):
+            failures.append("Stage23-C3 split-stable no-gain diagnostic is not locked to the mixed/blocked boundary")
+        for label, path in {
+            "Stage23-C3 no-gain head score table": STAGE23C3_SCORES,
+            "Stage23-C3 split-stable arbitration table": STAGE23C3_ARBITRATION,
+            "Stage23-C3 clean-prefix audit": STAGE23C3_CLEAN_PREFIX,
+            "Stage23-C3 no-risk suppression audit": STAGE23C3_NORISK_SUPPRESSION,
+            "Stage23-C3 hard-pair/triplet audit": STAGE23C3_HARD_PAIR_TRIPLET,
+            "Stage23-C3 audit md": STAGE23C3_AUDIT_MD,
+        }.items():
+            if not path.exists() or path.stat().st_size == 0:
+                failures.append(f"{label} is missing or empty")
+    else:
+        failures.append("Stage23-C3 split-stable no-gain diagnostic report is missing")
+
     result = {
         "schema_version": "calibguard.workspace_consistency.stage18e_multi_upstream_scaffold.v1",
         "ready": not failures,
@@ -2732,6 +2792,27 @@ def main() -> None:
         else None,
         "stage23c2_no_risk_contamination_audit": rel(STAGE23C2_AUDIT_MD)
         if STAGE23C2_AUDIT_MD.exists()
+        else None,
+        "stage23c3_split_stability_report": rel(STAGE23C3_REPORT)
+        if STAGE23C3_REPORT.exists()
+        else None,
+        "stage23c3_no_gain_head_scores": rel(STAGE23C3_SCORES)
+        if STAGE23C3_SCORES.exists()
+        else None,
+        "stage23c3_split_stable_arbitration": rel(STAGE23C3_ARBITRATION)
+        if STAGE23C3_ARBITRATION.exists()
+        else None,
+        "stage23c3_clean_prefix_audit": rel(STAGE23C3_CLEAN_PREFIX)
+        if STAGE23C3_CLEAN_PREFIX.exists()
+        else None,
+        "stage23c3_norisk_suppression_audit": rel(STAGE23C3_NORISK_SUPPRESSION)
+        if STAGE23C3_NORISK_SUPPRESSION.exists()
+        else None,
+        "stage23c3_hard_pair_triplet_audit": rel(STAGE23C3_HARD_PAIR_TRIPLET)
+        if STAGE23C3_HARD_PAIR_TRIPLET.exists()
+        else None,
+        "stage23c3_split_stability_audit": rel(STAGE23C3_AUDIT_MD)
+        if STAGE23C3_AUDIT_MD.exists()
         else None,
         "local_pair_workspace_readiness": rel(LOCAL_PAIR_WORKSPACE_READINESS)
         if LOCAL_PAIR_WORKSPACE_READINESS.exists()

@@ -151,6 +151,13 @@ STAGE23C2_FEATURE_CONTRAST = OUTPUTS / "stage23c2_beneficial_vs_norisk_feature_c
 STAGE23C2_REASON_TABLE = OUTPUTS / "stage23c2_false_moat_reason_table.csv"
 STAGE23C2_SPLIT_DISTRIBUTION = OUTPUTS / "stage23c2_split_score_distribution.csv"
 STAGE23C2_AUDIT_MD = OUTPUTS / "stage23c2_no_risk_contamination_audit.md"
+STAGE23C3_SPLIT_STABILITY = OUTPUTS / "stage23c3_split_stability_report.json"
+STAGE23C3_SCORES = OUTPUTS / "stage23c3_no_gain_head_scores.csv"
+STAGE23C3_ARBITRATION = OUTPUTS / "stage23c3_split_stable_arbitration.csv"
+STAGE23C3_CLEAN_PREFIX = OUTPUTS / "stage23c3_clean_prefix_audit.csv"
+STAGE23C3_NORISK_SUPPRESSION = OUTPUTS / "stage23c3_norisk_suppression_audit.csv"
+STAGE23C3_HARD_PAIR_TRIPLET = OUTPUTS / "stage23c3_hard_pair_triplet_audit.csv"
+STAGE23C3_AUDIT_MD = OUTPUTS / "stage23c3_split_stability_audit.md"
 
 EXPECTED_STAGE = "stage18d_controlled_simulated_update_selection_completed"
 EXPECTED_STATUS_MARKER = "write_stage18d_controlled_simulated_update_selection_as_extension_without_main_table_merge"
@@ -347,6 +354,13 @@ def require_files(obligations: list[dict[str, Any]]) -> None:
         STAGE23C2_REASON_TABLE,
         STAGE23C2_SPLIT_DISTRIBUTION,
         STAGE23C2_AUDIT_MD,
+        STAGE23C3_SPLIT_STABILITY,
+        STAGE23C3_SCORES,
+        STAGE23C3_ARBITRATION,
+        STAGE23C3_CLEAN_PREFIX,
+        STAGE23C3_NORISK_SUPPRESSION,
+        STAGE23C3_HARD_PAIR_TRIPLET,
+        STAGE23C3_AUDIT_MD,
         STAGE15_TOPK_TABLE,
         STAGE16_EXPANSION_CURVE,
         STAGE16_2_EXPANSION_CURVE,

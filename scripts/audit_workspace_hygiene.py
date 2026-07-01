@@ -334,6 +334,13 @@ CANONICAL_OUTPUTS = [
     "outputs/stage23c2_false_moat_reason_table.csv",
     "outputs/stage23c2_split_score_distribution.csv",
     "outputs/stage23c2_no_risk_contamination_audit.md",
+    "outputs/stage23c3_split_stability_report.json",
+    "outputs/stage23c3_no_gain_head_scores.csv",
+    "outputs/stage23c3_split_stable_arbitration.csv",
+    "outputs/stage23c3_clean_prefix_audit.csv",
+    "outputs/stage23c3_norisk_suppression_audit.csv",
+    "outputs/stage23c3_hard_pair_triplet_audit.csv",
+    "outputs/stage23c3_split_stability_audit.md",
     "outputs/readme_visualization_integrity_audit.json",
 ]
 
