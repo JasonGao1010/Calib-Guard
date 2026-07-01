@@ -1925,7 +1925,7 @@ def main() -> None:
 
     failures = [item for item in obligations if not item["passed"]]
     report = {
-        "schema_version": "calibguard.mathematical_claim_contract.stage23c4.v1",
+        "schema_version": "calibguard.mathematical_claim_contract.stage23l.v1",
         "ready": not failures,
         "mathematical_scope": (
             "This is a bounded proof over current local finite artifacts. It does "
@@ -2068,6 +2068,12 @@ def main() -> None:
             "stage23c4_stage10_anchor_vs_false_moat": rel(STAGE23C4_ANCHOR_FALSE_MOAT),
             "stage23c4_clean_prefix_upper_bound": rel(STAGE23C4_CLEAN_PREFIX_UPPER_BOUND),
             "stage23c4_audit_md": rel(STAGE23C4_AUDIT_MD),
+            "stage23l_label_objective_sensitivity_report": rel(STAGE23L_LABEL_OBJECTIVE),
+            "stage23l_label_objective_method_table": rel(STAGE23L_METHOD_TABLE),
+            "stage23l_topk_objective_sensitivity": rel(STAGE23L_TOPK_SENSITIVITY),
+            "stage23l_safe_vs_beneficial_prefix_audit": rel(STAGE23L_PREFIX_AUDIT),
+            "stage23l_norisk_semantics_audit": rel(STAGE23L_NORISK_SEMANTICS),
+            "stage23l_label_objective_sensitivity_audit": rel(STAGE23L_AUDIT_MD),
             "active_docs": [rel(path) for path in ACTIVE_DOCS],
         },
         "derived_counts": derived_counts,
