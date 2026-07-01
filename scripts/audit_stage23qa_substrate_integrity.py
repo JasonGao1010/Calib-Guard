@@ -1014,7 +1014,7 @@ def audit_topk_reproduction(
             "check": "stage23c3_heldout_clean_prefix_delta",
             "observed": primary_prefix - baseline_prefix,
             "expected": 0,
-            "stored": stored_c3.get("clean_prefix_len", ""),
+            "stored": f"baseline_prefix={baseline_prefix};primary_prefix={primary_prefix}",
             "passed": prefix_passed,
             "severity": "ok" if prefix_passed else "blocking",
         }
