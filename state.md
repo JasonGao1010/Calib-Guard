@@ -145,6 +145,9 @@
 - Stage23-QA 不训练模型、不选择 threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游，也没有进入 Stage23-C4 或 Stage23-D。
 - Stage23-QA 当前 blocking issue 为 0，warning 为 3。candidate alignment、source-arbitration reconstruction、label consistency、dtype/bool/numeric parsing、top-k reproduction、counterpart relation 和 policy evidence merge 均无 blocking mismatch。它复现了 Stage23-C full top-500 500/0/0、held-out top-500 77/0/423、validation top-500 92/2/406、C2 held-out no-risk 423 行，以及 C3 primary held-out top-500 80/1/419 和 clean-prefix delta 0。
 - Stage23-QA 的 caveat 是协议边界：Stage23-C3 使用 calibration + validation labels 训练诊断头，因此 C3 validation 读数不能作为 pure validation audit，只能写 development diagnostic；held-out 仍保持 audit-only。Stage23-QA 只允许带 caveat 进入 C4，不证明 representation bottleneck。
+- Stage23-C4 legal-feature separability / representation bottleneck audit 已完成，stage 为 `stage23c4_legal_feature_separability_audit`，当前 `ready=true`、`result_level=MixedNeedEvidenceAndProtocol`。
+- Stage23-C4 把 calibration + validation 合成 development 来拟合诊断 probe，held-out 只用于 audit。它不训练 executable selector、不选择 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游，也没有进入 Stage23-D。
+- Stage23-C4 当前关键读数是：最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408；Stage23-C 的 423 个 held-out false-moat no-risk 中，C3 压下 32 个、保留 391 个，并换入 28 个新的 no-risk 和 1 个 harmful。这个结果说明 current legal features 有局部 signal，但不足以直接 threshold；下一步推荐 Stage23-C5 targeted verifier plus Stage24-A targeted evidence enrichment。
 
 ## 论文口径
 
@@ -173,6 +176,7 @@
 - 可写事实：Stage23-C2 localizes the Stage23-C held-out no-risk false-moat contamination. It reports 423/423 held-out top-500 no-risk rows with low hazard penalties relative to calibration unsafe rows, split-local score shift, and evidence-complete but weakly discriminative positive support; it does not define an executable selector。
 - 可写事实：Stage23-C3 trains diagnostic no-gain / evidence-informativeness heads, but the primary held-out top-500 remains contaminated at 80 / 1 / 419 and does not improve the held-out clean prefix, so Stage23-D is still not ready。
 - 可写事实：Stage23-QA audits the Stage23-A/B/C/C2/C3 substrate before C4. It finds no blocking candidate/label/source/score/top-k/counterpart/policy-merge mismatch and reproduces the critical C/C2/C3 counts, but records C3 validation metrics as development diagnostics because validation labels were used in C3 diagnostic-head training。
+- 可写事实：Stage23-C4 audits legal-feature separability after QA. It finds mixed evidence: the best held-out clean prefix is 36 and the best held-out top-500 still has 408 contaminated rows, so the next route should combine targeted verifier design with targeted evidence enrichment rather than Stage23-D threshold selection。
 - 无证据支撑：部署级高召回在线更新。
 - 无证据支撑：完整跨候选源或跨检测器泛化已成立。
 - 无证据支撑：替代第二下游 detection output sensitivity 已建立。
@@ -187,6 +191,7 @@
 - 无证据支撑：Stage23-C2 已经修复 Stage23-C、已经训练 no-risk veto head、已经选择 split-stable threshold，或已经允许进入 Stage23-D。
 - 无证据支撑：Stage23-C3 已经修复 no-risk false moat、已经得到 split-stable clean prefix、已经选择 policy threshold、已经新增 accept，或已经允许进入 Stage23-D。
 - 无证据支撑：Stage23-QA 改进了方法、增加了 accept、证明了 representation bottleneck，或可以替代 Stage23-C4。
+- 无证据支撑：Stage23-C4 已经训练出 executable selector、已经选择 policy threshold、已经新增 accept、已经允许 Stage23-D，或已经证明只靠当前 legal feature space 就能形成稳定 clean prefix。
 - 无证据支撑：真实风险严格为 0。
 
 ## 已验证状态
