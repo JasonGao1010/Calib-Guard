@@ -4,7 +4,7 @@
 
 ## 1. 核心文档
 
-- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B 契约审计和 candidate-bank oracle 上限，以及 Stage23-A/B/C/C2/C3 hard-boundary dataset、unified evidence table、rank0 Moat Ranker diagnostic、held-out no-risk autopsy、split-stable no-gain head diagnostic 和 Stage23-QA substrate integrity audit。
+- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B 契约审计和 candidate-bank oracle 上限，以及 Stage23-A/B/C/C2/C3/QA/C4 hard-boundary dataset、unified evidence table、rank0 Moat Ranker diagnostic、held-out no-risk autopsy、split-stable no-gain head diagnostic、substrate integrity audit 和 legal-feature separability audit。
 - `state.md`：当前事实、证据边界和已完成审计状态。
 - `artifact_index.md`：当前文件。
 - `worklog.md`：压缩后的关键历史。
@@ -493,6 +493,18 @@
 
 读法：Stage23-QA 是 C4 前的底座契约审计，不是方法阶段。当前 `ready=true`、`result_level=MinorIssuesProceedWithCaveats`：candidate alignment、source-arbitration reconstruction、label consistency、dtype/bool/numeric parsing、top-k reproduction、counterpart relation 和 policy evidence merge 都没有 blocking issue；Stage23-C/C2/C3 的关键 top-k 与 no-risk autopsy 数完全复现。caveat 是 Stage23-C3 使用 calibration + validation labels 训练诊断头，所以 C3 validation 指标只能作为 development diagnostic；held-out 仍是 audit-only。Stage23-QA 不训练新模型、不选 threshold、不新增 accept，不证明 representation bottleneck。
 
+### Stage 23-C4：legal-feature separability / representation bottleneck audit
+
+- `outputs/stage23c4_feature_space_neighbor_audit.csv`
+- `outputs/stage23c4_feature_family_separability.csv`
+- `outputs/stage23c4_c3_delta_autopsy.csv`
+- `outputs/stage23c4_stage10_anchor_vs_false_moat.csv`
+- `outputs/stage23c4_clean_prefix_upper_bound.csv`
+- `outputs/stage23c4_representation_bottleneck_report.json`
+- `outputs/stage23c4_representation_bottleneck_audit.md`
+
+读法：Stage23-C4 是 legal-feature separability / representation bottleneck audit，不是 execution selector。当前 `ready=true`、`result_level=MixedNeedEvidenceAndProtocol`：它把 calibration + validation 作为 development，只把 held-out 作为关键泛化审计。最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408；Stage23-C 的 423 个 held-out false-moat no-risk 中，C3 压下 32 个、保留 391 个，并换入 28 个新的 no-risk 和 1 个 harmful。它说明 current legal features 有局部可用 signal，但还不足以直接 threshold；下一步是 Stage23-C5 targeted verifier 加 Stage24-A targeted evidence enrichment。`threshold_selected_for_policy=false`、`new_accepts=0`、`stage23d_entered=false`。
+
 ## 7. 关键脚本索引
 
 脚本保持在 `scripts/` 根下，不按目录移动。
@@ -587,4 +599,6 @@
 - Stage23-C rank0 Moat Ranker diagnostic 当前为 ready，但 `result_level=DiagnosticBlockedHeldoutTop500Contaminated`；full top-500 为 500/0/0，held-out top-500 为 77/0/423，不选 threshold、不新增 accept。
 - Stage23-C2 held-out no-risk autopsy 当前为 ready，`result_level=NoRiskAutopsyReady`；它定位 423 个 held-out no-risk false-moat rows 的污染来源，不训练 selector、不选 threshold、不新增 accept，Stage23-D 仍暂停。
 - Stage23-C3 split-stable no-gain head diagnostic 当前为 ready，`result_level=NoGainHeadDiagnosticMixedStillBlocked`；primary held-out top-500 为 80/1/419，相比 baseline 77/0/423 没有形成 clean prefix，不选 threshold、不新增 accept，Stage23-D 仍暂停。
+- Stage23-QA substrate integrity audit 当前为 ready，`result_level=MinorIssuesProceedWithCaveats`；它没有发现 blocking substrate mismatch，但把 C3 validation 降级为 development diagnostic。
+- Stage23-C4 legal-feature separability audit 当前为 ready，`result_level=MixedNeedEvidenceAndProtocol`；最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408，不选 threshold、不新增 accept，Stage23-D 仍暂停。
 - `paper/cvpr2027/main.pdf` 是当前已编译作者稿。
