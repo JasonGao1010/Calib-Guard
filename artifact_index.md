@@ -4,7 +4,7 @@
 
 ## 1. 核心文档
 
-- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界，以及 Stage22-A/B 契约审计和 candidate-bank oracle 上限。
+- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B 契约审计和 candidate-bank oracle 上限，以及 Stage23-A hard-boundary dataset。
 - `state.md`：当前事实、证据边界和已完成审计状态。
 - `artifact_index.md`：当前文件。
 - `worklog.md`：压缩后的关键历史。
@@ -417,6 +417,19 @@
 
 读法：Stage22-A/B 是只读候选库上限审计，不改 Stage10 主表。Stage22-A 把问题重新盘成三张契约：34,149 个 sample 的 pre-writeback input contract、136,596 个已有 BEVCalib/I2PNet native candidates 的 candidate-bank contract、68,298 个 rank0 downstream packet rows 的 packet contract。Stage22-B 只用 offline labels 做 headroom oracle：BEVCalib native top-m oracle 为 4,400 / 0 / 0，BEVCalib rank0 oracle 为 2,609 / 0 / 0，I2PNet rank0 oracle 为 2,521 / 0 / 0，BEVCalib+I2PNet rank0 bank oracle 为 4,586 / 0 / 0。这个结果只能写成 label-aware upper bound；I2PNet rank1/top-m 34,149 行仍是 label missing，Stage22-C materialization 处于未完成前置项，不能直接写 CalibGuard-v2 已训练或已替代 frozen rule。
 
+### Stage 23-A：hard-boundary dataset
+
+- `outputs/stage23a_hard_boundary_candidates.csv`
+- `outputs/stage23a_hard_boundary_pairs.csv`
+- `outputs/stage23a_hard_boundary_triplets.csv`
+- `outputs/stage23a_source_disagreement_table.csv`
+- `outputs/stage23a_evidence_missing_table.csv`
+- `outputs/stage23a_hard_boundary_composition.csv`
+- `outputs/stage23a_hard_boundary_dataset_report.json`
+- `outputs/stage23a_hard_boundary_dataset_audit.md`
+
+读法：Stage23-A 把 Stage10.23 的 missed-beneficial ambiguity、Stage21-C 的 pollution rows、Stage21-E 的 near-boundary subset 和 Stage22-A/B 的 rank0 source disagreement 合成 hard-boundary 训练/审计材料。当前 `ready=true`、`result_level=DatasetReadyNoPolicy`：25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet、34,149 行 source-disagreement table 和 19 组 evidence-missing composition。它不训练 Moat Ranker、不选 threshold、不新增 accept、不生成新外参、不重跑下游；offline labels 只作为训练/审计 target，不进入 policy execution。
+
 ## 7. 关键脚本索引
 
 脚本保持在 `scripts/` 根下，不按目录移动。
@@ -476,6 +489,7 @@
 - `scripts/audit_stage21e_bounded_fullres_fullpoint_pilot.py`
 - `scripts/audit_stage22a_full_data_to_downstream_contract.py`
 - `scripts/audit_stage22b_candidate_bank_headroom_oracle.py`
+- `scripts/audit_stage23a_hard_boundary_dataset.py`
 
 ### 图和汇报
 
@@ -500,4 +514,5 @@
 - Stage21-E bounded full-res/full-point pilot 当前为 ready，`result_level=NegativeOrMixedDiagnosticSignal`；它记录 2786 行 bounded subset、四种 feature version 的 diagnostic scores 和 top-k curves，不改 Stage10 主表。
 - Stage22-A full data-to-downstream contract audit 当前为 ready；它记录 34,149 sample rows、136,596 candidate-bank rows 和 68,298 rank0 downstream packet rows，不生成新外参、不改 Stage10 主表。
 - Stage22-B candidate-bank headroom oracle 当前为 ready；primary rank0 bank oracle 为 4,586 beneficial / 0 harmful / 0 no-risk，`oracle_used_for_policy_execution=false`，I2PNet top-m label missing rows 为 34,149。
+- Stage23-A hard-boundary dataset 当前为 ready；它记录 25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet 和 34,149 行 source-disagreement table，不训练 selector、不改 Stage10 主表。
 - `paper/cvpr2027/main.pdf` 是当前已编译作者稿。

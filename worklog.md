@@ -2,6 +2,14 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-02 Stage23-A hard-boundary dataset
+
+- 本轮把当前路线从“继续包装 frozen rule”转到“把失败边界整理成新方法的训练对象”。依据是 Stage10.23 已证明 missed beneficial 与 harmful/no-risk 混叠，Stage21-C 小岛外推会污染，Stage21-E full-res/full-point 只是 mixed diagnostic，Stage22-B 又显示 rank0 candidate bank 存在 4,586/0/0 的 label-aware headroom。
+- 新增 Stage23-A hard-boundary dataset audit。它只读现有 Stage10.23、Stage21-C、Stage21-E 和 Stage22-A/B 产物，不生成新外参、不重跑下游、不改 Stage10 frozen policy、不调 threshold、不新增 accept。
+- 结果：`stage23a_hard_boundary_dataset` 当前 `ready=true`、`result_level=DatasetReadyNoPolicy`。产物包含 25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet、34,149 行 rank0 source-disagreement table 和 19 组 evidence-missing composition。
+- source-disagreement 关键读数：BEVCalib beneficial / I2PNet unsafe 为 2,065 个 samples，I2PNet beneficial / BEVCalib unsafe 为 1,977 个 samples，双源都 beneficial 为 544 个 samples；这解释了 Stage22-B rank0 bank oracle 的 4,586/0/0 headroom 来自 source agreement 与 source switching 的组合。
+- 当前判断：Stage23-A 还不是 CalibGuard-v2，也不是 Moat Ranker 成功。它只是把旧失败、混叠、候选上限和证据缺口变成可学习、可审计的数据结构；后续方法必须在不泄漏 offline labels 的执行特征上训练 gain/hazard/uncertainty/moat，并通过 split calibration 审计。
+
 ## 2026-07-02 strict workspace review and checker-boundary repair
 
 - 本轮按 final-package / reviewer-risk review 重新核对根目录四件套、论文包、claim map、核心代码、gate scripts 和当前 Stage10/18/20/21/22 证据链。
