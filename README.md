@@ -14,6 +14,8 @@ Stage23-C3 已完成 split-stable no-gain / evidence-informativeness head diagno
 
 Stage23-QA 已完成 C4 前的 substrate integrity / alignment audit。它不训练模型、不调分、不新增 accept，只重建和复核 Stage23-A/B/C/C2/C3 的 candidate、sample、source、rank、label、score、split、counterpart relation 和 policy evidence merge。结果为 `MinorIssuesProceedWithCaveats`：candidate alignment、source-arbitration reconstruction、label consistency、dtype/numeric parsing、top-k reproduction、counterpart relation 和 policy evidence merge 都没有 blocking issue；关键读数可复现，包括 Stage23-C full top-500 500/0/0、held-out top-500 77/0/423、validation top-500 92/2/406、C2 held-out no-risk 423 行、C3 primary held-out top-500 80/1/419 和 clean-prefix delta 0。唯一需要写清楚的协议 caveat 是 Stage23-C3 使用 calibration + validation labels 训练诊断头，所以 C3 的 validation 读数只能叫 development diagnostic；held-out 仍是 audit-only。Stage23-QA 允许带 caveat 进入 Stage23-C4，但还没有证明 representation bottleneck，也不是 policy evidence。
 
+Stage23-C4 已完成 legal-feature separability / representation bottleneck audit。它把 calibration + validation 明确合成 development，只把 held-out 当关键审计；不训练 executable selector、不选 policy threshold、不新增 accept。当前 verdict 是 `MixedNeedEvidenceAndProtocol`：最佳 label-aware diagnostic upper-bound 的 held-out clean prefix 只有 36，held-out top-500 仍有 408 个污染；C3 对 no-risk false moat 的改变主要是重排，Stage23-C 的 423 个 held-out no-risk 里有 32 个被压下，但 391 个仍留在 C3 top-500，且又换入 28 个新的 no-risk 和 1 个 harmful。这个结果说明现有 legal features 里有局部信号，但不足以直接进入 Stage23-D；下一步应做 Stage23-C5 targeted verifier，同时准备 Stage24-A targeted evidence enrichment。
+
 当前主线分成三个层次：BEVCalib-natural 是主 evidence，可解释为真实 current -> candidate 的 writeback control；I2PNet-sim 和 GT-perturb-sim 是 Stage18D controlled simulated switch extension，只能作为扩展或 limitation evidence；Stage18E/F/G/H/I 是真实多上游接入门、I2PNet-natural trainval adapter、通用上游池、direct-label 风险基线和 frozen-policy supplement audit，不是 Stage10 主表替代，也不是所有上游都成立的泛化结论。论文主结果已生成 Stage10.19 final locked audit，带 policy / manifest / per-candidate audit hash。Stage10.20 进一步审计 accepted 332 是否只是近零扰动或阈值伪影；结果显示 accepted 更新具有非零 pose / reprojection 变化，且不改变 332/0/0 主结果。Stage10.23 已完成 defer-boundary 审计，把低召回写成可观测混叠边界：missed beneficial 在 pre-update 特征空间里贴近 harmful/no-risk，简单释放会很早污染。Stage10.24 已把这个边界转成真实 nuScenes 定性 case panel，用于解释 accept/defer 逻辑，不新增统计证明。
 
 ## 这个课题到底在解决什么
@@ -102,6 +104,7 @@ CalibGuard 的输入只能来自更新前能看到的信息。离线标签、GT�
 32. Stage23-C2 held-out no-risk contamination autopsy 已完成。它只解剖 Stage23-C held-out top-500 中的 423 个 no-risk rows，不训练 selector、不调 threshold、不新增 accept。主要原因桶是 hazard too low 423/423、split distribution shift 423/423、positive evidence high but no actual gain 395/423、evidence complete but semantically uninformative 392/423、counterpart relation misleading 341/423；uncertainty too low 为 0/423，source arbitration wrong-source 为 21/423。它把 blocker 定位到 no-gain / evidence-informativeness / split-stability 问题，不修复 Stage23-C，也不进入 Stage23-D。
 33. Stage23-C3 split-stable no-gain / evidence-informativeness head diagnostic 已完成。它训练诊断头来压制“证据完整但没有收益”的 no-risk 假高分，但仍不是 execution selector。primary C3 held-out top-500 为 80 / 1 / 419，相比 Stage23-C baseline 77 / 0 / 423 只减少 4 个 no-risk，并引入 1 个 harmful，held-out clean prefix 没有增长。当前 `result_level=NoGainHeadDiagnosticMixedStillBlocked`，Stage23-D 继续暂停。
 34. Stage23-QA substrate integrity audit 已完成。它在 C4 前重建 Stage23-C/C3 source arbitration、复核 Stage23-B candidate/label/split/source/counterpart/policy merge，并逐项重算关键 top-k。当前 `result_level=MinorIssuesProceedWithCaveats`、blocking issue 为 0、warning 为 3；这些 warning 是协议边界，不是底层错位。C3 validation 指标必须降级为 development diagnostic，held-out 结论仍可作为 audit-only 证据。
+35. Stage23-C4 legal-feature separability audit 已完成。它把 calibration + validation 作为 development 来拟合诊断 probe，把 held-out 保持为唯一关键泛化审计。当前 `result_level=MixedNeedEvidenceAndProtocol`：最佳 held-out clean prefix 只有 36，最佳 held-out top-500 仍有 408 个污染；C3 false-moat no-risk 是 32 个被压下、391 个保留、28 个新换入，并引入 1 个 harmful。这一步支持“现有 legal features 有局部可用信号，但不足以直接 threshold”的判断，下一步是 Stage23-C5 targeted verifier 加 Stage24-A targeted evidence enrichment，而不是 Stage23-D。
 
 ## 研究流程总图
 
@@ -136,6 +139,7 @@ CalibGuard 的输入只能来自更新前能看到的信息。离线标签、GT�
 27. 执行 Stage23-C2：只做 held-out no-risk contamination autopsy，解释 423 个 held-out no-risk 为什么排进 top-500。当前结论指向 split-stable calibration plus no-gain/evidence-informativeness head；这一步不是 threshold selection。
 28. 执行 Stage23-C3：训练 no-gain / evidence-informativeness 诊断头并做 split-stability audit。当前结果为 mixed/blocked，不能进入 Stage23-D。
 29. 执行 Stage23-QA：在 C4 前做底座契约审计，确认 Stage23-A/B/C/C2/C3 的对齐、label、split、score sort、counterpart relation 和 policy merge 没有 blocking bug；若结果为 caveated pass，只允许进入 C4 继续查 representation bottleneck，不允许把 QA 写成方法提升。
+30. 执行 Stage23-C4：把当前 legal pre-writeback features 按 feature family 做 neighbor、separability、C3 delta、Stage10 anchor 对照和 clean-prefix upper-bound 审计。当前结论是 mixed：可以看到局部 feature signal，但 held-out clean prefix 远不够，Stage23-D 仍暂停。
 
 ## CalibGuard 方法原理
 
