@@ -484,37 +484,52 @@ def score_variants() -> dict[str, str]:
 
 
 def build_arbitration(scored: pd.DataFrame, variant_name: str, score_col: str) -> pd.DataFrame:
-    rows: list[dict[str, Any]] = []
-    for sample_token, group in scored.groupby("sample_token", sort=True):
-        if len(group) != 2:
-            continue
-        ordered = group.sort_values([score_col, "benefit_score"], ascending=False)
-        chosen = ordered.iloc[0]
-        other = ordered.iloc[1]
-        rows.append(
-            {
-                "score_variant": variant_name,
-                "sample_token": sample_token,
-                "chosen_candidate_id": chosen["candidate_id"],
-                "chosen_source": chosen["source"],
-                "chosen_label_for_audit_only": chosen["audit_label_for_training_only"],
-                "chosen_score": chosen[score_col],
-                "chosen_stage23c_moat_score": chosen["stage23c_moat_score"],
-                "chosen_benefit_score": chosen["benefit_score"],
-                "chosen_harmful_risk_score": chosen["harmful_risk_score"],
-                "chosen_no_gain_score": chosen["no_gain_score"],
-                "chosen_evidence_informativeness_score": chosen["evidence_informativeness_score"],
-                "chosen_split_instability_penalty": chosen["split_instability_penalty"],
-                "other_candidate_id": other["candidate_id"],
-                "other_source": other["source"],
-                "other_label_for_audit_only": other["audit_label_for_training_only"],
-                "other_score": other[score_col],
-                "scene_split": chosen["scene_split"],
-                "labels_used_for_policy_execution": "false",
-                "policy_action": "audit_only_no_accept_change",
-            }
-        )
-    return pd.DataFrame(rows)
+    ordered = scored.sort_values(["sample_token", score_col, "benefit_score"], ascending=[True, False, False]).copy()
+    ordered["_sample_rank"] = ordered.groupby("sample_token", sort=False).cumcount()
+    chosen = ordered[ordered["_sample_rank"] == 0].copy()
+    other = ordered[ordered["_sample_rank"] == 1].copy()
+    out = chosen[
+        [
+            "sample_token",
+            "candidate_id",
+            "source",
+            "audit_label_for_training_only",
+            score_col,
+            "stage23c_moat_score",
+            "benefit_score",
+            "harmful_risk_score",
+            "no_gain_score",
+            "evidence_informativeness_score",
+            "split_instability_penalty",
+            "scene_split",
+        ]
+    ].rename(
+        columns={
+            "candidate_id": "chosen_candidate_id",
+            "source": "chosen_source",
+            "audit_label_for_training_only": "chosen_label_for_audit_only",
+            score_col: "chosen_score",
+            "stage23c_moat_score": "chosen_stage23c_moat_score",
+            "benefit_score": "chosen_benefit_score",
+            "harmful_risk_score": "chosen_harmful_risk_score",
+            "no_gain_score": "chosen_no_gain_score",
+            "evidence_informativeness_score": "chosen_evidence_informativeness_score",
+            "split_instability_penalty": "chosen_split_instability_penalty",
+        }
+    )
+    other_cols = other[["sample_token", "candidate_id", "source", "audit_label_for_training_only", score_col]].rename(
+        columns={
+            "candidate_id": "other_candidate_id",
+            "source": "other_source",
+            "audit_label_for_training_only": "other_label_for_audit_only",
+            score_col: "other_score",
+        }
+    )
+    out = out.merge(other_cols, on="sample_token", how="inner")
+    out.insert(0, "score_variant", variant_name)
+    out["labels_used_for_policy_execution"] = "false"
+    out["policy_action"] = "audit_only_no_accept_change"
+    return out
 
 
 def ordered_variant(arbitration: pd.DataFrame, split: str) -> pd.DataFrame:
