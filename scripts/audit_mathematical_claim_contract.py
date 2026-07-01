@@ -158,6 +158,17 @@ STAGE23C3_CLEAN_PREFIX = OUTPUTS / "stage23c3_clean_prefix_audit.csv"
 STAGE23C3_NORISK_SUPPRESSION = OUTPUTS / "stage23c3_norisk_suppression_audit.csv"
 STAGE23C3_HARD_PAIR_TRIPLET = OUTPUTS / "stage23c3_hard_pair_triplet_audit.csv"
 STAGE23C3_AUDIT_MD = OUTPUTS / "stage23c3_split_stability_audit.md"
+STAGE23QA_SUBSTRATE_INTEGRITY = OUTPUTS / "stage23qa_substrate_integrity_report.json"
+STAGE23QA_CANDIDATE_ALIGNMENT = OUTPUTS / "stage23qa_candidate_alignment_audit.csv"
+STAGE23QA_ARBITRATION_RECONSTRUCTION = OUTPUTS / "stage23qa_arbitration_reconstruction_audit.csv"
+STAGE23QA_LABEL_CONSISTENCY = OUTPUTS / "stage23qa_label_consistency_audit.csv"
+STAGE23QA_SPLIT_PROTOCOL = OUTPUTS / "stage23qa_split_protocol_audit.csv"
+STAGE23QA_FEATURE_LEAKAGE = OUTPUTS / "stage23qa_feature_leakage_audit.csv"
+STAGE23QA_DTYPE_BOOL_NUMERIC = OUTPUTS / "stage23qa_dtype_bool_numeric_audit.csv"
+STAGE23QA_TOPK_REPRODUCTION = OUTPUTS / "stage23qa_topk_reproduction_audit.csv"
+STAGE23QA_COUNTERPART_RELATION = OUTPUTS / "stage23qa_counterpart_relation_audit.csv"
+STAGE23QA_POLICY_EVIDENCE_MERGE = OUTPUTS / "stage23qa_policy_evidence_merge_audit.csv"
+STAGE23QA_AUDIT_MD = OUTPUTS / "stage23qa_substrate_integrity_audit.md"
 
 EXPECTED_STAGE = "stage18d_controlled_simulated_update_selection_completed"
 EXPECTED_STATUS_MARKER = "write_stage18d_controlled_simulated_update_selection_as_extension_without_main_table_merge"
@@ -361,6 +372,17 @@ def require_files(obligations: list[dict[str, Any]]) -> None:
         STAGE23C3_NORISK_SUPPRESSION,
         STAGE23C3_HARD_PAIR_TRIPLET,
         STAGE23C3_AUDIT_MD,
+        STAGE23QA_SUBSTRATE_INTEGRITY,
+        STAGE23QA_CANDIDATE_ALIGNMENT,
+        STAGE23QA_ARBITRATION_RECONSTRUCTION,
+        STAGE23QA_LABEL_CONSISTENCY,
+        STAGE23QA_SPLIT_PROTOCOL,
+        STAGE23QA_FEATURE_LEAKAGE,
+        STAGE23QA_DTYPE_BOOL_NUMERIC,
+        STAGE23QA_TOPK_REPRODUCTION,
+        STAGE23QA_COUNTERPART_RELATION,
+        STAGE23QA_POLICY_EVIDENCE_MERGE,
+        STAGE23QA_AUDIT_MD,
         STAGE15_TOPK_TABLE,
         STAGE16_EXPANSION_CURVE,
         STAGE16_2_EXPANSION_CURVE,
@@ -1668,6 +1690,7 @@ def load_data() -> dict[str, Any]:
         "stage23c_rank0_moat": read_json(STAGE23C_RANK0_MOAT),
         "stage23c2_no_risk_autopsy": read_json(STAGE23C2_NO_RISK_AUTOPSY),
         "stage23c3_split_stability": read_json(STAGE23C3_SPLIT_STABILITY),
+        "stage23qa_substrate_integrity": read_json(STAGE23QA_SUBSTRATE_INTEGRITY),
         "stage15_topk": read_csv_rows(STAGE15_TOPK_TABLE),
         "stage16_curve": read_csv_rows(STAGE16_EXPANSION_CURVE),
         "stage16_2_curve": read_csv_rows(STAGE16_2_EXPANSION_CURVE),

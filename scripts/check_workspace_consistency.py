@@ -2891,6 +2891,39 @@ def main() -> None:
         "stage23c3_split_stability_audit": rel(STAGE23C3_AUDIT_MD)
         if STAGE23C3_AUDIT_MD.exists()
         else None,
+        "stage23qa_substrate_integrity_report": rel(STAGE23QA_REPORT)
+        if STAGE23QA_REPORT.exists()
+        else None,
+        "stage23qa_candidate_alignment_audit": rel(STAGE23QA_CANDIDATE_ALIGNMENT)
+        if STAGE23QA_CANDIDATE_ALIGNMENT.exists()
+        else None,
+        "stage23qa_arbitration_reconstruction_audit": rel(STAGE23QA_ARBITRATION_RECONSTRUCTION)
+        if STAGE23QA_ARBITRATION_RECONSTRUCTION.exists()
+        else None,
+        "stage23qa_label_consistency_audit": rel(STAGE23QA_LABEL_CONSISTENCY)
+        if STAGE23QA_LABEL_CONSISTENCY.exists()
+        else None,
+        "stage23qa_split_protocol_audit": rel(STAGE23QA_SPLIT_PROTOCOL)
+        if STAGE23QA_SPLIT_PROTOCOL.exists()
+        else None,
+        "stage23qa_feature_leakage_audit": rel(STAGE23QA_FEATURE_LEAKAGE)
+        if STAGE23QA_FEATURE_LEAKAGE.exists()
+        else None,
+        "stage23qa_dtype_bool_numeric_audit": rel(STAGE23QA_DTYPE_BOOL_NUMERIC)
+        if STAGE23QA_DTYPE_BOOL_NUMERIC.exists()
+        else None,
+        "stage23qa_topk_reproduction_audit": rel(STAGE23QA_TOPK_REPRODUCTION)
+        if STAGE23QA_TOPK_REPRODUCTION.exists()
+        else None,
+        "stage23qa_counterpart_relation_audit": rel(STAGE23QA_COUNTERPART_RELATION)
+        if STAGE23QA_COUNTERPART_RELATION.exists()
+        else None,
+        "stage23qa_policy_evidence_merge_audit": rel(STAGE23QA_POLICY_EVIDENCE_MERGE)
+        if STAGE23QA_POLICY_EVIDENCE_MERGE.exists()
+        else None,
+        "stage23qa_substrate_integrity_audit": rel(STAGE23QA_AUDIT_MD)
+        if STAGE23QA_AUDIT_MD.exists()
+        else None,
         "local_pair_workspace_readiness": rel(LOCAL_PAIR_WORKSPACE_READINESS)
         if LOCAL_PAIR_WORKSPACE_READINESS.exists()
         else None,
