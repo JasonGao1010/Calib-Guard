@@ -579,13 +579,25 @@ def transform_for_family(reference: pd.DataFrame, query: pd.DataFrame, features:
     return np.asarray(ref_x, dtype=float), np.asarray(query_x, dtype=float)
 
 
+def fit_family_transformer(reference: pd.DataFrame, features: list[str]) -> tuple[ColumnTransformer, np.ndarray]:
+    preprocessor = make_preprocessor(reference, features)
+    ref_x = np.asarray(preprocessor.fit_transform(reference[features]), dtype=float)
+    return preprocessor, ref_x
+
+
+def transform_family(preprocessor: ColumnTransformer, table: pd.DataFrame, features: list[str], width: int) -> np.ndarray:
+    if len(table) == 0:
+        return np.zeros((0, width), dtype=float)
+    return np.asarray(preprocessor.transform(table[features]), dtype=float)
+
+
 def build_neighbor_audit(rank0: pd.DataFrame, families: dict[str, list[str]], groups: dict[str, list[str]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     reference = rank0[rank0["scene_split"].isin(["calibration", "validation"])].copy()
     by_id = rank0.drop_duplicates("candidate_id", keep="first").set_index("candidate_id", drop=False)
     rows: list[dict[str, Any]] = []
     summary: dict[str, Any] = {}
     for family, features in families.items():
-        ref_x, _ = transform_for_family(reference, reference.head(0).copy(), features)
+        preprocessor, ref_x = fit_family_transformer(reference, features)
         if len(reference) == 0 or ref_x.shape[1] == 0:
             continue
         n_neighbors = min(KNN_K + 1, len(reference))
@@ -603,7 +615,7 @@ def build_neighbor_audit(rank0: pd.DataFrame, families: dict[str, list[str]], gr
             query = by_id.loc[available_ids].copy()
             if isinstance(query, pd.Series):
                 query = query.to_frame().T
-            _, query_x = transform_for_family(reference, query, features)
+            query_x = transform_family(preprocessor, query, features, ref_x.shape[1])
             distances, indices = nn.kneighbors(query_x, return_distance=True)
             for row_idx, candidate_id in enumerate(query["candidate_id"].astype(str).tolist()):
                 neighbor_ids: list[str] = []
@@ -910,7 +922,7 @@ def build_anchor_audit(rank0: pd.DataFrame, families: dict[str, list[str]], grou
     for family, features in families.items():
         if len(anchor) == 0:
             continue
-        anchor_x, _ = transform_for_family(anchor, anchor.head(0).copy(), features)
+        preprocessor, anchor_x = fit_family_transformer(anchor, features)
         nn = NearestNeighbors(n_neighbors=min(2, len(anchor)), metric="euclidean")
         nn.fit(anchor_x)
         anchor_numeric = anchor[features].apply(pd.to_numeric, errors="coerce")
@@ -938,7 +950,7 @@ def build_anchor_audit(rank0: pd.DataFrame, families: dict[str, list[str]], grou
                 table = table.to_frame().T
             if len(table) == 0:
                 continue
-            _, q_x = transform_for_family(anchor, table, features)
+            q_x = transform_family(preprocessor, table, features, anchor_x.shape[1])
             distances, _ = nn.kneighbors(q_x, return_distance=True)
             nearest = distances[:, 0]
             numeric = table[features].apply(pd.to_numeric, errors="coerce")
@@ -1077,13 +1089,13 @@ def two_feature_conjunction_scores(development: pd.DataFrame, tables: dict[str, 
 
 
 def knn_density_scores(reference: pd.DataFrame, tables: dict[str, pd.DataFrame], features: list[str]) -> dict[str, np.ndarray]:
-    ref_x, _ = transform_for_family(reference, reference.head(0), features)
+    preprocessor, ref_x = fit_family_transformer(reference, features)
     nn = NearestNeighbors(n_neighbors=min(KNN_K + 1, len(reference)), metric="euclidean")
     nn.fit(ref_x)
     ref_labels = reference["audit_label_for_training_only"].map(normalize_label).to_numpy()
     scores: dict[str, np.ndarray] = {}
     for split, table in tables.items():
-        _, q_x = transform_for_family(reference, table, features)
+        q_x = transform_family(preprocessor, table, features, ref_x.shape[1])
         _, idx = nn.kneighbors(q_x, return_distance=True)
         split_scores: list[float] = []
         ids = table["candidate_id"].astype(str).to_numpy()
@@ -1103,12 +1115,12 @@ def knn_density_scores(reference: pd.DataFrame, tables: dict[str, pd.DataFrame],
 
 
 def anchor_distance_scores(anchor: pd.DataFrame, tables: dict[str, pd.DataFrame], features: list[str]) -> dict[str, np.ndarray]:
-    anchor_x, _ = transform_for_family(anchor, anchor.head(0), features)
+    preprocessor, anchor_x = fit_family_transformer(anchor, features)
     nn = NearestNeighbors(n_neighbors=1, metric="euclidean")
     nn.fit(anchor_x)
     scores: dict[str, np.ndarray] = {}
     for split, table in tables.items():
-        _, q_x = transform_for_family(anchor, table, features)
+        q_x = transform_family(preprocessor, table, features, anchor_x.shape[1])
         distances, _ = nn.kneighbors(q_x, return_distance=True)
         scores[split] = -distances[:, 0]
     return scores
