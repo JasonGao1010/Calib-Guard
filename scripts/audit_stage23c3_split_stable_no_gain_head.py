@@ -484,7 +484,9 @@ def score_variants() -> dict[str, str]:
 
 
 def build_arbitration(scored: pd.DataFrame, variant_name: str, score_col: str) -> pd.DataFrame:
-    ordered = scored.sort_values(["sample_token", score_col, "benefit_score"], ascending=[True, False, False]).copy()
+    ordered = scored.copy()
+    ordered["_variant_score"] = to_numeric(ordered[score_col])
+    ordered = ordered.sort_values(["sample_token", "_variant_score", "benefit_score"], ascending=[True, False, False])
     ordered["_sample_rank"] = ordered.groupby("sample_token", sort=False).cumcount()
     chosen = ordered[ordered["_sample_rank"] == 0].copy()
     other = ordered[ordered["_sample_rank"] == 1].copy()
@@ -494,7 +496,7 @@ def build_arbitration(scored: pd.DataFrame, variant_name: str, score_col: str) -
             "candidate_id",
             "source",
             "audit_label_for_training_only",
-            score_col,
+            "_variant_score",
             "stage23c_moat_score",
             "benefit_score",
             "harmful_risk_score",
@@ -508,7 +510,7 @@ def build_arbitration(scored: pd.DataFrame, variant_name: str, score_col: str) -
             "candidate_id": "chosen_candidate_id",
             "source": "chosen_source",
             "audit_label_for_training_only": "chosen_label_for_audit_only",
-            score_col: "chosen_score",
+            "_variant_score": "chosen_score",
             "stage23c_moat_score": "chosen_stage23c_moat_score",
             "benefit_score": "chosen_benefit_score",
             "harmful_risk_score": "chosen_harmful_risk_score",
@@ -517,12 +519,12 @@ def build_arbitration(scored: pd.DataFrame, variant_name: str, score_col: str) -
             "split_instability_penalty": "chosen_split_instability_penalty",
         }
     )
-    other_cols = other[["sample_token", "candidate_id", "source", "audit_label_for_training_only", score_col]].rename(
+    other_cols = other[["sample_token", "candidate_id", "source", "audit_label_for_training_only", "_variant_score"]].rename(
         columns={
             "candidate_id": "other_candidate_id",
             "source": "other_source",
             "audit_label_for_training_only": "other_label_for_audit_only",
-            score_col: "other_score",
+            "_variant_score": "other_score",
         }
     )
     out = out.merge(other_cols, on="sample_token", how="inner")
