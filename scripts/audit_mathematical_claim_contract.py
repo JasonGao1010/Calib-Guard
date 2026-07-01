@@ -142,6 +142,15 @@ STAGE21C_AUDIT_MD = OUTPUTS / "stage21c_clause_veto_audit.md"
 STAGE21C_TEX_TABLE = ROOT / "paper" / "cvpr2027" / "tables" / "stage21c_clause_veto_certificate_table.tex"
 STAGE21C_FRONTIER_FIGURE = ROOT / "paper" / "cvpr2027" / "figures" / "stage21c_positive_island_veto_frontier.pdf"
 STAGE21C_DIAGRAM_FIGURE = ROOT / "paper" / "cvpr2027" / "figures" / "stage21c_disjunctive_certificate_diagram.pdf"
+STAGE23C_RANK0_MOAT = OUTPUTS / "stage23c_rank0_moat_ranker_report.json"
+STAGE23C_RANK0_SCORES = OUTPUTS / "stage23c_rank0_moat_scores.csv"
+STAGE23C_SOURCE_ARBITRATION = OUTPUTS / "stage23c_rank0_source_arbitration.csv"
+STAGE23C2_NO_RISK_AUTOPSY = OUTPUTS / "stage23c2_no_risk_contamination_report.json"
+STAGE23C2_AUTOPSY_TABLE = OUTPUTS / "stage23c2_heldout_no_risk_autopsy.csv"
+STAGE23C2_FEATURE_CONTRAST = OUTPUTS / "stage23c2_beneficial_vs_norisk_feature_contrast.csv"
+STAGE23C2_REASON_TABLE = OUTPUTS / "stage23c2_false_moat_reason_table.csv"
+STAGE23C2_SPLIT_DISTRIBUTION = OUTPUTS / "stage23c2_split_score_distribution.csv"
+STAGE23C2_AUDIT_MD = OUTPUTS / "stage23c2_no_risk_contamination_audit.md"
 
 EXPECTED_STAGE = "stage18d_controlled_simulated_update_selection_completed"
 EXPECTED_STATUS_MARKER = "write_stage18d_controlled_simulated_update_selection_as_extension_without_main_table_merge"
@@ -329,6 +338,15 @@ def require_files(obligations: list[dict[str, Any]]) -> None:
         STAGE21C_TEX_TABLE,
         STAGE21C_FRONTIER_FIGURE,
         STAGE21C_DIAGRAM_FIGURE,
+        STAGE23C_RANK0_MOAT,
+        STAGE23C_RANK0_SCORES,
+        STAGE23C_SOURCE_ARBITRATION,
+        STAGE23C2_NO_RISK_AUTOPSY,
+        STAGE23C2_AUTOPSY_TABLE,
+        STAGE23C2_FEATURE_CONTRAST,
+        STAGE23C2_REASON_TABLE,
+        STAGE23C2_SPLIT_DISTRIBUTION,
+        STAGE23C2_AUDIT_MD,
         STAGE15_TOPK_TABLE,
         STAGE16_EXPANSION_CURVE,
         STAGE16_2_EXPANSION_CURVE,
@@ -1532,6 +1550,8 @@ def load_data() -> dict[str, Any]:
         "stage21a_certificate_compiler": read_json(STAGE21A_CERTIFICATE_COMPILER),
         "stage21b_token_evidence": read_json(STAGE21B_TOKEN_EVIDENCE),
         "stage21c_clause_veto": read_json(STAGE21C_CLAUSE_VETO),
+        "stage23c_rank0_moat": read_json(STAGE23C_RANK0_MOAT),
+        "stage23c2_no_risk_autopsy": read_json(STAGE23C2_NO_RISK_AUTOPSY),
         "stage15_topk": read_csv_rows(STAGE15_TOPK_TABLE),
         "stage16_curve": read_csv_rows(STAGE16_EXPANSION_CURVE),
         "stage16_2_curve": read_csv_rows(STAGE16_2_EXPANSION_CURVE),
