@@ -21,9 +21,9 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from sklearn.ensemble import ExtraTreesClassifier
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
@@ -54,6 +54,7 @@ LABELS = ("beneficial", "harmful", "no_risk_change")
 RANK0_SOURCES = ("BEVCalib-natural", "I2PNet-natural")
 RNG_SEED = 20260702
 TOPK_VALUES = (100, 332, 500, 800, 1000, 2000, 4586)
+THRESHOLD_MARGINS = (0.0, 0.01, 0.02, 0.05, 0.08, 0.10)
 
 EXCLUDED_MODEL_FEATURES = {
     "scene_split",  # split metadata is used for audit roles, not scoring.
@@ -213,12 +214,12 @@ def build_pipeline(numeric: list[str], categorical: list[str]) -> Pipeline:
         remainder="drop",
         verbose_feature_names_out=False,
     )
-    model = LogisticRegression(
-        C=1.0,
+    model = ExtraTreesClassifier(
+        n_estimators=300,
+        min_samples_leaf=4,
         class_weight="balanced",
-        max_iter=2000,
         random_state=RNG_SEED,
-        solver="lbfgs",
+        n_jobs=-1,
     )
     return Pipeline(steps=[("features", preprocessor), ("model", model)])
 
@@ -369,22 +370,25 @@ def calibration_threshold_rows(arbitration: pd.DataFrame) -> tuple[float, list[d
     else:
         tau = float(cal["chosen_moat_score"].min()) - 1e-12 if len(cal) else float("inf")
     rows: list[dict[str, Any]] = []
-    for split in ("calibration", "validation", "heldout", "full"):
-        table = arbitration if split == "full" else arbitration[arbitration["scene_split"] == split]
-        selected = table[table["chosen_moat_score"] > tau]
-        counts = metric(selected["chosen_label_for_audit_only"].astype(str).tolist())
-        rows.append(
-            {
-                "threshold_source": "calibration_split_only",
-                "threshold_rule": "chosen_moat_score > max_calibration_unsafe_score",
-                "split": split,
-                "threshold": tau,
-                **counts,
-                "threshold_selected_for_policy": "false",
-                "labels_used_for_policy_execution": "false",
-                "policy_action": "diagnostic_threshold_audit_only",
-            }
-        )
+    for margin in THRESHOLD_MARGINS:
+        threshold = tau + margin
+        for split in ("calibration", "validation", "heldout", "full"):
+            table = arbitration if split == "full" else arbitration[arbitration["scene_split"] == split]
+            selected = table[table["chosen_moat_score"] > threshold]
+            counts = metric(selected["chosen_label_for_audit_only"].astype(str).tolist())
+            rows.append(
+                {
+                    "threshold_source": "calibration_split_only",
+                    "threshold_rule": "chosen_moat_score > max_calibration_unsafe_score + margin",
+                    "split": split,
+                    "threshold_margin": margin,
+                    "threshold": threshold,
+                    **counts,
+                    "threshold_selected_for_policy": "false",
+                    "labels_used_for_policy_execution": "false",
+                    "policy_action": "diagnostic_threshold_audit_only",
+                }
+            )
     return tau, rows
 
 
@@ -498,7 +502,9 @@ def uncertainty_rows(scored: pd.DataFrame, arbitration: pd.DataFrame) -> list[di
     return rows
 
 
-def result_level(full_top500: dict[str, Any], full_threshold: dict[str, Any]) -> str:
+def result_level(full_top500: dict[str, Any], heldout_top500: dict[str, Any], full_threshold: dict[str, Any]) -> str:
+    if int(heldout_top500.get("contamination", 0) or 0) > 0:
+        return "DiagnosticBlockedHeldoutTop500Contaminated"
     if int(full_top500.get("contamination", 0) or 0) > 0:
         return "DiagnosticBlockedTop500Contaminated"
     if int(full_threshold.get("accepted", 0) or 0) > 500 and int(full_threshold.get("contamination", 0) or 0) == 0:
@@ -508,6 +514,7 @@ def result_level(full_top500: dict[str, Any], full_threshold: dict[str, Any]) ->
 
 def write_audit_md(report: dict[str, Any]) -> None:
     top500 = report["primary_audit"]["source_arbitration_top500_full"]
+    heldout_top500 = report["primary_audit"]["source_arbitration_top500_heldout"]
     threshold = report["primary_audit"]["calibration_threshold_full"]
     lines = [
         "# Stage23-C Rank0 Moat Ranker Diagnostic",
@@ -521,6 +528,11 @@ def write_audit_md(report: dict[str, Any]) -> None:
             "- Full source-arbitration top-500: "
             f"{top500['beneficial']} beneficial / {top500['harmful']} harmful / "
             f"{top500['no_risk_change']} no-risk"
+        ),
+        (
+            "- Held-out source-arbitration top-500: "
+            f"{heldout_top500['beneficial']} beneficial / {heldout_top500['harmful']} harmful / "
+            f"{heldout_top500['no_risk_change']} no-risk"
         ),
         (
             "- Calibration-only diagnostic threshold on full arbitration table: "
@@ -625,9 +637,26 @@ def main() -> None:
         for row in topk_audit
         if row["table"] == "source_arbitration" and row["split"] == "full" and row["top_k"] == 500
     )
-    threshold_full = next(row for row in threshold_audit if row["split"] == "full")
-    threshold_heldout = next(row for row in threshold_audit if row["split"] == "heldout")
-    result = result_level(top500_full, threshold_full)
+    top500_heldout = next(
+        row
+        for row in topk_audit
+        if row["table"] == "source_arbitration" and row["split"] == "heldout" and row["top_k"] == 500
+    )
+    threshold_full = next(row for row in threshold_audit if row["split"] == "full" and row["threshold_margin"] == 0.0)
+    threshold_heldout = next(
+        row for row in threshold_audit if row["split"] == "heldout" and row["threshold_margin"] == 0.0
+    )
+    clean_margin_full = next(
+        (
+            row
+            for row in threshold_audit
+            if row["split"] == "full"
+            and int(row.get("accepted", 0) or 0) > 0
+            and int(row.get("contamination", 0) or 0) == 0
+        ),
+        {},
+    )
+    result = result_level(top500_full, top500_heldout, threshold_full)
 
     pair_summary = {
         row["pair_type"]: {
@@ -657,19 +686,24 @@ def main() -> None:
             "label_counts": dict(sorted(Counter(rank0["audit_label_for_training_only"]).items())),
         },
         "model": {
-            "family": "balanced_multiclass_logistic_regression",
+            "family": "tri_safe_extra_trees_ranker",
             "score_definition": "moat_score = gain_lower_bound - hazard_upper_bound - 0.50 * uncertainty_score",
             "feature_columns": feature_columns,
             "numeric_feature_columns": numeric,
             "categorical_feature_columns": categorical,
+            "n_estimators": 300,
+            "min_samples_leaf": 4,
+            "class_weight": "balanced",
             "excluded_model_features": sorted(EXCLUDED_MODEL_FEATURES),
             "random_seed": RNG_SEED,
         },
         "primary_audit": {
             "source_arbitration_top500_full": top500_full,
+            "source_arbitration_top500_heldout": top500_heldout,
             "calibration_threshold": tau,
             "calibration_threshold_full": threshold_full,
             "calibration_threshold_heldout": threshold_heldout,
+            "calibration_threshold_first_clean_full_margin": clean_margin_full,
             "hard_pair_summary": pair_summary,
             "hard_triplet_summary": triplet_summary,
         },
