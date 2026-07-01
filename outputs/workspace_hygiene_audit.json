@@ -1,6 +1,6 @@
 {
   "schema_version": "calibguard.workspace_hygiene.v1",
-  "ready": true,
+  "ready": false,
   "core_files": [
     "README.md",
     "state.md",
@@ -30,7 +30,9 @@
     "*.toc"
   ],
   "missing_gitignore_entries": [],
-  "unexpected_root_entries": [],
+  "unexpected_root_entries": [
+    "AGENTS.md"
+  ],
   "canonical_outputs": {
     "outputs/opening_readiness.json": {
       "exists": true,
@@ -898,8 +900,8 @@
     {
       "path": "outputs",
       "exists": true,
-      "file_count": 2470,
-      "size_bytes": 50692878312
+      "file_count": 2498,
+      "size_bytes": 51227257126
     },
     {
       "path": "external",
@@ -910,8 +912,8 @@
     {
       "path": "scripts/__pycache__",
       "exists": true,
-      "file_count": 164,
-      "size_bytes": 5313511
+      "file_count": 168,
+      "size_bytes": 5496996
     },
     {
       "path": "calibguard/__pycache__",
@@ -926,7 +928,7 @@
       "size_bytes": 192
     }
   ],
-  "output_root_file_count": 822,
+  "output_root_file_count": 850,
   "output_chunk_dirs": [
     "outputs/stage18i_i2pnet_natural_chunks",
     "outputs/stage10_9_controlled_wider_chunks",
@@ -1038,5 +1040,7 @@
     "calibguard/prewriteback/__pycache__"
   ],
   "cleanup_policy": "generated caches are ignored by git and can be removed later, but they are not evidence blockers",
-  "failures": []
+  "failures": [
+    "unexpected root entry: AGENTS.md"
+  ]
 }
