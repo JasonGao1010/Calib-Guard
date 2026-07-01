@@ -2,6 +2,14 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-02 Stage23-L label objective sensitivity audit
+
+- 新增 Stage23-L label objective sensitivity audit。它只重算已有 Stage10/18/22/23 结果在两套评价目标下的读数：strict-benefit 把 accepted clean 定义为 beneficial only；safe-nondegrading 只把 harmful 算 unsafe，no-risk 保留为安全但无收益。
+- 标签语义复核通过：Stage5/18H 都把 no-risk 写成 `DeltaH` 或 `DeltaR` 近 0，`optimal_action=indifferent`；它不是 harmful，但也不能并入 beneficial。
+- 结果：`stage23l_label_objective_sensitivity` 当前 `ready=true`、`result_level=ObjectiveMismatchLikely`。Stage23-C held-out top-500 在 strict-benefit 下仍是 77 / 0 / 423，strict contamination rate 为 0.846；在 safe-nondegrading 下为 500 safe / 0 harmful，benefit rate 为 0.154，safe prefix 为 603。
+- C3 caveat 很重要：Stage23-C3 primary held-out top-500 为 80 / 1 / 419，safe prefix 为 441，所以 C3 不能写成更安全的 controller。
+- 判断：Stage23-C 的失败有目标定义成分，安全不变坏和收益筛选被混在一起；下一步更合理的是 Stage23-M two-objective controller audit，先保 harmful-risk veto，再做 beneficial-priority ranking。Stage23-L 不改 policy、不调 threshold、不新增 accept、不进入 Stage23-D。
+
 ## 2026-07-02 Stage23-C4 legal-feature separability audit
 
 - 新增 Stage23-C4 legal-feature separability / representation bottleneck audit。它把 current legal pre-writeback features 拆成 geometry、positive evidence、risk evidence、availability、temporal/multicamera、source relation、Stage23-C score、Stage23-C3 score 和 all-legal feature families，做 neighbor、separability、C3 delta、Stage10 anchor 对照和 clean-prefix upper-bound 审计。
