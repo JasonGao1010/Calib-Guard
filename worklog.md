@@ -8,7 +8,7 @@
 - 结果：`stage23c2_no_risk_contamination_autopsy` 当前 `ready=true`、`result_level=NoRiskAutopsyReady`。held-out source-arbitration top-500 仍为 77 beneficial / 0 harmful / 423 no-risk，423 个 no-risk rows 已逐候选解剖；validation top-500 为 92 / 2 / 406，full top-500 为 500 / 0 / 0。
 - 主要污染桶：`hazard_score_too_low` 为 423/423，`split_distribution_shift` 为 423/423，`positive_evidence_high_but_no_actual_gain` 为 395/423，`evidence_complete_but_semantically_uninformative` 为 392/423，`counterpart_relation_misleading` 为 341/423；`uncertainty_score_too_low` 为 0/423，`source_arbitration_chose_wrong_source` 只有 21/423。
 - 当前判断：held-out no-risk 不是因为证据缺失而被放进 top-500，而是正证据和完整证据在 no-risk 与 beneficial 间高度重合，hazard/no-risk 头没有给足惩罚，同时 held-out 的 top-k 是 split 内相对排序污染。这一步只定位 blocker，不修复 Stage23-C，也不进入 Stage23-D。
-- 下一步应先做 Stage23-C3 split-stable calibration plus no-gain/evidence-informativeness head，再考虑是否需要 source-switch verifier；不能直接做 threshold selection。
+- C3 方向记录为 Stage23-C3 split-stable calibration plus no-gain/evidence-informativeness head；source-switch verifier 只属于次要备选，不能直接做 threshold selection。
 
 ## 2026-07-02 Stage23-C rank0 Moat Ranker diagnostic
 

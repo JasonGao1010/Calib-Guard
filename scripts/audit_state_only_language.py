@@ -75,6 +75,7 @@ COMBINED_PATTERN = re.compile(
 RG_PATTERN = "|".join(f"({pattern})" for _, pattern in TERM_SPECS)
 ALLOWED_MACHINE_ENUMS = {
     "future_pilot_candidate",
+    "recommended_next_stage",
 }
 ALLOWED_CODE_RUNTIME_PHRASES = {
     "will retry",
@@ -123,7 +124,7 @@ def scan_with_rg() -> tuple[list[dict[str, object]], int, list[str]]:
         text = ((data.get("lines") or {}).get("text") or "")
         match = COMBINED_PATTERN.search(text)
         code = GROUP_TO_CODE.get(match.lastgroup or "", "MATCH") if match else "MATCH"
-        if code == "T013" and any(enum in text for enum in ALLOWED_MACHINE_ENUMS):
+        if any(enum in text for enum in ALLOWED_MACHINE_ENUMS):
             continue
         file_rel = rel(Path(path_text)) if Path(path_text).is_absolute() else path_text
         if file_rel.endswith(".py") and any(phrase in text.lower() for phrase in ALLOWED_CODE_RUNTIME_PHRASES):

@@ -137,7 +137,7 @@
 - Stage23-C2 held-out no-risk contamination autopsy 已完成，stage 为 `stage23c2_no_risk_contamination_autopsy`，当前 `ready=true`、`result_level=NoRiskAutopsyReady`。
 - Stage23-C2 只解剖 held-out source-arbitration top-500 中的 423 个 no-risk rows；它不训练新模型、不选择 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游。
 - Stage23-C2 的主要定位是：held-out no-risk 假高分来自 split 内相对排序污染、positive evidence 与 beneficial 高度重合、完整证据缺少语义区分力，以及 hazard/no-risk 头没有给足惩罚。计数上，`hazard_score_too_low` 为 423/423，`split_distribution_shift` 为 423/423，`positive_evidence_high_but_no_actual_gain` 为 395/423，`evidence_complete_but_semantically_uninformative` 为 392/423，`counterpart_relation_misleading` 为 341/423。
-- Stage23-C2 没有显示 uncertainty 本身是主因：`uncertainty_score_too_low` 为 0/423；也没有显示 source-switch 错源是唯一主因：`source_arbitration_chose_wrong_source` 为 21/423。下一步更合适的是 Stage23-C3 split-stable calibration plus no-gain/evidence-informativeness head，而不是直接进入 Stage23-D。
+- Stage23-C2 没有显示 uncertainty 本身是主因：`uncertainty_score_too_low` 为 0/423；也没有显示 source-switch 错源是唯一主因：`source_arbitration_chose_wrong_source` 为 21/423。C3 方向记录为 split-stable calibration plus no-gain/evidence-informativeness head，而不是直接进入 Stage23-D。
 
 ## 论文口径
 

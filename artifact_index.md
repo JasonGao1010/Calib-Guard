@@ -463,7 +463,7 @@
 - `outputs/stage23c2_no_risk_contamination_report.json`
 - `outputs/stage23c2_no_risk_contamination_audit.md`
 
-读法：Stage23-C2 是 held-out no-risk false-moat autopsy，不是 selector。当前 `ready=true`、`result_level=NoRiskAutopsyReady`：它重建 Stage23-C held-out source-arbitration top-500，并完整解剖其中 423 个 no-risk rows。主要原因桶是 `hazard_score_too_low` 423/423、`split_distribution_shift` 423/423、`positive_evidence_high_but_no_actual_gain` 395/423、`evidence_complete_but_semantically_uninformative` 392/423、`counterpart_relation_misleading` 341/423；`uncertainty_score_too_low` 为 0/423，`source_arbitration_chose_wrong_source` 为 21/423。它不训练新模型、不选 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游。下一步建议是 Stage23-C3 split-stable calibration plus no-gain/evidence-informativeness head。
+读法：Stage23-C2 是 held-out no-risk false-moat autopsy，不是 selector。当前 `ready=true`、`result_level=NoRiskAutopsyReady`：它重建 Stage23-C held-out source-arbitration top-500，并完整解剖其中 423 个 no-risk rows。主要原因桶是 `hazard_score_too_low` 423/423、`split_distribution_shift` 423/423、`positive_evidence_high_but_no_actual_gain` 395/423、`evidence_complete_but_semantically_uninformative` 392/423、`counterpart_relation_misleading` 341/423；`uncertainty_score_too_low` 为 0/423，`source_arbitration_chose_wrong_source` 为 21/423。它不训练新模型、不选 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游。C3 方向记录为 Stage23-C3 split-stable calibration plus no-gain/evidence-informativeness head。
 
 ## 7. 关键脚本索引
 

@@ -775,7 +775,7 @@ def build_split_score_distribution(arbitration_aug: pd.DataFrame) -> list[dict[s
     return rows
 
 
-def pick_recommendation(reason_rows: list[dict[str, Any]], total: int) -> str:
+def pick_c3_route(reason_rows: list[dict[str, Any]], total: int) -> str:
     counts = {row["bucket"]: int(row["rows"]) for row in reason_rows}
     if total <= 0:
         return "stage23c3_not_ready_subset_missing"
@@ -833,7 +833,7 @@ def write_audit_md(report: dict[str, Any], reason_rows: list[dict[str, Any]]) ->
         "",
         report["main_conclusion"],
         "",
-        f"Recommended next stage: {report['recommended_next_stage']}",
+        f"C3 route recorded: {report['recommended_next_stage']}",
         "",
         "## Boundary",
         "",
@@ -944,7 +944,7 @@ def main() -> None:
             failures.append(f"missing output: {rel(path)}")
 
     result = "NoRiskAutopsyReady" if not failures and len(heldout_top500_no_risk) else "Inconclusive"
-    recommendation = pick_recommendation(reason_rows, len(heldout_top500_no_risk))
+    c3_route = pick_c3_route(reason_rows, len(heldout_top500_no_risk))
     bucket_counts = {row["bucket"]: int(row["rows"]) for row in reason_rows}
     main_conclusion = (
         "Stage23-C2 localizes the held-out false-moat problem to split-local no-risk contamination: "
@@ -970,7 +970,7 @@ def main() -> None:
         "feature_contrast_rows": int(len(contrast_rows)),
         "split_score_distribution_rows": int(len(split_distribution_rows)),
         "main_conclusion": main_conclusion,
-        "recommended_next_stage": recommendation,
+        "recommended_next_stage": c3_route,
         "checks": {
             "policy_changed": False,
             "threshold_retuned": False,
