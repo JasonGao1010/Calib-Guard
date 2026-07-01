@@ -8,7 +8,7 @@
     "artifact_index.md"
   ],
   "script_reference_count": 67,
-  "output_json_reference_count": 174,
+  "output_json_reference_count": 176,
   "hygiene_audit": "outputs/workspace_hygiene_audit.json",
   "visualization_integrity_audit": "outputs/readme_visualization_integrity_audit.json",
   "stage0_2_freeze_audit": "outputs/stage0_2_freeze_audit.json",
