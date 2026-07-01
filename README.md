@@ -1228,7 +1228,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 
 ## 当前论文状态
 
-`paper/cvpr2027/` 是 bounded-controller baseline 稿，并已接入 Stage18A/18B 的 reviewer-risk 证据。Stage18C 只能作为泛化接口 blocker 写入 limitation 或 supplement。Stage18D 可以作为 protocol extension 小表或补充材料，但不能把 simulated result 合并进 BEVCalib-natural 主表。Stage18E/F/G 可以作为真实多上游评估门、I2PNet-natural G1 adapter-compatible / U3 pool-ready 状态和 UniCalib blocker 写入 limitation、supplement 或工作区状态说明。Stage18H 可以作为 full direct-writeback risk audit；Stage18I 可以作为 I2PNet-natural frozen-policy supplement evidence。Stage20-B/C0 只能作为第二下游 D0-D5 readiness ladder 和 consumer-blocker localization。Stage22-A/B 只能写成 candidate-bank upper-bound audit：它证明已有候选库里存在 label-aware headroom，但还没有学习出可执行选择器。Stage23-A/B 只能写成 hard-boundary dataset 与 unified evidence table materialization。Stage23-C 只能写成 rank0 score diagnostic：它显示训练 split 内有干净前缀，但 held-out no-risk 污染严重，还没有形成可执行 selector。Stage23-C2 只能写成 held-out no-risk false-moat contamination autopsy：它定位 no-risk 假高分原因，不提供 executable threshold。Stage23-C3 只能写成 split-stable no-gain / evidence-informativeness diagnostic：它验证当前 no-gain head 只能轻微压低 no-risk，且会引入 harmful，不能进入 threshold selection。它们都不能改写 Stage10 主表，也不能写成完整真实多上游或跨检测器泛化已经成立。
+`paper/cvpr2027/` 是 bounded-controller baseline 稿，并已接入 Stage18A/18B 的 reviewer-risk 证据。Stage18C 只能作为泛化接口 blocker 写入 limitation 或 supplement。Stage18D 可以作为 protocol extension 小表或补充材料，但不能把 simulated result 合并进 BEVCalib-natural 主表。Stage18E/F/G 可以作为真实多上游评估门、I2PNet-natural G1 adapter-compatible / U3 pool-ready 状态和 UniCalib blocker 写入 limitation、supplement 或工作区状态说明。Stage18H 可以作为 full direct-writeback risk audit；Stage18I 可以作为 I2PNet-natural frozen-policy supplement evidence。Stage20-B/C0 只能作为第二下游 D0-D5 readiness ladder 和 consumer-blocker localization。Stage22-A/B 只能写成 candidate-bank upper-bound audit：它证明已有候选库里存在 label-aware headroom，但还没有学习出可执行选择器。Stage23-A/B 只能写成 hard-boundary dataset 与 unified evidence table materialization。Stage23-C 只能写成 rank0 score diagnostic：它显示训练 split 内有干净前缀，但 held-out no-risk 污染严重，还没有形成可执行 selector。Stage23-C2 只能写成 held-out no-risk false-moat contamination autopsy：它定位 no-risk 假高分原因，不提供 executable threshold。Stage23-C3 只能写成 split-stable no-gain / evidence-informativeness diagnostic：它验证当前 no-gain head 只能轻微压低 no-risk，且会引入 harmful，不能进入 threshold selection。Stage23-C4 只能写成 legal-feature separability / representation bottleneck audit：它显示现有 legal features 有局部信号，但 held-out clean prefix 仍远不够，结论是 C5 verifier 和 Stage24-A evidence enrichment 都需要，而不是 Stage23-D ready。它们都不能改写 Stage10 主表，也不能写成完整真实多上游或跨检测器泛化已经成立。
 
 论文安全口径：
 
@@ -1253,6 +1253,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 - 可以写：Stage23-C audits a rank0 Tri-safe Moat Ranker score for source arbitration; full top-500 is clean, but held-out top-500 is 77 beneficial / 0 harmful / 423 no-risk, so it is diagnostic evidence rather than a threshold-ready selector。
 - 可以写：Stage23-C2 localizes held-out no-risk false-moat contamination: all 423 held-out top-500 no-risk rows fall below the calibration diagnostic threshold, with hazard/no-risk under-penalization, split-local score shift, and evidence-complete but weakly discriminative positive support。
 - 可以写：Stage23-C3 trains diagnostic no-gain and evidence-informativeness heads, but the primary held-out top-500 is 80 beneficial / 1 harmful / 419 no-risk versus the Stage23-C baseline 77 / 0 / 423, so it remains a mixed diagnostic result and not a selector。
+- 可以写：Stage23-C4 audits whether current legal pre-writeback features can separate beneficial from no-risk false-moat rows. The best held-out clean prefix is 36 and the best held-out top-500 still has 408 contaminated rows, so the result is `MixedNeedEvidenceAndProtocol` rather than threshold-ready evidence。
 - 不能写：部署级高召回在线更新。
 - 不能写：完整跨候选源或跨检测器泛化已成立。
 - 不能写：Stage20-B/C0 已经建立替代第二下游 output sensitivity，或可进入 Stage20-C1 metric-label pilot。
@@ -1265,6 +1266,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 - 不能写：Stage23-A/B/C 已经选择新 execution threshold、已经新增 accept、已经证明 CalibGuard-v2 可执行，或 Stage23-C 可以进入 Stage23-D。
 - 不能写：Stage23-C2 已经修复 Stage23-C、训练了 no-risk veto head、选择了 split-stable threshold，或允许 Stage23-D 启动。
 - 不能写：Stage23-C3 已经修复 no-risk false moat、已经得到 split-stable clean prefix、已经允许 Stage23-D 启动，或已经形成 CalibGuard-v2 可执行 selector。
+- 不能写：Stage23-C4 已经证明 representation bottleneck 完全成立、已经选出 executable verifier、已经允许 Stage23-D 启动，或已经新增 accept。
 - 不能写：真实多上游泛化已成立。
 - 不能写：真实风险严格为 0。
 
@@ -1304,5 +1306,6 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 - Stage23-C rank0 Moat Ranker diagnostic：ready，result_level=`DiagnosticBlockedHeldoutTop500Contaminated`；full top-500 为 500/0/0，held-out top-500 为 77/0/423；`threshold_selected_for_policy=false`、`new_accepts=0`。
 - Stage23-C2 held-out no-risk contamination autopsy：ready，result_level=`NoRiskAutopsyReady`；held-out top-500 no-risk autopsy rows 为 423；主要原因桶为 hazard too low、split distribution shift、positive evidence high but no actual gain、evidence complete but semantically uninformative、counterpart relation misleading；`threshold_selected_for_policy=false`、`new_accepts=0`、`new_selector_trained=false`、`stage23d_entered=false`。
 - Stage23-C3 split-stable no-gain head diagnostic：ready，result_level=`NoGainHeadDiagnosticMixedStillBlocked`；primary held-out top-500 为 80/1/419，相比 Stage23-C baseline 77/0/423 只减少 4 个 no-risk、增加 1 个 harmful，held-out clean prefix delta 为 0；`threshold_selected_for_policy=false`、`new_accepts=0`、`stage23d_ready=false`、`stage23d_entered=false`。
+- Stage23-C4 legal-feature separability audit：ready，result_level=`MixedNeedEvidenceAndProtocol`；最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408；C3 false-moat no-risk 为 32 suppressed、391 remained、28 new false moat，且 harmful introduced 为 1；`threshold_selected_for_policy=false`、`new_accepts=0`、`stage23d_ready=false`、`stage23d_entered=false`。
 
 这些检查通过只说明当前工作区口径一致、证据链可读。它们不代表课题已经达到 CVPR 稳定接收。
