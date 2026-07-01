@@ -572,6 +572,9 @@ def query_groups() -> dict[str, list[str]]:
 def transform_for_family(reference: pd.DataFrame, query: pd.DataFrame, features: list[str]) -> tuple[np.ndarray, np.ndarray]:
     preprocessor = make_preprocessor(pd.concat([reference[features], query[features]], axis=0), features)
     ref_x = preprocessor.fit_transform(reference[features])
+    if len(query) == 0:
+        ref_array = np.asarray(ref_x, dtype=float)
+        return ref_array, np.zeros((0, ref_array.shape[1]), dtype=float)
     query_x = preprocessor.transform(query[features])
     return np.asarray(ref_x, dtype=float), np.asarray(query_x, dtype=float)
 
