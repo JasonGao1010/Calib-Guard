@@ -10,6 +10,8 @@ Stage23-C 已完成 rank0 Tri-safe Moat Ranker diagnostic。它只在 BEVCalib/I
 
 Stage23-C2 已完成 held-out no-risk contamination autopsy。它只解剖 Stage23-C held-out top-500 中的 423 个 no-risk rows，不训练新模型、不选 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游。主要定位是：hazard/no-risk 头没有给足惩罚、no-risk 的正证据和完整证据与 beneficial 高度重合、held-out top-k 存在 split 内相对排序污染，counterpart relation 也会误导。uncertainty 过低不是主因，source-switch 错源也不是唯一主因。C3 方向记录为 split-stable calibration plus no-gain/evidence-informativeness head，Stage23-D 继续暂停。
 
+Stage23-C3 已完成 split-stable no-gain / evidence-informativeness head diagnostic。它训练 benefit、harmful-risk、no-gain、evidence-informativeness 和 split-instability 诊断头，但不选择 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement。primary C3 held-out top-500 从 Stage23-C baseline 的 77 beneficial / 0 harmful / 423 no-risk 变成 80 beneficial / 1 harmful / 419 no-risk，no-risk 只少 4 个，还引入 1 个 harmful，held-out clean prefix 没变。因此 C3 当前是 `NoGainHeadDiagnosticMixedStillBlocked`，不是 CalibGuard-v2 selector，Stage23-D 仍不成立。
+
 当前主线分成三个层次：BEVCalib-natural 是主 evidence，可解释为真实 current -> candidate 的 writeback control；I2PNet-sim 和 GT-perturb-sim 是 Stage18D controlled simulated switch extension，只能作为扩展或 limitation evidence；Stage18E/F/G/H/I 是真实多上游接入门、I2PNet-natural trainval adapter、通用上游池、direct-label 风险基线和 frozen-policy supplement audit，不是 Stage10 主表替代，也不是所有上游都成立的泛化结论。论文主结果已生成 Stage10.19 final locked audit，带 policy / manifest / per-candidate audit hash。Stage10.20 进一步审计 accepted 332 是否只是近零扰动或阈值伪影；结果显示 accepted 更新具有非零 pose / reprojection 变化，且不改变 332/0/0 主结果。Stage10.23 已完成 defer-boundary 审计，把低召回写成可观测混叠边界：missed beneficial 在 pre-update 特征空间里贴近 harmful/no-risk，简单释放会很早污染。Stage10.24 已把这个边界转成真实 nuScenes 定性 case panel，用于解释 accept/defer 逻辑，不新增统计证明。
 
 ## 这个课题到底在解决什么
@@ -96,6 +98,7 @@ CalibGuard 的输入只能来自更新前能看到的信息。离线标签、GT�
 30. Stage23-B unified pre-writeback evidence table 已完成。它把 Stage22-A 的 136,596 个 candidate-bank rows 与 Stage10/Stage18I policy evidence、Stage21-B token manifest、Stage23-A source relation 对齐，得到 136,596 行 evidence table、34,149 行 rank0 relation table 和 19 组 feature-availability composition。Stage23-B 不训练 selector、不选 threshold、不新增 accept；offline labels、DeltaH、旧 policy action 和 source-relation label category 只保留为 training/audit 字段，不属于 execution feature columns。
 31. Stage23-C rank0 Tri-safe Moat Ranker diagnostic 已完成。它只在 68,298 个 BEVCalib/I2PNet rank0 candidate rows 和 34,149 个 source-arbitration samples 上做 score audit；`policy_changed=false`、`threshold_selected_for_policy=false`、`new_accepts=0`。当前 full top-500 为 500/0/0，hard-pair 排序对 source-disagreement beneficial-vs-unsafe 达到 0.879，但 held-out top-500 为 77/0/423，说明 no-risk 泛化没有过关，Stage23-D 暂时不成立。
 32. Stage23-C2 held-out no-risk contamination autopsy 已完成。它只解剖 Stage23-C held-out top-500 中的 423 个 no-risk rows，不训练 selector、不调 threshold、不新增 accept。主要原因桶是 hazard too low 423/423、split distribution shift 423/423、positive evidence high but no actual gain 395/423、evidence complete but semantically uninformative 392/423、counterpart relation misleading 341/423；uncertainty too low 为 0/423，source arbitration wrong-source 为 21/423。它把 blocker 定位到 no-gain / evidence-informativeness / split-stability 问题，不修复 Stage23-C，也不进入 Stage23-D。
+33. Stage23-C3 split-stable no-gain / evidence-informativeness head diagnostic 已完成。它训练诊断头来压制“证据完整但没有收益”的 no-risk 假高分，但仍不是 execution selector。primary C3 held-out top-500 为 80 / 1 / 419，相比 Stage23-C baseline 77 / 0 / 423 只减少 4 个 no-risk，并引入 1 个 harmful，held-out clean prefix 没有增长。当前 `result_level=NoGainHeadDiagnosticMixedStillBlocked`，Stage23-D 继续暂停。
 
 ## 研究流程总图
 
@@ -128,6 +131,7 @@ CalibGuard 的输入只能来自更新前能看到的信息。离线标签、GT�
 25. 执行 Stage23-B：把 candidate-bank 几何、规则证据、token/semantic availability 和 rank0 source relation 对齐到统一 pre-writeback evidence table。这个阶段仍只做训练材料和审计表，不执行新策略。
 26. 执行 Stage23-C：只做 rank0 Moat Ranker diagnostic，检查 source arbitration score 是否能跨 split 稳定压住 harmful/no-risk。当前 held-out no-risk 污染很重，不进入 Stage23-D。
 27. 执行 Stage23-C2：只做 held-out no-risk contamination autopsy，解释 423 个 held-out no-risk 为什么排进 top-500。当前结论指向 split-stable calibration plus no-gain/evidence-informativeness head；这一步不是 threshold selection。
+28. 执行 Stage23-C3：训练 no-gain / evidence-informativeness 诊断头并做 split-stability audit。当前结果为 mixed/blocked，不能进入 Stage23-D。
 
 ## CalibGuard 方法原理
 
