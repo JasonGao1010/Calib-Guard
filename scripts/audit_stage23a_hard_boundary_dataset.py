@@ -144,6 +144,13 @@ def to_float(value: Any, default: str = "") -> str:
         return default
 
 
+def to_int(value: Any, default: int = 0) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
 def add_tag(tags: dict[str, set[str]], candidate_id: str, tag: str) -> None:
     if candidate_id:
         tags[candidate_id].add(tag)
@@ -626,7 +633,11 @@ def main() -> None:
     if stage22a.get("ready") is not True or int(stage22a.get("candidate_bank_rows", 0) or 0) != 136596:
         failures.append("Stage22-A candidate bank contract is not ready")
     primary_oracle = stage22b.get("primary_rank0_bank_oracle") or {}
-    if int(primary_oracle.get("beneficial", 0) or 0) != 4586 or int(primary_oracle.get("harmful", 1) or 1) != 0:
+    if (
+        to_int(primary_oracle.get("beneficial")) != 4586
+        or to_int(primary_oracle.get("harmful")) != 0
+        or to_int(primary_oracle.get("no_risk_change")) != 0
+    ):
         failures.append("Stage22-B rank0 oracle headroom is not the expected 4,586/0/0")
 
     candidate_bank, rank0_by_sample, evidence_rows = load_candidate_bank()
@@ -673,10 +684,10 @@ def main() -> None:
             "evidence_missing_groups": len(evidence_rows),
         },
         "stage22_headroom_context": {
-            "rank0_bank_oracle_beneficial": int(primary_oracle.get("beneficial", 0) or 0),
-            "rank0_bank_oracle_harmful": int(primary_oracle.get("harmful", 0) or 0),
-            "rank0_bank_oracle_no_risk_change": int(primary_oracle.get("no_risk_change", 0) or 0),
-            "topm_label_missing_rows": int(stage22b.get("topm_label_missing_rows", 0) or 0),
+            "rank0_bank_oracle_beneficial": to_int(primary_oracle.get("beneficial")),
+            "rank0_bank_oracle_harmful": to_int(primary_oracle.get("harmful")),
+            "rank0_bank_oracle_no_risk_change": to_int(primary_oracle.get("no_risk_change")),
+            "topm_label_missing_rows": to_int(stage22b.get("topm_label_missing_rows")),
             "oracle_used_for_policy_execution": bool(stage22b.get("oracle_used_for_policy_execution")),
         },
         "checks": {
