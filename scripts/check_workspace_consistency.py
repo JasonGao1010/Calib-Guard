@@ -2313,8 +2313,80 @@ def main() -> None:
     else:
         failures.append("Stage23-QA substrate integrity audit report is missing")
 
+    if STAGE23C4_REPORT.exists():
+        stage23c4_state = json.loads(STAGE23C4_REPORT.read_text(encoding="utf-8"))
+        checks = stage23c4_state.get("checks") or {}
+        dataset = stage23c4_state.get("dataset") or {}
+        clean_summary = stage23c4_state.get("clean_prefix_upper_bound_summary") or {}
+        c3_summary = stage23c4_state.get("c3_delta_summary") or {}
+        claim_boundary = stage23c4_state.get("claim_boundary") or {}
+        query_counts = dataset.get("query_group_counts") or {}
+        if (
+            stage23c4_state.get("ready") is not True
+            or stage23c4_state.get("stage") != "stage23c4_legal_feature_separability_audit"
+            or stage23c4_state.get("result_level") != "MixedNeedEvidenceAndProtocol"
+            or stage23c4_state.get("main_verdict") != "MixedNeedEvidenceAndProtocol"
+            or stage23c4_state.get("recommended_next_stage")
+            != "Stage23-C5 targeted verifier plus Stage24-A targeted evidence enrichment"
+            or stage23c4_state.get("qa_caveat_acknowledged") is not True
+            or stage23c4_state.get("validation_treated_as_development_diagnostic") is not True
+            or stage23c4_state.get("heldout_audit_only") is not True
+            or int(dataset.get("rank0_rows", 0) or 0) != 68298
+            or int(dataset.get("rank0_samples", 0) or 0) != 34149
+            or int(dataset.get("development_rows", 0) or 0) != 54678
+            or int(dataset.get("heldout_rows", 0) or 0) != 13620
+            or int(query_counts.get("stage23c_heldout_top500_no_risk_false_moat", 0) or 0) != 423
+            or int(query_counts.get("stage23c3_heldout_top500_no_risk_false_moat", 0) or 0) != 419
+            or int(query_counts.get("stage10_accepted_332_beneficial_anchors", 0) or 0) != 332
+            or int(clean_summary.get("best_heldout_clean_prefix", 0) or 0) != 36
+            or int(clean_summary.get("best_heldout_top500_contamination", 0) or 0) != 408
+            or int(c3_summary.get("stage23c_heldout_top500_no_risk", 0) or 0) != 423
+            or int(c3_summary.get("stage23c3_heldout_top500_no_risk", 0) or 0) != 419
+            or int(c3_summary.get("false_moat_suppressed", 0) or 0) != 32
+            or int(c3_summary.get("false_moat_remained", 0) or 0) != 391
+            or int(c3_summary.get("harmful_introduced_count", 0) or 0) != 1
+            or checks.get("policy_changed") is not False
+            or checks.get("threshold_retuned") is not False
+            or checks.get("threshold_selected_for_policy") is not False
+            or checks.get("new_accepts") != 0
+            or checks.get("stage10_main_table_unchanged") is not True
+            or checks.get("stage18i_supplement_table_unchanged") is not True
+            or checks.get("generated_new_extrinsics") is not False
+            or checks.get("downstream_rerun") is not False
+            or checks.get("new_executable_selector_trained") is not False
+            or checks.get("labels_used_for_policy_execution") is not False
+            or checks.get("validation_used_as_development_diagnostic") is not True
+            or checks.get("validation_used_as_pure_validation") is not False
+            or checks.get("heldout_used_for_training") is not False
+            or checks.get("heldout_used_for_threshold_selection") is not False
+            or checks.get("stage23d_entered") is not False
+            or checks.get("stage23d_ready") is not False
+            or checks.get("stage23c4_is_representation_bottleneck_audit") is not True
+            or checks.get("stage23c4_is_policy_evidence") is not False
+            or checks.get("forbidden_execution_feature_keys") != []
+            or claim_boundary.get("stage23c4_is_diagnostic_separability_audit") is not True
+            or claim_boundary.get("stage23c4_is_not_executable_policy") is not True
+            or claim_boundary.get("stage23c4_accept_merged_into_stage10_main_table") is not False
+            or claim_boundary.get("stage23d_not_entered") is not True
+            or claim_boundary.get("heldout_is_audit_only") is not True
+            or claim_boundary.get("validation_metrics_are_development_diagnostic") is not True
+        ):
+            failures.append("Stage23-C4 representation bottleneck audit is not locked to the mixed diagnostic boundary")
+        for label, path in {
+            "Stage23-C4 feature-space neighbor audit": STAGE23C4_NEIGHBOR_AUDIT,
+            "Stage23-C4 feature-family separability": STAGE23C4_SEPARABILITY,
+            "Stage23-C4 C3 delta autopsy": STAGE23C4_C3_DELTA,
+            "Stage23-C4 Stage10 anchor vs false moat": STAGE23C4_ANCHOR_FALSE_MOAT,
+            "Stage23-C4 clean-prefix upper-bound": STAGE23C4_CLEAN_PREFIX_UPPER_BOUND,
+            "Stage23-C4 audit md": STAGE23C4_AUDIT_MD,
+        }.items():
+            if not path.exists() or path.stat().st_size == 0:
+                failures.append(f"{label} is missing or empty")
+    else:
+        failures.append("Stage23-C4 representation bottleneck audit report is missing")
+
     result = {
-        "schema_version": "calibguard.workspace_consistency.stage18e_multi_upstream_scaffold.v1",
+        "schema_version": "calibguard.workspace_consistency.stage23c4.v1",
         "ready": not failures,
         "checked_files": [rel(path) for path in REFERENCE_FILES if path.exists()],
         "script_reference_count": len(script_refs),
@@ -2930,6 +3002,27 @@ def main() -> None:
         else None,
         "stage23qa_substrate_integrity_audit": rel(STAGE23QA_AUDIT_MD)
         if STAGE23QA_AUDIT_MD.exists()
+        else None,
+        "stage23c4_representation_bottleneck_report": rel(STAGE23C4_REPORT)
+        if STAGE23C4_REPORT.exists()
+        else None,
+        "stage23c4_feature_space_neighbor_audit": rel(STAGE23C4_NEIGHBOR_AUDIT)
+        if STAGE23C4_NEIGHBOR_AUDIT.exists()
+        else None,
+        "stage23c4_feature_family_separability": rel(STAGE23C4_SEPARABILITY)
+        if STAGE23C4_SEPARABILITY.exists()
+        else None,
+        "stage23c4_c3_delta_autopsy": rel(STAGE23C4_C3_DELTA)
+        if STAGE23C4_C3_DELTA.exists()
+        else None,
+        "stage23c4_stage10_anchor_vs_false_moat": rel(STAGE23C4_ANCHOR_FALSE_MOAT)
+        if STAGE23C4_ANCHOR_FALSE_MOAT.exists()
+        else None,
+        "stage23c4_clean_prefix_upper_bound": rel(STAGE23C4_CLEAN_PREFIX_UPPER_BOUND)
+        if STAGE23C4_CLEAN_PREFIX_UPPER_BOUND.exists()
+        else None,
+        "stage23c4_representation_bottleneck_audit": rel(STAGE23C4_AUDIT_MD)
+        if STAGE23C4_AUDIT_MD.exists()
         else None,
         "local_pair_workspace_readiness": rel(LOCAL_PAIR_WORKSPACE_READINESS)
         if LOCAL_PAIR_WORKSPACE_READINESS.exists()
