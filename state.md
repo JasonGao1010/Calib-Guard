@@ -141,6 +141,10 @@
 - Stage23-C3 split-stable no-gain / evidence-informativeness head diagnostic 已完成，stage 为 `stage23c3_split_stable_no_gain_head_diagnostic`，当前 `ready=true`、`result_level=NoGainHeadDiagnosticMixedStillBlocked`。
 - Stage23-C3 训练 benefit、harmful-risk、no-gain、evidence-informativeness 和 split-instability 诊断头；labels 只用于 training / calibration / audit，held-out labels 只用于 audit。它不选择 policy threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游。
 - Stage23-C3 primary held-out top-500 为 80 beneficial / 1 harmful / 419 no-risk；相对 Stage23-C baseline 的 77 / 0 / 423，只减少 4 个 no-risk、增加 1 个 harmful，held-out clean prefix delta 为 0。这个结果说明当前 no-gain head 只能轻微改变排序，不能形成 split-stable clean prefix，Stage23-D 继续暂停。
+- Stage23-QA substrate integrity audit 已完成，stage 为 `stage23qa_substrate_integrity_audit`，当前 `ready=true`、`result_level=MinorIssuesProceedWithCaveats`。
+- Stage23-QA 不训练模型、不选择 threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游，也没有进入 Stage23-C4 或 Stage23-D。
+- Stage23-QA 当前 blocking issue 为 0，warning 为 3。candidate alignment、source-arbitration reconstruction、label consistency、dtype/bool/numeric parsing、top-k reproduction、counterpart relation 和 policy evidence merge 均无 blocking mismatch。它复现了 Stage23-C full top-500 500/0/0、held-out top-500 77/0/423、validation top-500 92/2/406、C2 held-out no-risk 423 行，以及 C3 primary held-out top-500 80/1/419 和 clean-prefix delta 0。
+- Stage23-QA 的 caveat 是协议边界：Stage23-C3 使用 calibration + validation labels 训练诊断头，因此 C3 validation 读数不能作为 pure validation audit，只能写 development diagnostic；held-out 仍保持 audit-only。Stage23-QA 只允许带 caveat 进入 C4，不证明 representation bottleneck。
 
 ## 论文口径
 
@@ -168,6 +172,7 @@
 - 可写事实：Stage23-C audits a rank0 Tri-safe Moat Ranker score: full top-500 is 500/0/0, but held-out top-500 is 77/0/423, so the score is diagnostic-only and not threshold-ready。
 - 可写事实：Stage23-C2 localizes the Stage23-C held-out no-risk false-moat contamination. It reports 423/423 held-out top-500 no-risk rows with low hazard penalties relative to calibration unsafe rows, split-local score shift, and evidence-complete but weakly discriminative positive support; it does not define an executable selector。
 - 可写事实：Stage23-C3 trains diagnostic no-gain / evidence-informativeness heads, but the primary held-out top-500 remains contaminated at 80 / 1 / 419 and does not improve the held-out clean prefix, so Stage23-D is still not ready。
+- 可写事实：Stage23-QA audits the Stage23-A/B/C/C2/C3 substrate before C4. It finds no blocking candidate/label/source/score/top-k/counterpart/policy-merge mismatch and reproduces the critical C/C2/C3 counts, but records C3 validation metrics as development diagnostics because validation labels were used in C3 diagnostic-head training。
 - 无证据支撑：部署级高召回在线更新。
 - 无证据支撑：完整跨候选源或跨检测器泛化已成立。
 - 无证据支撑：替代第二下游 detection output sensitivity 已建立。
@@ -181,6 +186,7 @@
 - 无证据支撑：Stage23-C 已经形成可执行 selector、已经选择 threshold、已经新增 accept，或可以进入 Stage23-D。
 - 无证据支撑：Stage23-C2 已经修复 Stage23-C、已经训练 no-risk veto head、已经选择 split-stable threshold，或已经允许进入 Stage23-D。
 - 无证据支撑：Stage23-C3 已经修复 no-risk false moat、已经得到 split-stable clean prefix、已经选择 policy threshold、已经新增 accept，或已经允许进入 Stage23-D。
+- 无证据支撑：Stage23-QA 改进了方法、增加了 accept、证明了 representation bottleneck，或可以替代 Stage23-C4。
 - 无证据支撑：真实风险严格为 0。
 
 ## 已验证状态
