@@ -4,7 +4,7 @@
 
 ## 1. 核心文档
 
-- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B 契约审计和 candidate-bank oracle 上限，以及 Stage23-A/B hard-boundary dataset 与 unified evidence table。
+- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B 契约审计和 candidate-bank oracle 上限，以及 Stage23-A/B/C hard-boundary dataset、unified evidence table 和 rank0 Moat Ranker diagnostic。
 - `state.md`：当前事实、证据边界和已完成审计状态。
 - `artifact_index.md`：当前文件。
 - `worklog.md`：压缩后的关键历史。
@@ -440,6 +440,20 @@
 
 读法：Stage23-B 把 Stage22-A candidate bank、Stage10/Stage18I policy evidence、Stage21-B token manifest 和 Stage23-A source relation 对齐成统一写回前证据表。当前 `ready=true`、`result_level=EvidenceTableReadyNoPolicy`：136,596 行 candidate evidence、34,149 行 rank0 relation table、19 组 feature-availability composition；policy table available rows 为 102,447，token available rows 为 97,280。它不训练 selector、不选 threshold、不新增 accept；offline labels、DeltaH、旧 policy action 和 label-based source relation category 都是 training/audit 字段。
 
+### Stage 23-C：rank0 Moat Ranker diagnostic
+
+- `outputs/stage23c_rank0_moat_scores.csv`
+- `outputs/stage23c_rank0_source_arbitration.csv`
+- `outputs/stage23c_rank0_topk_audit.csv`
+- `outputs/stage23c_rank0_calibration_threshold_audit.csv`
+- `outputs/stage23c_hard_pair_score_audit.csv`
+- `outputs/stage23c_hard_triplet_score_audit.csv`
+- `outputs/stage23c_uncertainty_suppression_audit.csv`
+- `outputs/stage23c_rank0_moat_ranker_report.json`
+- `outputs/stage23c_rank0_moat_ranker_audit.md`
+
+读法：Stage23-C 是 rank0 source-arbitration score audit，不是可执行 policy。当前 `ready=true`、`result_level=DiagnosticBlockedHeldoutTop500Contaminated`：68,298 个 rank0 candidate scores、34,149 个 source-arbitration rows；full top-500 为 500 beneficial / 0 harmful / 0 no-risk，calibration-only diagnostic threshold 在 full table 上为 2,252 / 0 / 0，但 held-out top-500 为 77 / 0 / 423，validation top-500 为 92 / 2 / 406。它改善了 hard-pair 排序，source-disagreement beneficial-vs-unsafe pairwise accuracy 为 0.879；但 held-out no-risk 污染阻断 Stage23-D。`threshold_selected_for_policy=false`、`new_accepts=0`，不能合入 Stage10 主表。
+
 ## 7. 关键脚本索引
 
 脚本保持在 `scripts/` 根下，不按目录移动。
@@ -501,6 +515,7 @@
 - `scripts/audit_stage22b_candidate_bank_headroom_oracle.py`
 - `scripts/audit_stage23a_hard_boundary_dataset.py`
 - `scripts/audit_stage23b_unified_prewriteback_evidence_table.py`
+- `scripts/audit_stage23c_rank0_moat_ranker_diagnostic.py`
 
 ### 图和汇报
 
@@ -527,4 +542,5 @@
 - Stage22-B candidate-bank headroom oracle 当前为 ready；primary rank0 bank oracle 为 4,586 beneficial / 0 harmful / 0 no-risk，`oracle_used_for_policy_execution=false`，I2PNet top-m label missing rows 为 34,149。
 - Stage23-A hard-boundary dataset 当前为 ready；它记录 25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet 和 34,149 行 source-disagreement table，不训练 selector、不改 Stage10 主表。
 - Stage23-B unified pre-writeback evidence table 当前为 ready；它记录 136,596 行 candidate evidence 和 34,149 行 rank0 relation table，不训练 selector、不改 Stage10 主表。
+- Stage23-C rank0 Moat Ranker diagnostic 当前为 ready，但 `result_level=DiagnosticBlockedHeldoutTop500Contaminated`；full top-500 为 500/0/0，held-out top-500 为 77/0/423，不选 threshold、不新增 accept。
 - `paper/cvpr2027/main.pdf` 是当前已编译作者稿。
