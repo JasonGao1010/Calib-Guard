@@ -142,6 +142,18 @@ STAGE21C_AUDIT_MD = OUTPUTS / "stage21c_clause_veto_audit.md"
 STAGE21C_TEX_TABLE = ROOT / "paper" / "cvpr2027" / "tables" / "stage21c_clause_veto_certificate_table.tex"
 STAGE21C_FRONTIER_FIGURE = ROOT / "paper" / "cvpr2027" / "figures" / "stage21c_positive_island_veto_frontier.pdf"
 STAGE21C_DIAGRAM_FIGURE = ROOT / "paper" / "cvpr2027" / "figures" / "stage21c_disjunctive_certificate_diagram.pdf"
+STAGE22C_TOPM_LABEL_MATERIALIZATION = OUTPUTS / "stage22c_i2pnet_topm_label_materialization_report.json"
+STAGE22C_TOPM_MANIFEST = OUTPUTS / "stage22c_i2pnet_topm_direct_metric_harm_manifest.jsonl"
+STAGE22C_TOPM_METRIC_HARM = OUTPUTS / "stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep.jsonl"
+STAGE22C_TOPM_METRIC_AUDIT = OUTPUTS / "stage22c_i2pnet_topm_metric_harm_audit.json"
+STAGE22C_RANK1_EFFECT_LABELS = OUTPUTS / "stage22c_i2pnet_rank1_effect_labels.csv"
+STAGE22C_I2PNET_TOPM_LABELS = OUTPUTS / "stage22c_i2pnet_topm_effect_labels.csv"
+STAGE22C_LABEL_AUDIT = OUTPUTS / "stage22c_label_availability_audit.csv"
+STAGE22C_METHOD_TABLE = OUTPUTS / "stage22c_topm_oracle_method_table.csv"
+STAGE22C_ORACLE_DECISIONS = OUTPUTS / "stage22c_topm_oracle_decisions.jsonl"
+STAGE22C_BEST_SOURCE_RANK = OUTPUTS / "stage22c_best_source_rank_oracle.csv"
+STAGE22C_SOURCE_RANK_DISAGREEMENT = OUTPUTS / "stage22c_source_rank_disagreement.csv"
+STAGE22C_AUDIT_MD = OUTPUTS / "stage22c_i2pnet_topm_label_materialization_audit.md"
 STAGE23C_RANK0_MOAT = OUTPUTS / "stage23c_rank0_moat_ranker_report.json"
 STAGE23C_RANK0_SCORES = OUTPUTS / "stage23c_rank0_moat_scores.csv"
 STAGE23C_SOURCE_ARBITRATION = OUTPUTS / "stage23c_rank0_source_arbitration.csv"
@@ -369,6 +381,18 @@ def require_files(obligations: list[dict[str, Any]]) -> None:
         STAGE21C_TEX_TABLE,
         STAGE21C_FRONTIER_FIGURE,
         STAGE21C_DIAGRAM_FIGURE,
+        STAGE22C_TOPM_LABEL_MATERIALIZATION,
+        STAGE22C_TOPM_MANIFEST,
+        STAGE22C_TOPM_METRIC_HARM,
+        STAGE22C_TOPM_METRIC_AUDIT,
+        STAGE22C_RANK1_EFFECT_LABELS,
+        STAGE22C_I2PNET_TOPM_LABELS,
+        STAGE22C_LABEL_AUDIT,
+        STAGE22C_METHOD_TABLE,
+        STAGE22C_ORACLE_DECISIONS,
+        STAGE22C_BEST_SOURCE_RANK,
+        STAGE22C_SOURCE_RANK_DISAGREEMENT,
+        STAGE22C_AUDIT_MD,
         STAGE23C_RANK0_MOAT,
         STAGE23C_RANK0_SCORES,
         STAGE23C_SOURCE_ARBITRATION,
