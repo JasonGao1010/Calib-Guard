@@ -1,0 +1,286 @@
+{
+  "schema_version": "calibguard.stage22c_i2pnet_topm_label_materialization.v1",
+  "stage": "stage22c_i2pnet_topm_label_materialization",
+  "ready": true,
+  "audit_ready": true,
+  "smoke_only": false,
+  "target_common_input_pool": 34149,
+  "sample_rows": 34149,
+  "topm_manifest_rows": 34149,
+  "metric_harm_rows": 34149,
+  "topm_effect_label_rows": 34149,
+  "i2pnet_topm_label_table_rows": 68298,
+  "label_missing_rows_after_stage22c": 0,
+  "new_rank1_effect_label_counts": {
+    "no_risk_change": 27805,
+    "beneficial": 2502,
+    "harmful": 3842
+  },
+  "risk_label_counts": {
+    "R0_nuscenes_match_uniform": {
+      "no_risk_change": 27805,
+      "beneficial": 2502,
+      "harmful": 3842
+    },
+    "R1_nuscenes_nds_recall_quality_proxy": {
+      "beneficial": 15224,
+      "harmful": 18790,
+      "no_risk_change": 135
+    },
+    "R2_strict_localization": {
+      "no_risk_change": 27646,
+      "beneficial": 2558,
+      "harmful": 3945
+    },
+    "R3_vru_safety": {
+      "no_risk_change": 27778,
+      "beneficial": 2518,
+      "harmful": 3853
+    },
+    "R4_precision_pressure": {
+      "no_risk_change": 27766,
+      "beneficial": 2520,
+      "harmful": 3863
+    },
+    "R5_confidence_quality": {
+      "beneficial": 15206,
+      "harmful": 18808,
+      "no_risk_change": 135
+    }
+  },
+  "risk_delta_summary": {
+    "R0_nuscenes_match_uniform": {
+      "min": -0.25,
+      "p05": -0.006849315068,
+      "p50": 0.0,
+      "p95": 0.011363636364,
+      "max": 0.5,
+      "mean": 0.000756831975
+    },
+    "R1_nuscenes_nds_recall_quality_proxy": {
+      "min": -0.242583483458,
+      "p05": -0.005736238558,
+      "p50": 3.0713896e-05,
+      "p95": 0.009883767292,
+      "max": 0.312680247051,
+      "mean": 0.000721859695
+    },
+    "R2_strict_localization": {
+      "min": -0.4,
+      "p05": -0.008163265306,
+      "p50": 0.0,
+      "p95": 0.014814814815,
+      "max": 0.5,
+      "mean": 0.001032142404
+    },
+    "R3_vru_safety": {
+      "min": -0.328125,
+      "p05": -0.005681818182,
+      "p50": 0.0,
+      "p95": 0.009615384615,
+      "max": 0.5625,
+      "mean": 0.00068708558
+    },
+    "R4_precision_pressure": {
+      "min": -0.019047619048,
+      "p05": -0.002127659574,
+      "p50": 0.0,
+      "p95": 0.002304147465,
+      "max": 0.025,
+      "mean": 0.000150006905
+    },
+    "R5_confidence_quality": {
+      "min": -0.205500900745,
+      "p05": -0.004046975233,
+      "p50": 0.000168974872,
+      "p95": 0.008180740476,
+      "max": 0.187372517772,
+      "mean": 0.000950991949
+    }
+  },
+  "metric_import": {
+    "stats": {
+      "rows_read": 34149,
+      "rows_imported": 34149,
+      "metric_rows_materialized": 34149,
+      "metric_rows_missing": 0,
+      "unique_metric_candidate_ids": 34149
+    },
+    "first_rejected_metric_rows": []
+  },
+  "metric_audit": {
+    "schema_version": "calibguard.stage22c_i2pnet_topm_metric_harm_audit.v1",
+    "ready": true,
+    "manifest_rows": 34149,
+    "result_rows": 34149,
+    "missing_result_rows": 0,
+    "extra_result_rows": 0,
+    "duplicate_metric_rows": 0,
+    "claim_boundary": "stage22c_i2pnet_topm_direct_writeback_effect_label_materialization",
+    "bad_claim_boundary_rows": 0,
+    "first_missing_result_ids": [],
+    "first_extra_result_ids": [],
+    "first_incomplete_rows": []
+  },
+  "primary_rank0_bank_oracle": {
+    "method": "BEVCalib + I2PNet rank0 bank oracle",
+    "pool_samples": 34149,
+    "candidate_rows": 68298,
+    "accepted": 4586,
+    "beneficial": 4586,
+    "harmful": 0,
+    "no_risk_change": 0,
+    "label_missing": 0,
+    "oracle_uses_offline_labels": true,
+    "oracle_used_for_policy_execution": false,
+    "generated_new_extrinsics": false,
+    "role": "rank0_multi_source_headroom"
+  },
+  "i2pnet_topm_oracle": {
+    "method": "I2PNet native top-m oracle",
+    "pool_samples": 34149,
+    "candidate_rows": 68298,
+    "accepted": 2907,
+    "beneficial": 2907,
+    "harmful": 0,
+    "no_risk_change": 0,
+    "label_missing": 0,
+    "oracle_uses_offline_labels": true,
+    "oracle_used_for_policy_execution": false,
+    "generated_new_extrinsics": false,
+    "role": "i2pnet_existing_topm_headroom"
+  },
+  "primary_topm_bank_oracle": {
+    "method": "BEVCalib + I2PNet top-m bank oracle",
+    "pool_samples": 34149,
+    "candidate_rows": 136596,
+    "accepted": 6280,
+    "beneficial": 6280,
+    "harmful": 0,
+    "no_risk_change": 0,
+    "label_missing": 0,
+    "oracle_uses_offline_labels": true,
+    "oracle_used_for_policy_execution": false,
+    "generated_new_extrinsics": false,
+    "role": "primary_multi_source_topm_headroom"
+  },
+  "topm_oracle_delta_vs_rank0_oracle": {
+    "accepted_delta": 1694,
+    "beneficial_delta": 1694
+  },
+  "label_availability_summary": [
+    {
+      "source": "BEVCalib-natural",
+      "protocol": "BEVCalib-natural",
+      "rank": 0,
+      "rows": 34149,
+      "samples": 34149,
+      "label_available": 34149,
+      "label_missing": 0,
+      "beneficial": 2609,
+      "harmful": 2167,
+      "no_risk_change": 29373,
+      "use": "oracle_ready"
+    },
+    {
+      "source": "BEVCalib-natural",
+      "protocol": "BEVCalib-natural",
+      "rank": 1,
+      "rows": 34149,
+      "samples": 34149,
+      "label_available": 34149,
+      "label_missing": 0,
+      "beneficial": 2620,
+      "harmful": 2167,
+      "no_risk_change": 29362,
+      "use": "oracle_ready"
+    },
+    {
+      "source": "I2PNet-natural",
+      "protocol": "I2PNet-natural",
+      "rank": 0,
+      "rows": 34149,
+      "samples": 34149,
+      "label_available": 34149,
+      "label_missing": 0,
+      "beneficial": 2521,
+      "harmful": 3848,
+      "no_risk_change": 27780,
+      "use": "oracle_ready"
+    },
+    {
+      "source": "I2PNet-natural",
+      "protocol": "I2PNet-natural",
+      "rank": 1,
+      "rows": 34149,
+      "samples": 34149,
+      "label_available": 34149,
+      "label_missing": 0,
+      "beneficial": 2502,
+      "harmful": 3842,
+      "no_risk_change": 27805,
+      "use": "oracle_ready"
+    }
+  ],
+  "execution_boundary": {
+    "labels_used_for_training_or_audit": true,
+    "labels_used_for_policy_execution": false,
+    "oracle_used_for_policy_execution": false,
+    "policy_changed": false,
+    "threshold_retuned": false,
+    "stage10_main_table_unchanged": true,
+    "generated_new_extrinsics": false,
+    "downstream_used_for_offline_effect_labels": true,
+    "downstream_used_for_policy_execution": false
+  },
+  "inputs": {
+    "stage22a_report": "outputs/stage22a_full_data_to_downstream_contract_report.json",
+    "stage22b_report": "outputs/stage22b_candidate_bank_oracle_report.json",
+    "candidate_bank": "outputs/stage22a_candidate_bank_contract.csv",
+    "i2pnet_natural_candidates": "/home/jasongao/Data/CalibGuard/cache/candidates/i2pnet_natural_candidates_nuscenes_trainval.jsonl",
+    "stage18h_rank0_labels": "outputs/stage18h_i2pnet_natural_effect_labels.csv"
+  },
+  "outputs": {
+    "direct_metric_harm_manifest": "outputs/stage22c_i2pnet_topm_direct_metric_harm_manifest.jsonl",
+    "metric_harm_jsonl": "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep.jsonl",
+    "metric_harm_audit": "outputs/stage22c_i2pnet_topm_metric_harm_audit.json",
+    "new_rank1_effect_labels": "outputs/stage22c_i2pnet_rank1_effect_labels.csv",
+    "i2pnet_topm_effect_labels": "outputs/stage22c_i2pnet_topm_effect_labels.csv",
+    "label_availability_audit": "outputs/stage22c_label_availability_audit.csv",
+    "oracle_method_table": "outputs/stage22c_topm_oracle_method_table.csv",
+    "oracle_decisions": "outputs/stage22c_topm_oracle_decisions.jsonl",
+    "best_source_rank_oracle": "outputs/stage22c_best_source_rank_oracle.csv",
+    "source_rank_disagreement": "outputs/stage22c_source_rank_disagreement.csv",
+    "report": "outputs/stage22c_i2pnet_topm_label_materialization_report.json",
+    "audit_md": "outputs/stage22c_i2pnet_topm_label_materialization_audit.md"
+  },
+  "next_metric_queue_command": [
+    "python",
+    "scripts/run_openpcdet_metric_harm_queue.py",
+    "--candidates",
+    "/home/jasongao/Data/CalibGuard/cache/candidates/i2pnet_natural_candidates_nuscenes_trainval.jsonl",
+    "--manifest",
+    "outputs/stage22c_i2pnet_topm_direct_metric_harm_manifest.jsonl",
+    "--output",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep.jsonl",
+    "--report-prefix",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report",
+    "--chunk-size",
+    "512",
+    "--batch-size",
+    "4",
+    "--effect-match-distance-m",
+    "0.5",
+    "--effect-match-distance-m",
+    "1.0",
+    "--effect-match-distance-m",
+    "2.0",
+    "--effect-match-distance-m",
+    "4.0",
+    "--route-name",
+    "OpenPCDet-BEVFusion-I2PNet-natural-topm",
+    "--claim-boundary",
+    "stage22c_i2pnet_topm_direct_writeback_effect_label_materialization"
+  ],
+  "failures": []
+}

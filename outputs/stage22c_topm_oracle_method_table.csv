@@ -1,0 +1,11 @@
+method,pool_samples,candidate_rows,accepted,beneficial,harmful,no_risk_change,label_missing,oracle_uses_offline_labels,oracle_used_for_policy_execution,generated_new_extrinsics,role
+No update,34149,0,0,0,0,0,0,False,False,False,safe_lower_bound
+BEVCalib native top-m direct writeback,34149,68298,68298,5229,4334,58735,0,False,False,False,main_source_topm_direct_baseline
+I2PNet native top-m direct writeback,34149,68298,68298,5023,7690,55585,0,False,False,False,second_source_topm_direct_baseline
+BEVCalib + I2PNet rank0 direct writeback,34149,68298,68298,5130,6015,57153,0,False,False,False,rank0_multiwrite_baseline
+BEVCalib + I2PNet top-m direct writeback,34149,136596,136596,10252,12024,114320,0,False,False,False,non_executable_multiwrite_topm_baseline
+BEVCalib native top-m oracle,34149,68298,4400,4400,0,0,0,True,False,False,bevcalib_existing_topm_headroom
+I2PNet rank0 common oracle,34149,34149,2521,2521,0,0,0,True,False,False,i2pnet_rank0_headroom
+I2PNet native top-m oracle,34149,68298,2907,2907,0,0,0,True,False,False,i2pnet_existing_topm_headroom
+BEVCalib + I2PNet rank0 bank oracle,34149,68298,4586,4586,0,0,0,True,False,False,rank0_multi_source_headroom
+BEVCalib + I2PNet top-m bank oracle,34149,136596,6280,6280,0,0,0,True,False,False,primary_multi_source_topm_headroom
