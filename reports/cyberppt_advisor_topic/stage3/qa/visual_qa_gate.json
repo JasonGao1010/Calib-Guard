@@ -1,0 +1,72 @@
+{
+  "slides": [
+    {
+      "slide": 1,
+      "blueprint_render_path": "reports/cyberppt_advisor_topic/stage2/blueprints/slide-01.png",
+      "ppt_render_path": "reports/cyberppt_advisor_topic/stage3/renders/slide-01.png",
+      "side_by_side_comparison_path": "reports/cyberppt_advisor_topic/stage3/qa/slide-01-side-by-side.png",
+      "local_overlay_artifacts": [
+        "reports/cyberppt_advisor_topic/stage3/qa/slide-01-title-crop.png",
+        "reports/cyberppt_advisor_topic/stage3/qa/slide-01-diagram-crop.png",
+        "reports/cyberppt_advisor_topic/stage3/qa/slide-01-footer-crop.png"
+      ],
+      "measurement_evidence_path": "reports/cyberppt_advisor_topic/stage3/qa/slide-01-blueprint-measurement.json",
+      "spatial_numeric_check_path": "reports/cyberppt_advisor_topic/stage3/qa/slide-01-spatial-numeric-check.json",
+      "component_signature_check_path": "reports/cyberppt_advisor_topic/stage2/metadata/component_signature_draft.json",
+      "visual_element_registry_path": "reports/cyberppt_advisor_topic/stage3/qa/slide-01-blueprint-measurement.json",
+      "bbox_delta_report_path": "reports/cyberppt_advisor_topic/stage3/qa/slide-01-blueprint-measurement.json",
+      "overlay_comparison_path": "reports/cyberppt_advisor_topic/stage3/qa/slide-01-side-by-side.png",
+      "pixel_diff_report_path": "reports/cyberppt_advisor_topic/stage3/qa/slide-01-pixel-diff-report.json",
+      "local_crop_comparisons": [
+        "reports/cyberppt_advisor_topic/stage3/qa/slide-01-title-crop.png",
+        "reports/cyberppt_advisor_topic/stage3/qa/slide-01-diagram-crop.png",
+        "reports/cyberppt_advisor_topic/stage3/qa/slide-01-footer-crop.png"
+      ],
+      "visual_differences": [
+        {
+          "severity": "AcceptedIntentional",
+          "item": "blueprint vehicle illustration removed",
+          "reason": "User requested fewer generated-image elements and higher true information density; replaced by native sensor abstraction."
+        }
+      ],
+      "evidence": {
+        "surface_system_match": "reports/cyberppt_advisor_topic/stage3/qa/slide-01-side-by-side.png",
+        "main_chart_semantics_match": "reports/cyberppt_advisor_topic/stage3/qa/slide-01-diagram-crop.png",
+        "visual_semantics_preserved": "reports/cyberppt_advisor_topic/stage3/qa/slide-01-side-by-side.png",
+        "editable_information_layer_pass": "reports/cyberppt_advisor_topic/stage3/manifests/slide_manifest.json",
+        "spatial_registration_pass": "reports/cyberppt_advisor_topic/stage3/qa/slide-01-spatial-numeric-check.json",
+        "curve_fidelity_pass": {
+          "not_applicable": true
+        },
+        "label_collision_pass": "reports/cyberppt_advisor_topic/stage3/qa/slide-01-diagram-crop.png",
+        "text_overflow_pass": "reports/cyberppt_advisor_topic/stage3/qa/slide-01-title-crop.png",
+        "container_overflow_pass": "reports/cyberppt_advisor_topic/stage3/qa/slide-01-title-crop.png",
+        "continuous_text_flow_pass": "reports/cyberppt_advisor_topic/stage3/manifests/slide_manifest.json",
+        "table_semantic_typography_pass": {
+          "not_applicable": true
+        },
+        "table_density_pass": {
+          "not_applicable": true
+        },
+        "blueprint_background_not_used": "reports/cyberppt_advisor_topic/stage3/manifests/slide_manifest.json"
+      },
+      "surface_system_match": true,
+      "main_chart_semantics_match": true,
+      "visual_semantics_preserved": true,
+      "editable_information_layer_pass": true,
+      "spatial_registration_pass": true,
+      "curve_fidelity_pass": true,
+      "label_collision_pass": true,
+      "text_overflow_pass": true,
+      "container_overflow_pass": true,
+      "continuous_text_flow_pass": true,
+      "table_semantic_typography_pass": true,
+      "table_density_pass": true,
+      "blueprint_background_not_used": true,
+      "deliverable_allowed": true,
+      "notes": [
+        "Single-page native-first draft ready for user review; user confirmation still required before slide 2."
+      ]
+    }
+  ]
+}

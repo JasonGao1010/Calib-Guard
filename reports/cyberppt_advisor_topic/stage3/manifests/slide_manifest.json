@@ -1,0 +1,178 @@
+{
+  "slides": [
+    {
+      "slide": 1,
+      "role": "Cover",
+      "layout_reference": "reports/cyberppt_advisor_topic/stage2/blueprints/slide-01.png",
+      "slide_content_lock": {
+        "path": "reports/cyberppt_advisor_topic/stage2/locks/slide_content_lock.json",
+        "sha256": "d448e0424617225f7ef6129fd6ddd6d92147a2f15c4dc31590704ad1191ac6ab",
+        "locked": true
+      },
+      "blueprint_component_signature": {
+        "path": "reports/cyberppt_advisor_topic/stage2/metadata/component_signature_draft.json",
+        "sha256": "a4a4c77a2fa61a5fabec970f66f0a81396b24d362019a3e57985b2b62e2cf88e",
+        "locked": true
+      },
+      "generation_engine": {
+        "tool": "pptxgenjs",
+        "fallback_reason": null,
+        "visual_fidelity_not_reduced": true
+      },
+      "page_execution": {
+        "mode": "single_page",
+        "single_page_pptx_path": "reports/cyberppt_advisor_topic/stage3/pages/slide-01.pptx",
+        "blueprint_render_path": "reports/cyberppt_advisor_topic/stage2/blueprints/slide-01.png",
+        "ppt_render_path": "reports/cyberppt_advisor_topic/stage3/renders/slide-01.png",
+        "side_by_side_path": "reports/cyberppt_advisor_topic/stage3/qa/slide-01-side-by-side.png",
+        "local_comparison_artifacts": [
+          "reports/cyberppt_advisor_topic/stage3/qa/slide-01-title-crop.png",
+          "reports/cyberppt_advisor_topic/stage3/qa/slide-01-diagram-crop.png",
+          "reports/cyberppt_advisor_topic/stage3/qa/slide-01-footer-crop.png"
+        ],
+        "page_status": "approved_for_user_review",
+        "user_confirmed": false,
+        "made_before_next_slide": true
+      },
+      "blueprint_reconstruction_plan": {
+        "blueprint_path": "reports/cyberppt_advisor_topic/stage2/blueprints/slide-01.png",
+        "canvas_size": "16:9",
+        "background_color_sample": "#F7F6F0",
+        "surface_system": "continuous ivory page with subtle native panels, deep-blue accent, fine separators",
+        "layout_regions": [
+          "title",
+          "subtitle",
+          "native_decision_sketch",
+          "information_boundary_strip",
+          "native_sensor_abstraction",
+          "footer"
+        ],
+        "header_footer_system": "1/10 badge and source footer",
+        "so_what_region": "cover uses scope strip instead of SO WHAT band",
+        "main_chart_semantics": "native pre-writeback decision pipeline",
+        "density_targets": "low-to-medium cover with one real boundary strip and one 332/0/0 anchor",
+        "anchor_targets": [
+          "title left baseline",
+          "pipeline centerline",
+          "332/0/0 badge",
+          "footer baseline"
+        ],
+        "native_rebuild_targets": [
+          "all text",
+          "pipeline boxes",
+          "arrows",
+          "badge",
+          "boundary strip",
+          "footer"
+        ],
+        "allowed_visual_assets": [],
+        "complex_visual_scan": {
+          "completed": true,
+          "complex_visual_candidates": [
+            "blueprint car/point-cloud illustration intentionally not used"
+          ],
+          "triggered_gates": [
+            "native-first-density-revision",
+            "spatial_registration"
+          ],
+          "native_only_rationale": "Slide 1 can be fully rebuilt with native shapes and text; generated vehicle illustration is decorative and was removed to increase real information density.",
+          "pictures_zero_is_not_goal": true
+        }
+      },
+      "expected_pictures": 0,
+      "image_assets": [],
+      "text_objects": [
+        {
+          "id": "page_badge",
+          "role": "T1",
+          "text": "1/10",
+          "font_size_pt": 13,
+          "editable": true
+        },
+        {
+          "id": "title_line_1",
+          "role": "C0",
+          "text": "写回前风险控制是在线外参更新",
+          "font_size_pt": 35,
+          "editable": true
+        },
+        {
+          "id": "title_line_2",
+          "role": "C0",
+          "text": "进入车辆系统前必须回答的问题",
+          "font_size_pt": 35,
+          "editable": true
+        },
+        {
+          "id": "subtitle",
+          "role": "T3",
+          "text": "车载相机-激光雷达外参在线更新中的写回前风险控制",
+          "font_size_pt": 15,
+          "editable": true
+        },
+        {
+          "id": "boundary_strip",
+          "role": "T14",
+          "text": "写回前可用：传感器 / 几何 / 语义 / 时序    禁止：GT / mAP / detections",
+          "font_size_pt": 8.8,
+          "editable": true
+        },
+        {
+          "id": "source_footer",
+          "role": "T14",
+          "text": "来源：advisor_topic_report.pdf",
+          "font_size_pt": 7.2,
+          "editable": true
+        }
+      ],
+      "native_components": [
+        {
+          "id": "decision_pipeline",
+          "type": "native-shapes-and-lines",
+          "reason": "simple process sketch must be editable"
+        },
+        {
+          "id": "information_boundary_strip",
+          "type": "native-text-and-shape",
+          "reason": "real scope information must be editable"
+        },
+        {
+          "id": "point_cloud_abstraction",
+          "type": "native-dots-and-lines",
+          "reason": "decorative sensor abstraction can be native and picture-free"
+        }
+      ],
+      "qa_expectations": {
+        "pictures_must_be_zero": true,
+        "all_key_text_editable": true,
+        "typography_scale_required": true,
+        "dual_gate_required": true,
+        "visual_semantics_required": true,
+        "visual_qa_required": true,
+        "spatial_registration_required": true,
+        "container_overflow_check_required": true,
+        "continuous_text_flow_check_required": true,
+        "table_semantic_typography_required": false,
+        "table_density_check_required": false
+      },
+      "actual_counts": {
+        "pictures": 0,
+        "shapes": 58,
+        "texts": [
+          "1/10",
+          "写回前风险控制是在线外参更新",
+          "进入车辆系统前必须回答的问题",
+          "车载相机-激光雷达外参在线更新中的写回前风险控制",
+          "上游候选",
+          "风险控制",
+          "接受",
+          "暂缓",
+          "诊断",
+          "332/0/0",
+          "写回前可用：传感器 / 几何 / 语义 / 时序    禁止：GT / mAP / detections",
+          "来源：advisor_topic_report.pdf"
+        ]
+      }
+    }
+  ]
+}
