@@ -5,6 +5,13 @@
   "language_source": "source_material_and_conversation",
   "language_overrides": [],
   "allowed_foreign_terms": ["CalibGuard", "BEVCalib", "BEVFusion", "TransFusion-Lidar", "nuScenes", "mAP", "NDS", "SO WHAT"],
+  "final_ppt_rebuild_policy": {
+    "mode": "native_first_high_density",
+    "blueprint_images_are_information_source": false,
+    "whole_slide_generated_image_allowed": false,
+    "expected_pictures_per_slide": 0,
+    "required_information_layer": "All real titles, numbers, labels, charts, tables, caveats, SO WHAT text, page numbers, and footers must be rebuilt from this content lock as editable PPT objects."
+  },
   "evidence_table": [
     {"id": "E01", "claim": "全量候选池规模为 68,298 个候选外参。", "source": "advisor_topic_report.pdf 摘要、§2、§8"},
     {"id": "E02", "claim": "直接写回全部候选包含 5,229 个有益、4,334 个有害、58,735 个无明显改善候选。", "source": "advisor_topic_report.pdf 摘要、图2、表2"},
