@@ -1,0 +1,89 @@
+{
+  "project": "advisor_topic_report_cyberppt",
+  "selected_style_id": 4,
+  "selected_style_name": "象牙白 + 深蓝强调",
+  "target_language": "Chinese",
+  "language_source": "source_material_and_conversation",
+  "visual_system_lock_path": "reports/cyberppt_advisor_topic/stage2/locks/visual_system_lock.json",
+  "slide_content_lock_path": "reports/cyberppt_advisor_topic/stage2/locks/slide_content_lock.json",
+  "shared_prompt_constraints": [
+    "Create a complete 16:9 consulting presentation slide blueprint, not a finished PowerPoint screenshot.",
+    "Use CyberPPT fixed style 4: ivory background #F7F6F0, near-black title #101820, body #303030, secondary #6F7275, fine lines #C9CDD1, deep blue accent #12355B.",
+    "Tone: automatic driving / AI engineering research report, high-density MBB consulting page, light background, restrained blue accents, no dark tech dashboard.",
+    "Visible text placeholders should be Chinese. Keep technical terms such as CalibGuard, BEVCalib, BEVFusion, mAP, NDS, nuScenes in English.",
+    "Use a continuous page surface, subtle panels, fine separators, small page badge and source footer. Avoid large pure-white card stacks.",
+    "This image is only a visual blueprint; text and numbers will be rebuilt from the locked source content."
+  ],
+  "slides": [
+    {
+      "slide": 1,
+      "role": "Cover",
+      "density_target": "low-density cover",
+      "imagegen_output_path": "conversation_imagegen_blueprint_slide_01",
+      "imagegen_prompt": "CyberPPT style 4, 16:9 ivory and deep-blue consulting cover slide blueprint. Title in Chinese: 写回前风险控制是在线外参更新进入车辆系统前必须回答的问题. Subtitle: 车载相机-激光雷达外参在线更新中的写回前风险控制. Add a small elegant system sketch: Upstream Candidate -> Risk Guard -> Accept / Defer / Diagnose, with tiny 332/0/0 badge. Low density, strong research-report mood, clean footer source line."
+    },
+    {
+      "slide": 2,
+      "role": "Situation",
+      "density_target": "high-density evidence page",
+      "imagegen_output_path": "conversation_imagegen_blueprint_slide_02",
+      "imagegen_prompt": "CyberPPT style 4, 16:9 high-density consulting slide blueprint. Chinese conclusion title: 上游候选不能默认写回，因为全量池被无明显改善和有害候选主导. Main visual: horizontal full candidate pool composition bar with three segments: 有益 5,229, 有害 4,334, 无明显改善 58,735, total 68,298. Add right sidebar with two evidence blocks and bottom SO WHAT band: 不筛选会把风险候选和低价值候选一起写回. Use deep blue for guarded/accepted logic, muted red for harmful, neutral gray for no improvement."
+    },
+    {
+      "slide": 3,
+      "role": "Situation",
+      "density_target": "high-density boundary page",
+      "imagegen_output_path": "conversation_imagegen_blueprint_slide_03",
+      "imagegen_prompt": "CyberPPT style 4, 16:9 high-density consulting slide blueprint. Chinese conclusion title: 本课题只做写回前判断，严格排除事后检测结果进入决策. Main visual: pipeline diagram from 上游校准候选 to 写回前风险控制 to 下游评价. Two large panels: 允许写回前使用: 当前外参/候选外参, 图像, 点云, 语义区域, 投影几何, 连续帧; 禁止写回前使用: GT, mAP, NDS, detections, 下游检测器内部特征. Add audit-only footer and SO WHAT band."
+    },
+    {
+      "slide": 4,
+      "role": "Resolution",
+      "density_target": "high-density framework page",
+      "imagegen_output_path": "conversation_imagegen_blueprint_slide_04",
+      "imagegen_prompt": "CyberPPT style 4, 16:9 high-density framework slide blueprint. Chinese conclusion title: 创新点在于把正向证据、局部风险和时序稳定性放进同一决策. Main visual: three evidence streams flowing into central Risk Guard: 语义区域证据, 局部风险证据, 时序稳定性证据. Add mini temporal coverage ruler: 三帧 95.0218%, 五帧 90.0436%, 七帧 85.0654%. Right sidebar caveat: 覆盖率只说明数据基础, 不等于方法有效. Bottom SO WHAT band."
+    },
+    {
+      "slide": 5,
+      "role": "Complication",
+      "density_target": "high-density comparison table",
+      "imagegen_output_path": "conversation_imagegen_blueprint_slide_05",
+      "imagegen_prompt": "CyberPPT style 4, 16:9 high-density consulting slide blueprint. Chinese conclusion title: 单看正向证据会误放风险候选，局部风险排查是必要门槛. Main visual: strategy comparison table with rows 小范围规则迁移, 只看多相机正向证据, 去掉局部风险排查. Columns: 接受数, 有益, 有害, 无明显改善. Add mini contamination bars for each row. Highlight harmful and no-improvement contamination in muted red/gray. Bottom SO WHAT: 召回扩展若不处理局部风险，会同步放大污染."
+    },
+    {
+      "slide": 6,
+      "role": "Resolution",
+      "density_target": "high-density decision map",
+      "imagegen_output_path": "conversation_imagegen_blueprint_slide_06",
+      "imagegen_prompt": "CyberPPT style 4, 16:9 high-density decision-map slide blueprint. Chinese conclusion title: 当前策略只接受正向强且风险弱的候选，其余优先暂缓或诊断. Main visual: 2x2 decision map with x-axis 风险证据 and y-axis 正向证据. Regions: ACCEPT 332, RISK CONFLICT 358, INSUFFICIENT EVIDENCE 63,892, SECONDARY RISK 1,461, DIAGNOSE 653. Add side explanation: Accept / Defer / Diagnose is not simple binary classification. Bottom SO WHAT band: 暂缓是风险控制策略的一部分."
+    },
+    {
+      "slide": 7,
+      "role": "Resolution",
+      "density_target": "high-density result page",
+      "imagegen_output_path": "conversation_imagegen_blueprint_slide_07",
+      "imagegen_prompt": "CyberPPT style 4, 16:9 high-density results slide blueprint. Chinese conclusion title: 主结果是高精度低召回：332个接受均为有益，但只覆盖少量有益候选. Main visual: side-by-side comparison Direct Writeback 5,229/4,334/58,735 vs Conservative Strategy 332/0/0. Add KPI tiles: 接受比例 0.4861%, 有益覆盖 6.3492%, 接受集合 332/0/0. Add caveat callout: 零污染观察需配合有限样本置信上界理解. Bottom SO WHAT: 定位为保守风险控制而非高召回自动更新."
+    },
+    {
+      "slide": 8,
+      "role": "Resolution",
+      "density_target": "high-density stability page",
+      "imagegen_output_path": "conversation_imagegen_blueprint_slide_08",
+      "imagegen_prompt": "CyberPPT style 4, 16:9 high-density stability slide blueprint. Chinese conclusion title: 结果在多个代表性划分中未观察到污染，但夜晚证据很弱. Main visual: small multiples bar grid: 白天330, 夜晚2, 雨天/湿路104, 普通天气228, 场景A/B/C/D 90/101/77/64, 扰动大/小195/137, 目标密集/稀疏258/74. Add prominent caution callout for 夜晚样本只有2个. Bottom SO WHAT: 可讲跨划分一致性，但不能讲全条件安全保证."
+    },
+    {
+      "slide": 9,
+      "role": "Complication",
+      "density_target": "high-density decomposition page",
+      "imagegen_output_path": "conversation_imagegen_blueprint_slide_09",
+      "imagegen_prompt": "CyberPPT style 4, 16:9 high-density decomposition slide blueprint. Chinese conclusion title: 暂缓池不能靠放宽阈值释放，因为恢复集合仍混有有害和无改善候选. Main visual left: recovery pool stacked bar, 382 total, 有益43, 有害35, 无明显改善304. Main visual right: secondary risk decomposition, 无改善中二级风险292, 近中性12. Add threshold warning callout and bottom SO WHAT: 下一步不能只调阈值，必须找更强区分证据."
+    },
+    {
+      "slide": 10,
+      "role": "Closing",
+      "density_target": "medium-density conclusion page",
+      "imagegen_output_path": "conversation_imagegen_blueprint_slide_10",
+      "imagegen_prompt": "CyberPPT style 4, 16:9 conclusion slide blueprint. Chinese conclusion title: 当前应定位为高精度风险控制原型，后续任务是安全扩展召回. Main visual: three-column conclusion board: 已证明: 332/0/0低风险子集存在; 未证明: 高召回自动更新、强夜晚泛化、部署安全保证; 下一步: 在不引入有害候选前提下扩展召回. Add final deep-blue message band: 先守住低风险，再谈召回扩展. Clean source footer."
+    }
+  ]
+}
