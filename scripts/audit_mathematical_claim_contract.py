@@ -1777,6 +1777,79 @@ def check_boundaries(obligations: list[dict[str, Any]], data: dict[str, Any]) ->
         severity="P1",
     )
 
+    stage24_0 = data["stage24_0_workspace_substrate"]
+    stage24_0_checks = stage24_0.get("checks") or {}
+    stage24_0_candidate = stage24_0.get("candidate_alignment_summary") or {}
+    stage24_0_label = stage24_0.get("label_source_summary") or {}
+    stage24_0_leakage = stage24_0.get("execution_feature_leakage_summary") or {}
+    stage24_0_split = stage24_0.get("split_integrity_summary") or {}
+    stage24_0_critical = stage24_0.get("critical_number_reproduction_summary") or {}
+    stage24_0_remote = stage24_0.get("remote_sync_summary") or {}
+    stage24_0_oracle = stage24_0_critical.get("stage22c_topm_oracle") or {}
+    stage24_0_c_heldout = stage24_0_critical.get("stage23c_heldout_top500") or {}
+    stage24_0_c3_heldout = stage24_0_critical.get("stage23c3_heldout_top500") or {}
+    stage24_0_c4_clean = stage24_0_critical.get("stage23c4_clean_prefix") or {}
+    add(
+        obligations,
+        "Stage24-0 clears the RUDA substrate gate without starting selector training",
+        stage24_0.get("ready") is True
+        and stage24_0.get("stage") == "stage24_0_workspace_substrate_review"
+        and stage24_0.get("result_level") == "SubstrateReadyForStage24A"
+        and stage24_0.get("main_verdict") == "SubstrateReadyForStage24A"
+        and int(stage24_0.get("blocking_issue_count", -1)) == 0
+        and int(stage24_0_candidate.get("stage23b_rows", 0) or 0) == 136596
+        and int(stage24_0_candidate.get("stage23b_samples", 0) or 0) == 34149
+        and int(stage24_0_candidate.get("stage22c_i2pnet_topm_label_rows", 0) or 0) == 68298
+        and int(stage24_0_label.get("final_label_rows", 0) or 0) == 136596
+        and int(stage24_0_label.get("final_label_missing", -1)) == 0
+        and int(stage24_0_leakage.get("blocking_leakage_count", -1)) == 0
+        and int(stage24_0_split.get("sample_token_split_overlap", -1)) == 0
+        and int(stage24_0_split.get("candidate_id_split_overlap", -1)) == 0
+        and int(stage24_0_split.get("scene_name_split_overlap", -1)) == 0
+        and int(stage24_0_split.get("effective_split_unfilled_rows", -1)) == 0
+        and int(stage24_0_oracle.get("beneficial", 0) or 0) == 6280
+        and int(stage24_0_oracle.get("harmful", -1)) == 0
+        and int(stage24_0_oracle.get("no_risk_change", -1)) == 0
+        and int(stage24_0_c_heldout.get("beneficial", 0) or 0) == 77
+        and int(stage24_0_c_heldout.get("harmful", -1)) == 0
+        and int(stage24_0_c_heldout.get("no_risk_change", 0) or 0) == 423
+        and int(stage24_0_c3_heldout.get("beneficial", 0) or 0) == 80
+        and int(stage24_0_c3_heldout.get("harmful", 0) or 0) == 1
+        and int(stage24_0_c3_heldout.get("no_risk_change", 0) or 0) == 419
+        and int(stage24_0_c4_clean.get("best_heldout_clean_prefix", 0) or 0) == 36
+        and int(stage24_0_c4_clean.get("best_heldout_top500_contamination", 0) or 0) == 408
+        and int(stage24_0_remote.get("blocking_remote_sync_gaps", -1)) == 0
+        and stage24_0_checks.get("policy_changed") is False
+        and stage24_0_checks.get("threshold_retuned") is False
+        and stage24_0_checks.get("threshold_selected_for_policy") is False
+        and stage24_0_checks.get("new_accepts") == 0
+        and stage24_0_checks.get("labels_used_for_policy_execution") is False
+        and stage24_0_checks.get("new_model_trained") is False
+        and stage24_0_checks.get("ruda_training_started") is False
+        and stage24_0_checks.get("stage24a_entered") is False
+        and stage24_0_checks.get("stage24_0_is_substrate_gate") is True
+        and stage24_0_checks.get("stage24_0_is_policy_evidence") is False
+        and stage24_0_checks.get("stage23d_entered") is False
+        and int(stage24_0_checks.get("final_label_missing", -1)) == 0
+        and int(stage24_0_checks.get("split_overlap", -1)) == 0
+        and int(stage24_0_checks.get("execution_feature_leakage", -1)) == 0
+        and int(stage24_0_checks.get("remote_sync_gaps", -1)) == 0,
+        {
+            "stage24_0_result_level": stage24_0.get("result_level"),
+            "stage24_0_candidate_alignment": stage24_0_candidate,
+            "stage24_0_label_source": stage24_0_label,
+            "stage24_0_split_integrity": stage24_0_split,
+            "stage24_0_critical_numbers": {
+                "stage22c_topm_oracle": stage24_0_oracle,
+                "stage23c_heldout_top500": stage24_0_c_heldout,
+                "stage23c3_heldout_top500": stage24_0_c3_heldout,
+                "stage23c4_clean_prefix": stage24_0_c4_clean,
+            },
+            "stage24_0_checks": stage24_0_checks,
+        },
+        severity="P1",
+    )
+
 
 def check_auxiliary_tables(obligations: list[dict[str, Any]], data: dict[str, Any]) -> None:
     stage15_topk = data["stage15_topk"]
@@ -1977,6 +2050,7 @@ def load_data() -> dict[str, Any]:
         "stage23qa_substrate_integrity": read_json(STAGE23QA_SUBSTRATE_INTEGRITY),
         "stage23c4_representation_bottleneck": read_json(STAGE23C4_REPRESENTATION_BOTTLENECK),
         "stage23l_label_objective": read_json(STAGE23L_LABEL_OBJECTIVE),
+        "stage24_0_workspace_substrate": read_json(STAGE24_0_WORKSPACE_SUBSTRATE),
         "stage15_topk": read_csv_rows(STAGE15_TOPK_TABLE),
         "stage16_curve": read_csv_rows(STAGE16_EXPANSION_CURVE),
         "stage16_2_curve": read_csv_rows(STAGE16_2_EXPANSION_CURVE),
@@ -2164,6 +2238,12 @@ def main() -> None:
             "stage23l_safe_vs_beneficial_prefix_audit": rel(STAGE23L_PREFIX_AUDIT),
             "stage23l_norisk_semantics_audit": rel(STAGE23L_NORISK_SEMANTICS),
             "stage23l_label_objective_sensitivity_audit": rel(STAGE23L_AUDIT_MD),
+            "stage24_0_workspace_substrate_review_report": rel(STAGE24_0_WORKSPACE_SUBSTRATE),
+            "stage24_0_candidate_alignment_audit": rel(STAGE24_0_CANDIDATE_ALIGNMENT),
+            "stage24_0_label_source_audit": rel(STAGE24_0_LABEL_SOURCE),
+            "stage24_0_execution_feature_leakage_audit": rel(STAGE24_0_FEATURE_LEAKAGE),
+            "stage24_0_split_integrity_audit": rel(STAGE24_0_SPLIT_INTEGRITY),
+            "stage24_0_remote_sync_gap_audit": rel(STAGE24_0_REMOTE_SYNC),
             "active_docs": [rel(path) for path in ACTIVE_DOCS],
         },
         "derived_counts": derived_counts,
