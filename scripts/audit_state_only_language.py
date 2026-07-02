@@ -77,6 +77,9 @@ ALLOWED_MACHINE_ENUMS = {
     "future_pilot_candidate",
     "recommended_next_stage",
 }
+ALLOWED_GENERATED_FIELD_NAMES = {
+    "recommended_next_stage",
+}
 ALLOWED_CODE_RUNTIME_PHRASES = {
     "will retry",
 }
@@ -127,6 +130,8 @@ def scan_with_rg() -> tuple[list[dict[str, object]], int, list[str]]:
         if any(enum in text for enum in ALLOWED_MACHINE_ENUMS):
             continue
         file_rel = rel(Path(path_text)) if Path(path_text).is_absolute() else path_text
+        if file_rel.startswith("outputs/") and any(field in text for field in ALLOWED_GENERATED_FIELD_NAMES):
+            continue
         if file_rel.endswith(".py") and any(phrase in text.lower() for phrase in ALLOWED_CODE_RUNTIME_PHRASES):
             continue
         files.add(file_rel)

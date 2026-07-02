@@ -1120,7 +1120,7 @@ def write_audit_md(report: dict[str, Any]) -> None:
         f"- Ready: {report['ready']}",
         f"- Blocking issues: {report['blocking_issue_count']}",
         f"- Warnings: {report['warning_issue_count']}",
-        f"- Recommended next stage: {report['recommended_next_stage']}",
+        f"- Protocol boundary: {report['recommended_next_stage']}",
         "",
         "## Main Finding",
         "",

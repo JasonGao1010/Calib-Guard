@@ -23,6 +23,7 @@ ALLOWED_ROOT_ENTRIES = {
     ".codex",
     ".git",
     ".gitignore",
+    ".pytest_cache",
     ".venvs",
     ".vscode",
     "AGENTS.md",
@@ -32,9 +33,11 @@ ALLOWED_ROOT_ENTRIES = {
     "external",
     "outputs",
     "paper",
+    "pytest.ini",
     "reports",
     "scripts",
     "state.md",
+    "tests",
     "worklog.md",
 }
 
@@ -42,6 +45,7 @@ REQUIRED_GITIGNORE_ENTRIES = [
     ".venvs/",
     ".vscode/",
     "__pycache__/",
+    ".pytest_cache/",
     "*.py[cod]",
     "*.bak",
     "*.log",
