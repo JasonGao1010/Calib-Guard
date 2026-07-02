@@ -2,6 +2,16 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-02 strict workspace review, pytest collection repair, and Stage23 schema cleanup
+
+- 本轮按 final-package / reviewer-risk review 重新核对 live docs、claim map、核心代码、gate scripts、Stage10/18/20/21/22/23 证据链和最新 outputs。
+- 动态复跑 opening、local-pair、reproduction、workspace consistency、mathematical claim contract、data governance、hygiene、state-only language、README visualization、Stage10.25 paper closure、Stage18G/H/I、Stage20B/C0、Stage21A-E、Stage22A/B/C、Stage23A/B/C/C2/C3/QA/C4/L，并做 Python compile、pytest、`git diff --check` 和全量结构化产物解析。
+- 修复：默认 `python -m pytest -q` 会误收集 `external/` 第三方仓库里的测试文件并因 `mmcv` 缺失失败；已新增 `pytest.ini` 和 `tests/test_core_helpers.py`，把默认测试入口收束到本项目，并覆盖 JSONL limit 与 pre-writeback leakage 递归检测。
+- 修复：`scripts/audit_stage23c_rank0_moat_ranker_diagnostic.py`、`scripts/audit_stage23c3_split_stable_no_gain_head.py`、`scripts/audit_stage23c4_legal_feature_separability.py` 和 `scripts/audit_stage23l_label_objective_sensitivity.py` 中的嵌套 JSON audit rows 原本把部分 false 边界写成字符串；已改为布尔值，CSV 输出仍由 serializer 转成表格文本。
+- 修复：`scripts/audit_stage23qa_substrate_integrity.py` 的 markdown 报告里有行动口吻字段，触发 state-only language；已改成 protocol boundary 事实口径，并把 pytest 缓存加入 `.gitignore` 与 hygiene 规则。
+- 回归结果：workspace consistency、mathematical claim contract、data governance、hygiene、state-only language、Stage10.25 closure 和 Stage23C/C3/QA/C4/L 均为 ready；pytest 2 passed；结构化解析覆盖 922 个 JSON、792 个 JSONL、224 个 CSV，bad count 为 0。
+- 当前判断不变：BEVCalib-natural 主结果仍是 frozen 332 beneficial / 0 harmful / 0 no-risk；Stage18I 是 I2PNet-natural supplement-level 186 / 0 / 0；Stage21/22/23 仍是 blocker、oracle、diagnostic 或 objective-sensitivity evidence，不能替代 frozen rule。
+
 ## 2026-07-02 Stage22-C I2PNet top-m label materialization
 
 - 完成 Stage22-C I2PNet rank1/top-m effect-label materialization。先生成 34,149 行 rank1/top-m metric-harm manifest，再用 OpenPCDet-BEVFusion 10-sweep full protocol 补齐 34,149 / 34,149 行 metric-harm 结果，最后生成 rank1 effect labels、I2PNet top-m label table、label availability audit 和 top-m oracle tables。

@@ -54,6 +54,7 @@
 - `calibguard/leakage.py`：写回前输入泄漏检查。
 - `calibguard/policy.py`：策略相关基础逻辑。
 - `calibguard/io.py`：输入输出辅助。
+- `pytest.ini`、`tests/test_core_helpers.py`：本项目默认 pytest 入口和核心 helper 回归测试，避免误收集 `external/` 第三方仓库测试。
 
 当前代码边界：Stage 6 已冻结，执行输入不能包含 GT、effect labels、下游指标或 prior policy 输出。
 
