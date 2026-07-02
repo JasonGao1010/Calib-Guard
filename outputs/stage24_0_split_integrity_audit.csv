@@ -1,0 +1,11 @@
+category,check,observed,expected,passed,severity,note
+split_overlap,sample_token_split_overlap,0,0,true,ok,
+split_overlap,candidate_id_split_overlap,0,0,true,ok,
+split_overlap,scene_name_split_overlap,0,0,true,ok,
+split_overlap,effective_split_unfilled_rows,0,0,true,ok,
+split_counts,rank0_calibration,20523 samples / 41046 rows,scene-level protocol accounting,true,ok,
+split_counts,rank0_heldout,6810 samples / 13620 rows,scene-level protocol accounting,true,ok,
+split_counts,rank0_validation,6816 samples / 13632 rows,scene-level protocol accounting,true,ok,
+protocol_caveat,stage23c3_validation_treated_as_development,true,"true caveat recorded, heldout remains audit-only",true,ok,
+heldout_boundary,stage23c3_heldout_used_for_training,false,false,true,ok,
+heldout_boundary,stage23c3_heldout_used_for_threshold_selection,false,false,true,ok,
