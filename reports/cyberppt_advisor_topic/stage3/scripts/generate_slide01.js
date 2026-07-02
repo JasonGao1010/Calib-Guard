@@ -60,10 +60,30 @@ function addBox(slide, x, y, w, h, label, opts = {}) {
 }
 
 function addArrow(slide, x, y, w, h, color = C.secondary) {
+  if (w < 0) {
+    x += w;
+    w = Math.abs(w);
+  }
+  if (h < 0) {
+    y += h;
+    h = Math.abs(h);
+  }
   slide.addShape(pptx.ShapeType.line, {
     x, y, w, h,
     line: { color, width: 1.3, endArrowType: 'triangle' }
   });
+}
+
+function addSafeLine(slide, x, y, w, h, line) {
+  if (w < 0) {
+    x += w;
+    w = Math.abs(w);
+  }
+  if (h < 0) {
+    y += h;
+    h = Math.abs(h);
+  }
+  slide.addShape(pptx.ShapeType.line, { x, y, w, h, line });
 }
 
 function addDot(slide, x, y, r, color, transparency = 0) {
@@ -163,18 +183,9 @@ slide.addShape(pptx.ShapeType.line, {
   x: 8.35, y: 5.45, w: 3.58, h: 0,
   line: { color: 'D4D8DA', width: 0.8 }
 });
-slide.addShape(pptx.ShapeType.line, {
-  x: 8.72, y: 4.94, w: 0.42, h: -0.32,
-  line: { color: 'AEB8BF', width: 1.0 }
-});
-slide.addShape(pptx.ShapeType.line, {
-  x: 9.14, y: 4.62, w: 1.05, h: -0.03,
-  line: { color: 'AEB8BF', width: 1.0 }
-});
-slide.addShape(pptx.ShapeType.line, {
-  x: 10.19, y: 4.59, w: 0.72, h: 0.38,
-  line: { color: 'AEB8BF', width: 1.0 }
-});
+addSafeLine(slide, 8.72, 4.94, 0.42, -0.32, { color: 'AEB8BF', width: 1.0 });
+addSafeLine(slide, 9.14, 4.62, 1.05, -0.03, { color: 'AEB8BF', width: 1.0 });
+addSafeLine(slide, 10.19, 4.59, 0.72, 0.38, { color: 'AEB8BF', width: 1.0 });
 slide.addShape(pptx.ShapeType.line, {
   x: 8.80, y: 5.16, w: 2.20, h: 0,
   line: { color: 'AEB8BF', width: 1.0 }
@@ -194,22 +205,10 @@ const dots = [
   [11.10, 5.10], [11.42, 5.24], [11.76, 5.08], [12.06, 5.32]
 ];
 for (const [x, y] of dots) addDot(slide, x, y, 0.035, C.accent, 20);
-slide.addShape(pptx.ShapeType.line, {
-  x: 11.25, y: 4.58, w: 0.48, h: -0.18,
-  line: { color: C.accent, width: 0.7, transparency: 18 }
-});
-slide.addShape(pptx.ShapeType.line, {
-  x: 11.73, y: 4.40, w: 0.55, h: 0.12,
-  line: { color: C.accent, width: 0.7, transparency: 18 }
-});
-slide.addShape(pptx.ShapeType.line, {
-  x: 11.02, y: 4.84, w: 0.70, h: -0.35,
-  line: { color: C.accent, width: 0.55, transparency: 35 }
-});
-slide.addShape(pptx.ShapeType.line, {
-  x: 11.72, y: 4.49, w: 0.82, h: 0.28,
-  line: { color: C.accent, width: 0.55, transparency: 35 }
-});
+addSafeLine(slide, 11.25, 4.58, 0.48, -0.18, { color: C.accent, width: 0.7, transparency: 18 });
+addSafeLine(slide, 11.73, 4.40, 0.55, 0.12, { color: C.accent, width: 0.7, transparency: 18 });
+addSafeLine(slide, 11.02, 4.84, 0.70, -0.35, { color: C.accent, width: 0.55, transparency: 35 });
+addSafeLine(slide, 11.72, 4.49, 0.82, 0.28, { color: C.accent, width: 0.55, transparency: 35 });
 
 // Source footer.
 slide.addShape(pptx.ShapeType.line, {
