@@ -332,7 +332,7 @@ def build_arbitration(scored: pd.DataFrame) -> pd.DataFrame:
                     oracle_available and chosen["audit_label_for_training_only"] == "beneficial"
                 ),
                 "scene_split": chosen["scene_split"],
-                "labels_used_for_policy_execution": "false",
+                "labels_used_for_policy_execution": False,
                 "policy_action": "audit_only_no_accept_change",
             }
         )
@@ -355,7 +355,7 @@ def topk_rows(table_name: str, scored: pd.DataFrame, score_column: str, label_co
                     "split": split_name,
                     "top_k": k,
                     **counts,
-                    "labels_used_for_policy_execution": "false",
+                    "labels_used_for_policy_execution": False,
                     "policy_action": "diagnostic_score_audit_only",
                 }
             )
@@ -384,8 +384,8 @@ def calibration_threshold_rows(arbitration: pd.DataFrame) -> tuple[float, list[d
                     "threshold_margin": margin,
                     "threshold": threshold,
                     **counts,
-                    "threshold_selected_for_policy": "false",
-                    "labels_used_for_policy_execution": "false",
+                    "threshold_selected_for_policy": False,
+                    "labels_used_for_policy_execution": False,
                     "policy_action": "diagnostic_threshold_audit_only",
                 }
             )
@@ -426,7 +426,7 @@ def pair_audit_rows(score_by_id: dict[str, float]) -> list[dict[str, Any]]:
                 "negative_above_positive": int(counts["negative_above_positive"]),
                 "tie": int(counts["tie"]),
                 "pairwise_accuracy": round_float(counts["positive_above_negative"] / scored if scored else 0.0),
-                "labels_used_for_policy_execution": "false",
+                "labels_used_for_policy_execution": False,
                 "policy_action": "diagnostic_score_audit_only",
             }
         )
@@ -468,7 +468,7 @@ def triplet_audit_rows(score_by_id: dict[str, float]) -> list[dict[str, Any]]:
             "anchor_positive_unsafe_order": int(counts["anchor_positive_unsafe_order"]),
             "positive_vs_unsafe_accuracy": round_float(counts["positive_above_unsafe"] / scored if scored else 0.0),
             "anchor_vs_unsafe_accuracy": round_float(counts["anchor_above_unsafe"] / scored if scored else 0.0),
-            "labels_used_for_policy_execution": "false",
+            "labels_used_for_policy_execution": False,
             "policy_action": "diagnostic_score_audit_only",
         }
     ]
@@ -495,7 +495,7 @@ def uncertainty_rows(scored: pd.DataFrame, arbitration: pd.DataFrame) -> list[di
                 "mean_moat_score": round_float(subset["moat_score"].mean() if len(subset) else 0.0),
                 "mean_uncertainty_score": round_float(subset["uncertainty_score"].mean() if len(subset) else 0.0),
                 "mean_gain_score": round_float(subset["gain_score"].mean() if len(subset) else 0.0),
-                "labels_used_for_policy_execution": "false",
+                "labels_used_for_policy_execution": False,
                 "policy_action": "diagnostic_score_audit_only",
             }
         )

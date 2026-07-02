@@ -285,7 +285,7 @@ def add_method_row(
                 harmful=harmful,
                 no_risk_change=no_risk_change,
             ),
-            "labels_used_for_policy_execution": "false",
+            "labels_used_for_policy_execution": False,
             "policy_action": policy_action,
             "source_file": rel(source_file),
             "notes": notes,
@@ -341,7 +341,7 @@ def build_topk_rows(
                     "first_harmful_rank": first_rank(labels, {"harmful"}),
                     "first_no_risk_rank": first_rank(labels, {"no_risk_change"}),
                     "first_nonbeneficial_rank": first_rank(labels, {"harmful", "no_risk_change"}),
-                    "labels_used_for_policy_execution": "false",
+                    "labels_used_for_policy_execution": False,
                     "policy_action": "diagnostic_score_audit_only",
                     "source_file": rel(source_file),
                 }
@@ -391,7 +391,7 @@ def build_prefix_rows(
                 "beneficial_prefix_beneficial_count": beneficial_prefix_counts["beneficial"],
                 "beneficial_prefix_no_risk_count": beneficial_prefix_counts["no_risk_change"],
                 "beneficial_prefix_harmful_count": beneficial_prefix_counts["harmful"],
-                "labels_used_for_policy_execution": "false",
+                "labels_used_for_policy_execution": False,
                 "policy_action": "diagnostic_score_audit_only",
                 "source_file": rel(source_file),
             }

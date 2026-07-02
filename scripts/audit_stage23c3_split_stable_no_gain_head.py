@@ -529,7 +529,7 @@ def build_arbitration(scored: pd.DataFrame, variant_name: str, score_col: str) -
     )
     out = out.merge(other_cols, on="sample_token", how="inner")
     out.insert(0, "score_variant", variant_name)
-    out["labels_used_for_policy_execution"] = "false"
+    out["labels_used_for_policy_execution"] = False
     out["policy_action"] = "audit_only_no_accept_change"
     return out
 
@@ -574,7 +574,7 @@ def build_clean_prefix_rows(arbitrations: dict[str, pd.DataFrame]) -> list[dict[
                         "top_k": top_k,
                         **metric(selected["chosen_label_for_audit_only"]),
                         **prefix,
-                        "labels_used_for_policy_execution": "false",
+                        "labels_used_for_policy_execution": False,
                         "policy_action": "diagnostic_score_audit_only",
                     }
                 )
@@ -610,7 +610,7 @@ def build_norisk_suppression_rows(clean_rows: list[dict[str, Any]]) -> list[dict
                 "baseline_clean_prefix_len": base.get("clean_prefix_len", ""),
                 "c3_clean_prefix_len": row["clean_prefix_len"],
                 "clean_prefix_delta": int(row["clean_prefix_len"]) - int(base.get("clean_prefix_len", 0) or 0),
-                "labels_used_for_policy_execution": "false",
+                "labels_used_for_policy_execution": False,
                 "policy_action": "diagnostic_score_audit_only",
             }
         )
@@ -656,7 +656,7 @@ def pair_audit_rows(score_by_id: dict[str, dict[str, float]]) -> list[dict[str, 
                 "negative_above_positive": int(counts["negative_above_positive"]),
                 "tie": int(counts["tie"]),
                 "accuracy": round_float(counts["positive_above_negative"] / scored if scored else 0.0),
-                "labels_used_for_policy_execution": "false",
+                "labels_used_for_policy_execution": False,
                 "policy_action": "diagnostic_score_audit_only",
             }
         )
@@ -705,7 +705,7 @@ def triplet_audit_rows(score_by_id: dict[str, dict[str, float]]) -> list[dict[st
                 "accuracy": round_float(counts["positive_above_unsafe"] / scored if scored else 0.0),
                 "anchor_vs_unsafe_accuracy": round_float(counts["anchor_above_unsafe"] / scored if scored else 0.0),
                 "anchor_positive_unsafe_order": int(counts["anchor_positive_unsafe_order"]),
-                "labels_used_for_policy_execution": "false",
+                "labels_used_for_policy_execution": False,
                 "policy_action": "diagnostic_score_audit_only",
             }
         )
@@ -928,7 +928,7 @@ def main() -> None:
 
     heads, head_summary = train_heads(rank0, feature_columns, numeric, categorical)
     scored_rank0 = score_with_heads(rank0, heads, feature_columns)
-    scored_rank0["labels_used_for_policy_execution"] = "false"
+    scored_rank0["labels_used_for_policy_execution"] = False
     scored_rank0["policy_action"] = "audit_only_no_accept_change"
     write_score_outputs(scored_rank0)
 

@@ -658,7 +658,7 @@ def build_neighbor_audit(rank0: pd.DataFrame, families: dict[str, list[str]], gr
                         "nearest_distance_p90": float(np.percentile(neighbor_distances, 90)) if neighbor_distances else "",
                         "calibration_or_development_beneficial_dominates_neighbors": beneficial_fraction
                         > max(harmful_fraction, no_risk_fraction),
-                        "labels_used_for_policy_execution": "false",
+                        "labels_used_for_policy_execution": False,
                         "policy_action": "audit_only_no_accept_change",
                     }
                 )
@@ -750,7 +750,7 @@ def topk_composition_rows(
                 **prefix,
                 "no_risk_contamination_in_top500": int((top500["audit_label_for_training_only"].map(normalize_label) == "no_risk_change").sum()),
                 "harmful_contamination_in_top500": int((top500["audit_label_for_training_only"].map(normalize_label) == "harmful").sum()),
-                "labels_used_for_policy_execution": "false",
+                "labels_used_for_policy_execution": False,
                 "policy_action": "diagnostic_probe_audit_only",
             }
         )
@@ -877,7 +877,7 @@ def c3_delta_autopsy_rows() -> tuple[list[dict[str, Any]], dict[str, Any]]:
                 "no_gain_score": score_row.get("no_gain_score", ""),
                 "evidence_informativeness_score": score_row.get("evidence_informativeness_score", ""),
                 "split_instability_penalty": score_row.get("split_instability_penalty", ""),
-                "labels_used_for_policy_execution": "false",
+                "labels_used_for_policy_execution": False,
                 "policy_action": "audit_only_no_accept_change",
             }
         )
@@ -975,7 +975,7 @@ def build_anchor_audit(rank0: pd.DataFrame, families: dict[str, list[str]], grou
                 "nearest_anchor_distance_p90": round_float(float(np.percentile(nearest, 90))) if len(nearest) else None,
                 "anchor_feature_envelope_overlap_fraction": round_float(float(overlap.mean())) if len(overlap) else 0.0,
                 "anchor_like_false_moat_count": int((nearest <= anchor_like_threshold).sum()),
-                "labels_used_for_policy_execution": "false",
+                "labels_used_for_policy_execution": False,
                 "policy_action": "audit_only_no_accept_change",
             }
             rows.append(row)
@@ -1005,7 +1005,7 @@ def evaluate_upper_bound_method(name: str, family: str, score_by_split: dict[str
         "feature_family": family,
         "selection_detail": detail,
         "development_clean_threshold": threshold,
-        "labels_used_for_policy_execution": "false",
+        "labels_used_for_policy_execution": False,
         "policy_action": "diagnostic_upper_bound_only",
     }
     for split_name, table in tables.items():
