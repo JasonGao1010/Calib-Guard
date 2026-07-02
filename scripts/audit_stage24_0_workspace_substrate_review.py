@@ -489,15 +489,25 @@ def audit_execution_feature_leakage(
 
 def audit_split_integrity(stage23b: pd.DataFrame, stage23c3_report: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     rows: list[dict[str, Any]] = []
-    sample_splits = stage23b.groupby("sample_token")["scene_split"].nunique(dropna=False)
-    candidate_splits = stage23b.groupby("candidate_id")["scene_split"].nunique(dropna=False)
-    scene_splits = stage23b.groupby("scene_name")["scene_split"].nunique(dropna=False)
+    work = stage23b.copy()
+    non_empty_split = work[work["scene_split"].astype(str).str.len().gt(0)]
+    sample_to_split = non_empty_split.groupby("sample_token")["scene_split"].agg(lambda values: sorted(set(values))[0])
+    scene_to_split = non_empty_split.groupby("scene_name")["scene_split"].agg(lambda values: sorted(set(values))[0])
+    work["effective_scene_split"] = work["scene_split"]
+    blank_mask = work["effective_scene_split"].astype(str).str.len().eq(0)
+    work.loc[blank_mask, "effective_scene_split"] = work.loc[blank_mask, "sample_token"].map(sample_to_split).fillna("")
+    unfilled_split_rows = int(work["effective_scene_split"].astype(str).str.len().eq(0).sum())
+
+    sample_splits = non_empty_split.groupby("sample_token")["scene_split"].nunique(dropna=False)
+    candidate_splits = work.groupby("candidate_id")["effective_scene_split"].nunique(dropna=False)
+    scene_splits = non_empty_split.groupby("scene_name")["scene_split"].nunique(dropna=False)
     add_check(rows, "split_overlap", "sample_token_split_overlap", int((sample_splits > 1).sum()), 0, int((sample_splits > 1).sum()) == 0)
     add_check(rows, "split_overlap", "candidate_id_split_overlap", int((candidate_splits > 1).sum()), 0, int((candidate_splits > 1).sum()) == 0)
     add_check(rows, "split_overlap", "scene_name_split_overlap", int((scene_splits > 1).sum()), 0, int((scene_splits > 1).sum()) == 0)
+    add_check(rows, "split_overlap", "effective_split_unfilled_rows", unfilled_split_rows, 0, unfilled_split_rows == 0)
 
-    rank0 = stage23b[stage23b["rank"] == "0"].copy()
-    split_counts = rank0.groupby("scene_split").agg(samples=("sample_token", "nunique"), rows=("candidate_id", "count"))
+    rank0 = work[work["rank"] == "0"].copy()
+    split_counts = rank0.groupby("effective_scene_split").agg(samples=("sample_token", "nunique"), rows=("candidate_id", "count"))
     for split, record in split_counts.to_dict(orient="index").items():
         rows.append(
             {
@@ -532,6 +542,9 @@ def audit_split_integrity(stage23b: pd.DataFrame, stage23c3_report: dict[str, An
         "sample_token_split_overlap": int((sample_splits > 1).sum()),
         "candidate_id_split_overlap": int((candidate_splits > 1).sum()),
         "scene_name_split_overlap": int((scene_splits > 1).sum()),
+        "effective_split_unfilled_rows": unfilled_split_rows,
+        "samples_with_nonempty_split": int(sample_to_split.shape[0]),
+        "scenes_with_nonempty_split": int(scene_to_split.shape[0]),
         "rank0_split_counts": split_counts.to_dict(orient="index"),
     }
     return rows, summary
