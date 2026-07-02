@@ -163,11 +163,17 @@ slide.addShape(pptx.ShapeType.line, {
   x: 8.35, y: 5.45, w: 3.58, h: 0,
   line: { color: 'D4D8DA', width: 0.8 }
 });
-slide.addShape(pptx.ShapeType.arc, {
-  x: 8.70, y: 4.58, w: 2.25, h: 0.92,
-  adjustPoint: 0.35,
-  line: { color: 'AEB8BF', width: 1.0 },
-  fill: { color: C.bg, transparency: 100 }
+slide.addShape(pptx.ShapeType.line, {
+  x: 8.72, y: 4.94, w: 0.42, h: -0.32,
+  line: { color: 'AEB8BF', width: 1.0 }
+});
+slide.addShape(pptx.ShapeType.line, {
+  x: 9.14, y: 4.62, w: 1.05, h: -0.03,
+  line: { color: 'AEB8BF', width: 1.0 }
+});
+slide.addShape(pptx.ShapeType.line, {
+  x: 10.19, y: 4.59, w: 0.72, h: 0.38,
+  line: { color: 'AEB8BF', width: 1.0 }
 });
 slide.addShape(pptx.ShapeType.line, {
   x: 8.80, y: 5.16, w: 2.20, h: 0,
@@ -188,17 +194,21 @@ const dots = [
   [11.10, 5.10], [11.42, 5.24], [11.76, 5.08], [12.06, 5.32]
 ];
 for (const [x, y] of dots) addDot(slide, x, y, 0.035, C.accent, 20);
-slide.addShape(pptx.ShapeType.arc, {
-  x: 11.30, y: 4.40, w: 1.02, h: 0.55,
-  adjustPoint: 0.2,
-  line: { color: C.accent, width: 0.7, transparency: 18 },
-  fill: { color: C.bg, transparency: 100 }
+slide.addShape(pptx.ShapeType.line, {
+  x: 11.25, y: 4.58, w: 0.48, h: -0.18,
+  line: { color: C.accent, width: 0.7, transparency: 18 }
 });
-slide.addShape(pptx.ShapeType.arc, {
-  x: 11.06, y: 4.22, w: 1.52, h: 0.85,
-  adjustPoint: 0.2,
-  line: { color: C.accent, width: 0.55, transparency: 35 },
-  fill: { color: C.bg, transparency: 100 }
+slide.addShape(pptx.ShapeType.line, {
+  x: 11.73, y: 4.40, w: 0.55, h: 0.12,
+  line: { color: C.accent, width: 0.7, transparency: 18 }
+});
+slide.addShape(pptx.ShapeType.line, {
+  x: 11.02, y: 4.84, w: 0.70, h: -0.35,
+  line: { color: C.accent, width: 0.55, transparency: 35 }
+});
+slide.addShape(pptx.ShapeType.line, {
+  x: 11.72, y: 4.49, w: 0.82, h: 0.28,
+  line: { color: C.accent, width: 0.55, transparency: 35 }
 });
 
 // Source footer.
