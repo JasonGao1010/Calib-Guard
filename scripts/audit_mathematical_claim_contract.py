@@ -194,6 +194,12 @@ STAGE23L_TOPK_SENSITIVITY = OUTPUTS / "stage23l_topk_objective_sensitivity.csv"
 STAGE23L_PREFIX_AUDIT = OUTPUTS / "stage23l_safe_vs_beneficial_prefix_audit.csv"
 STAGE23L_NORISK_SEMANTICS = OUTPUTS / "stage23l_norisk_semantics_audit.csv"
 STAGE23L_AUDIT_MD = OUTPUTS / "stage23l_label_objective_sensitivity_audit.md"
+STAGE24_0_WORKSPACE_SUBSTRATE = OUTPUTS / "stage24_0_workspace_substrate_review_report.json"
+STAGE24_0_CANDIDATE_ALIGNMENT = OUTPUTS / "stage24_0_candidate_alignment_audit.csv"
+STAGE24_0_LABEL_SOURCE = OUTPUTS / "stage24_0_label_source_audit.csv"
+STAGE24_0_FEATURE_LEAKAGE = OUTPUTS / "stage24_0_execution_feature_leakage_audit.csv"
+STAGE24_0_SPLIT_INTEGRITY = OUTPUTS / "stage24_0_split_integrity_audit.csv"
+STAGE24_0_REMOTE_SYNC = OUTPUTS / "stage24_0_remote_sync_gap_audit.md"
 
 EXPECTED_STAGE = "stage18d_controlled_simulated_update_selection_completed"
 EXPECTED_STATUS_MARKER = "write_stage18d_controlled_simulated_update_selection_as_extension_without_main_table_merge"
@@ -433,6 +439,12 @@ def require_files(obligations: list[dict[str, Any]]) -> None:
         STAGE23L_PREFIX_AUDIT,
         STAGE23L_NORISK_SEMANTICS,
         STAGE23L_AUDIT_MD,
+        STAGE24_0_WORKSPACE_SUBSTRATE,
+        STAGE24_0_CANDIDATE_ALIGNMENT,
+        STAGE24_0_LABEL_SOURCE,
+        STAGE24_0_FEATURE_LEAKAGE,
+        STAGE24_0_SPLIT_INTEGRITY,
+        STAGE24_0_REMOTE_SYNC,
         STAGE15_TOPK_TABLE,
         STAGE16_EXPANSION_CURVE,
         STAGE16_2_EXPANSION_CURVE,

@@ -654,6 +654,12 @@ STAGE23L_TOPK_SENSITIVITY = ROOT / "outputs" / "stage23l_topk_objective_sensitiv
 STAGE23L_PREFIX_AUDIT = ROOT / "outputs" / "stage23l_safe_vs_beneficial_prefix_audit.csv"
 STAGE23L_NORISK_SEMANTICS = ROOT / "outputs" / "stage23l_norisk_semantics_audit.csv"
 STAGE23L_AUDIT_MD = ROOT / "outputs" / "stage23l_label_objective_sensitivity_audit.md"
+STAGE24_0_REPORT = ROOT / "outputs" / "stage24_0_workspace_substrate_review_report.json"
+STAGE24_0_CANDIDATE_ALIGNMENT = ROOT / "outputs" / "stage24_0_candidate_alignment_audit.csv"
+STAGE24_0_LABEL_SOURCE = ROOT / "outputs" / "stage24_0_label_source_audit.csv"
+STAGE24_0_FEATURE_LEAKAGE = ROOT / "outputs" / "stage24_0_execution_feature_leakage_audit.csv"
+STAGE24_0_SPLIT_INTEGRITY = ROOT / "outputs" / "stage24_0_split_integrity_audit.csv"
+STAGE24_0_REMOTE_SYNC = ROOT / "outputs" / "stage24_0_remote_sync_gap_audit.md"
 LOCAL_PAIR_WORKSPACE_READINESS = ROOT / "outputs" / "local_pair_workspace_readiness.json"
 MATHEMATICAL_CLAIM_CONTRACT_SCRIPT = ROOT / "scripts" / "audit_mathematical_claim_contract.py"
 MATHEMATICAL_CLAIM_CONTRACT_REPORT = ROOT / "outputs" / "mathematical_claim_contract_audit.json"
@@ -2508,8 +2514,79 @@ def main() -> None:
     else:
         failures.append("Stage23-L label objective sensitivity report is missing")
 
+    if STAGE24_0_REPORT.exists():
+        stage24_0_state = json.loads(STAGE24_0_REPORT.read_text(encoding="utf-8"))
+        checks = stage24_0_state.get("checks") or {}
+        candidate_summary = stage24_0_state.get("candidate_alignment_summary") or {}
+        label_summary = stage24_0_state.get("label_source_summary") or {}
+        leakage_summary = stage24_0_state.get("execution_feature_leakage_summary") or {}
+        split_summary = stage24_0_state.get("split_integrity_summary") or {}
+        critical_summary = stage24_0_state.get("critical_number_reproduction_summary") or {}
+        remote_summary = stage24_0_state.get("remote_sync_summary") or {}
+        stage22c_oracle = critical_summary.get("stage22c_topm_oracle") or {}
+        stage23c_heldout = critical_summary.get("stage23c_heldout_top500") or {}
+        stage23c3_heldout = critical_summary.get("stage23c3_heldout_top500") or {}
+        stage23c4_clean = critical_summary.get("stage23c4_clean_prefix") or {}
+        if (
+            stage24_0_state.get("ready") is not True
+            or stage24_0_state.get("stage") != "stage24_0_workspace_substrate_review"
+            or stage24_0_state.get("result_level") != "SubstrateReadyForStage24A"
+            or stage24_0_state.get("main_verdict") != "SubstrateReadyForStage24A"
+            or stage24_0_state.get("recommended_next_stage") != "Stage24-A observability gap audit"
+            or int(stage24_0_state.get("blocking_issue_count", -1)) != 0
+            or int(candidate_summary.get("stage23b_rows", 0) or 0) != 136596
+            or int(candidate_summary.get("stage23b_samples", 0) or 0) != 34149
+            or int(candidate_summary.get("stage22c_i2pnet_topm_label_rows", 0) or 0) != 68298
+            or int(label_summary.get("final_label_rows", 0) or 0) != 136596
+            or int(label_summary.get("final_label_missing", -1)) != 0
+            or int(leakage_summary.get("blocking_leakage_count", -1)) != 0
+            or int(split_summary.get("sample_token_split_overlap", -1)) != 0
+            or int(split_summary.get("candidate_id_split_overlap", -1)) != 0
+            or int(split_summary.get("scene_name_split_overlap", -1)) != 0
+            or int(split_summary.get("effective_split_unfilled_rows", -1)) != 0
+            or int(stage22c_oracle.get("beneficial", 0) or 0) != 6280
+            or int(stage22c_oracle.get("harmful", -1)) != 0
+            or int(stage22c_oracle.get("no_risk_change", -1)) != 0
+            or int(stage23c_heldout.get("beneficial", 0) or 0) != 77
+            or int(stage23c_heldout.get("harmful", -1)) != 0
+            or int(stage23c_heldout.get("no_risk_change", 0) or 0) != 423
+            or int(stage23c3_heldout.get("beneficial", 0) or 0) != 80
+            or int(stage23c3_heldout.get("harmful", 0) or 0) != 1
+            or int(stage23c3_heldout.get("no_risk_change", 0) or 0) != 419
+            or int(stage23c4_clean.get("best_heldout_clean_prefix", 0) or 0) != 36
+            or int(stage23c4_clean.get("best_heldout_top500_contamination", 0) or 0) != 408
+            or int(remote_summary.get("blocking_remote_sync_gaps", -1)) != 0
+            or checks.get("policy_changed") is not False
+            or checks.get("threshold_retuned") is not False
+            or checks.get("threshold_selected_for_policy") is not False
+            or checks.get("new_accepts") != 0
+            or checks.get("labels_used_for_policy_execution") is not False
+            or checks.get("new_model_trained") is not False
+            or checks.get("ruda_training_started") is not False
+            or checks.get("stage24a_entered") is not False
+            or checks.get("stage24_0_is_substrate_gate") is not True
+            or checks.get("stage24_0_is_policy_evidence") is not False
+            or checks.get("stage23d_entered") is not False
+            or int(checks.get("final_label_missing", -1)) != 0
+            or int(checks.get("split_overlap", -1)) != 0
+            or int(checks.get("execution_feature_leakage", -1)) != 0
+            or int(checks.get("remote_sync_gaps", -1)) != 0
+        ):
+            failures.append("Stage24-0 workspace substrate review is not locked to the ready-before-Stage24A boundary")
+        for label, path in {
+            "Stage24-0 candidate alignment audit": STAGE24_0_CANDIDATE_ALIGNMENT,
+            "Stage24-0 label source audit": STAGE24_0_LABEL_SOURCE,
+            "Stage24-0 execution feature leakage audit": STAGE24_0_FEATURE_LEAKAGE,
+            "Stage24-0 split integrity audit": STAGE24_0_SPLIT_INTEGRITY,
+            "Stage24-0 remote sync gap audit": STAGE24_0_REMOTE_SYNC,
+        }.items():
+            if not path.exists() or path.stat().st_size == 0:
+                failures.append(f"{label} is missing or empty")
+    else:
+        failures.append("Stage24-0 workspace substrate review report is missing")
+
     result = {
-        "schema_version": "calibguard.workspace_consistency.stage23l.v1",
+        "schema_version": "calibguard.workspace_consistency.stage24_0.v1",
         "ready": not failures,
         "checked_files": [rel(path) for path in REFERENCE_FILES if path.exists()],
         "script_reference_count": len(script_refs),
@@ -3191,6 +3268,24 @@ def main() -> None:
         else None,
         "stage23l_label_objective_sensitivity_audit": rel(STAGE23L_AUDIT_MD)
         if STAGE23L_AUDIT_MD.exists()
+        else None,
+        "stage24_0_workspace_substrate_review_report": rel(STAGE24_0_REPORT)
+        if STAGE24_0_REPORT.exists()
+        else None,
+        "stage24_0_candidate_alignment_audit": rel(STAGE24_0_CANDIDATE_ALIGNMENT)
+        if STAGE24_0_CANDIDATE_ALIGNMENT.exists()
+        else None,
+        "stage24_0_label_source_audit": rel(STAGE24_0_LABEL_SOURCE)
+        if STAGE24_0_LABEL_SOURCE.exists()
+        else None,
+        "stage24_0_execution_feature_leakage_audit": rel(STAGE24_0_FEATURE_LEAKAGE)
+        if STAGE24_0_FEATURE_LEAKAGE.exists()
+        else None,
+        "stage24_0_split_integrity_audit": rel(STAGE24_0_SPLIT_INTEGRITY)
+        if STAGE24_0_SPLIT_INTEGRITY.exists()
+        else None,
+        "stage24_0_remote_sync_gap_audit": rel(STAGE24_0_REMOTE_SYNC)
+        if STAGE24_0_REMOTE_SYNC.exists()
         else None,
         "local_pair_workspace_readiness": rel(LOCAL_PAIR_WORKSPACE_READINESS)
         if LOCAL_PAIR_WORKSPACE_READINESS.exists()
