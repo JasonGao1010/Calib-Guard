@@ -1,0 +1,92 @@
+{
+  "project": "advisor_topic_report_cyberppt",
+  "stage": "stage2_imagegen_blueprints",
+  "selected_style_id": 4,
+  "selected_style_name": "象牙白 + 深蓝强调",
+  "visual_system_lock": {
+    "path": "reports/cyberppt_advisor_topic/stage2/locks/visual_system_lock.json",
+    "sha256": "f0170c0d544e7d381da1262159a4cf995b9e9b3d05967018efc1f094fc53b4cb"
+  },
+  "slide_content_lock": {
+    "path": "reports/cyberppt_advisor_topic/stage2/locks/slide_content_lock.json",
+    "sha256": "fd2b1fbec44cf88a71e257eec5d6442d8bd186d5ab520b84a5aa863549b4ab0a"
+  },
+  "prompt_record": {
+    "path": "reports/cyberppt_advisor_topic/stage2/metadata/blueprint_prompts.json",
+    "sha256": "8322cc0d23fca3b4fe033ab6256aa50acb7a0fec45fb6d9314075ea7426cff3a"
+  },
+  "blueprint_image_records": [
+    {
+      "slide": 1,
+      "imagegen_output_reference": "conversation_imagegen_blueprint_slide_01_regenerated",
+      "content_lock_refs": ["slides[0]", "E01", "E03"],
+      "visual_quality_check": "pass_for_blueprint_layout",
+      "notes": "Regenerated to remove fake date/source and wrong page count."
+    },
+    {
+      "slide": 2,
+      "imagegen_output_reference": "conversation_imagegen_blueprint_slide_02",
+      "content_lock_refs": ["slides[1]", "E01", "E02"],
+      "visual_quality_check": "pass_for_blueprint_layout",
+      "notes": "Final PPT values must be rebuilt from content lock."
+    },
+    {
+      "slide": 3,
+      "imagegen_output_reference": "conversation_imagegen_blueprint_slide_03",
+      "content_lock_refs": ["slides[2]", "E12"],
+      "visual_quality_check": "pass_for_blueprint_layout",
+      "notes": "Boundary diagram composition approved for review."
+    },
+    {
+      "slide": 4,
+      "imagegen_output_reference": "conversation_imagegen_blueprint_slide_04",
+      "content_lock_refs": ["slides[3]", "E09", "E12"],
+      "visual_quality_check": "pass_for_blueprint_layout",
+      "notes": "Framework composition stable; final labels rebuilt natively."
+    },
+    {
+      "slide": 5,
+      "imagegen_output_reference": "conversation_imagegen_blueprint_slide_05",
+      "content_lock_refs": ["slides[4]", "E05", "E06", "E07"],
+      "visual_quality_check": "pass_for_blueprint_layout",
+      "notes": "Comparison table layout suitable for native PPT table rebuild."
+    },
+    {
+      "slide": 6,
+      "imagegen_output_reference": "conversation_imagegen_blueprint_slide_06",
+      "content_lock_refs": ["slides[5]", "E03"],
+      "visual_quality_check": "pass_for_blueprint_layout",
+      "notes": "Decision-map layout suitable for native PPT shape rebuild."
+    },
+    {
+      "slide": 7,
+      "imagegen_output_reference": "conversation_imagegen_blueprint_slide_07_regenerated",
+      "content_lock_refs": ["slides[6]", "E02", "E03", "E04"],
+      "visual_quality_check": "pass_for_blueprint_layout",
+      "notes": "Regenerated after first image distorted values. Remaining page-badge/text artifacts are placeholders only."
+    },
+    {
+      "slide": 8,
+      "imagegen_output_reference": "conversation_imagegen_blueprint_slide_08",
+      "content_lock_refs": ["slides[7]", "E08"],
+      "visual_quality_check": "pass_for_blueprint_layout",
+      "notes": "Small-multiple bar grid structure suitable for native rebuild."
+    },
+    {
+      "slide": 9,
+      "imagegen_output_reference": "conversation_imagegen_blueprint_slide_09",
+      "content_lock_refs": ["slides[8]", "E10", "E11"],
+      "visual_quality_check": "pass_for_blueprint_layout",
+      "notes": "Top-left page-badge artifact exists in generated image; final page number will be rebuilt natively."
+    },
+    {
+      "slide": 10,
+      "imagegen_output_reference": "conversation_imagegen_blueprint_slide_10",
+      "content_lock_refs": ["slides[9]", "E03", "E04", "E08", "E10", "E11", "E12"],
+      "visual_quality_check": "pass_for_blueprint_layout",
+      "notes": "Closing board layout suitable for native PPT rebuild."
+    }
+  ],
+  "imagegen_text_policy": "All generated visible text and numbers are non-authoritative placeholders. Final PPTX must rebuild every key text, number, label, chart value, page number, source, and SO WHAT from slide_content_lock.json.",
+  "ready_for_user_blueprint_confirmation": true
+}

@@ -1,0 +1,21 @@
+{
+  "project": "advisor_topic_report_cyberppt",
+  "status": "draft_pending_user_blueprint_confirmation",
+  "selected_style_id": 4,
+  "selected_style_name": "象牙白 + 深蓝强调",
+  "content_lock_path": "reports/cyberppt_advisor_topic/stage2/locks/slide_content_lock.json",
+  "content_lock_sha256": "fd2b1fbec44cf88a71e257eec5d6442d8bd186d5ab520b84a5aa863549b4ab0a",
+  "slides": [
+    {"slide": 1, "components": ["cover_title", "subtitle", "system_sketch", "footer"]},
+    {"slide": 2, "components": ["composition_bar", "kpi_strip", "risk_sidebar", "so_what", "footer"]},
+    {"slide": 3, "components": ["pipeline_boundary_diagram", "allowed_panel", "forbidden_panel", "so_what", "footer"]},
+    {"slide": 4, "components": ["evidence_stream_framework", "temporal_coverage_ruler", "caveat_sidebar", "so_what", "footer"]},
+    {"slide": 5, "components": ["strategy_comparison_table", "misacceptance_bars", "risk_callout", "so_what", "footer"]},
+    {"slide": 6, "components": ["decision_map", "accept_badge", "defer_diagnose_explanation", "so_what", "footer"]},
+    {"slide": 7, "components": ["direct_vs_conservative_comparison", "kpi_tiles", "caveat_callout", "so_what", "footer"]},
+    {"slide": 8, "components": ["split_stability_small_multiples", "night_caveat_callout", "zero_contamination_badge", "so_what", "footer"]},
+    {"slide": 9, "components": ["recovery_pool_stacked_bar", "secondary_risk_decomposition", "threshold_warning", "so_what", "footer"]},
+    {"slide": 10, "components": ["proved_column", "not_proved_column", "next_step_column", "final_message_band", "footer"]}
+  ],
+  "freeze_rule": "After user confirms the blueprint set, this draft must be converted into frozen blueprint_component_signature with image references and SHA-256 records before stage 3 PPTX reconstruction."
+}
