@@ -111,23 +111,27 @@
 - Stage22-A 固定 34,149 个 common-input samples，登记 BEVCalib-natural 和 I2PNet-natural 的 136,596 个已有 native candidates，其中 rank0 candidate rows 为 68,298。
 - Stage22-A downstream packet contract 确认 68,298 个 rank0 packet row 可生成；`T_downstream_if_accept_source=selected T_prop`，`T_downstream_if_defer_source=T_base`，不生成新 `T`。
 - Stage22-A 边界固定为 `generated_new_extrinsics=false`、`policy_changed=false`、`threshold_retuned=false`、`stage10_main_table_unchanged=true`、`labels_used_for_policy_execution=false`、`downstream_used_for_policy_execution=false`。
-- Stage22-A label availability 显示：BEVCalib rank0 为 2,609 beneficial / 2,167 harmful / 29,373 no-risk，BEVCalib rank1 为 2,620 / 2,167 / 29,362，I2PNet rank0 为 2,521 / 3,848 / 27,780；I2PNet rank1 的 34,149 行 label missing，需要 Stage22-C materialization。
+- Stage22-A label availability 在 Stage22-C 前显示：BEVCalib rank0 为 2,609 beneficial / 2,167 harmful / 29,373 no-risk，BEVCalib rank1 为 2,620 / 2,167 / 29,362，I2PNet rank0 为 2,521 / 3,848 / 27,780；I2PNet rank1 的 34,149 行当时缺 label。
 - Stage22-B candidate-bank headroom oracle 已完成，stage 为 `stage22b_candidate_bank_headroom_oracle`，当前 `ready=true`。
 - Stage22-B 是 offline-label upper-bound audit：`oracle_uses_offline_labels=true`、`oracle_used_for_policy_execution=false`、`generated_new_extrinsics=false`、`stage10_main_table_unchanged=true`。
 - Stage22-B 方法表显示：BEVCalib native direct writeback 为 5,229 / 4,334 / 58,735；BEVCalib rank0 direct writeback 为 2,609 / 2,167 / 29,373；I2PNet rank0 direct writeback 为 2,521 / 3,848 / 27,780；BEVCalib+I2PNet rank0 direct writeback 为 5,130 / 6,015 / 57,153。
 - Stage22-B oracle 上限为：BEVCalib native top-m oracle 4,400 / 0 / 0，BEVCalib rank0 oracle 2,609 / 0 / 0，I2PNet rank0 oracle 2,521 / 0 / 0，BEVCalib+I2PNet rank0 bank oracle 4,586 / 0 / 0。
-- Stage22-B 当前判定为 `headroom_verdict=strong_headroom_stage22c_first`：rank0 bank 有强 headroom，但 I2PNet rank1/top-m label 缺口还没补齐，所以不能直接训练或宣称 CalibGuard-v2 已成立。
+- Stage22-B 当前判定为 `headroom_verdict=strong_headroom_stage22c_first`：rank0 bank 有强 headroom，但它只是 Stage22-C 前的 offline oracle，不是可执行 selector。
+- Stage22-C I2PNet top-m label materialization 已完成，stage 为 `stage22c_i2pnet_topm_label_materialization`，当前 `ready=true`、`audit_ready=true`。
+- Stage22-C 已补齐 I2PNet rank1/top-m 34,149 / 34,149 行 metric-harm 和 effect labels；rank1 labels 为 2,502 beneficial / 3,842 harmful / 27,805 no-risk，I2PNet top-m label table 为 68,298 rows，label missing 为 0。
+- Stage22-C oracle 上限为：I2PNet native top-m oracle 2,907 / 0 / 0，BEVCalib+I2PNet top-m bank oracle 6,280 / 0 / 0，比 rank0 bank oracle 多 1,694 个 beneficial。
+- Stage22-C 边界固定为 `labels_used_for_policy_execution=false`、`oracle_used_for_policy_execution=false`、`policy_changed=false`、`threshold_retuned=false`、`stage10_main_table_unchanged=true`、`generated_new_extrinsics=false`。它只能写成 offline label-aware headroom，不是 CalibGuard-v2。
 
 ## Stage23 状态
 
 - Stage23-A hard-boundary dataset 已完成，stage 为 `stage23a_hard_boundary_dataset`，当前 `ready=true`、`result_level=DatasetReadyNoPolicy`。
-- Stage23-A 只读 Stage10.23、Stage21-C、Stage21-E 和 Stage22-A/B 的既有产物，把 missed beneficial、nearest harmful/no-risk、Stage21-C pollution、Stage21-E near-boundary subset、rank0 source disagreement 和 evidence-missing strata 整理成训练/审计材料。
+- Stage23-A 只读 Stage10.23、Stage21-C、Stage21-E 和 Stage22-A/B/C 的既有产物，把 missed beneficial、nearest harmful/no-risk、Stage21-C pollution、Stage21-E near-boundary subset、candidate-bank disagreement 和 evidence-missing strata 整理成训练/审计材料。
 - Stage23-A 当前产物包含 25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet、34,149 行 rank0 source-disagreement table 和 19 组 evidence-missing composition。
 - Stage23-A 的 rank0 source disagreement 显示：BEVCalib beneficial / I2PNet unsafe 为 2,065 个 samples，I2PNet beneficial / BEVCalib unsafe 为 1,977 个 samples，双源都 beneficial 为 544 个 samples。这个结果解释了 Stage22-B 的 4,586/0/0 oracle headroom 来自 source agreement 和 source switching 的组合。
 - Stage23-A 不训练 selector、不选择 threshold、不新增 accept、不生成新外参、不重跑下游；offline labels 只作为训练/审计 target，不进入 policy execution。
 - Stage23-B unified pre-writeback evidence table 已完成，stage 为 `stage23b_unified_prewriteback_evidence_table`，当前 `ready=true`、`result_level=EvidenceTableReadyNoPolicy`。
 - Stage23-B 把 Stage22-A 的 136,596 个 candidate-bank rows 与 Stage10/Stage18I policy evidence、Stage21-B token manifest 和 Stage23-A source relation 对齐，得到 136,596 行 evidence table、34,149 行 rank0 relation table 和 19 组 feature-availability composition。
-- Stage23-B 当前 policy table available rows 为 102,447，token available rows 为 97,280；I2PNet rank1/top-m 的 34,149 行仍是 label missing，这个缺口仍属于 label materialization gap。
+- Stage23-B 当前 policy table available rows 为 102,447，token available rows 为 97,280；Stage22-C 已补齐 I2PNet rank1/top-m labels，但 Stage23-B 本身仍不执行 selector、不选 threshold。
 - Stage23-B 不训练 selector、不选择 threshold、不新增 accept、不生成新外参、不重跑下游；offline labels、DeltaH、旧 policy action 和 label-based source relation category 只作为 training/audit 字段，execution feature columns 不包含 forbidden leakage keys。
 - Stage23-C rank0 Tri-safe Moat Ranker diagnostic 已完成，stage 为 `stage23c_rank0_moat_ranker_diagnostic`，当前 `ready=true`、`result_level=DiagnosticBlockedHeldoutTop500Contaminated`。
 - Stage23-C 只在 BEVCalib/I2PNet rank0 完整标签池上训练和审计 score：68,298 个 rank0 candidate rows、34,149 个 source-arbitration samples。它不生成新外参、不重跑下游、不改 Stage10 主表、不选择 execution threshold、不新增 accept。
@@ -192,7 +196,7 @@
 - 无证据支撑：Stage21-C 已经用 clause/veto grammar induction 恢复出可替代 frozen rule 的 clean certificate。
 - 无证据支撑：Stage21-D 已经执行 full-res/raw-point pilot、candidate top-m selection 或第二下游 D2 output-sensitivity audit。
 - 无证据支撑：Stage21-E 已经证明 full-res/full-point 可以稳定推迟污染、支持 Stage22 risk-moat expansion 或新增 accept。
-- 无证据支撑：Stage22-B oracle 是可执行 policy、Stage22-A/B 已经训练 CalibGuard-v2、4,586/0/0 已经可以合入 Stage10 主表，或 I2PNet top-m label 缺口已经解决。
+- 无证据支撑：Stage22-B/C oracle 是可执行 policy、Stage22-A/B/C 已经训练 CalibGuard-v2、4,586/0/0 或 6,280/0/0 已经可以合入 Stage10 主表，或 I2PNet top-m labels 可以用于 policy execution。
 - 无证据支撑：Stage23-C 已经形成可执行 selector、已经选择 threshold、已经新增 accept，或可以进入 Stage23-D。
 - 无证据支撑：Stage23-C2 已经修复 Stage23-C、已经训练 no-risk veto head、已经选择 split-stable threshold，或已经允许进入 Stage23-D。
 - 无证据支撑：Stage23-C3 已经修复 no-risk false moat、已经得到 split-stable clean prefix、已经选择 policy threshold、已经新增 accept，或已经允许进入 Stage23-D。
@@ -223,7 +227,8 @@
 - `outputs/stage21d_evidence_utilization_report.json` 当前为 `ready=true`、`result_level=DiagnosticOnly`、`stage10_main_table_unchanged=true`、`policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`；token coverage 为 BEVCalib 64,850 / 68,298、I2PNet 32,430 / 34,149。
 - `outputs/stage21e_bounded_fullres_fullpoint_report.json` 当前为 `ready=true`、`result_level=NegativeOrMixedDiagnosticSignal`、`stage10_main_table_unchanged=true`、`policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`、`i2pnet_used_for_training=false`、`heldout_used_for_training=false`；bounded subset 为 2786 行，top-k 结果不支持进入 Stage22。
 - `outputs/stage22a_full_data_to_downstream_contract_report.json` 当前为 `ready=true`，包含 34,149 sample rows、136,596 candidate-bank rows 和 68,298 downstream packet rows，且 `generated_new_extrinsics=false`、`stage10_main_table_unchanged=true`。
-- `outputs/stage22b_candidate_bank_oracle_report.json` 当前为 `ready=true`，primary rank0 bank oracle 为 4,586 beneficial / 0 harmful / 0 no-risk，`topm_label_missing_rows=34149`，`headroom_verdict=strong_headroom_stage22c_first`。
+- `outputs/stage22b_candidate_bank_oracle_report.json` 当前为 `ready=true`，primary rank0 bank oracle 为 4,586 beneficial / 0 harmful / 0 no-risk，`headroom_verdict=strong_headroom_stage22c_first`。这是 Stage22-C 前的 rank0 oracle，不是可执行 policy。
+- `outputs/stage22c_i2pnet_topm_label_materialization_report.json` 当前为 `ready=true`、`audit_ready=true`，已补齐 I2PNet rank1/top-m 34,149 / 34,149 行 metric-harm 和 effect labels；rank1 labels 为 2,502 beneficial / 3,842 harmful / 27,805 no-risk，I2PNet top-m label table 为 68,298 rows，label missing 为 0。BEVCalib+I2PNet top-m bank oracle 为 6,280 beneficial / 0 harmful / 0 no-risk，仍是 offline-label upper bound，且 `policy_changed=false`、`threshold_retuned=false`、`stage10_main_table_unchanged=true`、`oracle_used_for_policy_execution=false`。
 - `outputs/stage23a_hard_boundary_dataset_report.json` 当前为 `ready=true`，包含 25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet 和 34,149 行 rank0 source-disagreement table，且 `policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`。
 - `outputs/stage23b_unified_prewriteback_evidence_report.json` 当前为 `ready=true`，包含 136,596 行 pre-writeback evidence table、34,149 行 rank0 relation table 和 19 组 feature-availability composition，且 `policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`。
 - `outputs/stage23c_rank0_moat_ranker_report.json` 当前为 `ready=true`、`result_level=DiagnosticBlockedHeldoutTop500Contaminated`，包含 68,298 个 rank0 candidate scores 和 34,149 个 source-arbitration rows；full top-500 为 500/0/0，held-out top-500 为 77/0/423，且 `threshold_selected_for_policy=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`。

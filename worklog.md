@@ -2,6 +2,13 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-02 Stage22-C I2PNet top-m label materialization
+
+- 完成 Stage22-C I2PNet rank1/top-m effect-label materialization。先生成 34,149 行 rank1/top-m metric-harm manifest，再用 OpenPCDet-BEVFusion 10-sweep full protocol 补齐 34,149 / 34,149 行 metric-harm 结果，最后生成 rank1 effect labels、I2PNet top-m label table、label availability audit 和 top-m oracle tables。
+- 关键读数：rank1 labels 为 2,502 beneficial / 3,842 harmful / 27,805 no-risk；I2PNet top-m label table 为 68,298 rows，label missing 为 0。Stage22-B rank0 bank oracle 保持 4,586 / 0 / 0；Stage22-C 后 I2PNet native top-m oracle 为 2,907 / 0 / 0，BEVCalib+I2PNet top-m bank oracle 为 6,280 / 0 / 0，相对 rank0 oracle 增加 1,694 个 beneficial。
+- 执行边界固定为：labels / oracle 只用于 offline training/audit 和 headroom 估计；不改 Stage10 frozen policy、不调 threshold、不新增 accept、不生成新外参、不把 top-m oracle 并入主表。
+- 研究判断：这一步证明“已有候选库”还有更大的可标注 headroom，也把 Stage22-B 的 top-m label 缺口关掉；但它仍然不是 CalibGuard-v2，也不是 deployment guarantee。当前更合理的主线是 targeted evidence enrichment 和 two-layer controller audit，而不是继续把主线押在单一 strict-benefit selector / rank0 Moat 排序上。
+
 ## 2026-07-02 Stage23-L label objective sensitivity audit
 
 - 新增 Stage23-L label objective sensitivity audit。它只重算已有 Stage10/18/22/23 结果在两套评价目标下的读数：strict-benefit 把 accepted clean 定义为 beneficial only；safe-nondegrading 只把 harmful 算 unsafe，no-risk 保留为安全但无收益。
@@ -44,7 +51,7 @@
 ## 2026-07-02 Stage23-C rank0 Moat Ranker diagnostic
 
 - 新增 Stage23-C rank0 Tri-safe Moat Ranker diagnostic。它只用 Stage23-B 的 execution feature columns 训练和审计 rank0 source-arbitration score；offline labels 只用于训练、calibration 和 audit，不进入 policy execution。
-- 执行边界固定为：不改 Stage10 frozen policy、不调 threshold、不新增 accept、不生成新外参、不重跑下游；I2PNet rank1/top-m 34,149 行 label missing 仍保留为 Stage22-C 缺口。
+- 执行边界固定为：不改 Stage10 frozen policy、不调 threshold、不新增 accept、不生成新外参、不重跑下游；当时 I2PNet rank1/top-m 34,149 行尚未完成 Stage22-C label materialization，该缺口已在本日 Stage22-C 关闭。
 - 结果：`stage23c_rank0_moat_ranker_diagnostic` 当前 `ready=true`、`result_level=DiagnosticBlockedHeldoutTop500Contaminated`。产物包含 68,298 个 rank0 score rows、34,149 个 source-arbitration rows、top-k / calibration-threshold audit、hard-pair / triplet audit 和 uncertainty suppression audit。
 - 关键读数：source-arbitration full top-500 为 500 beneficial / 0 harmful / 0 no-risk，calibration-only diagnostic threshold 在 full table 上为 2,252 / 0 / 0；但 held-out top-500 为 77 / 0 / 423，validation top-500 为 92 / 2 / 406。
 - 排序信号不是空的：source-disagreement beneficial-vs-unsafe hard pairs 的 pairwise accuracy 为 0.879，missed beneficial vs nearest harmful 为 0.923，missed beneficial vs nearest no-risk 为 0.716；token/dense missing rows 在 top-500 arbitration 中为 0。
@@ -78,7 +85,7 @@
 - 结果：34,149 个 common-input samples、136,596 个已有 BEVCalib/I2PNet native candidates、68,298 个 rank0 downstream packet rows 全部物化，report 为 ready。
 - 新增 Stage22-B candidate-bank headroom oracle：只用 offline labels 估计“如果只能从已有候选里选一个或 defer”的理论上限，oracle 不作为执行 policy。
 - 关键读数：BEVCalib native top-m oracle 为 4,400 / 0 / 0，BEVCalib rank0 oracle 为 2,609 / 0 / 0，I2PNet rank0 oracle 为 2,521 / 0 / 0，BEVCalib+I2PNet rank0 bank oracle 为 4,586 / 0 / 0。
-- 当前判断：rank0 candidate bank 有明显 headroom；但 I2PNet rank1/top-m 34,149 行仍是 label missing，Stage22-C label/materialization 处于未完成前置项，4,586/0/0 不能直接写成新方法结果。
+- 当时判断：rank0 candidate bank 有明显 headroom；但 I2PNet rank1/top-m 34,149 行尚未完成 label materialization，所以 4,586/0/0 不能直接写成新方法结果。这个 label 前置项已在本日 Stage22-C 关闭，但 oracle 仍不能写成可执行 policy。
 
 ## 2026-07-01 Stage21-E bounded full-res/full-point pilot
 

@@ -6,33 +6,33 @@
     "git": {
       "git_dir_exists": true,
       "valid_git_repository": true,
-      "status_or_error": " M artifact_index.md\n M paper/cvpr2027/claim_evidence_map.md\n M worklog.md\n"
+      "status_or_error": " M artifact_index.md\n M outputs/workspace_consistency_audit.json\n M outputs/workspace_data_governance_audit.json\n M outputs/workspace_hygiene_audit.json\n M paper/cvpr2027/claim_evidence_map.md\n M state.md\n M worklog.md\n"
     },
     "core_docs": {
       "README.md": {
         "exists": true,
-        "size_bytes": 105147
+        "size_bytes": 120531
       },
       "state.md": {
         "exists": true,
-        "size_bytes": 29784
+        "size_bytes": 43063
       },
       "worklog.md": {
         "exists": true,
-        "size_bytes": 50433
+        "size_bytes": 60428
       },
       "artifact_index.md": {
         "exists": true,
-        "size_bytes": 41013
+        "size_bytes": 51427
       }
     }
   },
   "storage": {
     "data_root": "/home/jasongao/Data/CalibGuard",
-    "data_root_gib": 261.938,
-    "nuscenes_root_gib": 251.31,
-    "e_wsl_available_gib": 33.392,
-    "root_available_gib": 593.071
+    "data_root_gib": 261.942,
+    "nuscenes_root_gib": 251.314,
+    "e_wsl_available_gib": 32.848,
+    "root_available_gib": 592.569
   },
   "nuscenes_data": {
     "train_info_rows": 28130,

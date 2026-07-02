@@ -1068,6 +1068,42 @@
       "exists": true,
       "valid_json": true
     },
+    "outputs/stage22c_i2pnet_topm_label_materialization_report.json": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage22c_i2pnet_topm_direct_metric_harm_manifest.jsonl": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep.jsonl": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage22c_i2pnet_rank1_effect_labels.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage22c_i2pnet_topm_effect_labels.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage22c_label_availability_audit.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage22c_topm_oracle_method_table.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage22c_best_source_rank_oracle.csv": {
+      "exists": true,
+      "valid_json": true
+    },
+    "outputs/stage22c_source_rank_disagreement.csv": {
+      "exists": true,
+      "valid_json": true
+    },
     "outputs/stage23c_rank0_moat_ranker_report.json": {
       "exists": true,
       "valid_json": true
@@ -1162,8 +1198,8 @@
     {
       "path": "outputs",
       "exists": true,
-      "file_count": 2557,
-      "size_bytes": 51572021611
+      "file_count": 2655,
+      "size_bytes": 51875085967
     },
     {
       "path": "external",
@@ -1174,8 +1210,8 @@
     {
       "path": "scripts/__pycache__",
       "exists": true,
-      "file_count": 176,
-      "size_bytes": 5996562
+      "file_count": 179,
+      "size_bytes": 6087064
     },
     {
       "path": "calibguard/__pycache__",
@@ -1190,7 +1226,7 @@
       "size_bytes": 192
     }
   ],
-  "output_root_file_count": 909,
+  "output_root_file_count": 1007,
   "output_chunk_dirs": [
     "outputs/stage18i_i2pnet_natural_chunks",
     "outputs/stage10_9_controlled_wider_chunks",
@@ -1200,27 +1236,41 @@
   ],
   "output_backup_or_log_files": [
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_3584_4095.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_28672_29695.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_31744_32767.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_33280_33791.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_4096_4607.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_16384_16895.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_18432_19455.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_11264_12287.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_report_5120_5631.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_11776_12287.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_report_2560_3071.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_24576_25087.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_26624_27135.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_19456_20479.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_26624_27647.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_1536_2047.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_7680_8191.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_33792_34148.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_report_512_1023.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_20480_21503.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_27648_28159.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_32256_32767.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_26112_26623.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_report_4096_4607.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_report_4608_5119.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_8192_9215.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_10240_10751.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_6144_6655.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_14848_15359.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_16384_17407.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_24576_25599.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_6144_7167.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_512_1023.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_19456_19967.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_18944_19455.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_13312_14335.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_5120_5631.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_20480_20991.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_5120_5631.log",
@@ -1228,13 +1278,18 @@
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_13312_13823.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_32768_33279.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_2560_3071.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_29696_30719.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_18432_18943.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_7168_7679.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_24064_24575.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_30720_31743.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_15360_16383.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_512_1023.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_report_1024_1535.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_27136_27647.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_9216_10239.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_22528_23039.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_10240_11263.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_16896_17407.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_4096_4607.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_report_3072_3583.log",
@@ -1243,28 +1298,42 @@
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_22016_22527.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_8704_9215.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_25088_25599.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_17408_18431.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_1024_1535.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_25600_26623.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_30720_31231.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_12288_12799.log",
+    "outputs/stage22c_smoke8_i2pnet_topm_bevfusion_metric_harm_10sweep_report_0_7.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_7168_8191.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_0_511.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_14336_14847.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_5120_6143.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_13824_14335.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_32768_33791.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_22528_23551.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_21504_22527.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_15872_16383.log",
     "outputs/stage18i_i2pnet_natural_bevfusion_metric_harm_10sweep_report_512_1023.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_report_3584_4095.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_10752_11263.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_report_2048_2559.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_27648_28671.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_5632_6143.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_12288_13311.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_28672_29183.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_29184_29695.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_9728_10239.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_28160_28671.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_2048_2559.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_2048_2559.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_5632_6018.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_31744_32255.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_29696_30207.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_23552_24063.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_2048_4095.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_19968_20479.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_report_5632_6018.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_0_511.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_12800_13311.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_4608_5119.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_4608_5119.log",
@@ -1272,6 +1341,7 @@
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_20992_21503.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_1536_2047.log",
     "outputs/stage18i_i2pnet_natural_bevfusion_metric_harm_10sweep_report_0_511.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_4096_5119.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_11264_11775.log",
     "outputs/stage18i_i2pnet_natural_bevfusion_metric_harm_10sweep_report_1024_1535.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_2048_2559.log",
@@ -1280,18 +1350,22 @@
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_17920_18431.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_3584_4095.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_1024_1535.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_14336_15359.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_report_0_511.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_3072_3583.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_23040_23551.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_2560_3071.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_6656_7167.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_report_1536_2047.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_33792_34148.log",
     "outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_1536_2047.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_4096_6143.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_21504_22015.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_17408_17919.log",
     "outputs/stage18i_i2pnet_natural_bevfusion_metric_harm_10sweep_smoke_report.log",
     "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_30208_30719.log",
-    "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_3072_3583.log"
+    "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep_report_3072_3583.log",
+    "outputs/stage22c_i2pnet_topm_bevfusion_metric_harm_10sweep_report_23552_24575.log"
   ],
   "retired_output_files": [],
   "retired_output_dirs": [],
