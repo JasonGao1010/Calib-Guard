@@ -640,4 +640,5 @@
 - Stage23-QA substrate integrity audit 当前为 ready，`result_level=MinorIssuesProceedWithCaveats`；它没有发现 blocking substrate mismatch，但把 C3 validation 降级为 development diagnostic。
 - Stage23-C4 legal-feature separability audit 当前为 ready，`result_level=MixedNeedEvidenceAndProtocol`；最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408，不选 threshold、不新增 accept，Stage23-D 仍暂停。
 - Stage23-L label objective sensitivity audit 当前为 ready，`result_level=ObjectiveMismatchLikely`；Stage23-C held-out top-500 在 safe-nondegrading 下为 500 safe / 0 harmful，benefit rate 为 0.154；C3 held-out top-500 仍有 1 harmful，不选 threshold、不新增 accept，Stage23-D 仍暂停。
+- Stage24_0 workspace substrate review 当前为 ready，`result_level=SubstrateReadyForStage24A`；candidate bank、final labels、split、feature leakage、remote sync 和 Stage22/23 critical count reproduction 都无 blocking issue，只允许进入 Stage24-A observability gap audit，不训练 RUDA、不新增 accept。
 - `paper/cvpr2027/main.pdf` 是当前已编译作者稿。

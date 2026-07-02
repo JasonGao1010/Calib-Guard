@@ -2,6 +2,13 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-02 Stage24_0 RUDA 前 workspace substrate review
+
+- 新增 Stage24_0 workspace substrate review，作为 RUDA / CalibGuard-v2 主线前的进入门。它只审查底座，不训练模型、不选 threshold、不新增 accept、不改 Stage10 主表。
+- 本轮先发现附件点名的 Stage22-C / Stage23 review-critical outputs 本地可读但未进 Git，remote sync gap 为 10；已 force-add 并由 auto-sync 推到 `origin/main`，复跑后 remote sync gap 为 0。
+- 当前结果为 `SubstrateReadyForStage24A`：candidate bank 为 136,596 rows / 34,149 samples；final top-m label missing 为 0；sample / candidate / scene split overlap 为 0；execution feature leakage 为 0；Stage22-C top-m oracle 6,280/0/0、Stage23-C held-out 77/0/423、Stage23-C3 held-out 80/1/419、Stage23-C4 clean prefix 36 和 Stage23-L safe-nondegrading 500 safe / 0 harmful 均可重建。
+- 研究判断：现在可以进入 Stage24-A observability gap audit，但还不能训练 RUDA，也不能把 6,280/0/0 oracle 当成 policy 或主表升级。
+
 ## 2026-07-02 strict workspace review, pytest collection repair, and Stage23 schema cleanup
 
 - 本轮按 final-package / reviewer-risk review 重新核对 live docs、claim map、核心代码、gate scripts、Stage10/18/20/21/22/23 证据链和最新 outputs。
