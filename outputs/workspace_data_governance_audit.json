@@ -6,7 +6,7 @@
     "git": {
       "git_dir_exists": true,
       "valid_git_repository": true,
-      "status_or_error": " M artifact_index.md\n M outputs/workspace_consistency_audit.json\n M outputs/workspace_data_governance_audit.json\n M outputs/workspace_hygiene_audit.json\n M paper/cvpr2027/claim_evidence_map.md\n M state.md\n M worklog.md\n"
+      "status_or_error": ""
     },
     "core_docs": {
       "README.md": {
@@ -31,8 +31,8 @@
     "data_root": "/home/jasongao/Data/CalibGuard",
     "data_root_gib": 261.942,
     "nuscenes_root_gib": 251.314,
-    "e_wsl_available_gib": 32.848,
-    "root_available_gib": 592.569
+    "e_wsl_available_gib": 32.973,
+    "root_available_gib": 592.758
   },
   "nuscenes_data": {
     "train_info_rows": 28130,
