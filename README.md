@@ -1263,6 +1263,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 - 可以写：Stage23-C3 trains diagnostic no-gain and evidence-informativeness heads, but the primary held-out top-500 is 80 beneficial / 1 harmful / 419 no-risk versus the Stage23-C baseline 77 / 0 / 423, so it remains a mixed diagnostic result and not a selector。
 - 可以写：Stage23-C4 audits whether current legal pre-writeback features can separate beneficial from no-risk false-moat rows. The best held-out clean prefix is 36 and the best held-out top-500 still has 408 contaminated rows, so the result is `MixedNeedEvidenceAndProtocol` rather than threshold-ready evidence。
 - 可以写：Stage23-L audits label-objective sensitivity. Under strict-benefit, Stage23-C held-out top-500 remains 77 / 0 / 423 and fails the beneficial-only objective; under safe-nondegrading, the same set is 500 safe / 0 harmful with benefit rate 0.154. C3 is not safer because its held-out top-500 includes 1 harmful。
+- 可以写：Stage24_0 audits whether the workspace substrate is ready before RUDA work. It confirms 136,596 candidate-bank rows, 0 final top-m label missing, 0 split overlap, 0 execution feature leakage, 0 remote sync gaps for the review-critical files, and reproduces the Stage22/23 critical counts. It only authorizes Stage24-A observability-gap audit.
 - 不能写：部署级高召回在线更新。
 - 不能写：完整跨候选源或跨检测器泛化已成立。
 - 不能写：Stage20-B/C0 已经建立替代第二下游 output sensitivity，或可进入 Stage20-C1 metric-label pilot。
@@ -1277,6 +1278,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 - 不能写：Stage23-C3 已经修复 no-risk false moat、已经得到 split-stable clean prefix、已经允许 Stage23-D 启动，或已经形成 CalibGuard-v2 可执行 selector。
 - 不能写：Stage23-C4 已经证明 representation bottleneck 完全成立、已经选出 executable verifier、已经允许 Stage23-D 启动，或已经新增 accept。
 - 不能写：Stage23-L 把 no-risk 合并成 beneficial、改变了 Stage10/18I/23 的 policy 结果、允许 Stage23-D 启动，或证明 Stage23-C 已经是可执行 CalibGuard-v2。
+- 不能写：Stage24_0 已经训练 RUDA、已经选择执行 threshold、已经新增 accept、已经把 6,280/0/0 oracle 转成 policy，或已经允许跳过 Stage24-A/24-B。
 - 不能写：真实多上游泛化已成立。
 - 不能写：真实风险严格为 0。
 
@@ -1319,5 +1321,6 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 - Stage23-C3 split-stable no-gain head diagnostic：ready，result_level=`NoGainHeadDiagnosticMixedStillBlocked`；primary held-out top-500 为 80/1/419，相比 Stage23-C baseline 77/0/423 只减少 4 个 no-risk、增加 1 个 harmful，held-out clean prefix delta 为 0；`threshold_selected_for_policy=false`、`new_accepts=0`、`stage23d_ready=false`、`stage23d_entered=false`。
 - Stage23-C4 legal-feature separability audit：ready，result_level=`MixedNeedEvidenceAndProtocol`；最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408；C3 false-moat no-risk 为 32 suppressed、391 remained、28 new false moat，且 harmful introduced 为 1；`threshold_selected_for_policy=false`、`new_accepts=0`、`stage23d_ready=false`、`stage23d_entered=false`。
 - Stage23-L label objective sensitivity audit：ready，result_level=`ObjectiveMismatchLikely`；Stage23-C held-out top-500 在 safe-nondegrading 下为 500 safe / 0 harmful，benefit rate 为 0.154，safe prefix 为 603；Stage23-C3 held-out top-500 为 80/1/419，safe prefix 为 441；`objective_changed_for_existing_results=false`、`new_accepts=0`、`stage23d_entered=false`。
+- Stage24_0 workspace substrate review：ready，result_level=`SubstrateReadyForStage24A`；candidate bank 为 136,596 rows / 34,149 samples，final top-m label missing 为 0，split overlap 为 0，execution feature leakage 为 0，remote sync gaps 为 0；复现 Stage22-C 6,280/0/0、Stage23-C held-out 77/0/423、Stage23-C3 held-out 80/1/419、Stage23-C4 clean prefix 36；`ruda_training_started=false`、`stage24a_entered=false`、`new_accepts=0`。
 
 这些检查通过只说明当前工作区口径一致、证据链可读。它们不代表课题已经达到 CVPR 稳定接收。
