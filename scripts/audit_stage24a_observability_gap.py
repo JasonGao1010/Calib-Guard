@@ -413,11 +413,9 @@ def make_pipeline(numeric_columns: list[str], categorical_columns: list[str]) ->
     model = LogisticRegression(
         max_iter=1000,
         class_weight="balanced",
-        solver="saga",
-        penalty="l2",
+        solver="liblinear",
         C=1.0,
         random_state=20260702,
-        n_jobs=1,
     )
     return Pipeline(steps=[("pre", preprocessor), ("model", model)])
 
