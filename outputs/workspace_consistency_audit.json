@@ -1,14 +1,14 @@
 {
-  "schema_version": "calibguard.workspace_consistency.stage23l.v1",
-  "ready": true,
+  "schema_version": "calibguard.workspace_consistency.stage24_0.v1",
+  "ready": false,
   "checked_files": [
     "README.md",
     "state.md",
     "worklog.md",
     "artifact_index.md"
   ],
-  "script_reference_count": 73,
-  "output_json_reference_count": 183,
+  "script_reference_count": 74,
+  "output_json_reference_count": 185,
   "hygiene_audit": "outputs/workspace_hygiene_audit.json",
   "visualization_integrity_audit": "outputs/readme_visualization_integrity_audit.json",
   "stage0_2_freeze_audit": "outputs/stage0_2_freeze_audit.json",
@@ -369,8 +369,16 @@
   "stage23l_safe_vs_beneficial_prefix_audit": "outputs/stage23l_safe_vs_beneficial_prefix_audit.csv",
   "stage23l_norisk_semantics_audit": "outputs/stage23l_norisk_semantics_audit.csv",
   "stage23l_label_objective_sensitivity_audit": "outputs/stage23l_label_objective_sensitivity_audit.md",
+  "stage24_0_workspace_substrate_review_report": "outputs/stage24_0_workspace_substrate_review_report.json",
+  "stage24_0_candidate_alignment_audit": "outputs/stage24_0_candidate_alignment_audit.csv",
+  "stage24_0_label_source_audit": "outputs/stage24_0_label_source_audit.csv",
+  "stage24_0_execution_feature_leakage_audit": "outputs/stage24_0_execution_feature_leakage_audit.csv",
+  "stage24_0_split_integrity_audit": "outputs/stage24_0_split_integrity_audit.csv",
+  "stage24_0_remote_sync_gap_audit": "outputs/stage24_0_remote_sync_gap_audit.md",
   "local_pair_workspace_readiness": "outputs/local_pair_workspace_readiness.json",
   "mathematical_claim_contract_audit": "outputs/mathematical_claim_contract_audit.json",
   "current_stage": "stage18d_controlled_simulated_update_selection_completed",
-  "failures": []
+  "failures": [
+    "artifact_index.md contains forbidden transition text: labels?[^。\\n]*(?:只允许|允许)[^。\\n]*(?:训练折|训练)"
+  ]
 }
