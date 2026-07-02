@@ -2079,7 +2079,7 @@ def main() -> None:
 
     failures = [item for item in obligations if not item["passed"]]
     report = {
-        "schema_version": "calibguard.mathematical_claim_contract.stage23l.v1",
+        "schema_version": "calibguard.mathematical_claim_contract.stage24_0.v1",
         "ready": not failures,
         "mathematical_scope": (
             "This is a bounded proof over current local finite artifacts. It does "
