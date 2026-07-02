@@ -264,6 +264,15 @@ def format_counts(counts: dict[str, Any]) -> str:
     return f"{counts.get('beneficial', 0)}/{counts.get('harmful', 0)}/{counts.get('no_risk_change', 0)}"
 
 
+def int_value(value: Any, default: int = -1) -> int:
+    if value is None or value == "":
+        return default
+    try:
+        return int(float(value))
+    except (TypeError, ValueError):
+        return default
+
+
 def git_output(args: list[str]) -> tuple[int, str, str]:
     proc = subprocess.run(["git", *args], cwd=ROOT, text=True, capture_output=True, check=False)
     return proc.returncode, proc.stdout.strip(), proc.stderr.strip()
@@ -562,7 +571,7 @@ def audit_critical_numbers(
 
     topm_oracle = stage22c_report.get("primary_topm_bank_oracle") or {}
     add_check(rows, "stage22c", "stage22c_topm_oracle_6280_0_0", format_counts(topm_oracle), "6280/0/0", format_counts(topm_oracle) == "6280/0/0")
-    add_check(rows, "stage22c", "stage22c_topm_oracle_label_missing", int(topm_oracle.get("label_missing", -1) or -1), 0, int(topm_oracle.get("label_missing", -1) or -1) == 0)
+    add_check(rows, "stage22c", "stage22c_topm_oracle_label_missing", int_value(topm_oracle.get("label_missing")), 0, int_value(topm_oracle.get("label_missing")) == 0)
     if not stage22c_method.empty:
         row = stage22c_method[stage22c_method["method"] == "BEVCalib + I2PNet top-m bank oracle"]
         method_counts = row.iloc[0].to_dict() if not row.empty else {}
@@ -583,14 +592,14 @@ def audit_critical_numbers(
     add_check(rows, "stage23c3", "stage23c3_clean_prefix_delta", c3_primary_prefix - c3_baseline_prefix, 0, c3_primary_prefix - c3_baseline_prefix == 0)
 
     c4_clean = stage23c4_report.get("clean_prefix_upper_bound_summary") or {}
-    add_check(rows, "stage23c4", "stage23c4_best_heldout_clean_prefix", int(c4_clean.get("best_heldout_clean_prefix", -1)), 36, int(c4_clean.get("best_heldout_clean_prefix", -1)) == 36)
-    add_check(rows, "stage23c4", "stage23c4_best_heldout_top500_contamination", int(c4_clean.get("best_heldout_top500_contamination", -1)), 408, int(c4_clean.get("best_heldout_top500_contamination", -1)) == 408)
+    add_check(rows, "stage23c4", "stage23c4_best_heldout_clean_prefix", int_value(c4_clean.get("best_heldout_clean_prefix")), 36, int_value(c4_clean.get("best_heldout_clean_prefix")) == 36)
+    add_check(rows, "stage23c4", "stage23c4_best_heldout_top500_contamination", int_value(c4_clean.get("best_heldout_top500_contamination")), 408, int_value(c4_clean.get("best_heldout_top500_contamination")) == 408)
 
     c_re = stage23l_report.get("stage23c_reinterpretation") or {}
     c3_re = stage23l_report.get("stage23c3_reinterpretation") or {}
-    add_check(rows, "stage23l", "stage23c_safe_nondegrading_heldout_top500", f"{c_re.get('safe_rows')}/{c_re.get('unsafe_rows')}", "500/0", int(c_re.get("safe_rows", -1)) == 500 and int(c_re.get("unsafe_rows", -1)) == 0)
+    add_check(rows, "stage23l", "stage23c_safe_nondegrading_heldout_top500", f"{c_re.get('safe_rows')}/{c_re.get('unsafe_rows')}", "500/0", int_value(c_re.get("safe_rows")) == 500 and int_value(c_re.get("unsafe_rows")) == 0)
     add_check(rows, "stage23l", "stage23c_safe_benefit_rate", c_re.get("benefit_rate"), 0.154, abs(float(c_re.get("benefit_rate", -1)) - 0.154) < 1e-9)
-    add_check(rows, "stage23l", "stage23c3_heldout_safe_not_clean_due_harmful", int(c3_re.get("harmful", -1)), 1, int(c3_re.get("harmful", -1)) == 1)
+    add_check(rows, "stage23l", "stage23c3_heldout_safe_not_clean_due_harmful", int_value(c3_re.get("harmful")), 1, int_value(c3_re.get("harmful")) == 1)
 
     summary = {
         **summarize_rows(rows),
