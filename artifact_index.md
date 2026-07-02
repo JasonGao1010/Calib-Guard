@@ -4,7 +4,7 @@
 
 ## 1. 核心文档
 
-- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B/C 契约审计、candidate-bank oracle 上限和 I2PNet top-m label materialization，以及 Stage23-A/B/C/C2/C3/QA/C4/L hard-boundary dataset、unified evidence table、rank0 Moat Ranker diagnostic、held-out no-risk autopsy、split-stable no-gain head diagnostic、substrate integrity audit、legal-feature separability audit 和 label-objective sensitivity audit。
+- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B/C 契约审计、candidate-bank oracle 上限和 I2PNet top-m label materialization，Stage23-A/B/C/C2/C3/QA/C4/L hard-boundary dataset、unified evidence table、rank0 Moat Ranker diagnostic、held-out no-risk autopsy、split-stable no-gain head diagnostic、substrate integrity audit、legal-feature separability audit 和 label-objective sensitivity audit，以及 Stage24_0 RUDA 前 workspace substrate review。
 - `state.md`：当前事实、证据边界和已完成审计状态。
 - `artifact_index.md`：当前文件。
 - `worklog.md`：压缩后的关键历史。
@@ -528,6 +528,18 @@
 - `outputs/stage23l_label_objective_sensitivity_audit.md`
 
 读法：Stage23-L 是 label-objective sensitivity audit，不是 policy change。当前 `ready=true`、`result_level=ObjectiveMismatchLikely`：它确认 no-risk 在标签语义上是 `DeltaH` 近 0、`optimal_action=indifferent`，不是 harmful，也不是 beneficial。Stage23-C held-out top-500 在 strict-benefit 下为 77 / 0 / 423，strict contamination rate 为 0.846；在 safe-nondegrading 下为 500 safe / 0 harmful，benefit rate 为 0.154，safe prefix 为 603。Stage23-C3 primary held-out top-500 为 80 / 1 / 419，safe prefix 为 441，因此 C3 不能写成更安全的 controller。Stage23-L 不改 Stage10 主表、不改 Stage18I supplement、不选 threshold、不新增 accept、不进入 Stage23-D。
+
+### Stage24_0 RUDA 前 workspace substrate review
+
+- `scripts/audit_stage24_0_workspace_substrate_review.py`
+- `outputs/stage24_0_workspace_substrate_review_report.json`
+- `outputs/stage24_0_candidate_alignment_audit.csv`
+- `outputs/stage24_0_label_source_audit.csv`
+- `outputs/stage24_0_execution_feature_leakage_audit.csv`
+- `outputs/stage24_0_split_integrity_audit.csv`
+- `outputs/stage24_0_remote_sync_gap_audit.md`
+
+读法：Stage24_0 是 RUDA / CalibGuard-v2 前的底座审查，不是训练阶段。当前 `ready=true`、`result_level=SubstrateReadyForStage24A`：candidate bank 为 136,596 行、34,149 个 sample，final top-m label missing 为 0，split overlap 为 0，execution feature leakage 为 0，review-critical remote sync gap 为 0；关键读数可重建，包括 Stage22-C top-m oracle 6,280 / 0 / 0、Stage23-C held-out top-500 77 / 0 / 423、Stage23-C3 held-out top-500 80 / 1 / 419、Stage23-C4 held-out clean prefix 36 和 Stage23-L safe-nondegrading 500 safe / 0 harmful。它只允许进入 Stage24-A observability gap audit，不允许直接训练 RUDA 或改写主结果。
 
 ## 7. 关键脚本索引
 

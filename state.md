@@ -158,6 +158,14 @@
 - Stage23-L 当前关键读数是：Stage23-C held-out top-500 在 strict-benefit 下为 77 beneficial / 0 harmful / 423 no-risk，strict contamination rate 为 0.846；在 safe-nondegrading 下为 500 safe / 0 harmful，benefit rate 为 0.154，safe prefix 为 603。Stage23-C3 primary held-out top-500 为 80 / 1 / 419，safe prefix 为 441，因此 C3 不能写成更安全的 controller。
 - Stage23-L 的当前解释是 `ObjectiveMismatchLikely`：Stage23-C 的失败有目标定义成分，主要是安全不变坏和收益筛选被混在一起；但 C3 的 1 个 harmful 说明 harmful-risk veto 仍必须作为第一层。Stage23-L report 记录的 route mapping 是 Stage23-M two-objective controller audit，而不是 Stage23-D threshold selection。
 
+## Stage24 状态
+
+- Stage24_0 workspace substrate review 已完成，stage 为 `stage24_0_workspace_substrate_review`，当前 `ready=true`、`result_level=SubstrateReadyForStage24A`。
+- Stage24_0 只做 RUDA / CalibGuard-v2 前的底座审计：不训练模型、不选择 threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、不生成新外参、不重跑下游。
+- Stage24_0 当前确认 candidate bank 为 136,596 行、34,149 个 sample；Stage22-C 后最终 top-m label missing 为 0；sample / candidate / scene split overlap 均为 0；execution feature leakage 为 0；review-critical Stage22-C / Stage23 files 的 remote sync gap 为 0。
+- Stage24_0 复现的关键读数包括：Stage22-C top-m bank oracle 6,280 / 0 / 0，Stage23-C held-out top-500 77 / 0 / 423，Stage23-C3 held-out top-500 80 / 1 / 419，Stage23-C4 best held-out clean prefix 36，Stage23-L safe-nondegrading Stage23-C held-out top-500 500 safe / 0 harmful。
+- Stage24_0 只允许进入 Stage24-A observability gap audit。它不证明 RUDA selector 已经可执行，也不把 6,280/0/0 oracle 转成 policy。
+
 ## 论文口径
 
 - 可写事实：pre-update risk control。
@@ -187,6 +195,7 @@
 - 可写事实：Stage23-QA audits the Stage23-A/B/C/C2/C3 substrate before C4. It finds no blocking candidate/label/source/score/top-k/counterpart/policy-merge mismatch and reproduces the critical C/C2/C3 counts, but records C3 validation metrics as development diagnostics because validation labels were used in C3 diagnostic-head training。
 - 可写事实：Stage23-C4 audits legal-feature separability after QA. It finds mixed evidence: the best held-out clean prefix is 36 and the best held-out top-500 still has 408 contaminated rows; the current route boundary is targeted verifier design plus targeted evidence enrichment rather than Stage23-D threshold selection。
 - 可写事实：Stage23-L audits label-objective sensitivity. It shows no-risk is not harmful by label semantics, but also not beneficial. Stage23-C held-out top-500 is safe-clean under safe-nondegrading with 0 harmful and benefit rate 0.154, while C3 introduces 1 harmful and therefore does not become a safer controller。
+- 可写事实：Stage24_0 audits the workspace substrate before RUDA work. It confirms candidate alignment, final top-m labels, split integrity, feature-leakage boundary, remote sync and Stage22/23 critical count reproduction, with `result_level=SubstrateReadyForStage24A`。
 - 无证据支撑：部署级高召回在线更新。
 - 无证据支撑：完整跨候选源或跨检测器泛化已成立。
 - 无证据支撑：替代第二下游 detection output sensitivity 已建立。
@@ -203,6 +212,7 @@
 - 无证据支撑：Stage23-QA 改进了方法、增加了 accept、证明了 representation bottleneck，或可以替代 Stage23-C4。
 - 无证据支撑：Stage23-C4 已经训练出 executable selector、已经选择 policy threshold、已经新增 accept、已经允许 Stage23-D，或已经证明只靠当前 legal feature space 就能形成稳定 clean prefix。
 - 无证据支撑：Stage23-L 已经改变评价标签、把 no-risk 变成 beneficial、修改任何现有 policy/threshold/accept，或允许 Stage23-D。
+- 无证据支撑：Stage24_0 已经训练 RUDA、选择执行 threshold、新增 accept、替代 Stage10 frozen rule，或允许跳过 Stage24-A/24-B。
 - 无证据支撑：真实风险严格为 0。
 
 ## 已验证状态
@@ -236,3 +246,4 @@
 - `outputs/stage23c3_split_stability_report.json` 当前为 `ready=true`、`result_level=NoGainHeadDiagnosticMixedStillBlocked`，primary held-out top-500 为 80 beneficial / 1 harmful / 419 no-risk；相对 Stage23-C baseline 77 / 0 / 423 的 delta 为 +3 beneficial、+1 harmful、-4 no-risk、clean-prefix delta 0，且 `threshold_selected_for_policy=false`、`new_accepts=0`、`stage23d_ready=false`、`stage23d_entered=false`。
 - `outputs/stage23qa_substrate_integrity_report.json` 当前为 `ready=true`、`result_level=MinorIssuesProceedWithCaveats`，blocking issue 为 0、warning 为 3；所有 alignment / label / arbitration / dtype / top-k / counterpart / policy-merge blocking checks 通过，且 `new_model_trained=false`、`new_accepts=0`、`stage23c4_entered=false`、`stage23d_entered=false`。
 - `outputs/stage23c4_representation_bottleneck_report.json` 当前为 `ready=true`、`result_level=MixedNeedEvidenceAndProtocol`，最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408；C3 false-moat no-risk 为 32 suppressed、391 remained、28 new false moat，且 `threshold_selected_for_policy=false`、`new_accepts=0`、`stage23d_ready=false`、`stage23d_entered=false`。
+- `outputs/stage24_0_workspace_substrate_review_report.json` 当前为 `ready=true`、`result_level=SubstrateReadyForStage24A`，blocking issue 为 0；candidate bank 为 136,596 rows / 34,149 samples，final label missing 为 0，split overlap 为 0，execution feature leakage 为 0，remote sync gap 为 0，且 `ruda_training_started=false`、`stage24a_entered=false`、`new_accepts=0`。
