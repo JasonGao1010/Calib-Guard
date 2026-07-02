@@ -20,6 +20,8 @@ Stage23-L 已完成 label objective sensitivity audit。它不改 Stage10、Stag
 
 Stage24_0 已完成 RUDA / CalibGuard-v2 前的 workspace substrate review。它只检查底座，不训练模型、不选 threshold、不新增 accept。当前结果为 `SubstrateReadyForStage24A`：Stage22-C / Stage23-B / Stage23-C/C3/C4/L 的关键文件本地可读且已同步到远端；candidate bank 为 136,596 行、34,149 个 sample，最终 top-m 标签缺失为 0，split overlap 为 0，execution feature leakage 为 0，并复现 Stage22-C top-m oracle 6,280/0/0、Stage23-C held-out top-500 77/0/423、Stage23-C3 held-out top-500 80/1/419、Stage23-C4 best held-out clean prefix 36 和 Stage23-L safe-nondegrading 500 safe / 0 harmful。它只授权进入 Stage24-A observability gap audit，不授权 RUDA 训练。
 
+Stage24-A 已完成 observability gap audit。它只训练 calibration-only diagnostic probes 来度量可分性，不训练 RUDA，不选择 execution threshold，不新增 accept，不改 Stage10 主表或 Stage18I supplement。当前结果为 `ObservabilityGapConfirmedProceedStage24B`：Stage22/23 关键旧数字全部复现；在 held-out 上，harmful-vs-safe AUC 为 0.9804、AP 为 0.9180，而 beneficial-vs-no-risk AUC 为 0.6861、AP 为 0.1457；按低 harmful 风险排序，held-out safe prefix 为 7,583，但 strict utility 排序的 beneficial clean prefix 为 0。这个结果把 Stage23-C 的现象钉清楚了：写回前证据更容易识别 harmful-risk，true beneficial utility 更难和 no-risk 区分。下一步是 Stage24-B targeted utility evidence，不是 RUDA selector 训练。
+
 当前主线分成三个层次：BEVCalib-natural 是主 evidence，可解释为真实 current -> candidate 的 writeback control；I2PNet-sim 和 GT-perturb-sim 是 Stage18D controlled simulated switch extension，只能作为扩展或 limitation evidence；Stage18E/F/G/H/I 是真实多上游接入门、I2PNet-natural trainval adapter、通用上游池、direct-label 风险基线和 frozen-policy supplement audit，不是 Stage10 主表替代，也不是所有上游都成立的泛化结论。论文主结果已生成 Stage10.19 final locked audit，带 policy / manifest / per-candidate audit hash。Stage10.20 进一步审计 accepted 332 是否只是近零扰动或阈值伪影；结果显示 accepted 更新具有非零 pose / reprojection 变化，且不改变 332/0/0 主结果。Stage10.23 已完成 defer-boundary 审计，把低召回写成可观测混叠边界：missed beneficial 在 pre-update 特征空间里贴近 harmful/no-risk，简单释放会很早污染。Stage10.24 已把这个边界转成真实 nuScenes 定性 case panel，用于解释 accept/defer 逻辑，不新增统计证明。
 
 ## 这个课题到底在解决什么
@@ -111,6 +113,7 @@ CalibGuard 的输入只能来自更新前能看到的信息。离线标签、GT�
 35. Stage23-C4 legal-feature separability audit 已完成。它把 calibration + validation 作为 development 来拟合诊断 probe，把 held-out 保持为唯一关键泛化审计。当前 `result_level=MixedNeedEvidenceAndProtocol`：最佳 held-out clean prefix 只有 36，最佳 held-out top-500 仍有 408 个污染；C3 false-moat no-risk 是 32 个被压下、391 个保留、28 个新换入，并引入 1 个 harmful。这一步支持“现有 legal features 有局部可用信号，但不足以直接 threshold”的判断；当前分叉口径是 Stage23-C5 targeted verifier 加 Stage24-A targeted evidence enrichment，而不是 Stage23-D。
 36. Stage23-L label objective sensitivity audit 已完成。它确认 no-risk 在标签语义上是 `DeltaH` 近 0、`optimal_action=indifferent`，不是 harmful；但在当前 strict-benefit 主目标下仍不能算 clean accept。Stage23-C held-out top-500 在 safe-nondegrading 下为 500 safe / 0 harmful，但 benefit rate 只有 0.154；C3 held-out top-500 仍有 1 harmful。它把问题拆成 harmful-risk veto 和 beneficial-priority ranking 两层，不改变 Stage10 主表，也不把 no-risk 写成 beneficial。
 37. Stage24_0 workspace substrate review 已完成。它把 Stage22-C top-m labels、Stage23-B evidence table、Stage23-C/C3/C4/L 关键读数和远端同步状态合成进入 Stage24-A 之前的底座门。当前 `result_level=SubstrateReadyForStage24A`：candidate bank、最终标签、split、泄漏、关键数字和 review-critical remote files 均无 blocking issue。它不训练 RUDA、不选 policy threshold、不新增 accept。
+38. Stage24-A observability gap audit 已完成。它在 136,596 行 candidate bank 上做 calibration-only diagnostic separability audit，并复现 Stage22-C top-m oracle 6,280/0/0、Stage23-C held-out 77/0/423、Stage23-C3 held-out 80/1/419、Stage23-C4 clean prefix 36 和 Stage23-L safe prefix 603。当前 `result_level=ObservabilityGapConfirmedProceedStage24B`：held-out harmful-vs-safe AUC 0.9804，beneficial-vs-no-risk AUC 0.6861；safe prefix 7,583，beneficial clean prefix 0。它确认 risk 比 strict utility 更可观测，下一步是 Stage24-B targeted utility evidence，不是 RUDA training。
 
 ## 研究流程总图
 
@@ -148,6 +151,7 @@ CalibGuard 的输入只能来自更新前能看到的信息。离线标签、GT�
 30. 执行 Stage23-C4：把当前 legal pre-writeback features 按 feature family 做 neighbor、separability、C3 delta、Stage10 anchor 对照和 clean-prefix upper-bound 审计。当前结论是 mixed：可以看到局部 feature signal，但 held-out clean prefix 远不够，Stage23-D 仍暂停。
 31. 执行 Stage23-L：把已有 Stage10/18/22/23 结果同时按 strict-benefit 和 safe-nondegrading 两套目标重算。当前结论是目标敏感性成立：Stage23-C 更像安全不变坏但收益率低，C3 仍有 harmful caveat；这一步只改解释，不改 policy。
 32. 执行 Stage24_0：在 RUDA / CalibGuard-v2 前先做 workspace substrate review。当前底座门已过，只允许继续 Stage24-A observability gap audit；RUDA 训练、threshold selection 和主表替换仍未开始。
+33. 执行 Stage24-A：用 calibration-only diagnostic probes 和旧结果复现审计可观测性差距。当前结论是 harmful-risk 可观测性明显强于 beneficial-vs-no-risk utility 可观测性；下一步只允许做 Stage24-B targeted utility evidence，仍不能启动 RUDA selector 或新增 accept。
 
 ## CalibGuard 方法原理
 
