@@ -3,8 +3,15 @@
   "status": "draft_pending_user_blueprint_confirmation",
   "selected_style_id": 4,
   "selected_style_name": "象牙白 + 深蓝强调",
+  "native_density_revision_path": "reports/cyberppt_advisor_topic/stage2/metadata/native_density_revision.json",
+  "final_rebuild_policy": {
+    "mode": "native_first_high_density",
+    "expected_pictures_per_slide": 0,
+    "whole_slide_blueprint_background_allowed": false,
+    "blueprints_role": "composition_reference_only"
+  },
   "content_lock_path": "reports/cyberppt_advisor_topic/stage2/locks/slide_content_lock.json",
-  "content_lock_sha256": "fd2b1fbec44cf88a71e257eec5d6442d8bd186d5ab520b84a5aa863549b4ab0a",
+  "content_lock_sha256": "d448e0424617225f7ef6129fd6ddd6d92147a2f15c4dc31590704ad1191ac6ab",
   "slides": [
     {"slide": 1, "components": ["cover_title", "subtitle", "system_sketch", "footer"]},
     {"slide": 2, "components": ["composition_bar", "kpi_strip", "risk_sidebar", "so_what", "footer"]},
