@@ -2,7 +2,7 @@
   "schema_version": "calibguard.stage24_0_workspace_substrate_review.v1",
   "stage": "stage24_0_workspace_substrate_review",
   "ready": true,
-  "generated_at_utc": "2026-07-02T16:04:11.382077+00:00",
+  "generated_at_utc": "2026-07-02T16:07:12.269572+00:00",
   "result_level": "SubstrateReadyForStage24A",
   "main_verdict": "SubstrateReadyForStage24A",
   "main_conclusion": "Stage24-0 confirms the workspace substrate required before RUDA route exploration. This authorizes observability-gap auditing only; it does not authorize selector training.",
@@ -225,8 +225,8 @@
   },
   "remote_sync_summary": {
     "remote_ref": "origin/main",
-    "head": "052670fe123591ccf857c4718b69ccae9d270a29",
-    "remote_ref_head": "052670fe123591ccf857c4718b69ccae9d270a29",
+    "head": "1b6f004f0801bec511ab144f199d42bc2618140b",
+    "remote_ref_head": "1b6f004f0801bec511ab144f199d42bc2618140b",
     "remote_command_status": 0,
     "blocking_remote_sync_gaps": 0,
     "rows": [
