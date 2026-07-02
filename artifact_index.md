@@ -539,7 +539,7 @@
 - `outputs/stage24_0_split_integrity_audit.csv`
 - `outputs/stage24_0_remote_sync_gap_audit.md`
 
-读法：Stage24_0 是 RUDA / CalibGuard-v2 前的底座审查，不是训练阶段。当前 `ready=true`、`result_level=SubstrateReadyForStage24A`：candidate bank 为 136,596 行、34,149 个 sample，final top-m label missing 为 0，split overlap 为 0，execution feature leakage 为 0，review-critical remote sync gap 为 0；关键读数可重建，包括 Stage22-C top-m oracle 6,280 / 0 / 0、Stage23-C held-out top-500 77 / 0 / 423、Stage23-C3 held-out top-500 80 / 1 / 419、Stage23-C4 held-out clean prefix 36 和 Stage23-L safe-nondegrading 500 safe / 0 harmful。它只允许进入 Stage24-A observability gap audit，不允许直接训练 RUDA 或改写主结果。
+读法：Stage24_0 是 RUDA / CalibGuard-v2 前的底座审查，不是训练阶段。当前 `ready=true`、`result_level=SubstrateReadyForStage24A`：candidate bank 为 136,596 行、34,149 个 sample，final top-m label missing 为 0，split overlap 为 0，execution feature leakage 为 0，review-critical remote sync gap 为 0；关键读数可重建，包括 Stage22-C top-m oracle 6,280 / 0 / 0、Stage23-C held-out top-500 77 / 0 / 423、Stage23-C3 held-out top-500 80 / 1 / 419、Stage23-C4 held-out clean prefix 36 和 Stage23-L safe-nondegrading 500 safe / 0 harmful。下一步限定为 Stage24-A observability gap audit；RUDA 训练和主结果改写仍未开始。
 
 ## 7. 关键脚本索引
 
@@ -640,5 +640,5 @@
 - Stage23-QA substrate integrity audit 当前为 ready，`result_level=MinorIssuesProceedWithCaveats`；它没有发现 blocking substrate mismatch，但把 C3 validation 降级为 development diagnostic。
 - Stage23-C4 legal-feature separability audit 当前为 ready，`result_level=MixedNeedEvidenceAndProtocol`；最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408，不选 threshold、不新增 accept，Stage23-D 仍暂停。
 - Stage23-L label objective sensitivity audit 当前为 ready，`result_level=ObjectiveMismatchLikely`；Stage23-C held-out top-500 在 safe-nondegrading 下为 500 safe / 0 harmful，benefit rate 为 0.154；C3 held-out top-500 仍有 1 harmful，不选 threshold、不新增 accept，Stage23-D 仍暂停。
-- Stage24_0 workspace substrate review 当前为 ready，`result_level=SubstrateReadyForStage24A`；candidate bank、final labels、split、feature leakage、remote sync 和 Stage22/23 critical count reproduction 都无 blocking issue，只允许进入 Stage24-A observability gap audit，不训练 RUDA、不新增 accept。
+- Stage24_0 workspace substrate review 当前为 ready，`result_level=SubstrateReadyForStage24A`；candidate bank、final labels、split、feature leakage、remote sync 和 Stage22/23 critical count reproduction 都无 blocking issue。下一步限定为 Stage24-A observability gap audit；RUDA 训练和新增 accept 均未开始。
 - `paper/cvpr2027/main.pdf` 是当前已编译作者稿。

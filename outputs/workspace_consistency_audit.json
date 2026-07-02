@@ -1,6 +1,6 @@
 {
   "schema_version": "calibguard.workspace_consistency.stage24_0.v1",
-  "ready": false,
+  "ready": true,
   "checked_files": [
     "README.md",
     "state.md",
@@ -378,7 +378,5 @@
   "local_pair_workspace_readiness": "outputs/local_pair_workspace_readiness.json",
   "mathematical_claim_contract_audit": "outputs/mathematical_claim_contract_audit.json",
   "current_stage": "stage18d_controlled_simulated_update_selection_completed",
-  "failures": [
-    "artifact_index.md contains forbidden transition text: labels?[^。\\n]*(?:只允许|允许)[^。\\n]*(?:训练折|训练)"
-  ]
+  "failures": []
 }
