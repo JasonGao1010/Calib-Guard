@@ -1,6 +1,6 @@
 {
   "schema_version": "calibguard.workspace_hygiene.v1",
-  "ready": false,
+  "ready": true,
   "core_files": [
     "README.md",
     "state.md",
@@ -12,10 +12,7 @@
     "reports/advisor_topic_report.tex",
     "reports/advisor_topic_report.pdf"
   ],
-  "missing_reports": [
-    "reports/advisor_topic_report.tex",
-    "reports/advisor_topic_report.pdf"
-  ],
+  "missing_reports": [],
   "gitignore_required_entries": [
     ".venvs/",
     ".vscode/",
@@ -1203,7 +1200,7 @@
       "path": "outputs",
       "exists": true,
       "file_count": 2685,
-      "size_bytes": 51974739251
+      "size_bytes": 51974727853
     },
     {
       "path": "external",
@@ -1380,8 +1377,5 @@
     "calibguard/prewriteback/__pycache__"
   ],
   "cleanup_policy": "generated caches are ignored by git and can be removed later, but they are not evidence blockers",
-  "failures": [
-    "missing required report: reports/advisor_topic_report.tex",
-    "missing required report: reports/advisor_topic_report.pdf"
-  ]
+  "failures": []
 }

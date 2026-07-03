@@ -1,0 +1,218 @@
+{
+  "schema_version": "calibguard.advisor_topic_report_figures.v9",
+  "ready": true,
+  "figure_count": 10,
+  "backend": "python_matplotlib",
+  "contact_sheet": "reports/figures/advisor_topic_report/contact_sheet.png",
+  "qa_report": "reports/figures/advisor_topic_report/figure_qa_report.json",
+  "claim_boundary": "Redrawn from frozen Stage 10/12 artifacts. Accepted set remains 332/0/0; no policy, threshold, or scorer change is introduced.",
+  "figures": [
+    {
+      "figure": "reports/figures/advisor_topic_report/fig01_problem_definition.png",
+      "exports": {
+        "png": "reports/figures/advisor_topic_report/fig01_problem_definition.png",
+        "svg": "reports/figures/advisor_topic_report/fig01_problem_definition.svg",
+        "pdf": "reports/figures/advisor_topic_report/fig01_problem_definition.pdf",
+        "tiff": "reports/figures/advisor_topic_report/fig01_problem_definition.tiff"
+      },
+      "preset": "flow",
+      "size_inches": [
+        10.0,
+        5.6
+      ],
+      "crop": true,
+      "bbox_inches": "tight",
+      "sources": [
+        "outputs/stage12_6_cvpr_enhancement_package_report.json",
+        "outputs/stage12_2_method_formalization_report.json"
+      ],
+      "note": "Problem-setting diagram with writeback guard position and information boundary."
+    },
+    {
+      "figure": "reports/figures/advisor_topic_report/fig02_candidate_pool_composition.png",
+      "exports": {
+        "png": "reports/figures/advisor_topic_report/fig02_candidate_pool_composition.png",
+        "svg": "reports/figures/advisor_topic_report/fig02_candidate_pool_composition.svg",
+        "pdf": "reports/figures/advisor_topic_report/fig02_candidate_pool_composition.pdf",
+        "tiff": "reports/figures/advisor_topic_report/fig02_candidate_pool_composition.tiff"
+      },
+      "preset": "report_barh",
+      "size_inches": [
+        7.2,
+        3.8
+      ],
+      "crop": false,
+      "bbox_inches": null,
+      "sources": [
+        "outputs/stage12_1_risk_coverage_curves.json"
+      ],
+      "note": "Horizontal bar chart only; no duplicate donut chart."
+    },
+    {
+      "figure": "reports/figures/advisor_topic_report/fig03_direct_vs_conservative.png",
+      "exports": {
+        "png": "reports/figures/advisor_topic_report/fig03_direct_vs_conservative.png",
+        "svg": "reports/figures/advisor_topic_report/fig03_direct_vs_conservative.svg",
+        "pdf": "reports/figures/advisor_topic_report/fig03_direct_vs_conservative.pdf",
+        "tiff": "reports/figures/advisor_topic_report/fig03_direct_vs_conservative.tiff"
+      },
+      "preset": "report_wide",
+      "size_inches": [
+        7.2,
+        3.4
+      ],
+      "crop": false,
+      "bbox_inches": null,
+      "sources": [
+        "outputs/stage10_17_full_baseline_ablation_table.csv"
+      ],
+      "note": "Core result comparison without log-scaled stacked bars."
+    },
+    {
+      "figure": "reports/figures/advisor_topic_report/fig04_method_overview.png",
+      "exports": {
+        "png": "reports/figures/advisor_topic_report/fig04_method_overview.png",
+        "svg": "reports/figures/advisor_topic_report/fig04_method_overview.svg",
+        "pdf": "reports/figures/advisor_topic_report/fig04_method_overview.pdf",
+        "tiff": "reports/figures/advisor_topic_report/fig04_method_overview.tiff"
+      },
+      "preset": "flow",
+      "size_inches": [
+        10.0,
+        5.6
+      ],
+      "crop": true,
+      "bbox_inches": "tight",
+      "sources": [
+        "outputs/stage12_2_method_formalization_report.json",
+        "outputs/stage12_6_cvpr_enhancement_package_report.json"
+      ],
+      "note": "Horizontal method overview with central pre-writeback risk guard."
+    },
+    {
+      "figure": "reports/figures/advisor_topic_report/fig05_evidence_profile_contrast.png",
+      "exports": {
+        "png": "reports/figures/advisor_topic_report/fig05_evidence_profile_contrast.png",
+        "svg": "reports/figures/advisor_topic_report/fig05_evidence_profile_contrast.svg",
+        "pdf": "reports/figures/advisor_topic_report/fig05_evidence_profile_contrast.pdf",
+        "tiff": "reports/figures/advisor_topic_report/fig05_evidence_profile_contrast.tiff"
+      },
+      "preset": "report_tall",
+      "size_inches": [
+        7.2,
+        4.4
+      ],
+      "crop": false,
+      "bbox_inches": null,
+      "sources": [
+        "outputs/stage10_12_full_68298_frozen_policy_table.json",
+        "outputs/stage10_13_low_risk_recovery_candidates.csv",
+        "outputs/stage10_14_harmful_recovery_pool_autopsy.csv",
+        "outputs/stage10_14_no_risk_rwise_decomposition.csv"
+      ],
+      "note": "Grouped evidence bars; positive and risk axes are separated."
+    },
+    {
+      "figure": "reports/figures/advisor_topic_report/fig06_decision_regions.png",
+      "exports": {
+        "png": "reports/figures/advisor_topic_report/fig06_decision_regions.png",
+        "svg": "reports/figures/advisor_topic_report/fig06_decision_regions.svg",
+        "pdf": "reports/figures/advisor_topic_report/fig06_decision_regions.pdf",
+        "tiff": "reports/figures/advisor_topic_report/fig06_decision_regions.tiff"
+      },
+      "preset": "flow",
+      "size_inches": [
+        10.0,
+        5.6
+      ],
+      "crop": true,
+      "bbox_inches": "tight",
+      "sources": [
+        "outputs/stage10_12_full_68298_frozen_transfer_report.json"
+      ],
+      "note": "Decision map with four soft regions and a diagnostic corner card."
+    },
+    {
+      "figure": "reports/figures/advisor_topic_report/fig07_strategy_comparison.png",
+      "exports": {
+        "png": "reports/figures/advisor_topic_report/fig07_strategy_comparison.png",
+        "svg": "reports/figures/advisor_topic_report/fig07_strategy_comparison.svg",
+        "pdf": "reports/figures/advisor_topic_report/fig07_strategy_comparison.pdf",
+        "tiff": "reports/figures/advisor_topic_report/fig07_strategy_comparison.tiff"
+      },
+      "preset": "report_wide",
+      "size_inches": [
+        7.2,
+        3.4
+      ],
+      "crop": false,
+      "bbox_inches": null,
+      "sources": [
+        "outputs/stage10_17_full_baseline_ablation_table.csv"
+      ],
+      "note": "Accepted count plot plus compact harmful/no-improvement summary; no composition subplot."
+    },
+    {
+      "figure": "reports/figures/advisor_topic_report/fig08_split_stability.png",
+      "exports": {
+        "png": "reports/figures/advisor_topic_report/fig08_split_stability.png",
+        "svg": "reports/figures/advisor_topic_report/fig08_split_stability.svg",
+        "pdf": "reports/figures/advisor_topic_report/fig08_split_stability.pdf",
+        "tiff": "reports/figures/advisor_topic_report/fig08_split_stability.tiff"
+      },
+      "preset": "report_barh",
+      "size_inches": [
+        7.2,
+        3.8
+      ],
+      "crop": false,
+      "bbox_inches": null,
+      "sources": [
+        "outputs/stage10_16_full_split_robustness_table.csv"
+      ],
+      "note": "Horizontal dot plot only."
+    },
+    {
+      "figure": "reports/figures/advisor_topic_report/fig09_recovery_pool_composition.png",
+      "exports": {
+        "png": "reports/figures/advisor_topic_report/fig09_recovery_pool_composition.png",
+        "svg": "reports/figures/advisor_topic_report/fig09_recovery_pool_composition.svg",
+        "pdf": "reports/figures/advisor_topic_report/fig09_recovery_pool_composition.pdf",
+        "tiff": "reports/figures/advisor_topic_report/fig09_recovery_pool_composition.tiff"
+      },
+      "preset": "report_wide",
+      "size_inches": [
+        7.2,
+        3.4
+      ],
+      "crop": false,
+      "bbox_inches": null,
+      "sources": [
+        "outputs/stage10_13_low_risk_recovery_candidates.csv"
+      ],
+      "note": "Single stacked bar for deferred-pool recovery candidates."
+    },
+    {
+      "figure": "reports/figures/advisor_topic_report/fig10_secondary_risk_decomposition.png",
+      "exports": {
+        "png": "reports/figures/advisor_topic_report/fig10_secondary_risk_decomposition.png",
+        "svg": "reports/figures/advisor_topic_report/fig10_secondary_risk_decomposition.svg",
+        "pdf": "reports/figures/advisor_topic_report/fig10_secondary_risk_decomposition.pdf",
+        "tiff": "reports/figures/advisor_topic_report/fig10_secondary_risk_decomposition.tiff"
+      },
+      "preset": "report_chart",
+      "size_inches": [
+        7.2,
+        4.0
+      ],
+      "crop": false,
+      "bbox_inches": null,
+      "sources": [
+        "outputs/stage10_14_no_risk_rwise_decomposition.csv",
+        "outputs/stage10_15a_secondary_risk_proxy_audit.csv",
+        "outputs/stage10_15a_front_tail_override_audit.csv"
+      ],
+      "note": "Two-panel decomposition with audit-only boundary."
+    }
+  ]
+}

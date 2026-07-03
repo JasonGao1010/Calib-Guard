@@ -1,16 +1,8 @@
 {
   "schema_version": "calibguard.state_only_language.v1",
-  "ready": false,
+  "ready": true,
   "files_with_hits": 0,
-  "hit_count": 1,
-  "hits": [
-    {
-      "file": ".",
-      "line": 0,
-      "code": "SCAN_ERROR"
-    }
-  ],
-  "scan_errors": [
-    "rg: /home/jasongao/Study/CalibGuard/paper: No such file or directory (os error 2)"
-  ]
+  "hit_count": 0,
+  "hits": [],
+  "scan_errors": []
 }

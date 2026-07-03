@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{YrrrrY}
+\toprule
+Variant & Accepted & Beneficial & Harmful & No-risk & Interpretation \\
+\midrule
+Full CalibGuard & 332 & 332 & 0 & 0 & clean certificate \\
+w/o semantic evidence & 332 & 195 & 1 & 136 & semantic necessary \\
+w/o temporal evidence & 332 & 161 & 3 & 168 & stability necessary \\
+w/o multi-camera consistency & 332 & 207 & 0 & 125 & cross-view check necessary \\
+w/o projection geometry & 332 & 288 & 0 & 44 & geometry necessary \\
+w/o risk veto & 332 & 167 & 2 & 163 & risk-first necessary \\
+\bottomrule
+\end{tabularx}
+\caption{Certificate ablation on the locked full-candidate audit. Each leave-one-out variant is evaluated at the same 332-row accept size; contamination counts harmful or no-risk accepted rows.}
+\label{tab:certificate_ablation}
+\end{table*}

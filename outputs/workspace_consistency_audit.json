@@ -1,6 +1,6 @@
 {
   "schema_version": "calibguard.workspace_consistency.stage24b2.v1",
-  "ready": false,
+  "ready": true,
   "checked_files": [
     "README.md",
     "state.md",
@@ -293,8 +293,8 @@
   "stage21a_i2pnet_transfer_audit": "outputs/stage21a_i2pnet_transfer_audit.csv",
   "stage21a_certificate_search_frontier": "outputs/stage21a_certificate_search_frontier.csv",
   "stage21a_certificate_compiler_audit": "outputs/stage21a_certificate_compiler_audit.md",
-  "stage21a_compiled_certificate_table": null,
-  "stage21a_certificate_search_frontier_figure": null,
+  "stage21a_compiled_certificate_table": "paper/cvpr2027/tables/stage21a_compiled_certificate_table.tex",
+  "stage21a_certificate_search_frontier_figure": "paper/cvpr2027/figures/stage21a_certificate_search_frontier.pdf",
   "stage21b_token_evidence_head_report": "outputs/stage21b_token_evidence_head_report.json",
   "stage21b_token_manifest": "outputs/stage21b_token_manifest.jsonl",
   "stage21b_training_split_audit": "outputs/stage21b_training_split_audit.csv",
@@ -311,9 +311,9 @@
   "stage21c_full_audit": "outputs/stage21c_full_audit.csv",
   "stage21c_i2pnet_audit": "outputs/stage21c_i2pnet_audit.csv",
   "stage21c_clause_veto_audit": "outputs/stage21c_clause_veto_audit.md",
-  "stage21c_clause_veto_certificate_table": null,
-  "stage21c_positive_island_veto_frontier": null,
-  "stage21c_disjunctive_certificate_diagram": null,
+  "stage21c_clause_veto_certificate_table": "paper/cvpr2027/tables/stage21c_clause_veto_certificate_table.tex",
+  "stage21c_positive_island_veto_frontier": "paper/cvpr2027/figures/stage21c_positive_island_veto_frontier.pdf",
+  "stage21c_disjunctive_certificate_diagram": "paper/cvpr2027/figures/stage21c_disjunctive_certificate_diagram.pdf",
   "stage23c_rank0_moat_ranker_report": "outputs/stage23c_rank0_moat_ranker_report.json",
   "stage23c_rank0_moat_scores": "outputs/stage23c_rank0_moat_scores.csv",
   "stage23c_rank0_source_arbitration": "outputs/stage23c_rank0_source_arbitration.csv",
@@ -402,13 +402,5 @@
   "local_pair_workspace_readiness": "outputs/local_pair_workspace_readiness.json",
   "mathematical_claim_contract_audit": "outputs/mathematical_claim_contract_audit.json",
   "current_stage": "stage18d_controlled_simulated_update_selection_completed",
-  "failures": [
-    "bounded mathematical claim contract is not ready",
-    "Stage21-A tex table is missing or empty",
-    "Stage21-A frontier figure is missing or empty",
-    "Stage21-C tex table is missing or empty",
-    "Stage21-C frontier figure is missing or empty",
-    "Stage21-C diagram figure is missing or empty",
-    "workspace hygiene audit is not ready"
-  ]
+  "failures": []
 }
