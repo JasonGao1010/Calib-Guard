@@ -131,8 +131,8 @@ function badge(x, labelStrong, labelTail, icon) {
   if (icon === "target") targetIcon(x + 0.18, 4.55, 0.28);
   if (icon === "shield") shieldNative(x + 0.18, 4.55, 0.28);
   if (icon === "ban") banIcon(x + 0.18, 4.55, 0.28);
-  tx(labelStrong, x + 0.70, 4.53, 0.78, 0.28, { fontSize: 13.5, bold: true, color: C.accent });
-  tx(labelTail, x + 1.25, 4.53, 0.82, 0.28, { fontSize: 13.5, color: C.accent });
+  const badgeText = labelTail ? `${labelStrong} ${labelTail}` : labelStrong;
+  tx(badgeText, x + 0.70, 4.535, 1.35, 0.25, { fontSize: 12.9, bold: true, color: C.accent, fit: "shrink" });
 }
 
 // Small technical marks.
@@ -154,11 +154,11 @@ tx("CalibGuard 课题汇报：", 0.80, 1.86, 5.75, 0.57, { fontSize: 35.5, bold:
 tx("外参写回前风险控制的安全锚点与扩展边界", 0.80, 2.67, 9.45, 0.63, { fontSize: 32.5, bold: true, color: C.title });
 line(0.80, 3.42, 1.05, 0.001, { color: C.accent, width: 1.7 });
 rect(1.86, 3.40, 0.05, 0.05, { shape: pptx.ShapeType.ellipse, fill: C.accent, line: false });
-tx("从 332/0/0 frozen mainline 到 utility realization no-go 的证据链", 0.80, 3.68, 7.85, 0.36, { fontSize: 19.5, color: C.accent });
+tx("从 332/0/0 frozen mainline 到 utility realization no-go 的证据链", 0.80, 3.68, 9.05, 0.36, { fontSize: 18.8, color: C.accent });
 
 badge(0.78, "主结果", "332/0/0", "target");
 badge(3.31, "held-out", "blocker", "shield");
-badge(5.84, "NO_GO", "_RUDA", "ban");
+badge(5.84, "NO_GO_RUDA", "", "ban");
 
 // Right calibration-style technical drawing.
 const ox = 10.02, oy = 3.78;
@@ -411,10 +411,10 @@ const manifest = {
       text_objects: [
         { id: "cover_title_line_1", role: "C0", font_size_pt: 35.5, editable: true },
         { id: "cover_title_line_2", role: "C0", font_size_pt: 32.5, editable: true },
-        { id: "subtitle", role: "T3", font_size_pt: 19.5, editable: true },
-        { id: "badge_main_result", role: "T6", font_size_pt: 13.5, editable: true },
-        { id: "badge_blocker", role: "T6", font_size_pt: 13.5, editable: true },
-        { id: "badge_no_go", role: "T6", font_size_pt: 13.5, editable: true },
+        { id: "subtitle", role: "T3", font_size_pt: 18.8, editable: true },
+        { id: "badge_main_result", role: "T6", font_size_pt: 12.9, editable: true },
+        { id: "badge_blocker", role: "T6", font_size_pt: 12.9, editable: true },
+        { id: "badge_no_go", role: "T6", font_size_pt: 12.9, editable: true },
         { id: "coordinate_labels", role: "T11", font_size_pt: 8.8, editable: true },
         { id: "footer_date", role: "T14", font_size_pt: 8.6, editable: true },
         { id: "footer_source", role: "T14", font_size_pt: 8.3, editable: true },
