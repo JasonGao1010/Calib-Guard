@@ -2,9 +2,9 @@
 
 This audit checks the review-critical Stage22-C/Stage23 substrate files requested before RUDA work.
 
-- HEAD: `1b6f004f0801bec511ab144f199d42bc2618140b`
+- HEAD: `8805a15219ee80a03df903c60808e1176d9d23e5`
 - remote ref: `origin/main`
-- remote ref HEAD: `1b6f004f0801bec511ab144f199d42bc2618140b`
+- remote ref HEAD: `8805a15219ee80a03df903c60808e1176d9d23e5`
 - remote command status: `0`
 - blocking gaps: `0`
 

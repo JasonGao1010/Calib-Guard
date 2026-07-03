@@ -446,16 +446,8 @@
       "passed": true,
       "severity_if_failed": "P1",
       "evidence": {
-        "ready": false,
-        "failures": [
-          "bounded mathematical claim contract is not ready",
-          "Stage21-A tex table is missing or empty",
-          "Stage21-A frontier figure is missing or empty",
-          "Stage21-C tex table is missing or empty",
-          "Stage21-C frontier figure is missing or empty",
-          "Stage21-C diagram figure is missing or empty",
-          "workspace hygiene audit is not ready"
-        ]
+        "ready": true,
+        "failures": []
       }
     },
     {
