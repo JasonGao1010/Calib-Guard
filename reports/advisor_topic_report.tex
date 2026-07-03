@@ -6,14 +6,7 @@
 \usepackage{array}
 \usepackage{xcolor}
 \usepackage{enumitem}
-\usepackage{hyperref}
-
-\hypersetup{
-  colorlinks=true,
-  linkcolor=black,
-  citecolor=black,
-  urlcolor=blue
-}
+\usepackage{float}
 
 \linespread{1.05}
 \setlength{\parskip}{0.22em}
@@ -57,7 +50,7 @@
 
 这件事最容易做错的地方是信息泄漏。执行时只能使用写回前已经能看到的信息，离线标签和下游检测结果只能用于事后评价。否则方法会变成“先偷看答案再决定写不写”，数字再好也没有实际意义。
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{这次汇报采用的执行边界}
 \small
@@ -80,7 +73,7 @@ GT、下游检测结果、下游模型内部特征、旧策略动作或概率 & 
 
 当前最稳的结果来自 BEVCalib-natural 全量候选池。冻结规则只接受 332 个候选，全部是 beneficial，未观察到 harmful 或 no-risk。这个结果不能写成真实世界零风险，但可以写成在当前有限样本审计中观察到干净接受集合。
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{当前最需要保留的结果}
 \footnotesize
@@ -105,7 +98,7 @@ BEVCalib + I2PNet top-m oracle & 136,596 & 6,280 & 0 & 0 & 离线上限：说明
 
 我这阶段试过几类“让方法更像方法”的路线：自动编译安全证书、训练 token-level evidence head、寻找 positive island 加 local veto，以及用更高分辨率图像和更完整点云做 near-boundary 诊断。它们都没有形成能替代 332 / 0 / 0 的新接受区域。
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{召回扩展尝试带来的结论}
 \small
@@ -131,7 +124,7 @@ full-res / full-point 诊断 & 0 & 局部排序有改善，但第二候选源上
 
 真正难的是 beneficial 和 no-risk 的区分。初始 beneficial-vs-no-risk AUC 只有 0.6861，AP 只有 0.1457；后续重新设计 utility realization evidence 后，AUC/AP 提高到 0.7157 / 0.1674，但仍没有形成 beneficial clean prefix。最新 safety-filtered held-out top-500 是 105 beneficial / 0 harmful / 395 no-risk：harmful 被过滤掉了，但 no-risk 仍占多数。
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{风险和收益的可观测性差距}
 \small
@@ -146,7 +139,7 @@ beneficial vs no-risk 最新重设计 & 0.7157 & 0.1674 & 有改善，但还不�
 \end{tabularx}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{几次 top-500 诊断的变化}
 \small
