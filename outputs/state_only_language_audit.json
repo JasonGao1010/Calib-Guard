@@ -7,12 +7,12 @@
     {
       "file": "worklog.md",
       "line": 10,
-      "code": "T001"
+      "code": "T010"
     },
     {
       "file": "README.md",
       "line": 25,
-      "code": "T001"
+      "code": "T010"
     }
   ],
   "scan_errors": []
