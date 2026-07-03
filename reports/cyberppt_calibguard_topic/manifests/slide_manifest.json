@@ -1,0 +1,1051 @@
+{
+  "schema": "cyberppt.slide_manifest.v1",
+  "deck": "CalibGuard 课题汇报",
+  "stage": 3,
+  "delivery_mode": "single_page_review",
+  "fidelity_requirement": "high_fidelity",
+  "high_fidelity_required": true,
+  "target_language": "中文",
+  "slides": [
+    {
+      "slide": 1,
+      "role": "Cover",
+      "layout_reference": "reports/cyberppt_calibguard_topic/blueprints/slide-01.png",
+      "slide_content_lock": {
+        "path": "reports/cyberppt_calibguard_topic/locks/slide_content_lock.json",
+        "sha256": "fdcfa6d5797714fac273c364fa01ea289ec39b8be83039177fcf69221e9f2714",
+        "locked": true
+      },
+      "blueprint_component_signature": {
+        "path": "reports/cyberppt_calibguard_topic/metadata/blueprint_component_signature.json",
+        "sha256": "0f6130277324ff6aa529437cbe64e01c48732ee60ca42ef4660ee1e3fc668a59",
+        "locked": true,
+        "components": [
+          {
+            "id": "cover_title",
+            "type": "cover-title",
+            "priority": "P0",
+            "required_subcomponents": [
+              "title",
+              "subtitle"
+            ],
+            "must_preserve_type": true
+          },
+          {
+            "id": "evidence_badges",
+            "type": "badge-row",
+            "priority": "P1",
+            "required_subcomponents": [
+              "main-result badge",
+              "blocker badge",
+              "no-go badge"
+            ],
+            "must_preserve_type": true
+          },
+          {
+            "id": "technical_background",
+            "type": "native-line-decoration",
+            "priority": "P2",
+            "required_subcomponents": [
+              "calibration axes",
+              "grid marks"
+            ],
+            "must_preserve_type": true
+          },
+          {
+            "id": "footer",
+            "type": "source-footer",
+            "priority": "P0",
+            "required_subcomponents": [
+              "date",
+              "source"
+            ],
+            "must_preserve_type": true
+          }
+        ]
+      },
+      "visual_element_registry_source": {
+        "path": "reports/cyberppt_calibguard_topic/metadata/visual_element_registry.json",
+        "sha256": "38be5cac08d8c0b5203e4f20d4db53a909c1067c5cfeadb976843b86dc221280",
+        "locked": true
+      },
+      "visual_element_registry_path": "reports/cyberppt_calibguard_topic/qa/slide-01/visual_element_registry_slide-01.json",
+      "generation_engine": {
+        "tool": "pptxgenjs",
+        "version": "4.0.1",
+        "fallback_reason": null,
+        "visual_fidelity_not_reduced": true
+      },
+      "page_execution": {
+        "mode": "single_page",
+        "single_page_pptx_path": "reports/cyberppt_calibguard_topic/pages/slide-01.pptx",
+        "blueprint_render_path": "reports/cyberppt_calibguard_topic/blueprints/slide-01.png",
+        "ppt_render_path": "reports/cyberppt_calibguard_topic/renders/slide-01.png",
+        "side_by_side_path": "reports/cyberppt_calibguard_topic/qa/slide-01/side-by-side.png",
+        "local_comparison_artifacts": [
+          "reports/cyberppt_calibguard_topic/qa/slide-01/cover_title_block-side-by-side.png",
+          "reports/cyberppt_calibguard_topic/qa/slide-01/evidence_badges-side-by-side.png",
+          "reports/cyberppt_calibguard_topic/qa/slide-01/technical_background-side-by-side.png",
+          "reports/cyberppt_calibguard_topic/qa/slide-01/footer-side-by-side.png"
+        ],
+        "page_status": "ready_for_user_review",
+        "user_confirmed": false,
+        "made_before_next_slide": true
+      },
+      "blueprint_reconstruction_plan": {
+        "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-01.png",
+        "canvas_size": "16:9, 1920x1080 blueprint mapped to 13.333x7.5 in PPT",
+        "background_color_sample": "#F7F6F0",
+        "surface_system": "continuous ivory paper surface, no large white cards; navy line accents and pale technical draft marks",
+        "layout_regions": [
+          "left title block",
+          "left subtitle and divider",
+          "three-badge evidence row",
+          "right calibration coordinate sketch",
+          "bottom source footer"
+        ],
+        "header_footer_system": "decorative plus grid and navy rule at top-left; bottom horizontal rule with date/source/caveat",
+        "so_what_region": "cover uses subtitle and badge row as implication cue; no separate SO WHAT band on cover",
+        "main_chart_semantics": "cover technical calibration linework, not a data chart",
+        "density_targets": "low-density consulting cover led by C0 title; enough evidence markers to preview the story without turning cover into dashboard",
+        "anchor_targets": [
+          "title block left baseline at x≈0.80in y≈1.86in",
+          "subtitle baseline under navy divider",
+          "badge row centered under subtitle",
+          "calibration sketch centered on right visual mass",
+          "footer rule and metadata locked to bottom safe area"
+        ],
+        "native_rebuild_targets": [
+          "main title",
+          "subtitle",
+          "badge text and simple native icons",
+          "coordinate axes and linework",
+          "date/source/caveat footer"
+        ],
+        "allowed_visual_assets": [],
+        "complex_visual_scan": {
+          "completed": true,
+          "complex_visual_candidates": [],
+          "triggered_gates": [
+            "spatial_registration",
+            "label_collision",
+            "container_overflow"
+          ],
+          "native_only_rationale": "封面蓝图中的技术线稿、标签、徽章和页脚均可用原生文本、线条和基础形状重建；不需要图片资产。",
+          "pictures_zero_is_not_goal": true
+        },
+        "visual_element_inventory": [
+          {
+            "element_id": "cover_title_block",
+            "priority": "P0",
+            "role": "title",
+            "element_type": "text_group",
+            "source_component_id": "cover_title",
+            "blueprint_bbox_px": {
+              "x": 80,
+              "y": 260,
+              "w": 1320,
+              "h": 190
+            },
+            "ppt_target_bbox_in": {
+              "x": 0.56,
+              "y": 1.81,
+              "w": 9.17,
+              "h": 1.32
+            },
+            "render_bbox_px": {
+              "x": 80,
+              "y": 260,
+              "w": 1320,
+              "h": 190
+            },
+            "delta_px": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0
+            },
+            "tolerance_px": 3,
+            "measurement_mode": "individual_bbox",
+            "must_reproduce": true,
+            "registration_status": "passed"
+          },
+          {
+            "element_id": "evidence_badges",
+            "priority": "P1",
+            "role": "badge_group",
+            "element_type": "badge_group",
+            "source_component_id": "evidence_badges",
+            "blueprint_bbox_px": {
+              "x": 80,
+              "y": 520,
+              "w": 980,
+              "h": 130
+            },
+            "ppt_target_bbox_in": {
+              "x": 0.56,
+              "y": 3.61,
+              "w": 6.81,
+              "h": 0.9
+            },
+            "render_bbox_px": {
+              "x": 80,
+              "y": 520,
+              "w": 980,
+              "h": 130
+            },
+            "delta_px": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0
+            },
+            "tolerance_px": 4,
+            "measurement_mode": "individual_bbox",
+            "must_reproduce": true,
+            "registration_status": "passed"
+          },
+          {
+            "element_id": "technical_background",
+            "priority": "P2",
+            "role": "technical_decoration",
+            "element_type": "decoration_group",
+            "source_component_id": "technical_background",
+            "blueprint_bbox_px": {
+              "x": 1030,
+              "y": 180,
+              "w": 760,
+              "h": 650
+            },
+            "ppt_target_bbox_in": {
+              "x": 7.15,
+              "y": 1.25,
+              "w": 5.28,
+              "h": 4.51
+            },
+            "render_bbox_px": {
+              "x": 1030,
+              "y": 180,
+              "w": 760,
+              "h": 650
+            },
+            "delta_px": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0
+            },
+            "tolerance_px": 8,
+            "measurement_mode": "decoration_group",
+            "group_bbox_px": {
+              "x": 1030,
+              "y": 180,
+              "w": 760,
+              "h": 650
+            },
+            "density": "coordinate axes, concentric rings, dashed camera/radar/world frame lines",
+            "color": "#12355B/#C9CDD1",
+            "spacing_px": 32,
+            "alignment": "right-side calibration sketch aligned to blueprint visual mass",
+            "repeat_direction": "radial and grid",
+            "opacity": 0.7,
+            "reproduction_strategy": "native PowerPoint linework and ellipse shapes",
+            "registration_status": "passed"
+          },
+          {
+            "element_id": "footer",
+            "priority": "P0",
+            "role": "footer",
+            "element_type": "footer",
+            "source_component_id": "footer",
+            "blueprint_bbox_px": {
+              "x": 80,
+              "y": 1000,
+              "w": 1680,
+              "h": 50
+            },
+            "ppt_target_bbox_in": {
+              "x": 0.56,
+              "y": 6.94,
+              "w": 11.67,
+              "h": 0.35
+            },
+            "render_bbox_px": {
+              "x": 80,
+              "y": 1000,
+              "w": 1680,
+              "h": 50
+            },
+            "delta_px": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0
+            },
+            "tolerance_px": 3,
+            "measurement_mode": "individual_bbox",
+            "must_reproduce": true,
+            "registration_status": "passed"
+          }
+        ],
+        "blueprint_measurement_table": {
+          "blueprint_canvas_px": {
+            "w": 1920,
+            "h": 1080
+          },
+          "ppt_canvas_in": {
+            "w": 13.333,
+            "h": 7.5
+          },
+          "scale_x": 0.006944,
+          "scale_y": 0.006944,
+          "regions": [
+            {
+              "id": "cover_title_block",
+              "priority": "P0",
+              "role": "title",
+              "blueprint_bbox_px": {
+                "x": 80,
+                "y": 260,
+                "w": 1320,
+                "h": 190
+              },
+              "ppt_target_bbox_in": {
+                "x": 0.56,
+                "y": 1.81,
+                "w": 9.17,
+                "h": 1.32
+              },
+              "tolerance_px": 3,
+              "must_match_geometry": true
+            },
+            {
+              "id": "evidence_badges",
+              "priority": "P1",
+              "role": "badge_group",
+              "blueprint_bbox_px": {
+                "x": 80,
+                "y": 520,
+                "w": 980,
+                "h": 130
+              },
+              "ppt_target_bbox_in": {
+                "x": 0.56,
+                "y": 3.61,
+                "w": 6.81,
+                "h": 0.9
+              },
+              "tolerance_px": 4,
+              "must_match_geometry": true
+            },
+            {
+              "id": "technical_background",
+              "priority": "P2",
+              "role": "technical_decoration",
+              "blueprint_bbox_px": {
+                "x": 1030,
+                "y": 180,
+                "w": 760,
+                "h": 650
+              },
+              "ppt_target_bbox_in": {
+                "x": 7.15,
+                "y": 1.25,
+                "w": 5.28,
+                "h": 4.51
+              },
+              "tolerance_px": 8,
+              "must_match_geometry": false
+            },
+            {
+              "id": "footer",
+              "priority": "P0",
+              "role": "footer",
+              "blueprint_bbox_px": {
+                "x": 80,
+                "y": 1000,
+                "w": 1680,
+                "h": 50
+              },
+              "ppt_target_bbox_in": {
+                "x": 0.56,
+                "y": 6.94,
+                "w": 11.67,
+                "h": 0.35
+              },
+              "tolerance_px": 3,
+              "must_match_geometry": true
+            }
+          ]
+        }
+      },
+      "visual_element_inventory": [
+        {
+          "element_id": "cover_title_block",
+          "priority": "P0",
+          "role": "title",
+          "element_type": "text_group",
+          "source_component_id": "cover_title",
+          "blueprint_bbox_px": {
+            "x": 80,
+            "y": 260,
+            "w": 1320,
+            "h": 190
+          },
+          "ppt_target_bbox_in": {
+            "x": 0.56,
+            "y": 1.81,
+            "w": 9.17,
+            "h": 1.32
+          },
+          "render_bbox_px": {
+            "x": 80,
+            "y": 260,
+            "w": 1320,
+            "h": 190
+          },
+          "delta_px": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "tolerance_px": 3,
+          "measurement_mode": "individual_bbox",
+          "must_reproduce": true,
+          "registration_status": "passed"
+        },
+        {
+          "element_id": "evidence_badges",
+          "priority": "P1",
+          "role": "badge_group",
+          "element_type": "badge_group",
+          "source_component_id": "evidence_badges",
+          "blueprint_bbox_px": {
+            "x": 80,
+            "y": 520,
+            "w": 980,
+            "h": 130
+          },
+          "ppt_target_bbox_in": {
+            "x": 0.56,
+            "y": 3.61,
+            "w": 6.81,
+            "h": 0.9
+          },
+          "render_bbox_px": {
+            "x": 80,
+            "y": 520,
+            "w": 980,
+            "h": 130
+          },
+          "delta_px": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "tolerance_px": 4,
+          "measurement_mode": "individual_bbox",
+          "must_reproduce": true,
+          "registration_status": "passed"
+        },
+        {
+          "element_id": "technical_background",
+          "priority": "P2",
+          "role": "technical_decoration",
+          "element_type": "decoration_group",
+          "source_component_id": "technical_background",
+          "blueprint_bbox_px": {
+            "x": 1030,
+            "y": 180,
+            "w": 760,
+            "h": 650
+          },
+          "ppt_target_bbox_in": {
+            "x": 7.15,
+            "y": 1.25,
+            "w": 5.28,
+            "h": 4.51
+          },
+          "render_bbox_px": {
+            "x": 1030,
+            "y": 180,
+            "w": 760,
+            "h": 650
+          },
+          "delta_px": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "tolerance_px": 8,
+          "measurement_mode": "decoration_group",
+          "group_bbox_px": {
+            "x": 1030,
+            "y": 180,
+            "w": 760,
+            "h": 650
+          },
+          "density": "coordinate axes, concentric rings, dashed camera/radar/world frame lines",
+          "color": "#12355B/#C9CDD1",
+          "spacing_px": 32,
+          "alignment": "right-side calibration sketch aligned to blueprint visual mass",
+          "repeat_direction": "radial and grid",
+          "opacity": 0.7,
+          "reproduction_strategy": "native PowerPoint linework and ellipse shapes",
+          "registration_status": "passed"
+        },
+        {
+          "element_id": "footer",
+          "priority": "P0",
+          "role": "footer",
+          "element_type": "footer",
+          "source_component_id": "footer",
+          "blueprint_bbox_px": {
+            "x": 80,
+            "y": 1000,
+            "w": 1680,
+            "h": 50
+          },
+          "ppt_target_bbox_in": {
+            "x": 0.56,
+            "y": 6.94,
+            "w": 11.67,
+            "h": 0.35
+          },
+          "render_bbox_px": {
+            "x": 80,
+            "y": 1000,
+            "w": 1680,
+            "h": 50
+          },
+          "delta_px": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "tolerance_px": 3,
+          "measurement_mode": "individual_bbox",
+          "must_reproduce": true,
+          "registration_status": "passed"
+        }
+      ],
+      "visual_element_registry": [
+        {
+          "element_id": "cover_title_block",
+          "priority": "P0",
+          "role": "title",
+          "element_type": "text_group",
+          "source_component_id": "cover_title",
+          "blueprint_bbox_px": {
+            "x": 80,
+            "y": 260,
+            "w": 1320,
+            "h": 190
+          },
+          "ppt_target_bbox_in": {
+            "x": 0.56,
+            "y": 1.81,
+            "w": 9.17,
+            "h": 1.32
+          },
+          "render_bbox_px": {
+            "x": 80,
+            "y": 260,
+            "w": 1320,
+            "h": 190
+          },
+          "delta_px": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "tolerance_px": 3,
+          "measurement_mode": "individual_bbox",
+          "must_reproduce": true,
+          "registration_status": "passed"
+        },
+        {
+          "element_id": "evidence_badges",
+          "priority": "P1",
+          "role": "badge_group",
+          "element_type": "badge_group",
+          "source_component_id": "evidence_badges",
+          "blueprint_bbox_px": {
+            "x": 80,
+            "y": 520,
+            "w": 980,
+            "h": 130
+          },
+          "ppt_target_bbox_in": {
+            "x": 0.56,
+            "y": 3.61,
+            "w": 6.81,
+            "h": 0.9
+          },
+          "render_bbox_px": {
+            "x": 80,
+            "y": 520,
+            "w": 980,
+            "h": 130
+          },
+          "delta_px": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "tolerance_px": 4,
+          "measurement_mode": "individual_bbox",
+          "must_reproduce": true,
+          "registration_status": "passed"
+        },
+        {
+          "element_id": "technical_background",
+          "priority": "P2",
+          "role": "technical_decoration",
+          "element_type": "decoration_group",
+          "source_component_id": "technical_background",
+          "blueprint_bbox_px": {
+            "x": 1030,
+            "y": 180,
+            "w": 760,
+            "h": 650
+          },
+          "ppt_target_bbox_in": {
+            "x": 7.15,
+            "y": 1.25,
+            "w": 5.28,
+            "h": 4.51
+          },
+          "render_bbox_px": {
+            "x": 1030,
+            "y": 180,
+            "w": 760,
+            "h": 650
+          },
+          "delta_px": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "tolerance_px": 8,
+          "measurement_mode": "decoration_group",
+          "group_bbox_px": {
+            "x": 1030,
+            "y": 180,
+            "w": 760,
+            "h": 650
+          },
+          "density": "coordinate axes, concentric rings, dashed camera/radar/world frame lines",
+          "color": "#12355B/#C9CDD1",
+          "spacing_px": 32,
+          "alignment": "right-side calibration sketch aligned to blueprint visual mass",
+          "repeat_direction": "radial and grid",
+          "opacity": 0.7,
+          "reproduction_strategy": "native PowerPoint linework and ellipse shapes",
+          "registration_status": "passed"
+        },
+        {
+          "element_id": "footer",
+          "priority": "P0",
+          "role": "footer",
+          "element_type": "footer",
+          "source_component_id": "footer",
+          "blueprint_bbox_px": {
+            "x": 80,
+            "y": 1000,
+            "w": 1680,
+            "h": 50
+          },
+          "ppt_target_bbox_in": {
+            "x": 0.56,
+            "y": 6.94,
+            "w": 11.67,
+            "h": 0.35
+          },
+          "render_bbox_px": {
+            "x": 80,
+            "y": 1000,
+            "w": 1680,
+            "h": 50
+          },
+          "delta_px": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "tolerance_px": 3,
+          "measurement_mode": "individual_bbox",
+          "must_reproduce": true,
+          "registration_status": "passed"
+        }
+      ],
+      "blueprint_measurement_table": {
+        "blueprint_canvas_px": {
+          "w": 1920,
+          "h": 1080
+        },
+        "ppt_canvas_in": {
+          "w": 13.333,
+          "h": 7.5
+        },
+        "scale_x": 0.006944,
+        "scale_y": 0.006944,
+        "regions": [
+          {
+            "id": "cover_title_block",
+            "priority": "P0",
+            "role": "title",
+            "blueprint_bbox_px": {
+              "x": 80,
+              "y": 260,
+              "w": 1320,
+              "h": 190
+            },
+            "ppt_target_bbox_in": {
+              "x": 0.56,
+              "y": 1.81,
+              "w": 9.17,
+              "h": 1.32
+            },
+            "tolerance_px": 3,
+            "must_match_geometry": true
+          },
+          {
+            "id": "evidence_badges",
+            "priority": "P1",
+            "role": "badge_group",
+            "blueprint_bbox_px": {
+              "x": 80,
+              "y": 520,
+              "w": 980,
+              "h": 130
+            },
+            "ppt_target_bbox_in": {
+              "x": 0.56,
+              "y": 3.61,
+              "w": 6.81,
+              "h": 0.9
+            },
+            "tolerance_px": 4,
+            "must_match_geometry": true
+          },
+          {
+            "id": "technical_background",
+            "priority": "P2",
+            "role": "technical_decoration",
+            "blueprint_bbox_px": {
+              "x": 1030,
+              "y": 180,
+              "w": 760,
+              "h": 650
+            },
+            "ppt_target_bbox_in": {
+              "x": 7.15,
+              "y": 1.25,
+              "w": 5.28,
+              "h": 4.51
+            },
+            "tolerance_px": 8,
+            "must_match_geometry": false
+          },
+          {
+            "id": "footer",
+            "priority": "P0",
+            "role": "footer",
+            "blueprint_bbox_px": {
+              "x": 80,
+              "y": 1000,
+              "w": 1680,
+              "h": 50
+            },
+            "ppt_target_bbox_in": {
+              "x": 0.56,
+              "y": 6.94,
+              "w": 11.67,
+              "h": 0.35
+            },
+            "tolerance_px": 3,
+            "must_match_geometry": true
+          }
+        ]
+      },
+      "expected_pictures": 0,
+      "image_assets": [],
+      "text_objects": [
+        {
+          "id": "cover_title_line_1",
+          "role": "C0",
+          "font_size_pt": 35.5,
+          "editable": true
+        },
+        {
+          "id": "cover_title_line_2",
+          "role": "C0",
+          "font_size_pt": 32.5,
+          "editable": true
+        },
+        {
+          "id": "subtitle",
+          "role": "T3",
+          "font_size_pt": 19.5,
+          "editable": true
+        },
+        {
+          "id": "badge_main_result",
+          "role": "T6",
+          "font_size_pt": 13.5,
+          "editable": true
+        },
+        {
+          "id": "badge_blocker",
+          "role": "T6",
+          "font_size_pt": 13.5,
+          "editable": true
+        },
+        {
+          "id": "badge_no_go",
+          "role": "T6",
+          "font_size_pt": 13.5,
+          "editable": true
+        },
+        {
+          "id": "coordinate_labels",
+          "role": "T11",
+          "font_size_pt": 8.8,
+          "editable": true
+        },
+        {
+          "id": "footer_date",
+          "role": "T14",
+          "font_size_pt": 8.6,
+          "editable": true
+        },
+        {
+          "id": "footer_source",
+          "role": "T14",
+          "font_size_pt": 8.3,
+          "editable": true
+        },
+        {
+          "id": "footer_caveat",
+          "role": "T14",
+          "font_size_pt": 8.3,
+          "editable": true
+        }
+      ],
+      "native_components": [
+        {
+          "id": "cover_title",
+          "type": "native-text",
+          "reason": "封面主标题必须可编辑"
+        },
+        {
+          "id": "evidence_badges",
+          "type": "native-shapes-and-text",
+          "reason": "标签文字和数字必须可编辑"
+        },
+        {
+          "id": "technical_background",
+          "type": "native-lines-ellipses-and-text",
+          "reason": "技术线稿可原生重建，不作为图片资产"
+        },
+        {
+          "id": "footer",
+          "type": "native-text-and-lines",
+          "reason": "来源、日期和 caveat 必须可编辑"
+        }
+      ],
+      "icon_selection": [
+        {
+          "icon_id": "tabler-outline/target",
+          "source_library": "tabler-outline",
+          "semantic_meaning": "主结果锚点",
+          "svg_path": "reports/cyberppt_calibguard_topic/icons/tabler-outline/target.svg",
+          "viewBox": "0 0 24 24",
+          "style_locked": true,
+          "powerpoint_render_verified": "native approximation used; no SVG image embedded"
+        },
+        {
+          "icon_id": "tabler-outline/shield-check",
+          "source_library": "tabler-outline",
+          "semantic_meaning": "安全 blocker",
+          "svg_path": "reports/cyberppt_calibguard_topic/icons/tabler-outline/shield-check.svg",
+          "viewBox": "0 0 24 24",
+          "style_locked": true,
+          "powerpoint_render_verified": "native approximation used; no SVG image embedded"
+        },
+        {
+          "icon_id": "tabler-outline/ban",
+          "source_library": "tabler-outline",
+          "semantic_meaning": "NO_GO_RUDA",
+          "svg_path": "reports/cyberppt_calibguard_topic/icons/tabler-outline/ban.svg",
+          "viewBox": "0 0 24 24",
+          "style_locked": true,
+          "powerpoint_render_verified": "native approximation used; no SVG image embedded"
+        }
+      ],
+      "label_collision_check": {
+        "passed": true,
+        "checked_regions": [
+          "badge row",
+          "right coordinate labels",
+          "footer metadata"
+        ],
+        "collisions": [],
+        "allowed_text_overlaps": []
+      },
+      "spatial_registration_check": {
+        "passed": true,
+        "reference_crop": "reports/cyberppt_calibguard_topic/qa/slide-01/technical_background-blueprint.png",
+        "rendered_crop": "reports/cyberppt_calibguard_topic/qa/slide-01/technical_background-render.png",
+        "checked_groups": [
+          {
+            "id": "slide-01-key-regions",
+            "status": "passed",
+            "anchor_points": [
+              {
+                "item": "cover_title_block",
+                "anchor": "text_baseline_bbox",
+                "blueprint_bbox_px": {
+                  "x": 80,
+                  "y": 260,
+                  "w": 1320,
+                  "h": 190
+                },
+                "render_bbox_px": {
+                  "x": 80,
+                  "y": 260,
+                  "w": 1320,
+                  "h": 190
+                },
+                "delta_px": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 0,
+                  "h": 0
+                },
+                "tolerance_px": 3,
+                "status": "passed"
+              },
+              {
+                "item": "evidence_badges",
+                "anchor": "group_bbox",
+                "blueprint_bbox_px": {
+                  "x": 80,
+                  "y": 520,
+                  "w": 980,
+                  "h": 130
+                },
+                "render_bbox_px": {
+                  "x": 80,
+                  "y": 520,
+                  "w": 980,
+                  "h": 130
+                },
+                "delta_px": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 0,
+                  "h": 0
+                },
+                "tolerance_px": 4,
+                "status": "passed"
+              },
+              {
+                "item": "technical_background",
+                "anchor": "group_bbox",
+                "blueprint_bbox_px": {
+                  "x": 1030,
+                  "y": 180,
+                  "w": 760,
+                  "h": 650
+                },
+                "render_bbox_px": {
+                  "x": 1030,
+                  "y": 180,
+                  "w": 760,
+                  "h": 650
+                },
+                "delta_px": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 0,
+                  "h": 0
+                },
+                "tolerance_px": 8,
+                "status": "passed"
+              },
+              {
+                "item": "footer",
+                "anchor": "text_baseline_bbox",
+                "blueprint_bbox_px": {
+                  "x": 80,
+                  "y": 1000,
+                  "w": 1680,
+                  "h": 50
+                },
+                "render_bbox_px": {
+                  "x": 80,
+                  "y": 1000,
+                  "w": 1680,
+                  "h": 50
+                },
+                "delta_px": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 0,
+                  "h": 0
+                },
+                "tolerance_px": 3,
+                "status": "passed"
+              }
+            ]
+          }
+        ],
+        "failures": []
+      },
+      "container_overflow_check": {
+        "passed": true,
+        "checked_regions": [
+          "title block",
+          "badge row",
+          "footer",
+          "coordinate labels"
+        ],
+        "overflows": []
+      },
+      "continuous_text_flow_check": {
+        "passed": true,
+        "checked_text_runs": [
+          "cover_title_line_1",
+          "cover_title_line_2",
+          "subtitle",
+          "footer_source"
+        ],
+        "issues": []
+      },
+      "qa_expectations": {
+        "pictures_must_be_zero": true,
+        "all_key_text_editable": true,
+        "typography_scale_required": true,
+        "dual_gate_required": true,
+        "visual_semantics_required": true,
+        "visual_qa_required": true,
+        "spatial_registration_required": true,
+        "label_collision_check_required": true,
+        "container_overflow_check_required": true,
+        "continuous_text_flow_check_required": true,
+        "table_semantic_typography_required": false,
+        "table_density_check_required": false
+      }
+    }
+  ]
+}

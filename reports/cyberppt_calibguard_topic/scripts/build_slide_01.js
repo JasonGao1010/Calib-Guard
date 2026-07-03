@@ -6,6 +6,9 @@ const ROOT = path.resolve(__dirname, "../../..");
 const PROJECT = path.join(ROOT, "reports/cyberppt_calibguard_topic");
 const OUT_PPTX = path.join(PROJECT, "pages/slide-01.pptx");
 const MANIFEST = path.join(PROJECT, "manifests/slide_manifest.json");
+const PPTXGEN_VERSION = JSON.parse(
+  fs.readFileSync(path.join(PROJECT, "node_modules/pptxgenjs/package.json"), "utf8")
+).version;
 
 const pptx = new pptxgen();
 pptx.author = "Codex CyberPPT";
@@ -379,7 +382,7 @@ const manifest = {
       visual_element_registry_path: "reports/cyberppt_calibguard_topic/qa/slide-01/visual_element_registry_slide-01.json",
       generation_engine: {
         tool: "pptxgenjs",
-        version: require("pptxgenjs/package.json").version,
+        version: PPTXGEN_VERSION,
         fallback_reason: null,
         visual_fidelity_not_reduced: true
       },
