@@ -1,4 +1,4 @@
-\documentclass[aspectratio=169,14pt]{ctexbeamer}
+\documentclass[aspectratio=169,12pt,fontset=none]{ctexbeamer}
 
 \usepackage{fontspec}
 \usepackage{booktabs}
@@ -10,6 +10,7 @@
 \usetikzlibrary{positioning}
 
 \setCJKmainfont{Noto Sans CJK SC}
+\setCJKsansfont{Noto Sans CJK SC}
 \setsansfont{DejaVu Sans}
 \setmainfont{DejaVu Sans}
 
@@ -32,11 +33,12 @@
 \setbeamertemplate{itemize item}{\color{Accent}$\blacktriangleright$}
 \setbeamertemplate{itemize subitem}{\color{Accent}$-$}
 \setbeamercolor{normal text}{fg=Body,bg=white}
+\setbeamercolor{metricbox}{fg=Body,bg=PaleBlue}
 \setbeamercolor{frametitle}{fg=Primary}
 \setbeamerfont{frametitle}{series=\bfseries,size=\Large}
-\setbeamerfont{normal text}{size=\large}
-\setbeamerfont{itemize/enumerate body}{size=\large}
-\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+\setbeamerfont{normal text}{size=\normalsize}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subbody}{size=\small}
 \setlength{\parskip}{0.35em}
 \setlength{\tabcolsep}{7pt}
 \renewcommand{\arraystretch}{1.18}
@@ -47,23 +49,24 @@
 }
 
 \newcommand{\metricbox}[3]{%
-  \begin{minipage}[t]{0.30\linewidth}
-    \begin{beamercolorbox}[wd=\linewidth,sep=0.8em,rounded=true,shadow=false]{normal text}
-      {\color{Primary}\bfseries #1}\par
-      {\LARGE\bfseries #2}\par
-      {\small\color{Muted}#3}
+  \begin{minipage}[t]{\linewidth}
+    \begin{beamercolorbox}[wd=\linewidth,sep=0.55em,rounded=true,shadow=false]{metricbox}
+      {\small\color{Primary}\bfseries #1}\par
+      {\Large\bfseries #2}\par
+      {\footnotesize\color{Muted}#3}
     \end{beamercolorbox}
   \end{minipage}
 }
 
 \newcommand{\stackbar}[7]{%
-  \begin{tikzpicture}[x=1cm,y=1cm,baseline=(label.base)]
-    \node[anchor=east] (label) at (0,0.18) {\small #1};
-    \draw[fill=Good,draw=none] (0.25,0) rectangle ++(#2,0.34);
-    \draw[fill=Risk,draw=none] (0.25+#2,0) rectangle ++(#3,0.34);
-    \draw[fill=NoRisk,draw=none] (0.25+#2+#3,0) rectangle ++(#4,0.34);
-    \draw[draw=Rule] (0.25,0) rectangle ++(8,0.34);
-    \node[anchor=west] at (8.45,0.17) {\small #5 / #6 / #7};
+  \begin{tikzpicture}[x=0.45cm,y=1cm,baseline=(base.base)]
+    \node[anchor=west] at (0,0.58) {\small #1};
+    \coordinate (base) at (0,0);
+    \draw[fill=Good,draw=none] (0,0) rectangle ++(#2,0.30);
+    \draw[fill=Risk,draw=none] (#2,0) rectangle ++(#3,0.30);
+    \draw[fill=NoRisk,draw=none] (#2+#3,0) rectangle ++(#4,0.30);
+    \draw[draw=Rule] (0,0) rectangle ++(8,0.30);
+    \node[anchor=west] at (8.35,0.15) {\small #5 / #6 / #7};
   \end{tikzpicture}
 }
 
@@ -261,41 +264,15 @@
   \source{outputs/stage24b2\_go\_nogo\_report.json}
 \end{frame}
 
-\begin{frame}{组会讨论应聚焦收益证据设计，而不是提前包装 CalibGuard-v2}
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{0.50\textwidth}
-      \begin{beamercolorbox}[wd=\linewidth,sep=0.9em,rounded=true]{normal text}
-        {\color{Primary}\bfseries 建议讨论的问题}\par
-        \begin{itemize}
-          \item no-risk 与 beneficial 需要什么新证据区分？
-          \item evidence enrichment 先做 targeted verifier 还是新候选生成？
-          \item strict-benefit 与 safe-nondegrading 是否分成两层控制器？
-        \end{itemize}
-      \end{beamercolorbox}
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \begin{beamercolorbox}[wd=\linewidth,sep=0.9em,rounded=true]{normal text}
-        {\color{Primary}\bfseries 暂时不做的事}\par
-        \begin{itemize}
-          \item 不训练 RUDA execution selector。
-          \item 不选新 threshold。
-          \item 不新增 accept，不改 Stage10/18I。
-        \end{itemize}
-      \end{beamercolorbox}
-    \end{column}
-  \end{columns}
-  \source{state.md; outputs/stage24b2\_go\_nogo\_report.json}
-\end{frame}
-
 {
 \setbeamercolor{background canvas}{bg=Primary}
-\begin{frame}{结论：当前论文口径应守住 bounded controller，并把后续工作写成收益可观测性诊断}
+\begin{frame}{结论：当前论文口径应守住 bounded controller，后续先补收益证据}
   \color{white}
   \begin{enumerate}
     \item Stage10 主结果已经冻结：332 beneficial / 0 harmful / 0 no-risk。
     \item Stage18I 是 supplement-level clean subset，不合入主表。
     \item Stage24-B2 说明 safety-first ordering 有价值，但 RUDA 仍不达标。
-    \item 下一步先补收益证据，再谈可执行 selector。
+    \item 组会讨论重点：no-risk 与 beneficial 需要什么新证据区分。
   \end{enumerate}
   \vfill
   {\small\color{PaleBlue}Project: JasonGao1010/CalibGuard \quad Work in progress, feedback welcome.}
@@ -304,12 +281,12 @@
 
 \appendix
 \begin{frame}{References}
-  \small
+  \footnotesize
   \begin{itemize}
-    \item CalibGuard workspace, \textit{README.md}, \textit{state.md}, \textit{artifact\_index.md}, \textit{worklog.md}, accessed 2026-07-03.
-    \item Stage10 reports: \textit{stage10\_25\_paper\_facing\_closure\_report.json}, \textit{stage10\_21\_finite\_sample\_reliability\_report.json}.
-    \item Stage18I report: \textit{stage18i\_i2pnet\_natural\_transfer\_report.json}.
-    \item Stage23/24 reports: \textit{stage23c\_rank0\_moat\_ranker\_report.json}, \textit{stage24a\_observability\_gap\_report.json}, \textit{stage24b2\_go\_nogo\_report.json}.
+    \item CalibGuard workspace: README.md, state.md, artifact\_index.md, worklog.md. Accessed 2026-07-03.
+    \item Stage10 reports: stage10\_25 paper-facing closure; stage10\_21 finite-sample reliability.
+    \item Stage18I report: I2PNet-natural frozen-policy transfer audit.
+    \item Stage23/24 reports: stage23c moat ranker; stage23c3 split-stability; stage24a observability gap; stage24b2 go/no-go.
   \end{itemize}
 \end{frame}
 
