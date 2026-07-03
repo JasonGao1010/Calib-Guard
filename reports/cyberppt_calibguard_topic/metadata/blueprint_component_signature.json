@@ -1,0 +1,142 @@
+{
+  "deck_id": "calibguard_topic_report",
+  "stage": "stage2_component_signature",
+  "selected_style_id": 4,
+  "selected_style_name": "象牙白 + 深蓝强调",
+  "content_lock_path": "reports/cyberppt_calibguard_topic/locks/slide_content_lock.json",
+  "content_lock_sha256": "fdcfa6d5797714fac273c364fa01ea289ec39b8be83039177fcf69221e9f2714",
+  "blueprint_records_path": "reports/cyberppt_calibguard_topic/metadata/blueprint_records.json",
+  "signature_policy": {
+    "must_preserve_component_types": true,
+    "major_text_must_be_native": true,
+    "charts_tables_so_what_must_be_native": true,
+    "whole_blueprint_background_forbidden": true
+  },
+  "slides": [
+    {
+      "slide": 1,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-01.png",
+      "blueprint_sha256": "d70c4ad9bf76bebe7b42a0f76c061230a10b774a6bfa8863541b0f3ed6345339",
+      "components": [
+        {"id": "cover_title", "type": "cover-title", "priority": "P0", "required_subcomponents": ["title", "subtitle"], "content_lock_refs": ["slides[0].title", "slides[0].subtitle"], "must_preserve_type": true},
+        {"id": "evidence_badges", "type": "badge-row", "priority": "P1", "required_subcomponents": ["main-result badge", "blocker badge", "no-go badge"], "content_lock_refs": ["slides[0].must_include_components"], "must_preserve_type": true},
+        {"id": "technical_background", "type": "native-line-decoration", "priority": "P2", "required_subcomponents": ["calibration axes", "grid marks"], "content_lock_refs": [], "must_preserve_type": true},
+        {"id": "footer", "type": "source-footer", "priority": "P0", "required_subcomponents": ["date", "source"], "content_lock_refs": ["slides[0].caveat"], "must_preserve_type": true}
+      ]
+    },
+    {
+      "slide": 2,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-02.png",
+      "blueprint_sha256": "94c8df47b2f1b984cccf83d0e0980375e8d224f4e0fdf14693ebd238c5119107",
+      "components": [
+        {"id": "title_block", "type": "conclusion-title", "priority": "P0", "required_subcomponents": ["title", "subtitle"], "content_lock_refs": ["slides[1].title", "slides[1].subtitle"], "must_preserve_type": true},
+        {"id": "main_flow", "type": "process-flow", "priority": "P0", "required_subcomponents": ["upstream node", "decision node", "audit node", "claim boundary node", "arrows"], "content_lock_refs": ["slides[1].main_visual"], "must_preserve_type": true},
+        {"id": "kpi_rail", "type": "kpi-evidence-rail", "priority": "P0", "required_subcomponents": ["direct writeback counts"], "content_lock_refs": ["slides[1].data_points"], "must_preserve_type": true},
+        {"id": "so_what", "type": "so-what-band", "priority": "P0", "required_subcomponents": ["SO WHAT text"], "content_lock_refs": ["slides[1].so_what"], "must_preserve_type": true},
+        {"id": "footer", "type": "source-footer", "priority": "P0", "required_subcomponents": ["caveat"], "content_lock_refs": ["slides[1].caveat"], "must_preserve_type": true}
+      ]
+    },
+    {
+      "slide": 3,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-03.png",
+      "blueprint_sha256": "579616eb6eb61daa0b8ddec87422ace6c218b93d0ba0ebb16f0f5f69d0cf483d",
+      "components": [
+        {"id": "title_block", "type": "conclusion-title", "priority": "P0", "required_subcomponents": ["title", "subtitle"], "content_lock_refs": ["slides[2].title", "slides[2].subtitle"], "must_preserve_type": true},
+        {"id": "main_kpi", "type": "kpi-tile", "priority": "P0", "required_subcomponents": ["332/0/0", "observed-clean caveat"], "content_lock_refs": ["slides[2].data_points"], "must_preserve_type": true},
+        {"id": "method_table", "type": "dense-comparison-table", "priority": "P0", "required_subcomponents": ["5 method rows", "4 count columns"], "content_lock_refs": ["slides[2].data_points"], "must_preserve_type": true},
+        {"id": "audit_badges", "type": "badge-stack", "priority": "P1", "required_subcomponents": ["claim contract", "policy frozen", "labels audit-only"], "content_lock_refs": ["slides[2].must_include_components"], "must_preserve_type": true},
+        {"id": "so_what", "type": "so-what-band", "priority": "P0", "required_subcomponents": ["SO WHAT text"], "content_lock_refs": ["slides[2].so_what"], "must_preserve_type": true}
+      ]
+    },
+    {
+      "slide": 4,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-04.png",
+      "blueprint_sha256": "0534e11628bb221b92986a348fdb877867c8d88ab77a193c039c8533b6b793b0",
+      "components": [
+        {"id": "title_block", "type": "conclusion-title", "priority": "P0", "required_subcomponents": ["title", "subtitle"], "content_lock_refs": ["slides[3].title", "slides[3].subtitle"], "must_preserve_type": true},
+        {"id": "kpi_triptych", "type": "three-kpi-mini-charts", "priority": "P0", "required_subcomponents": ["rotation", "translation", "reprojection"], "content_lock_refs": ["slides[3].data_points"], "must_preserve_type": true},
+        {"id": "tightening_note", "type": "small-evidence-callout", "priority": "P1", "required_subcomponents": ["DeltaH threshold note"], "content_lock_refs": ["slides[3].data_points"], "must_preserve_type": true},
+        {"id": "so_what", "type": "so-what-band", "priority": "P0", "required_subcomponents": ["SO WHAT text"], "content_lock_refs": ["slides[3].so_what"], "must_preserve_type": true}
+      ]
+    },
+    {
+      "slide": 5,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-05.png",
+      "blueprint_sha256": "1faaf5e4454d5be7c133a8730d736de35ebec8fdcd48208af5a4a9f1c8d4ce64",
+      "components": [
+        {"id": "title_block", "type": "conclusion-title", "priority": "P0", "required_subcomponents": ["title", "subtitle"], "content_lock_refs": ["slides[4].title", "slides[4].subtitle"], "must_preserve_type": true},
+        {"id": "ambiguity_chart", "type": "nearest-neighbor-ambiguity-diagram", "priority": "P0", "required_subcomponents": ["accepted region", "missed beneficial", "harmful/no-risk cloud", "distance annotations"], "content_lock_refs": ["slides[4].data_points"], "must_preserve_type": true},
+        {"id": "promotion_table", "type": "compact-ranking-table", "priority": "P0", "required_subcomponents": ["4 promotion rows"], "content_lock_refs": ["slides[4].data_points"], "must_preserve_type": true},
+        {"id": "so_what", "type": "so-what-band", "priority": "P0", "required_subcomponents": ["SO WHAT text"], "content_lock_refs": ["slides[4].so_what"], "must_preserve_type": true}
+      ]
+    },
+    {
+      "slide": 6,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-06.png",
+      "blueprint_sha256": "193559baf7fdab1c88a2e226cf2e969b65604729c9f6e97568509217c55b6316",
+      "components": [
+        {"id": "title_block", "type": "conclusion-title", "priority": "P0", "required_subcomponents": ["title", "subtitle"], "content_lock_refs": ["slides[5].title", "slides[5].subtitle"], "must_preserve_type": true},
+        {"id": "upstream_matrix", "type": "two-source-comparison-matrix", "priority": "P0", "required_subcomponents": ["direct writeback row", "frozen policy row", "claim-level column"], "content_lock_refs": ["slides[5].data_points"], "must_preserve_type": true},
+        {"id": "boundary_badge", "type": "claim-boundary-badge", "priority": "P1", "required_subcomponents": ["supplement only", "main table unchanged"], "content_lock_refs": ["slides[5].caveat"], "must_preserve_type": true},
+        {"id": "so_what", "type": "so-what-band", "priority": "P0", "required_subcomponents": ["SO WHAT text"], "content_lock_refs": ["slides[5].so_what"], "must_preserve_type": true}
+      ]
+    },
+    {
+      "slide": 7,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-07.png",
+      "blueprint_sha256": "7748698eb29a698576aa1a1a433aaef96073d3ca877bc286c6b0f3d36097aada",
+      "components": [
+        {"id": "title_block", "type": "conclusion-title", "priority": "P0", "required_subcomponents": ["title", "subtitle"], "content_lock_refs": ["slides[6].title", "slides[6].subtitle"], "must_preserve_type": true},
+        {"id": "oracle_ladder", "type": "headroom-ladder-chart", "priority": "P0", "required_subcomponents": ["rank0 bank", "I2PNet top-m", "top-m bank", "delta label"], "content_lock_refs": ["slides[6].data_points"], "must_preserve_type": true},
+        {"id": "oracle_warning", "type": "warning-panel", "priority": "P0", "required_subcomponents": ["offline labels", "not policy", "no new extrinsics"], "content_lock_refs": ["slides[6].caveat"], "must_preserve_type": true},
+        {"id": "so_what", "type": "so-what-band", "priority": "P0", "required_subcomponents": ["SO WHAT text"], "content_lock_refs": ["slides[6].so_what"], "must_preserve_type": true}
+      ]
+    },
+    {
+      "slide": 8,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-08.png",
+      "blueprint_sha256": "3201edb78abb80ae1556ab6c515c6c21ab655f4de9b21eb448e2944434534a54",
+      "components": [
+        {"id": "title_block", "type": "conclusion-title", "priority": "P0", "required_subcomponents": ["title", "subtitle"], "content_lock_refs": ["slides[7].title", "slides[7].subtitle"], "must_preserve_type": true},
+        {"id": "top500_comparison", "type": "stacked-bar-comparison", "priority": "P0", "required_subcomponents": ["full", "held-out"], "content_lock_refs": ["slides[7].data_points"], "must_preserve_type": true},
+        {"id": "false_moat_reasons", "type": "reason-bar-chart", "priority": "P0", "required_subcomponents": ["5 reason bars", "two caveat notes"], "content_lock_refs": ["slides[7].data_points"], "must_preserve_type": true},
+        {"id": "diagnostic_badge", "type": "claim-boundary-badge", "priority": "P1", "required_subcomponents": ["diagnostic only", "no threshold"], "content_lock_refs": ["slides[7].caveat"], "must_preserve_type": true},
+        {"id": "so_what", "type": "so-what-band", "priority": "P0", "required_subcomponents": ["SO WHAT text"], "content_lock_refs": ["slides[7].so_what"], "must_preserve_type": true}
+      ]
+    },
+    {
+      "slide": 9,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-09.png",
+      "blueprint_sha256": "5bca062e05521a93cc1b1b453f5f1b5de6642d4021e0ad836821a8a560ea791f",
+      "components": [
+        {"id": "title_block", "type": "conclusion-title", "priority": "P0", "required_subcomponents": ["title", "subtitle"], "content_lock_refs": ["slides[8].title", "slides[8].subtitle"], "must_preserve_type": true},
+        {"id": "auc_trend", "type": "line-trend-chart", "priority": "P0", "required_subcomponents": ["Stage24-A", "Stage24-B", "Stage24-B2"], "content_lock_refs": ["slides[8].data_points"], "must_preserve_type": true},
+        {"id": "top500_bar", "type": "stacked-composition-bar", "priority": "P0", "required_subcomponents": ["beneficial", "harmful", "no-risk"], "content_lock_refs": ["slides[8].data_points"], "must_preserve_type": true},
+        {"id": "criteria_table", "type": "go-no-go-table", "priority": "P0", "required_subcomponents": ["6 criteria rows"], "content_lock_refs": ["slides[8].data_points"], "must_preserve_type": true},
+        {"id": "so_what", "type": "so-what-band", "priority": "P0", "required_subcomponents": ["SO WHAT text"], "content_lock_refs": ["slides[8].so_what"], "must_preserve_type": true}
+      ]
+    },
+    {
+      "slide": 10,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-10.png",
+      "blueprint_sha256": "15dc1363dbcd999b02e7a24e449b5230e25244ecda459048b0ccb67d63979938",
+      "components": [
+        {"id": "title_block", "type": "conclusion-title", "priority": "P0", "required_subcomponents": ["title", "subtitle"], "content_lock_refs": ["slides[9].title", "slides[9].subtitle"], "must_preserve_type": true},
+        {"id": "claim_map", "type": "three-column-claim-table", "priority": "P0", "required_subcomponents": ["can write", "cannot write", "current gap"], "content_lock_refs": ["slides[9].data_points"], "must_preserve_type": true},
+        {"id": "audit_badges", "type": "badge-row", "priority": "P1", "required_subcomponents": ["consistency", "claim contract", "hygiene"], "content_lock_refs": ["slides[9].must_include_components"], "must_preserve_type": true},
+        {"id": "so_what", "type": "so-what-band", "priority": "P0", "required_subcomponents": ["SO WHAT text"], "content_lock_refs": ["slides[9].so_what"], "must_preserve_type": true}
+      ]
+    },
+    {
+      "slide": 11,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-11.png",
+      "blueprint_sha256": "97b5b10759fb81034870ccd0f54c40256f3c8330f53ab507bd2267a439cfcede",
+      "components": [
+        {"id": "title_block", "type": "conclusion-title", "priority": "P0", "required_subcomponents": ["title", "subtitle"], "content_lock_refs": ["slides[10].title", "slides[10].subtitle"], "must_preserve_type": true},
+        {"id": "roadmap_tree", "type": "decision-roadmap", "priority": "P0", "required_subcomponents": ["Stage10 keep", "Stage18I supplement", "oracle-only", "RUDA blocked"], "content_lock_refs": ["slides[10].data_points"], "must_preserve_type": true},
+        {"id": "next_gate_table", "type": "gate-condition-table", "priority": "P0", "required_subcomponents": ["5 condition rows"], "content_lock_refs": ["slides[10].data_points"], "must_preserve_type": true},
+        {"id": "so_what", "type": "so-what-band", "priority": "P0", "required_subcomponents": ["SO WHAT text"], "content_lock_refs": ["slides[10].so_what"], "must_preserve_type": true}
+      ]
+    }
+  ]
+}
