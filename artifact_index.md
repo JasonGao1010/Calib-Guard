@@ -654,6 +654,7 @@
 - `scripts/audit_stage24_0_workspace_substrate_review.py`
 - `scripts/audit_stage24a_observability_gap.py`
 - `scripts/audit_stage24b_targeted_utility_evidence.py`
+- `scripts/audit_stage24b2_utility_realization_redesign.py`
 
 ### 图和汇报
 
