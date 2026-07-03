@@ -19,6 +19,7 @@ logs/
 # LaTeX build products.
 paper/**/build/
 reports/build/
+reports/cyberppt_calibguard_topic/node_modules/
 *.aux
 *.bbl
 *.blg
