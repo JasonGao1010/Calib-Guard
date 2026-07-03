@@ -2019,6 +2019,72 @@ def check_boundaries(obligations: list[dict[str, Any]], data: dict[str, Any]) ->
         severity="P1",
     )
 
+    stage24b2 = data["stage24b2_utility_realization"]
+    stage24b2_checks = stage24b2.get("checks") or {}
+    stage24b2_dataset = stage24b2.get("dataset_summary") or {}
+    stage24b2_dense = stage24b2_dataset.get("dense_summary") or {}
+    stage24b2_counterfactual = stage24b2_dataset.get("counterfactual_support_delta") or {}
+    stage24b2_temporal = stage24b2_dataset.get("temporal_neighbor_persistence") or {}
+    stage24b2_source_rank = stage24b2.get("source_rank_contrast_repair") or {}
+    stage24b2_diag = stage24b2.get("stage24b2_diagnostic_summary") or {}
+    stage24b2_top500 = stage24b2_diag.get("safety_filtered_heldout_rank0_top500_counts") or {}
+    stage24b2_pass = stage24b2.get("pass_criteria") or {}
+    add(
+        obligations,
+        "Stage24-B2 improves utility observability but remains No-go for RUDA training",
+        stage24b2.get("ready") is True
+        and stage24b2.get("stage") == "stage24b2_utility_realization_redesign_audit"
+        and stage24b2.get("result_level") == "UtilityRealizationRedesignNoGoRUDABlocked"
+        and stage24b2.get("main_verdict") == "UtilityRealizationRedesignNoGoRUDABlocked"
+        and stage24b2.get("go_nogo") == "NO_GO_RUDA"
+        and int(stage24b2_dataset.get("candidate_bank_rows", 0) or 0) == 136596
+        and int(stage24b2_dataset.get("candidate_bank_samples", 0) or 0) == 34149
+        and int(stage24b2_dense.get("dense_rows", 0) or 0) == 97280
+        and int(stage24b2_counterfactual.get("dense_summary_available_rows", 0) or 0) == 97280
+        and int(stage24b2_counterfactual.get("aggregate_proxy_rows", 0) or 0) == 39316
+        and int(stage24b2_temporal.get("rows_with_neighbor", 0) or 0) == 136596
+        and int(stage24b2_source_rank.get("row_count", 0) or 0) == 34149
+        and stage24b2_source_rank.get("empty_artifact_detected") is False
+        and stage24b2_source_rank.get("b2_legal_contrast_uses_oracle_source_rank") is False
+        and round(float(stage24b2_diag.get("stage24b2_beneficial_vs_no_risk_heldout_auc", 0.0) or 0.0), 4) == 0.7157
+        and round(float(stage24b2_diag.get("stage24b2_beneficial_vs_no_risk_heldout_ap", 0.0) or 0.0), 4) == 0.1674
+        and round(float(stage24b2_diag.get("stage24b2_harmful_vs_safe_heldout_auc", 0.0) or 0.0), 4) == 0.9808
+        and int(stage24b2_top500.get("beneficial", 0) or 0) == 105
+        and int(stage24b2_top500.get("harmful", -1)) == 0
+        and int(stage24b2_top500.get("no_risk_change", 0) or 0) == 395
+        and round(float(stage24b2_diag.get("safety_filtered_heldout_rank0_top500_benefit_rate", 0.0) or 0.0), 3)
+        == 0.210
+        and float(stage24b2_diag.get("benefit_rate_ratio_vs_stage23c", 0.0) or 0.0) < 2.0
+        and int(stage24b2_diag.get("safety_filtered_heldout_rank0_clean_prefix", -1)) == 0
+        and int(stage24b2_diag.get("stage23c2_false_moat_remaining_top500", -1)) == 72
+        and stage24b2_pass.get("source_rank_contrast_file_nonempty") is True
+        and stage24b2_pass.get("source_rank_contrast_row_count_audited") is True
+        and stage24b2_pass.get("heldout_harmful_vs_safe_auc_at_least_0_95") is True
+        and stage24b2_pass.get("safety_filtered_heldout_rank0_top500_harmful_zero") is True
+        and stage24b2_pass.get("beneficial_vs_no_risk_heldout_auc_at_least_0_70") is True
+        and stage24b2_pass.get("beneficial_vs_no_risk_heldout_auc_at_least_0_75") is False
+        and stage24b2_pass.get("benefit_rate_at_least_2x_stage23c") is False
+        and stage24b2_pass.get("clean_prefix_exceeds_stage23c4_36") is False
+        and stage24b2_checks.get("policy_changed") is False
+        and stage24b2_checks.get("threshold_retuned") is False
+        and stage24b2_checks.get("threshold_selected_for_policy") is False
+        and stage24b2_checks.get("new_accepts") == 0
+        and stage24b2_checks.get("new_model_trained_for_policy") is False
+        and stage24b2_checks.get("ruda_training_started") is False
+        and stage24b2_checks.get("labels_used_for_policy_execution") is False
+        and stage24b2_checks.get("heldout_used_for_training") is False
+        and stage24b2_checks.get("heldout_used_for_threshold_selection") is False
+        and stage24b2_checks.get("stage24b2_is_policy_evidence") is False,
+        {
+            "stage24b2_result_level": stage24b2.get("result_level"),
+            "stage24b2_go_nogo": stage24b2.get("go_nogo"),
+            "stage24b2_diagnostic_summary": stage24b2_diag,
+            "stage24b2_pass_criteria": stage24b2_pass,
+            "stage24b2_checks": stage24b2_checks,
+        },
+        severity="P1",
+    )
+
 
 def check_auxiliary_tables(obligations: list[dict[str, Any]], data: dict[str, Any]) -> None:
     stage15_topk = data["stage15_topk"]
@@ -2434,6 +2500,12 @@ def main() -> None:
             "stage24b_source_rank_contrast": rel(STAGE24B_SOURCE_RANK),
             "stage24b_false_moat_suppression_diagnostic": rel(STAGE24B_FALSE_MOAT),
             "stage24b_utility_evidence_audit": rel(STAGE24B_AUDIT_MD),
+            "stage24b2_source_rank_contrast_repair_report": rel(STAGE24B2_SOURCE_RANK_REPAIR),
+            "stage24b2_counterfactual_support_delta": rel(STAGE24B2_COUNTERFACTUAL_SUPPORT),
+            "stage24b2_temporal_neighbor_persistence": rel(STAGE24B2_TEMPORAL_NEIGHBOR),
+            "stage24b2_noop_mimic_density_audit": rel(STAGE24B2_NOOP_MIMIC),
+            "stage24b2_safety_filtered_utility_topk": rel(STAGE24B2_SAFETY_FILTERED_TOPK),
+            "stage24b2_go_nogo_report": rel(STAGE24B2_GO_NOGO),
             "active_docs": [rel(path) for path in ACTIVE_DOCS],
         },
         "derived_counts": derived_counts,
