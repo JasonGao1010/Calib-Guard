@@ -2682,8 +2682,75 @@ def main() -> None:
     else:
         failures.append("Stage24-A observability gap report is missing")
 
+    if STAGE24B_REPORT.exists():
+        stage24b_state = json.loads(STAGE24B_REPORT.read_text(encoding="utf-8"))
+        checks = stage24b_state.get("checks") or {}
+        dataset = stage24b_state.get("dataset_summary") or {}
+        diagnostic = stage24b_state.get("stage24b_diagnostic_summary") or {}
+        pass_criteria = stage24b_state.get("pass_criteria") or {}
+        top500 = diagnostic.get("heldout_rank0_top500_counts") or {}
+        forbidden_keys = checks.get("forbidden_execution_feature_keys") or []
+        if (
+            stage24b_state.get("ready") is not True
+            or stage24b_state.get("stage") != "stage24b_targeted_utility_evidence_audit"
+            or stage24b_state.get("result_level") != "TargetedUtilityEvidenceMixedStillBlocked"
+            or stage24b_state.get("main_verdict") != "TargetedUtilityEvidenceMixedStillBlocked"
+            or stage24b_state.get("recommended_next_stage") != "redesign utility realization evidence before RUDA training"
+            or int(dataset.get("candidate_bank_rows", 0) or 0) != 136596
+            or int(dataset.get("candidate_bank_samples", 0) or 0) != 34149
+            or int(dataset.get("rank0_rows", 0) or 0) != 68298
+            or int(dataset.get("rank1_topm_rows", 0) or 0) != 68298
+            or int(dataset.get("final_label_missing", -1)) != 0
+            or round(float(diagnostic.get("stage24a_beneficial_vs_no_risk_heldout_auc", 0.0) or 0.0), 4) != 0.6861
+            or round(float(diagnostic.get("stage24a_beneficial_vs_no_risk_heldout_ap", 0.0) or 0.0), 4) != 0.1457
+            or round(float(diagnostic.get("stage24b_beneficial_vs_no_risk_heldout_auc", 0.0) or 0.0), 4) != 0.6882
+            or round(float(diagnostic.get("stage24b_beneficial_vs_no_risk_heldout_ap", 0.0) or 0.0), 4) != 0.1496
+            or int(diagnostic.get("heldout_all_beneficial_clean_prefix", -1)) != 0
+            or int(diagnostic.get("heldout_rank0_beneficial_clean_prefix", -1)) != 0
+            or int(top500.get("beneficial", 0) or 0) != 85
+            or int(top500.get("harmful", -1)) != 10
+            or int(top500.get("no_risk_change", 0) or 0) != 405
+            or int(diagnostic.get("stage23c2_false_moat_total", 0) or 0) != 423
+            or int(diagnostic.get("stage23c2_false_moat_remaining_in_stage24b_rank0_top500", -1)) != 113
+            or int(diagnostic.get("stage23c2_false_moat_suppressed_from_stage24b_rank0_top500", 0) or 0) != 310
+            or float(diagnostic.get("stage23c2_false_moat_suppression_rate", 0.0) or 0.0) < 0.73
+            or pass_criteria.get("heldout_auc_above_stage24a") is not True
+            or pass_criteria.get("heldout_ap_above_stage24a") is not True
+            or pass_criteria.get("stage23c2_false_moat_suppression_at_least_50pct") is not True
+            or pass_criteria.get("beneficial_clean_prefix_at_least_200") is not False
+            or pass_criteria.get("no_harmful_in_heldout_rank0_top500") is not False
+            or pass_criteria.get("prewriteback_legality_audit_passed") is not True
+            or checks.get("policy_changed") is not False
+            or checks.get("threshold_retuned") is not False
+            or checks.get("threshold_selected_for_policy") is not False
+            or checks.get("new_accepts") != 0
+            or checks.get("new_model_trained_for_policy") is not False
+            or checks.get("ruda_training_started") is not False
+            or checks.get("labels_used_for_policy_execution") is not False
+            or checks.get("heldout_used_for_training") is not False
+            or checks.get("heldout_used_for_threshold_selection") is not False
+            or checks.get("stage24b_is_targeted_utility_evidence_audit") is not True
+            or checks.get("stage24b_is_policy_evidence") is not False
+            or bool(forbidden_keys)
+        ):
+            failures.append("Stage24-B targeted utility evidence audit is not locked to the mixed blocked boundary")
+        for label, path in {
+            "Stage24-B support realization delta": STAGE24B_SUPPORT_DELTA,
+            "Stage24-B noop proxy audit": STAGE24B_NOOP_PROXY,
+            "Stage24-B temporal utility persistence": STAGE24B_TEMPORAL,
+            "Stage24-B multicamera causal agreement": STAGE24B_MULTICAMERA,
+            "Stage24-B risk-utility spatial coupling": STAGE24B_SPATIAL,
+            "Stage24-B source-rank contrast": STAGE24B_SOURCE_RANK,
+            "Stage24-B false moat suppression": STAGE24B_FALSE_MOAT,
+            "Stage24-B audit md": STAGE24B_AUDIT_MD,
+        }.items():
+            if not path.exists() or path.stat().st_size == 0:
+                failures.append(f"{label} is missing or empty")
+    else:
+        failures.append("Stage24-B targeted utility evidence report is missing")
+
     result = {
-        "schema_version": "calibguard.workspace_consistency.stage24a.v1",
+        "schema_version": "calibguard.workspace_consistency.stage24b.v1",
         "ready": not failures,
         "checked_files": [rel(path) for path in REFERENCE_FILES if path.exists()],
         "script_reference_count": len(script_refs),
@@ -3410,6 +3477,33 @@ def main() -> None:
         else None,
         "stage24a_observability_gap_audit": rel(STAGE24A_AUDIT_MD)
         if STAGE24A_AUDIT_MD.exists()
+        else None,
+        "stage24b_targeted_utility_evidence_report": rel(STAGE24B_REPORT)
+        if STAGE24B_REPORT.exists()
+        else None,
+        "stage24b_support_realization_delta": rel(STAGE24B_SUPPORT_DELTA)
+        if STAGE24B_SUPPORT_DELTA.exists()
+        else None,
+        "stage24b_noop_proxy_audit": rel(STAGE24B_NOOP_PROXY)
+        if STAGE24B_NOOP_PROXY.exists()
+        else None,
+        "stage24b_temporal_utility_persistence": rel(STAGE24B_TEMPORAL)
+        if STAGE24B_TEMPORAL.exists()
+        else None,
+        "stage24b_multicamera_causal_agreement": rel(STAGE24B_MULTICAMERA)
+        if STAGE24B_MULTICAMERA.exists()
+        else None,
+        "stage24b_risk_utility_spatial_coupling": rel(STAGE24B_SPATIAL)
+        if STAGE24B_SPATIAL.exists()
+        else None,
+        "stage24b_source_rank_contrast": rel(STAGE24B_SOURCE_RANK)
+        if STAGE24B_SOURCE_RANK.exists()
+        else None,
+        "stage24b_false_moat_suppression_diagnostic": rel(STAGE24B_FALSE_MOAT)
+        if STAGE24B_FALSE_MOAT.exists()
+        else None,
+        "stage24b_utility_evidence_audit": rel(STAGE24B_AUDIT_MD)
+        if STAGE24B_AUDIT_MD.exists()
         else None,
         "local_pair_workspace_readiness": rel(LOCAL_PAIR_WORKSPACE_READINESS)
         if LOCAL_PAIR_WORKSPACE_READINESS.exists()
