@@ -504,45 +504,46 @@ def noop_rows(table: pd.DataFrame) -> list[dict[str, Any]]:
 
 def source_rank_rows(table: pd.DataFrame, relation: pd.DataFrame, oracle: pd.DataFrame) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
-    cols = [
-        "sample_token",
-        "candidate_id",
-        "source",
-        "rank",
-        "scene_split",
-        "final_label",
-        "support_realization_delta",
-        "temporal_utility_persistence",
-        "multicamera_causal_agreement",
-        "risk_utility_spatial_coupling",
-        "source_rank_oracle_alignment_for_audit_only",
-        "stage24b_utility_realization_score",
-    ]
-    compact = table[cols].copy()
     relation_map = relation.set_index("sample_token").to_dict(orient="index") if not relation.empty else {}
     oracle_map = oracle.set_index("sample_token").to_dict(orient="index") if not oracle.empty else {}
-    for sample_token, group in compact.groupby("sample_token", dropna=False):
+    for sample_token, group in table.groupby("sample_token", dropna=False):
         rel_row = relation_map.get(sample_token, {})
         oracle_row = oracle_map.get(sample_token, {})
-        best = group.sort_values("stage24b_utility_realization_score", ascending=False).head(1)
-        best_id = str(best.iloc[0]["candidate_id"]) if not best.empty else ""
-        for _, item in group.iterrows():
-            rows.append(
-                {
-                    **item.to_dict(),
-                    "source_relation_category_for_audit_only": rel_row.get("source_relation_category_for_audit_only", ""),
-                    "oracle_action": oracle_row.get("oracle_action", ""),
-                    "oracle_selected_candidate_id": oracle_row.get("selected_candidate_id", ""),
-                    "oracle_selected_source": oracle_row.get("selected_source", ""),
-                    "oracle_selected_rank": oracle_row.get("selected_rank", ""),
-                    "stage24b_best_score_candidate_for_sample": best_id,
-                    "stage24b_matches_oracle_candidate_for_audit_only": bool(
-                        best_id and best_id == oracle_row.get("selected_candidate_id", "")
-                    ),
-                    "labels_used_for_policy_execution": False,
-                    "policy_action": "source_rank_contrast_audit_only",
-                }
-            )
+        best = group.sort_values("stage24b_utility_realization_score", ascending=False).iloc[0]
+        rank0 = group[group["rank"] == "0"].copy()
+        bev_rank0 = rank0[rank0["source"] == "BEVCalib-natural"]
+        i2p_rank0 = rank0[rank0["source"] == "I2PNet-natural"]
+        counts = label_counts(group["final_label"])
+        rows.append(
+            {
+                "sample_token": sample_token,
+                "scene_split": best["scene_split"],
+                "source_relation_category_for_audit_only": rel_row.get("source_relation_category_for_audit_only", ""),
+                "oracle_action": oracle_row.get("oracle_action", ""),
+                "oracle_selected_candidate_id": oracle_row.get("selected_candidate_id", ""),
+                "oracle_selected_source": oracle_row.get("selected_source", ""),
+                "oracle_selected_rank": oracle_row.get("selected_rank", ""),
+                "stage24b_best_score_candidate_for_sample": best["candidate_id"],
+                "stage24b_best_source": best["source"],
+                "stage24b_best_rank": best["rank"],
+                "stage24b_best_label_for_audit_only": best["final_label"],
+                "stage24b_best_score": best["stage24b_utility_realization_score"],
+                "stage24b_best_support_realization_delta": best["support_realization_delta"],
+                "stage24b_best_risk_utility_spatial_coupling": best["risk_utility_spatial_coupling"],
+                "stage24b_best_noop_proxy_score": best["noop_proxy_score"],
+                "bevcalib_rank0_score": bev_rank0["stage24b_utility_realization_score"].iloc[0] if not bev_rank0.empty else "",
+                "bevcalib_rank0_label_for_audit_only": bev_rank0["final_label"].iloc[0] if not bev_rank0.empty else "",
+                "i2pnet_rank0_score": i2p_rank0["stage24b_utility_realization_score"].iloc[0] if not i2p_rank0.empty else "",
+                "i2pnet_rank0_label_for_audit_only": i2p_rank0["final_label"].iloc[0] if not i2p_rank0.empty else "",
+                "candidate_rows_for_sample": int(len(group)),
+                **counts,
+                "stage24b_matches_oracle_candidate_for_audit_only": bool(
+                    str(best["candidate_id"]) == str(oracle_row.get("selected_candidate_id", ""))
+                ),
+                "labels_used_for_policy_execution": False,
+                "policy_action": "sample_level_source_rank_contrast_audit_only",
+            }
+        )
     return rows
 
 
