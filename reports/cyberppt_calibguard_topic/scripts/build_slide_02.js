@@ -149,7 +149,7 @@ smallBox(2.86, 3.72, 1.20, 1.02, "T_prop", "候选外参", { titleSize: 11.5 });
 line(3.14, 3.20, 0.68, 0.001, { color: C.accent, width: 0.9 });
 line(3.14, 4.45, 0.68, 0.001, { color: C.accent, width: 0.9, dash: "dash" });
 rect(4.20, 3.05, 0.08, 0.08, { shape: pptx.ShapeType.ellipse, fill: C.gray, line: false });
-line(4.28, 3.08, 0.30, -0.001, { color: C.gray, width: 0.8 });
+line(4.28, 3.08, 0.30, 0.001, { color: C.gray, width: 0.8 });
 smallBox(4.55, 2.18, 0.98, 0.55, "accept", "写回 T_prop", { color: C.green, bodySize: 8.2 });
 smallBox(4.55, 3.10, 0.98, 0.55, "defer", "暂不写回", { color: C.amber, bodySize: 8.2 });
 smallBox(4.55, 4.02, 0.98, 0.55, "reject", "拒绝更新", { color: C.red, bodySize: 8.2 });
