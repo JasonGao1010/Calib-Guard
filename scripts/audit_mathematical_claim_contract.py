@@ -218,6 +218,12 @@ STAGE24B_SPATIAL = OUTPUTS / "stage24b_risk_utility_spatial_coupling.csv"
 STAGE24B_SOURCE_RANK = OUTPUTS / "stage24b_source_rank_contrast.csv"
 STAGE24B_FALSE_MOAT = OUTPUTS / "stage24b_false_moat_suppression_diagnostic.csv"
 STAGE24B_AUDIT_MD = OUTPUTS / "stage24b_utility_evidence_audit.md"
+STAGE24B2_SOURCE_RANK_REPAIR = OUTPUTS / "stage24b2_source_rank_contrast_repair_report.json"
+STAGE24B2_COUNTERFACTUAL_SUPPORT = OUTPUTS / "stage24b2_counterfactual_support_delta.csv"
+STAGE24B2_TEMPORAL_NEIGHBOR = OUTPUTS / "stage24b2_temporal_neighbor_persistence.csv"
+STAGE24B2_NOOP_MIMIC = OUTPUTS / "stage24b2_noop_mimic_density_audit.csv"
+STAGE24B2_SAFETY_FILTERED_TOPK = OUTPUTS / "stage24b2_safety_filtered_utility_topk.csv"
+STAGE24B2_GO_NOGO = OUTPUTS / "stage24b2_go_nogo_report.json"
 
 EXPECTED_STAGE = "stage18d_controlled_simulated_update_selection_completed"
 EXPECTED_STATUS_MARKER = "write_stage18d_controlled_simulated_update_selection_as_extension_without_main_table_merge"
@@ -2216,6 +2222,7 @@ def load_data() -> dict[str, Any]:
         "stage24_0_workspace_substrate": read_json(STAGE24_0_WORKSPACE_SUBSTRATE),
         "stage24a_observability_gap": read_json(STAGE24A_OBSERVABILITY_GAP),
         "stage24b_targeted_utility": read_json(STAGE24B_TARGETED_UTILITY),
+        "stage24b2_utility_realization": read_json(STAGE24B2_GO_NOGO),
         "stage15_topk": read_csv_rows(STAGE15_TOPK_TABLE),
         "stage16_curve": read_csv_rows(STAGE16_EXPANSION_CURVE),
         "stage16_2_curve": read_csv_rows(STAGE16_2_EXPANSION_CURVE),
