@@ -103,7 +103,7 @@ function targetIcon(x, y, s) {
 function shieldNative(x, y, s) {
   rect(x, y, s, s, { shape: pptx.ShapeType.pentagon, lineColor: C.accent, lineWidth: 1.1, rotate: 180 });
   line(x + s * 0.30, y + s * 0.54, s * 0.13, s * 0.13, { color: C.accent, width: 1.1 });
-  line(x + s * 0.43, y + s * 0.67, s * 0.27, -s * 0.34, { color: C.accent, width: 1.1 });
+  line(x + s * 0.43, y + s * 0.45, s * 0.27, s * 0.22, { color: C.accent, width: 1.1 });
 }
 
 function banIcon(x, y, s) {
@@ -172,19 +172,19 @@ line(8.60, 4.72, 1.42, 0.94, { color: C.accent, width: 0.85 });
 tx("X", 8.45, 4.87, 0.14, 0.14, { fontSize: 10.5, color: C.accent });
 line(8.98, 1.92, 1.04, 0.54, { color: "C8D0D3", width: 0.75, dash: "dash" });
 line(10.02, 2.46, 1.46, 0.66, { color: "9FAFB8", width: 0.75 });
-line(11.48, 3.12, 1.28, -0.64, { color: "C8D0D3", width: 0.75 });
+line(11.48, 2.48, 1.28, 0.64, { color: "C8D0D3", width: 0.75 });
 line(10.02, 2.46, 1.02, 0.62, { color: "C8D0D3", width: 0.75 });
 line(11.04, 3.08, 0.001, 1.60, { color: "9FAFB8", width: 0.75 });
 line(11.04, 4.68, 1.02, 0.42, { color: "C8D0D3", width: 0.75, dash: "dash" });
-line(12.06, 5.10, 0.001, -2.10, { color: "C8D0D3", width: 0.75, dash: "dash" });
-line(11.04, 3.08, 1.02, -0.30, { color: "9FAFB8", width: 0.75 });
+line(12.06, 3.00, 0.001, 2.10, { color: "C8D0D3", width: 0.75, dash: "dash" });
+line(11.04, 2.78, 1.02, 0.30, { color: "9FAFB8", width: 0.75 });
 line(12.06, 2.78, 0.001, 2.32, { color: "C8D0D3", width: 0.75, dash: "dash" });
 rect(11.83, 1.44, 0.16, 0.16, { shape: pptx.ShapeType.ellipse, lineColor: "9FAFB8", lineWidth: 0.65 });
 line(11.91, 1.28, 0.001, 0.48, { color: "9FAFB8", width: 0.55 });
 line(11.68, 1.52, 0.48, 0.001, { color: "9FAFB8", width: 0.55 });
-line(10.02, 2.46, 1.89, -0.94, { color: "C8D0D3", width: 0.75, dash: "dash" });
+line(10.02, 1.52, 1.89, 0.94, { color: "C8D0D3", width: 0.75, dash: "dash" });
 line(11.91, 1.52, 0.48, 2.06, { color: "C8D0D3", width: 0.75, dash: "dash" });
-line(11.91, 1.52, -0.87, 1.56, { color: "C8D0D3", width: 0.75, dash: "dash" });
+line(11.04, 1.52, 0.87, 1.56, { color: "C8D0D3", width: 0.75, dash: "dash" });
 tx("相机坐标系", 11.88, 2.29, 0.62, 0.18, { fontSize: 8.8, color: C.accent });
 tx("雷达坐标系", 11.98, 4.48, 0.62, 0.18, { fontSize: 8.8, color: C.accent });
 tx("世界坐标系", 11.36, 5.22, 0.62, 0.18, { fontSize: 8.8, color: C.accent });
