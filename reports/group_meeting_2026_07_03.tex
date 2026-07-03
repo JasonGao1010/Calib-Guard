@@ -116,30 +116,19 @@
 \end{frame}
 
 \begin{frame}{Stage10 给出一个很小但干净的 observed-clean 接受区}
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{0.48\textwidth}
-      \metricbox{Full pool}{68,298}{BEVCalib-natural candidates}
+  \begin{tabularx}{\textwidth}{lrrrX}
+    \toprule
+    Method & Accepted & Beneficial & Harmful & No-risk \\
+    \midrule
+    Direct writeback & 68,298 & 5,229 & 4,334 & 58,735 \\
+    CalibGuard-Rule & \textbf{332} & \textbf{332} & \textbf{0} & \textbf{0} \\
+    \bottomrule
+  \end{tabularx}
 
-      \vspace{0.35cm}
-      \metricbox{Accepted}{332}{beneficial only}
-
-      \vspace{0.35cm}
-      \metricbox{Observed contamination}{0}{harmful + no-risk}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{tabularx}{\linewidth}{lrrr}
-        \toprule
-        Method & Beneficial & Harmful & No-risk \\
-        \midrule
-        Direct writeback & 5,229 & 4,334 & 58,735 \\
-        CalibGuard-Rule & \textbf{332} & \textbf{0} & \textbf{0} \\
-        \bottomrule
-      \end{tabularx}
-
-      \vspace{0.5cm}
-      {\small Finite-sample 95\% contamination upper bound: 0.8983\%.}
-    \end{column}
-  \end{columns}
+  \vspace{0.45cm}
+  \begin{beamercolorbox}[wd=\textwidth,sep=0.75em,rounded=true]{metricbox}
+    \textbf{可写结论：} 332 个 accepted 全部是 beneficial；有限样本 95\% contamination upper bound 为 0.8983\%。这支撑 high-precision subset，不支撑“真实风险为 0”。
+  \end{beamercolorbox}
   \source{outputs/stage10\_25\_paper\_facing\_closure\_report.json; outputs/stage10\_21\_finite\_sample\_reliability\_report.json}
 \end{frame}
 
@@ -170,40 +159,33 @@
 \end{frame}
 
 \begin{frame}{第二真实上游支持 supplement clean subset，但不能改写 Stage10 主表}
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{0.51\textwidth}
-      \begin{tabularx}{\linewidth}{lrrr}
-        \toprule
-        I2PNet rank0 pool & Beneficial & Harmful & No-risk \\
-        \midrule
-        Direct writeback & 2,521 & 3,848 & 27,780 \\
-        Frozen rule accept & \textbf{186} & \textbf{0} & \textbf{0} \\
-        \bottomrule
-      \end{tabularx}
-    \end{column}
-    \begin{column}{0.43\textwidth}
-      \begin{itemize}
-        \item Canonical pool: 34,149 rows.
-        \item Accepted bucket 只计 R0\_safe\_accept。
-        \item policy unchanged; threshold not retuned.
-      \end{itemize}
-    \end{column}
-  \end{columns}
+  \begin{tabularx}{\textwidth}{lrrrr}
+    \toprule
+    I2PNet rank0 pool & Rows & Beneficial & Harmful & No-risk \\
+    \midrule
+    Direct writeback & 34,149 & 2,521 & 3,848 & 27,780 \\
+    Frozen rule accept & \textbf{186} & \textbf{186} & \textbf{0} & \textbf{0} \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{0.35cm}
+  \begin{itemize}
+    \item Accepted bucket 只计 R0\_safe\_accept；policy unchanged, threshold not retuned。
+    \item 它是 I2PNet-natural supplement evidence，不合入 BEVCalib-natural 主表。
+  \end{itemize}
   \source{outputs/stage18i\_i2pnet\_natural\_transfer\_report.json}
 \end{frame}
 
 \begin{frame}{候选库有 label-aware 上限空间，但可执行 selector 仍卡在 no-risk false moat}
   \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{0.50\textwidth}
-      \metricbox{Candidate bank}{136,596}{BEVCalib + I2PNet candidates}
-
-      \vspace{0.35cm}
-      \metricbox{Offline oracle}{6,280 / 0 / 0}{upper bound only}
-
-      \vspace{0.35cm}
-      \metricbox{Executable new accepts}{0}{policy unchanged}
+    \begin{column}{0.44\textwidth}
+      \begin{itemize}
+        \item Candidate bank: 136,596 rows.
+        \item Offline oracle: 6,280 / 0 / 0。
+        \item New executable accepts: 0。
+      \end{itemize}
     \end{column}
-    \begin{column}{0.46\textwidth}
+    \begin{column}{0.52\textwidth}
       \stackbar{Stage23-C held-out top-500}{1.232}{0}{6.768}{77}{0}{423}
 
       \vspace{0.35cm}
@@ -217,25 +199,21 @@
 \end{frame}
 
 \begin{frame}{Stage24-A 说明 harmful 风险好识别，真实收益难和 no-risk 分开}
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{0.48\textwidth}
-      \begin{tabularx}{\linewidth}{lcc}
-        \toprule
-        Diagnostic task & Held-out AUC & AP \\
-        \midrule
-        Harmful vs safe & \textbf{0.9804} & \textbf{0.9180} \\
-        Beneficial vs no-risk & 0.6861 & 0.1457 \\
-        \bottomrule
-      \end{tabularx}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{itemize}
-        \item Low harmful-risk ordering gives safe prefix 7,583.
-        \item Strict utility ordering gives beneficial clean prefix 0.
-        \item Main blocker is utility realization, not harmful leakage alone.
-      \end{itemize}
-    \end{column}
-  \end{columns}
+  \begin{tabularx}{0.78\textwidth}{lcc}
+    \toprule
+    Diagnostic task & Held-out AUC & AP \\
+    \midrule
+    Harmful vs safe & \textbf{0.9804} & \textbf{0.9180} \\
+    Beneficial vs no-risk & 0.6861 & 0.1457 \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{0.35cm}
+  \begin{itemize}
+    \item Low harmful-risk ordering gives safe prefix 7,583.
+    \item Strict utility ordering gives beneficial clean prefix 0.
+    \item Main blocker is utility realization, not harmful leakage alone.
+  \end{itemize}
   \source{outputs/stage24a\_observability\_gap\_report.json}
 \end{frame}
 
