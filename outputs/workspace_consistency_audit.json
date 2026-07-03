@@ -1,5 +1,5 @@
 {
-  "schema_version": "calibguard.workspace_consistency.stage24a.v1",
+  "schema_version": "calibguard.workspace_consistency.stage24b.v1",
   "ready": true,
   "checked_files": [
     "README.md",
@@ -7,8 +7,8 @@
     "worklog.md",
     "artifact_index.md"
   ],
-  "script_reference_count": 77,
-  "output_json_reference_count": 187,
+  "script_reference_count": 78,
+  "output_json_reference_count": 189,
   "hygiene_audit": "outputs/workspace_hygiene_audit.json",
   "visualization_integrity_audit": "outputs/readme_visualization_integrity_audit.json",
   "stage0_2_freeze_audit": "outputs/stage0_2_freeze_audit.json",
@@ -384,6 +384,15 @@
   "stage24a_false_moat_reproduction": "outputs/stage24a_false_moat_reproduction.csv",
   "stage24a_hard_boundary_pair_audit": "outputs/stage24a_hard_boundary_pair_audit.csv",
   "stage24a_observability_gap_audit": "outputs/stage24a_observability_gap_audit.md",
+  "stage24b_targeted_utility_evidence_report": "outputs/stage24b_targeted_utility_evidence_report.json",
+  "stage24b_support_realization_delta": "outputs/stage24b_support_realization_delta.csv",
+  "stage24b_noop_proxy_audit": "outputs/stage24b_noop_proxy_audit.csv",
+  "stage24b_temporal_utility_persistence": "outputs/stage24b_temporal_utility_persistence.csv",
+  "stage24b_multicamera_causal_agreement": "outputs/stage24b_multicamera_causal_agreement.csv",
+  "stage24b_risk_utility_spatial_coupling": "outputs/stage24b_risk_utility_spatial_coupling.csv",
+  "stage24b_source_rank_contrast": "outputs/stage24b_source_rank_contrast.csv",
+  "stage24b_false_moat_suppression_diagnostic": "outputs/stage24b_false_moat_suppression_diagnostic.csv",
+  "stage24b_utility_evidence_audit": "outputs/stage24b_utility_evidence_audit.md",
   "local_pair_workspace_readiness": "outputs/local_pair_workspace_readiness.json",
   "mathematical_claim_contract_audit": "outputs/mathematical_claim_contract_audit.json",
   "current_stage": "stage18d_controlled_simulated_update_selection_completed",

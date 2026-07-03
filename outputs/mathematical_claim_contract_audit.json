@@ -1,5 +1,5 @@
 {
-  "schema_version": "calibguard.mathematical_claim_contract.stage24a.v1",
+  "schema_version": "calibguard.mathematical_claim_contract.stage24b.v1",
   "ready": true,
   "mathematical_scope": "This is a bounded proof over current local finite artifacts. It does not prove later code changes, external dependency correctness, hidden dataset corruption, or true-world risk being mathematically zero.",
   "checked_artifacts": {
@@ -169,6 +169,15 @@
     "stage24a_false_moat_reproduction": "outputs/stage24a_false_moat_reproduction.csv",
     "stage24a_hard_boundary_pair_audit": "outputs/stage24a_hard_boundary_pair_audit.csv",
     "stage24a_observability_gap_audit": "outputs/stage24a_observability_gap_audit.md",
+    "stage24b_targeted_utility_evidence_report": "outputs/stage24b_targeted_utility_evidence_report.json",
+    "stage24b_support_realization_delta": "outputs/stage24b_support_realization_delta.csv",
+    "stage24b_noop_proxy_audit": "outputs/stage24b_noop_proxy_audit.csv",
+    "stage24b_temporal_utility_persistence": "outputs/stage24b_temporal_utility_persistence.csv",
+    "stage24b_multicamera_causal_agreement": "outputs/stage24b_multicamera_causal_agreement.csv",
+    "stage24b_risk_utility_spatial_coupling": "outputs/stage24b_risk_utility_spatial_coupling.csv",
+    "stage24b_source_rank_contrast": "outputs/stage24b_source_rank_contrast.csv",
+    "stage24b_false_moat_suppression_diagnostic": "outputs/stage24b_false_moat_suppression_diagnostic.csv",
+    "stage24b_utility_evidence_audit": "outputs/stage24b_utility_evidence_audit.md",
     "active_docs": [
       "README.md",
       "state.md",
@@ -194,7 +203,7 @@
       "no_risk_change": 0
     }
   },
-  "proof_obligation_count": 52,
+  "proof_obligation_count": 53,
   "failures": [],
   "proof_obligations": [
     {
@@ -2605,6 +2614,63 @@
           "stage24a_is_observability_gap_audit": true,
           "stage24a_is_policy_evidence": false,
           "critical_reproduction_failed": false,
+          "forbidden_execution_feature_keys": []
+        }
+      }
+    },
+    {
+      "name": "Stage24-B targeted utility evidence remains mixed and blocks RUDA training",
+      "passed": true,
+      "severity_if_failed": "P1",
+      "evidence": {
+        "stage24b_result_level": "TargetedUtilityEvidenceMixedStillBlocked",
+        "stage24b_diagnostic_summary": {
+          "stage24a_beneficial_vs_no_risk_heldout_auc": 0.6861380268918295,
+          "stage24a_beneficial_vs_no_risk_heldout_ap": 0.1456768990698493,
+          "stage24b_beneficial_vs_no_risk_heldout_auc": 0.6881971444940556,
+          "stage24b_beneficial_vs_no_risk_heldout_ap": 0.1496455448160282,
+          "auc_delta_vs_stage24a": 0.0020591176022261015,
+          "ap_delta_vs_stage24a": 0.003968645746178917,
+          "heldout_all_beneficial_clean_prefix": 0,
+          "heldout_rank0_beneficial_clean_prefix": 0,
+          "heldout_rank0_top500_counts": {
+            "beneficial": 85,
+            "harmful": 10,
+            "no_risk_change": 405,
+            "label_missing": 0
+          },
+          "stage23c2_false_moat_total": 423,
+          "stage23c2_false_moat_remaining_in_stage24b_rank0_top500": 113,
+          "stage23c2_false_moat_suppressed_from_stage24b_rank0_top500": 310,
+          "stage23c2_false_moat_suppression_rate": 0.7328605200945626
+        },
+        "stage24b_pass_criteria": {
+          "heldout_auc_above_stage24a": true,
+          "heldout_ap_above_stage24a": true,
+          "stage23c2_false_moat_suppression_at_least_50pct": true,
+          "beneficial_clean_prefix_at_least_200": false,
+          "no_harmful_in_heldout_rank0_top500": false,
+          "prewriteback_legality_audit_passed": true
+        },
+        "stage24b_checks": {
+          "policy_changed": false,
+          "threshold_retuned": false,
+          "threshold_selected_for_policy": false,
+          "diagnostic_threshold_or_topk_used_for_audit_only": true,
+          "new_accepts": 0,
+          "stage10_main_table_unchanged": true,
+          "stage18i_supplement_table_unchanged": true,
+          "generated_new_extrinsics": false,
+          "downstream_rerun": false,
+          "ruda_training_started": false,
+          "new_model_trained_for_policy": false,
+          "diagnostic_probe_trained": true,
+          "labels_used_for_policy_execution": false,
+          "heldout_used_for_training": false,
+          "heldout_used_for_threshold_selection": false,
+          "stage23d_entered": false,
+          "stage24b_is_targeted_utility_evidence_audit": true,
+          "stage24b_is_policy_evidence": false,
           "forbidden_execution_feature_keys": []
         }
       }
