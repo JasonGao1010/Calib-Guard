@@ -1954,6 +1954,65 @@ def check_boundaries(obligations: list[dict[str, Any]], data: dict[str, Any]) ->
         severity="P1",
     )
 
+    stage24b = data["stage24b_targeted_utility"]
+    stage24b_checks = stage24b.get("checks") or {}
+    stage24b_dataset = stage24b.get("dataset_summary") or {}
+    stage24b_diag = stage24b.get("stage24b_diagnostic_summary") or {}
+    stage24b_top500 = stage24b_diag.get("heldout_rank0_top500_counts") or {}
+    stage24b_pass = stage24b.get("pass_criteria") or {}
+    add(
+        obligations,
+        "Stage24-B targeted utility evidence remains mixed and blocks RUDA training",
+        stage24b.get("ready") is True
+        and stage24b.get("stage") == "stage24b_targeted_utility_evidence_audit"
+        and stage24b.get("result_level") == "TargetedUtilityEvidenceMixedStillBlocked"
+        and stage24b.get("main_verdict") == "TargetedUtilityEvidenceMixedStillBlocked"
+        and stage24b.get("recommended_next_stage") == "redesign utility realization evidence before RUDA training"
+        and int(stage24b_dataset.get("candidate_bank_rows", 0) or 0) == 136596
+        and int(stage24b_dataset.get("candidate_bank_samples", 0) or 0) == 34149
+        and int(stage24b_dataset.get("rank0_rows", 0) or 0) == 68298
+        and int(stage24b_dataset.get("rank1_topm_rows", 0) or 0) == 68298
+        and int(stage24b_dataset.get("final_label_missing", -1)) == 0
+        and round(float(stage24b_diag.get("stage24a_beneficial_vs_no_risk_heldout_auc", 0.0) or 0.0), 4) == 0.6861
+        and round(float(stage24b_diag.get("stage24a_beneficial_vs_no_risk_heldout_ap", 0.0) or 0.0), 4) == 0.1457
+        and round(float(stage24b_diag.get("stage24b_beneficial_vs_no_risk_heldout_auc", 0.0) or 0.0), 4) == 0.6882
+        and round(float(stage24b_diag.get("stage24b_beneficial_vs_no_risk_heldout_ap", 0.0) or 0.0), 4) == 0.1496
+        and int(stage24b_diag.get("heldout_all_beneficial_clean_prefix", -1)) == 0
+        and int(stage24b_diag.get("heldout_rank0_beneficial_clean_prefix", -1)) == 0
+        and int(stage24b_top500.get("beneficial", 0) or 0) == 85
+        and int(stage24b_top500.get("harmful", -1)) == 10
+        and int(stage24b_top500.get("no_risk_change", 0) or 0) == 405
+        and int(stage24b_diag.get("stage23c2_false_moat_total", 0) or 0) == 423
+        and int(stage24b_diag.get("stage23c2_false_moat_remaining_in_stage24b_rank0_top500", -1)) == 113
+        and int(stage24b_diag.get("stage23c2_false_moat_suppressed_from_stage24b_rank0_top500", 0) or 0) == 310
+        and float(stage24b_diag.get("stage23c2_false_moat_suppression_rate", 0.0) or 0.0) > 0.73
+        and stage24b_pass.get("heldout_auc_above_stage24a") is True
+        and stage24b_pass.get("heldout_ap_above_stage24a") is True
+        and stage24b_pass.get("stage23c2_false_moat_suppression_at_least_50pct") is True
+        and stage24b_pass.get("beneficial_clean_prefix_at_least_200") is False
+        and stage24b_pass.get("no_harmful_in_heldout_rank0_top500") is False
+        and stage24b_pass.get("prewriteback_legality_audit_passed") is True
+        and stage24b_checks.get("policy_changed") is False
+        and stage24b_checks.get("threshold_retuned") is False
+        and stage24b_checks.get("threshold_selected_for_policy") is False
+        and stage24b_checks.get("new_accepts") == 0
+        and stage24b_checks.get("new_model_trained_for_policy") is False
+        and stage24b_checks.get("ruda_training_started") is False
+        and stage24b_checks.get("labels_used_for_policy_execution") is False
+        and stage24b_checks.get("heldout_used_for_training") is False
+        and stage24b_checks.get("heldout_used_for_threshold_selection") is False
+        and stage24b_checks.get("stage24b_is_targeted_utility_evidence_audit") is True
+        and stage24b_checks.get("stage24b_is_policy_evidence") is False
+        and not bool(stage24b_checks.get("forbidden_execution_feature_keys") or []),
+        {
+            "stage24b_result_level": stage24b.get("result_level"),
+            "stage24b_diagnostic_summary": stage24b_diag,
+            "stage24b_pass_criteria": stage24b_pass,
+            "stage24b_checks": stage24b_checks,
+        },
+        severity="P1",
+    )
+
 
 def check_auxiliary_tables(obligations: list[dict[str, Any]], data: dict[str, Any]) -> None:
     stage15_topk = data["stage15_topk"]
