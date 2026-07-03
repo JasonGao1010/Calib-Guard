@@ -554,7 +554,7 @@
 - `outputs/stage24a_hard_boundary_pair_audit.csv`
 - `outputs/stage24a_observability_gap_audit.md`
 
-读法：Stage24-A 是 observability gap diagnostic，不是 RUDA training，也不是 execution selector。当前 `ready=true`、`result_level=ObservabilityGapConfirmedProceedStage24B`：Stage22/23 关键旧数字全部复现；held-out harmful-vs-safe AUC 为 0.9804、AP 为 0.9180，beneficial-vs-no-risk AUC 为 0.6861、AP 为 0.1457。按低 harmful 风险排序，held-out safe prefix 为 7,583；按 strict utility 排序，beneficial clean prefix 为 0。当前判断是写回前证据更容易识别 harmful-risk，true beneficial utility 更难和 no-risk 区分。`policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`、`heldout_used_for_training=false`；下一步是 Stage24-B targeted utility evidence。
+读法：Stage24-A 是 observability gap diagnostic，不是 RUDA training，也不是 execution selector。当前 `ready=true`、`result_level=ObservabilityGapConfirmedProceedStage24B`：Stage22/23 关键旧数字全部复现；held-out harmful-vs-safe AUC 为 0.9804、AP 为 0.9180，beneficial-vs-no-risk AUC 为 0.6861、AP 为 0.1457。按低 harmful 风险排序，held-out safe prefix 为 7,583；按 strict utility 排序，beneficial clean prefix 为 0。当前判断是写回前证据更容易识别 harmful-risk，true beneficial utility 更难和 no-risk 区分。`policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`、`heldout_used_for_training=false`；推荐后续阶段记录为 Stage24-B targeted utility evidence。
 
 ## 7. 关键脚本索引
 
@@ -660,5 +660,5 @@
 - Stage23-C4 legal-feature separability audit 当前为 ready，`result_level=MixedNeedEvidenceAndProtocol`；最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408，不选 threshold、不新增 accept，Stage23-D 仍暂停。
 - Stage23-L label objective sensitivity audit 当前为 ready，`result_level=ObjectiveMismatchLikely`；Stage23-C held-out top-500 在 safe-nondegrading 下为 500 safe / 0 harmful，benefit rate 为 0.154；C3 held-out top-500 仍有 1 harmful，不选 threshold、不新增 accept，Stage23-D 仍暂停。
 - Stage24_0 workspace substrate review 当前为 ready，`result_level=SubstrateReadyForStage24A`；candidate bank、final labels、split、feature leakage、remote sync 和 Stage22/23 critical count reproduction 都无 blocking issue。`recommended_next_stage` 字段为 Stage24-A observability gap audit；RUDA 训练和新增 accept 均未开始。
-- Stage24-A observability gap audit 当前为 ready，`result_level=ObservabilityGapConfirmedProceedStage24B`；held-out harmful-vs-safe AUC 为 0.9804，beneficial-vs-no-risk AUC 为 0.6861，safe prefix 为 7,583，beneficial clean prefix 为 0。它确认当前写回前证据的 harmful-risk 可观测性强于 strict utility 可观测性；不训练 RUDA、不选 threshold、不新增 accept。下一步是 Stage24-B targeted utility evidence。
+- Stage24-A observability gap audit 当前为 ready，`result_level=ObservabilityGapConfirmedProceedStage24B`；held-out harmful-vs-safe AUC 为 0.9804，beneficial-vs-no-risk AUC 为 0.6861，safe prefix 为 7,583，beneficial clean prefix 为 0。它确认当前写回前证据的 harmful-risk 可观测性强于 strict utility 可观测性；不训练 RUDA、不选 threshold、不新增 accept。推荐后续阶段记录为 Stage24-B targeted utility evidence。
 - `paper/cvpr2027/main.pdf` 是当前已编译作者稿。

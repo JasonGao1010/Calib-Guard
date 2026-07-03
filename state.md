@@ -169,7 +169,7 @@
 - Stage24-A 只做可观测性诊断：可以训练 calibration-only diagnostic probes 来度量 separability，但不训练 RUDA、不选择 execution threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement。
 - Stage24-A 已复现 Stage22-C top-m oracle 6,280 / 0 / 0、Stage23-C full top-500 500 / 0 / 0、Stage23-C held-out top-500 77 / 0 / 423、Stage23-C3 held-out top-500 80 / 1 / 419、Stage23-C4 clean prefix 36 和 Stage23-L safe prefix 603。
 - Stage24-A 当前关键读数是：held-out harmful-vs-safe AUC 0.9804、AP 0.9180；beneficial-vs-no-risk AUC 0.6861、AP 0.1457；low-harmful ordering 的 held-out safe prefix 为 7,583，而 strict utility ordering 的 beneficial clean prefix 为 0。
-- Stage24-A 的当前解释是：写回前证据更容易观察 harmful-risk，true beneficial utility 更难和 no-risk 区分；Stage23-C 的 held-out false moat 主要来自 no-risk，而不是 harmful 泄漏。下一步是 Stage24-B targeted utility evidence，仍不能启动 RUDA selector。
+- Stage24-A 的当前解释是：写回前证据更容易观察 harmful-risk，true beneficial utility 更难和 no-risk 区分；Stage23-C 的 held-out false moat 主要来自 no-risk，而不是 harmful 泄漏。推荐后续阶段记录为 Stage24-B targeted utility evidence，仍不能启动 RUDA selector。
 
 ## 论文口径
 
