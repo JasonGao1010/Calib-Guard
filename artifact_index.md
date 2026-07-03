@@ -556,6 +556,21 @@
 
 读法：Stage24-A 是 observability gap diagnostic，不是 RUDA training，也不是 execution selector。当前 `ready=true`、`result_level=ObservabilityGapConfirmedProceedStage24B`：Stage22/23 关键旧数字全部复现；held-out harmful-vs-safe AUC 为 0.9804、AP 为 0.9180，beneficial-vs-no-risk AUC 为 0.6861、AP 为 0.1457。按低 harmful 风险排序，held-out safe prefix 为 7,583；按 strict utility 排序，beneficial clean prefix 为 0。当前判断是写回前证据更容易识别 harmful-risk，true beneficial utility 更难和 no-risk 区分。`policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`、`heldout_used_for_training=false`；`recommended_next_stage=Stage24-B targeted utility evidence`。
 
+### Stage24-B targeted utility evidence audit
+
+- `scripts/audit_stage24b_targeted_utility_evidence.py`
+- `outputs/stage24b_targeted_utility_evidence_report.json`
+- `outputs/stage24b_support_realization_delta.csv`
+- `outputs/stage24b_noop_proxy_audit.csv`
+- `outputs/stage24b_temporal_utility_persistence.csv`
+- `outputs/stage24b_multicamera_causal_agreement.csv`
+- `outputs/stage24b_risk_utility_spatial_coupling.csv`
+- `outputs/stage24b_source_rank_contrast.csv`
+- `outputs/stage24b_false_moat_suppression_diagnostic.csv`
+- `outputs/stage24b_utility_evidence_audit.md`
+
+读法：Stage24-B 是 targeted utility-realization evidence diagnostic，不是 RUDA training，也不是 execution selector。当前 `ready=true`、`result_level=TargetedUtilityEvidenceMixedStillBlocked`：它把现有写回前证据整理成 support realization、no-op proxy、temporal persistence、multi-camera agreement、risk-utility spatial coupling 和 source/rank contrast 六类诊断证据。beneficial-vs-no-risk held-out AUC/AP 只从 Stage24-A 的 0.6861 / 0.1457 小幅到 0.6882 / 0.1496；Stage23-C2 false moat 在 held-out rank0 top-500 中压下 310 / 423，但 top-500 仍为 85 / 10 / 405，beneficial clean prefix 仍为 0。`policy_changed=false`、`threshold_selected_for_policy=false`、`ruda_training_started=false`、`new_accepts=0`；当前不能进入 RUDA training。
+
 ## 7. 关键脚本索引
 
 脚本保持在 `scripts/` 根下，不按目录移动。
@@ -626,6 +641,7 @@
 - `scripts/audit_stage23l_label_objective_sensitivity.py`
 - `scripts/audit_stage24_0_workspace_substrate_review.py`
 - `scripts/audit_stage24a_observability_gap.py`
+- `scripts/audit_stage24b_targeted_utility_evidence.py`
 
 ### 图和汇报
 
@@ -661,4 +677,5 @@
 - Stage23-L label objective sensitivity audit 当前为 ready，`result_level=ObjectiveMismatchLikely`；Stage23-C held-out top-500 在 safe-nondegrading 下为 500 safe / 0 harmful，benefit rate 为 0.154；C3 held-out top-500 仍有 1 harmful，不选 threshold、不新增 accept，Stage23-D 仍暂停。
 - Stage24_0 workspace substrate review 当前为 ready，`result_level=SubstrateReadyForStage24A`；candidate bank、final labels、split、feature leakage、remote sync 和 Stage22/23 critical count reproduction 都无 blocking issue。`recommended_next_stage` 字段为 Stage24-A observability gap audit；RUDA 训练和新增 accept 均未开始。
 - Stage24-A observability gap audit 当前为 ready，`result_level=ObservabilityGapConfirmedProceedStage24B`；held-out harmful-vs-safe AUC 为 0.9804，beneficial-vs-no-risk AUC 为 0.6861，safe prefix 为 7,583，beneficial clean prefix 为 0。它确认当前写回前证据的 harmful-risk 可观测性强于 strict utility 可观测性；不训练 RUDA、不选 threshold、不新增 accept。`recommended_next_stage=Stage24-B targeted utility evidence`。
+- Stage24-B targeted utility evidence audit 当前为 ready，`result_level=TargetedUtilityEvidenceMixedStillBlocked`；beneficial-vs-no-risk held-out AUC/AP 为 0.6882 / 0.1496，held-out rank0 top-500 为 85 / 10 / 405，Stage23-C2 false moat suppression 为 310 / 423，beneficial clean prefix 为 0。它说明 targeted utility evidence 仍不足以进入 RUDA training。
 - `paper/cvpr2027/main.pdf` 是当前已编译作者稿。
