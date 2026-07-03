@@ -2175,7 +2175,7 @@ def main() -> None:
 
     failures = [item for item in obligations if not item["passed"]]
     report = {
-        "schema_version": "calibguard.mathematical_claim_contract.stage24_0.v1",
+        "schema_version": "calibguard.mathematical_claim_contract.stage24a.v1",
         "ready": not failures,
         "mathematical_scope": (
             "This is a bounded proof over current local finite artifacts. It does "
@@ -2340,6 +2340,15 @@ def main() -> None:
             "stage24_0_execution_feature_leakage_audit": rel(STAGE24_0_FEATURE_LEAKAGE),
             "stage24_0_split_integrity_audit": rel(STAGE24_0_SPLIT_INTEGRITY),
             "stage24_0_remote_sync_gap_audit": rel(STAGE24_0_REMOTE_SYNC),
+            "stage24a_observability_gap_report": rel(STAGE24A_OBSERVABILITY_GAP),
+            "stage24a_pairwise_separability_table": rel(STAGE24A_PAIRWISE),
+            "stage24a_topk_objective_gap": rel(STAGE24A_TOPK),
+            "stage24a_clean_prefix_by_task": rel(STAGE24A_CLEAN_PREFIX),
+            "stage24a_split_gap_table": rel(STAGE24A_SPLIT_GAP),
+            "stage24a_source_rank_observability": rel(STAGE24A_SOURCE_RANK),
+            "stage24a_false_moat_reproduction": rel(STAGE24A_FALSE_MOAT),
+            "stage24a_hard_boundary_pair_audit": rel(STAGE24A_HARD_BOUNDARY),
+            "stage24a_observability_gap_audit": rel(STAGE24A_AUDIT_MD),
             "active_docs": [rel(path) for path in ACTIVE_DOCS],
         },
         "derived_counts": derived_counts,
