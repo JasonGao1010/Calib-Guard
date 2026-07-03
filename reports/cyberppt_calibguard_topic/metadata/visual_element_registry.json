@@ -1,0 +1,131 @@
+{
+  "deck_id": "calibguard_topic_report",
+  "stage": "stage2_visual_element_registry",
+  "selected_style_id": 4,
+  "canvas_px": {"w": 1920, "h": 1080},
+  "ppt_canvas_in": {"w": 13.333, "h": 7.5},
+  "scale_x": 0.006944,
+  "scale_y": 0.006944,
+  "measurement_policy": {
+    "P0_default_tolerance_px": 3,
+    "P1_default_tolerance_px": 4,
+    "P2_default_tolerance_px": 6,
+    "render_bbox_px": "to be filled during third-stage page render QA",
+    "delta_px": "to be filled during third-stage page render QA"
+  },
+  "slides": [
+    {
+      "slide": 1,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-01.png",
+      "elements": [
+        {"element_id": "cover_title_block", "priority": "P0", "element_type": "text_group", "source_component_id": "cover_title", "blueprint_bbox_px": {"x": 80, "y": 260, "w": 1320, "h": 190}, "ppt_target_bbox_in": {"x": 0.56, "y": 1.81, "w": 9.17, "h": 1.32}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "evidence_badges", "priority": "P1", "element_type": "badge_group", "source_component_id": "evidence_badges", "blueprint_bbox_px": {"x": 80, "y": 520, "w": 980, "h": 130}, "ppt_target_bbox_in": {"x": 0.56, "y": 3.61, "w": 6.81, "h": 0.90}, "tolerance_px": 4, "registration_status": "pending_render"},
+        {"element_id": "technical_background", "priority": "P2", "element_type": "decoration_group", "source_component_id": "technical_background", "blueprint_bbox_px": {"x": 1030, "y": 180, "w": 760, "h": 650}, "ppt_target_bbox_in": {"x": 7.15, "y": 1.25, "w": 5.28, "h": 4.51}, "tolerance_px": 8, "registration_status": "pending_render"},
+        {"element_id": "footer", "priority": "P0", "element_type": "footer", "source_component_id": "footer", "blueprint_bbox_px": {"x": 80, "y": 1000, "w": 1680, "h": 50}, "ppt_target_bbox_in": {"x": 0.56, "y": 6.94, "w": 11.67, "h": 0.35}, "tolerance_px": 3, "registration_status": "pending_render"}
+      ]
+    },
+    {
+      "slide": 2,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-02.png",
+      "elements": [
+        {"element_id": "title_block", "priority": "P0", "element_type": "text_group", "source_component_id": "title_block", "blueprint_bbox_px": {"x": 80, "y": 62, "w": 1500, "h": 130}, "ppt_target_bbox_in": {"x": 0.56, "y": 0.43, "w": 10.42, "h": 0.90}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "main_flow", "priority": "P0", "element_type": "process_flow", "source_component_id": "main_flow", "blueprint_bbox_px": {"x": 80, "y": 240, "w": 1220, "h": 560}, "ppt_target_bbox_in": {"x": 0.56, "y": 1.67, "w": 8.47, "h": 3.89}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "kpi_rail", "priority": "P0", "element_type": "kpi_rail", "source_component_id": "kpi_rail", "blueprint_bbox_px": {"x": 1340, "y": 245, "w": 500, "h": 540}, "ppt_target_bbox_in": {"x": 9.31, "y": 1.70, "w": 3.47, "h": 3.75}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "so_what", "priority": "P0", "element_type": "so_what_band", "source_component_id": "so_what", "blueprint_bbox_px": {"x": 80, "y": 840, "w": 1760, "h": 125}, "ppt_target_bbox_in": {"x": 0.56, "y": 5.83, "w": 12.22, "h": 0.87}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "footer", "priority": "P0", "element_type": "footer", "source_component_id": "footer", "blueprint_bbox_px": {"x": 80, "y": 1005, "w": 1680, "h": 42}, "ppt_target_bbox_in": {"x": 0.56, "y": 6.98, "w": 11.67, "h": 0.29}, "tolerance_px": 3, "registration_status": "pending_render"}
+      ]
+    },
+    {
+      "slide": 3,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-03.png",
+      "elements": [
+        {"element_id": "title_block", "priority": "P0", "element_type": "text_group", "source_component_id": "title_block", "blueprint_bbox_px": {"x": 80, "y": 60, "w": 1580, "h": 135}, "ppt_target_bbox_in": {"x": 0.56, "y": 0.42, "w": 10.97, "h": 0.94}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "main_kpi", "priority": "P0", "element_type": "kpi_tile", "source_component_id": "main_kpi", "blueprint_bbox_px": {"x": 80, "y": 230, "w": 430, "h": 230}, "ppt_target_bbox_in": {"x": 0.56, "y": 1.60, "w": 2.99, "h": 1.60}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "method_table", "priority": "P0", "element_type": "table", "source_component_id": "method_table", "blueprint_bbox_px": {"x": 540, "y": 230, "w": 960, "h": 570}, "ppt_target_bbox_in": {"x": 3.75, "y": 1.60, "w": 6.67, "h": 3.96}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "audit_badges", "priority": "P1", "element_type": "badge_stack", "source_component_id": "audit_badges", "blueprint_bbox_px": {"x": 1530, "y": 230, "w": 310, "h": 350}, "ppt_target_bbox_in": {"x": 10.63, "y": 1.60, "w": 2.15, "h": 2.43}, "tolerance_px": 4, "registration_status": "pending_render"},
+        {"element_id": "so_what", "priority": "P0", "element_type": "so_what_band", "source_component_id": "so_what", "blueprint_bbox_px": {"x": 80, "y": 840, "w": 1760, "h": 125}, "ppt_target_bbox_in": {"x": 0.56, "y": 5.83, "w": 12.22, "h": 0.87}, "tolerance_px": 3, "registration_status": "pending_render"}
+      ]
+    },
+    {
+      "slide": 4,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-04.png",
+      "elements": [
+        {"element_id": "title_block", "priority": "P0", "element_type": "text_group", "source_component_id": "title_block", "blueprint_bbox_px": {"x": 80, "y": 60, "w": 1580, "h": 135}, "ppt_target_bbox_in": {"x": 0.56, "y": 0.42, "w": 10.97, "h": 0.94}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "kpi_triptych", "priority": "P0", "element_type": "kpi_chart_group", "source_component_id": "kpi_triptych", "blueprint_bbox_px": {"x": 80, "y": 240, "w": 1200, "h": 500}, "ppt_target_bbox_in": {"x": 0.56, "y": 1.67, "w": 8.33, "h": 3.47}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "right_explanation", "priority": "P1", "element_type": "text_panel", "source_component_id": "tightening_note", "blueprint_bbox_px": {"x": 1320, "y": 240, "w": 500, "h": 500}, "ppt_target_bbox_in": {"x": 9.17, "y": 1.67, "w": 3.47, "h": 3.47}, "tolerance_px": 4, "registration_status": "pending_render"},
+        {"element_id": "so_what", "priority": "P0", "element_type": "so_what_band", "source_component_id": "so_what", "blueprint_bbox_px": {"x": 80, "y": 840, "w": 1760, "h": 125}, "ppt_target_bbox_in": {"x": 0.56, "y": 5.83, "w": 12.22, "h": 0.87}, "tolerance_px": 3, "registration_status": "pending_render"}
+      ]
+    },
+    {
+      "slide": 5,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-05.png",
+      "elements": [
+        {"element_id": "title_block", "priority": "P0", "element_type": "text_group", "source_component_id": "title_block", "blueprint_bbox_px": {"x": 80, "y": 60, "w": 1580, "h": 135}, "ppt_target_bbox_in": {"x": 0.56, "y": 0.42, "w": 10.97, "h": 0.94}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "ambiguity_chart", "priority": "P0", "element_type": "scatter_diagram", "source_component_id": "ambiguity_chart", "blueprint_bbox_px": {"x": 80, "y": 230, "w": 1050, "h": 575}, "ppt_target_bbox_in": {"x": 0.56, "y": 1.60, "w": 7.29, "h": 3.99}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "promotion_table", "priority": "P0", "element_type": "table", "source_component_id": "promotion_table", "blueprint_bbox_px": {"x": 1180, "y": 230, "w": 660, "h": 575}, "ppt_target_bbox_in": {"x": 8.19, "y": 1.60, "w": 4.58, "h": 3.99}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "so_what", "priority": "P0", "element_type": "so_what_band", "source_component_id": "so_what", "blueprint_bbox_px": {"x": 80, "y": 840, "w": 1760, "h": 125}, "ppt_target_bbox_in": {"x": 0.56, "y": 5.83, "w": 12.22, "h": 0.87}, "tolerance_px": 3, "registration_status": "pending_render"}
+      ]
+    },
+    {
+      "slide": 6,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-06.png",
+      "elements": [
+        {"element_id": "title_block", "priority": "P0", "element_type": "text_group", "source_component_id": "title_block", "blueprint_bbox_px": {"x": 80, "y": 60, "w": 1580, "h": 135}, "ppt_target_bbox_in": {"x": 0.56, "y": 0.42, "w": 10.97, "h": 0.94}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "upstream_matrix", "priority": "P0", "element_type": "matrix_table", "source_component_id": "upstream_matrix", "blueprint_bbox_px": {"x": 80, "y": 230, "w": 1240, "h": 575}, "ppt_target_bbox_in": {"x": 0.56, "y": 1.60, "w": 8.61, "h": 3.99}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "boundary_badge", "priority": "P1", "element_type": "badge_panel", "source_component_id": "boundary_badge", "blueprint_bbox_px": {"x": 1360, "y": 250, "w": 470, "h": 350}, "ppt_target_bbox_in": {"x": 9.44, "y": 1.74, "w": 3.26, "h": 2.43}, "tolerance_px": 4, "registration_status": "pending_render"},
+        {"element_id": "so_what", "priority": "P0", "element_type": "so_what_band", "source_component_id": "so_what", "blueprint_bbox_px": {"x": 80, "y": 840, "w": 1760, "h": 125}, "ppt_target_bbox_in": {"x": 0.56, "y": 5.83, "w": 12.22, "h": 0.87}, "tolerance_px": 3, "registration_status": "pending_render"}
+      ]
+    },
+    {
+      "slide": 7,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-07.png",
+      "elements": [
+        {"element_id": "title_block", "priority": "P0", "element_type": "text_group", "source_component_id": "title_block", "blueprint_bbox_px": {"x": 80, "y": 60, "w": 1580, "h": 135}, "ppt_target_bbox_in": {"x": 0.56, "y": 0.42, "w": 10.97, "h": 0.94}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "oracle_ladder", "priority": "P0", "element_type": "ladder_chart", "source_component_id": "oracle_ladder", "blueprint_bbox_px": {"x": 80, "y": 250, "w": 1120, "h": 520}, "ppt_target_bbox_in": {"x": 0.56, "y": 1.74, "w": 7.78, "h": 3.61}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "oracle_warning", "priority": "P0", "element_type": "warning_panel", "source_component_id": "oracle_warning", "blueprint_bbox_px": {"x": 1260, "y": 250, "w": 580, "h": 520}, "ppt_target_bbox_in": {"x": 8.75, "y": 1.74, "w": 4.03, "h": 3.61}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "so_what", "priority": "P0", "element_type": "so_what_band", "source_component_id": "so_what", "blueprint_bbox_px": {"x": 80, "y": 840, "w": 1760, "h": 125}, "ppt_target_bbox_in": {"x": 0.56, "y": 5.83, "w": 12.22, "h": 0.87}, "tolerance_px": 3, "registration_status": "pending_render"}
+      ]
+    },
+    {
+      "slide": 8,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-08.png",
+      "elements": [
+        {"element_id": "title_block", "priority": "P0", "element_type": "text_group", "source_component_id": "title_block", "blueprint_bbox_px": {"x": 80, "y": 60, "w": 1580, "h": 135}, "ppt_target_bbox_in": {"x": 0.56, "y": 0.42, "w": 10.97, "h": 0.94}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "top500_comparison", "priority": "P0", "element_type": "stacked_bar_comparison", "source_component_id": "top500_comparison", "blueprint_bbox_px": {"x": 80, "y": 240, "w": 720, "h": 555}, "ppt_target_bbox_in": {"x": 0.56, "y": 1.67, "w": 5.00, "h": 3.85}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "false_moat_reasons", "priority": "P0", "element_type": "bar_chart", "source_component_id": "false_moat_reasons", "blueprint_bbox_px": {"x": 840, "y": 240, "w": 1000, "h": 555}, "ppt_target_bbox_in": {"x": 5.83, "y": 1.67, "w": 6.94, "h": 3.85}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "so_what", "priority": "P0", "element_type": "so_what_band", "source_component_id": "so_what", "blueprint_bbox_px": {"x": 80, "y": 840, "w": 1760, "h": 125}, "ppt_target_bbox_in": {"x": 0.56, "y": 5.83, "w": 12.22, "h": 0.87}, "tolerance_px": 3, "registration_status": "pending_render"}
+      ]
+    },
+    {
+      "slide": 9,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-09.png",
+      "elements": [
+        {"element_id": "title_block", "priority": "P0", "element_type": "text_group", "source_component_id": "title_block", "blueprint_bbox_px": {"x": 80, "y": 60, "w": 1580, "h": 135}, "ppt_target_bbox_in": {"x": 0.56, "y": 0.42, "w": 10.97, "h": 0.94}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "auc_trend", "priority": "P0", "element_type": "line_chart", "source_component_id": "auc_trend", "blueprint_bbox_px": {"x": 80, "y": 235, "w": 560, "h": 530}, "ppt_target_bbox_in": {"x": 0.56, "y": 1.63, "w": 3.89, "h": 3.68}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "top500_bar", "priority": "P0", "element_type": "stacked_bar", "source_component_id": "top500_bar", "blueprint_bbox_px": {"x": 680, "y": 235, "w": 470, "h": 530}, "ppt_target_bbox_in": {"x": 4.72, "y": 1.63, "w": 3.26, "h": 3.68}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "criteria_table", "priority": "P0", "element_type": "table", "source_component_id": "criteria_table", "blueprint_bbox_px": {"x": 1190, "y": 235, "w": 650, "h": 530}, "ppt_target_bbox_in": {"x": 8.26, "y": 1.63, "w": 4.51, "h": 3.68}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "so_what", "priority": "P0", "element_type": "so_what_band", "source_component_id": "so_what", "blueprint_bbox_px": {"x": 80, "y": 840, "w": 1760, "h": 125}, "ppt_target_bbox_in": {"x": 0.56, "y": 5.83, "w": 12.22, "h": 0.87}, "tolerance_px": 3, "registration_status": "pending_render"}
+      ]
+    },
+    {
+      "slide": 10,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-10.png",
+      "elements": [
+        {"element_id": "title_block", "priority": "P0", "element_type": "text_group", "source_component_id": "title_block", "blueprint_bbox_px": {"x": 80, "y": 60, "w": 1580, "h": 135}, "ppt_target_bbox_in": {"x": 0.56, "y": 0.42, "w": 10.97, "h": 0.94}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "claim_map", "priority": "P0", "element_type": "three_column_table", "source_component_id": "claim_map", "blueprint_bbox_px": {"x": 80, "y": 235, "w": 1370, "h": 560}, "ppt_target_bbox_in": {"x": 0.56, "y": 1.63, "w": 9.51, "h": 3.89}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "audit_badges", "priority": "P1", "element_type": "badge_stack", "source_component_id": "audit_badges", "blueprint_bbox_px": {"x": 1490, "y": 250, "w": 350, "h": 330}, "ppt_target_bbox_in": {"x": 10.35, "y": 1.74, "w": 2.43, "h": 2.29}, "tolerance_px": 4, "registration_status": "pending_render"},
+        {"element_id": "so_what", "priority": "P0", "element_type": "so_what_band", "source_component_id": "so_what", "blueprint_bbox_px": {"x": 80, "y": 840, "w": 1760, "h": 125}, "ppt_target_bbox_in": {"x": 0.56, "y": 5.83, "w": 12.22, "h": 0.87}, "tolerance_px": 3, "registration_status": "pending_render"}
+      ]
+    },
+    {
+      "slide": 11,
+      "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-11.png",
+      "elements": [
+        {"element_id": "title_block", "priority": "P0", "element_type": "text_group", "source_component_id": "title_block", "blueprint_bbox_px": {"x": 80, "y": 60, "w": 1580, "h": 135}, "ppt_target_bbox_in": {"x": 0.56, "y": 0.42, "w": 10.97, "h": 0.94}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "roadmap_tree", "priority": "P0", "element_type": "decision_roadmap", "source_component_id": "roadmap_tree", "blueprint_bbox_px": {"x": 80, "y": 235, "w": 1080, "h": 560}, "ppt_target_bbox_in": {"x": 0.56, "y": 1.63, "w": 7.50, "h": 3.89}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "next_gate_table", "priority": "P0", "element_type": "gate_table", "source_component_id": "next_gate_table", "blueprint_bbox_px": {"x": 1210, "y": 235, "w": 630, "h": 560}, "ppt_target_bbox_in": {"x": 8.40, "y": 1.63, "w": 4.38, "h": 3.89}, "tolerance_px": 3, "registration_status": "pending_render"},
+        {"element_id": "so_what", "priority": "P0", "element_type": "so_what_band", "source_component_id": "so_what", "blueprint_bbox_px": {"x": 80, "y": 840, "w": 1760, "h": 125}, "ppt_target_bbox_in": {"x": 0.56, "y": 5.83, "w": 12.22, "h": 0.87}, "tolerance_px": 3, "registration_status": "pending_render"}
+      ]
+    }
+  ]
+}
