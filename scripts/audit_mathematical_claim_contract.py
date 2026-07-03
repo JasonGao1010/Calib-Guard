@@ -200,6 +200,15 @@ STAGE24_0_LABEL_SOURCE = OUTPUTS / "stage24_0_label_source_audit.csv"
 STAGE24_0_FEATURE_LEAKAGE = OUTPUTS / "stage24_0_execution_feature_leakage_audit.csv"
 STAGE24_0_SPLIT_INTEGRITY = OUTPUTS / "stage24_0_split_integrity_audit.csv"
 STAGE24_0_REMOTE_SYNC = OUTPUTS / "stage24_0_remote_sync_gap_audit.md"
+STAGE24A_OBSERVABILITY_GAP = OUTPUTS / "stage24a_observability_gap_report.json"
+STAGE24A_PAIRWISE = OUTPUTS / "stage24a_pairwise_separability_table.csv"
+STAGE24A_TOPK = OUTPUTS / "stage24a_topk_objective_gap.csv"
+STAGE24A_CLEAN_PREFIX = OUTPUTS / "stage24a_clean_prefix_by_task.csv"
+STAGE24A_SPLIT_GAP = OUTPUTS / "stage24a_split_gap_table.csv"
+STAGE24A_SOURCE_RANK = OUTPUTS / "stage24a_source_rank_observability.csv"
+STAGE24A_FALSE_MOAT = OUTPUTS / "stage24a_false_moat_reproduction.csv"
+STAGE24A_HARD_BOUNDARY = OUTPUTS / "stage24a_hard_boundary_pair_audit.csv"
+STAGE24A_AUDIT_MD = OUTPUTS / "stage24a_observability_gap_audit.md"
 
 EXPECTED_STAGE = "stage18d_controlled_simulated_update_selection_completed"
 EXPECTED_STATUS_MARKER = "write_stage18d_controlled_simulated_update_selection_as_extension_without_main_table_merge"
@@ -445,6 +454,15 @@ def require_files(obligations: list[dict[str, Any]]) -> None:
         STAGE24_0_FEATURE_LEAKAGE,
         STAGE24_0_SPLIT_INTEGRITY,
         STAGE24_0_REMOTE_SYNC,
+        STAGE24A_OBSERVABILITY_GAP,
+        STAGE24A_PAIRWISE,
+        STAGE24A_TOPK,
+        STAGE24A_CLEAN_PREFIX,
+        STAGE24A_SPLIT_GAP,
+        STAGE24A_SOURCE_RANK,
+        STAGE24A_FALSE_MOAT,
+        STAGE24A_HARD_BOUNDARY,
+        STAGE24A_AUDIT_MD,
         STAGE15_TOPK_TABLE,
         STAGE16_EXPANSION_CURVE,
         STAGE16_2_EXPANSION_CURVE,
