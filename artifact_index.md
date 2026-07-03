@@ -4,7 +4,7 @@
 
 ## 1. 核心文档
 
-- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B/C 契约审计、candidate-bank oracle 上限和 I2PNet top-m label materialization，Stage23-A/B/C/C2/C3/QA/C4/L hard-boundary dataset、unified evidence table、rank0 Moat Ranker diagnostic、held-out no-risk autopsy、split-stable no-gain head diagnostic、substrate integrity audit、legal-feature separability audit 和 label-objective sensitivity audit，以及 Stage24_0 RUDA 前 workspace substrate review 和 Stage24-A observability gap audit。
+- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B/C 契约审计、candidate-bank oracle 上限和 I2PNet top-m label materialization，Stage23-A/B/C/C2/C3/QA/C4/L hard-boundary dataset、unified evidence table、rank0 Moat Ranker diagnostic、held-out no-risk autopsy、split-stable no-gain head diagnostic、substrate integrity audit、legal-feature separability audit 和 label-objective sensitivity audit，以及 Stage24_0 RUDA 前 workspace substrate review、Stage24-A observability gap audit、Stage24-B targeted utility evidence audit 和 Stage24-B2 utility realization redesign No-go audit。
 - `state.md`：当前事实、证据边界和已完成审计状态。
 - `artifact_index.md`：当前文件。
 - `worklog.md`：压缩后的关键历史。
@@ -571,6 +571,18 @@
 
 读法：Stage24-B 是 targeted utility-realization evidence diagnostic，不是 RUDA training，也不是 execution selector。当前 `ready=true`、`result_level=TargetedUtilityEvidenceMixedStillBlocked`：它把现有写回前证据整理成 support realization、no-op proxy、temporal persistence、multi-camera agreement、risk-utility spatial coupling 和 source/rank contrast 六类诊断证据。beneficial-vs-no-risk held-out AUC/AP 只从 Stage24-A 的 0.6861 / 0.1457 小幅到 0.6882 / 0.1496；Stage23-C2 false moat 在 held-out rank0 top-500 中压下 310 / 423，但 top-500 仍为 85 / 10 / 405，beneficial clean prefix 仍为 0。`policy_changed=false`、`threshold_selected_for_policy=false`、`ruda_training_started=false`、`new_accepts=0`；当前不能进入 RUDA training。
 
+### Stage24-B2 utility realization redesign audit
+
+- `scripts/audit_stage24b2_utility_realization_redesign.py`
+- `outputs/stage24b2_source_rank_contrast_repair_report.json`
+- `outputs/stage24b2_counterfactual_support_delta.csv`
+- `outputs/stage24b2_temporal_neighbor_persistence.csv`
+- `outputs/stage24b2_noop_mimic_density_audit.csv`
+- `outputs/stage24b2_safety_filtered_utility_topk.csv`
+- `outputs/stage24b2_go_nogo_report.json`
+
+读法：Stage24-B2 是 utility-realization redesign diagnostic，不是 RUDA training，也不是 execution selector。当前 `ready=true`、`result_level=UtilityRealizationRedesignNoGoRUDABlocked`、`go_nogo=NO_GO_RUDA`：Stage24-B source/rank contrast 文件已审计为非空 34,149 行，B2 的 source/rank margin 不用 oracle source/rank；counterfactual support delta 覆盖 136,596 个候选，其中 97,280 行来自 dense summaries，39,316 行来自 aggregate proxy；temporal neighbor persistence 覆盖 136,596 行。beneficial-vs-no-risk held-out AUC/AP 为 0.7157 / 0.1674，harmful-vs-safe held-out AUC/AP 为 0.9808 / 0.9201；safety-filtered held-out rank0 top-500 为 105 / 0 / 395，benefit rate 为 0.210，beneficial clean prefix 为 0。B2 支持 safety-first utility ordering 的诊断价值，但仍不能进入 RUDA training。
+
 ## 7. 关键脚本索引
 
 脚本保持在 `scripts/` 根下，不按目录移动。
@@ -678,4 +690,5 @@
 - Stage24_0 workspace substrate review 当前为 ready，`result_level=SubstrateReadyForStage24A`；candidate bank、final labels、split、feature leakage、remote sync 和 Stage22/23 critical count reproduction 都无 blocking issue。`recommended_next_stage` 字段为 Stage24-A observability gap audit；RUDA 训练和新增 accept 均未开始。
 - Stage24-A observability gap audit 当前为 ready，`result_level=ObservabilityGapConfirmedProceedStage24B`；held-out harmful-vs-safe AUC 为 0.9804，beneficial-vs-no-risk AUC 为 0.6861，safe prefix 为 7,583，beneficial clean prefix 为 0。它确认当前写回前证据的 harmful-risk 可观测性强于 strict utility 可观测性；不训练 RUDA、不选 threshold、不新增 accept。`recommended_next_stage=Stage24-B targeted utility evidence`。
 - Stage24-B targeted utility evidence audit 当前为 ready，`result_level=TargetedUtilityEvidenceMixedStillBlocked`；beneficial-vs-no-risk held-out AUC/AP 为 0.6882 / 0.1496，held-out rank0 top-500 为 85 / 10 / 405，Stage23-C2 false moat suppression 为 310 / 423，beneficial clean prefix 为 0。它说明 targeted utility evidence 仍不足以进入 RUDA training。
+- Stage24-B2 utility realization redesign audit 当前为 ready，`result_level=UtilityRealizationRedesignNoGoRUDABlocked`、`go_nogo=NO_GO_RUDA`；beneficial-vs-no-risk held-out AUC/AP 为 0.7157 / 0.1674，safety-filtered held-out rank0 top-500 为 105 / 0 / 395，benefit rate 为 0.210，beneficial clean prefix 为 0。它说明 safety-first utility ordering 可消掉 top-500 harmful，但 strict-benefit selector 仍未达到 RUDA 门槛。
 - `paper/cvpr2027/main.pdf` 是当前已编译作者稿。

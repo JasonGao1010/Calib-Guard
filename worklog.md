@@ -2,6 +2,14 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-03 Stage24-B2 utility realization redesign audit
+
+- 新增 Stage24-B2 utility realization redesign audit。它没有写 RUDA training 脚本，而是围绕 utility realization evidence 做只读诊断：source/rank contrast row-count repair audit、counterfactual support delta、temporal neighbor persistence、no-op mimic density 和 safety-filtered utility top-k。
+- live 审计显示 `outputs/stage24b_source_rank_contrast.csv` 当前不是空表，包含 34,149 行；B2 记录为 `repair_needed=false`，并明确 B2 的合法 source/rank margin 不使用 oracle source/rank。
+- 关键读数：beneficial-vs-no-risk held-out AUC/AP 提高到 0.7157 / 0.1674，harmful-vs-safe held-out AUC/AP 保持 0.9808 / 0.9201；safety-filtered held-out rank0 top-500 为 105 beneficial / 0 harmful / 395 no-risk，benefit rate 为 0.210，Stage23-C2 false moat 仍有 72 个留在 top-500，beneficial clean prefix 仍为 0。
+- 判断：Stage24-B2 当前是 `UtilityRealizationRedesignNoGoRUDABlocked`。它说明 safety-first utility ordering 可以把 harmful 从 top-500 里消掉，也把 utility AUC 推过 0.70；但收益率没有达到 Stage23-C 的 2 倍，clean prefix 没超过 Stage23-C4 的 36，所以不能进入 RUDA training。
+- 边界保持不变：不训练 RUDA、不选 execution threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、held-out 只作 audit。Go/No-go 口径固定为 `NO_GO_RUDA`。
+
 ## 2026-07-03 Stage24-B targeted utility evidence audit
 
 - 本轮先修复 Stage24-A 原始产物远端缺口：9 个 Stage24-A JSON/CSV/MD 输出已 force-add 并推到 `origin/main`；随后补入当前 mathematical claim contract 和 state-only language audit JSON。
