@@ -6,24 +6,24 @@
     "git": {
       "git_dir_exists": true,
       "valid_git_repository": true,
-      "status_or_error": " M artifact_index.md\n"
+      "status_or_error": " M outputs/mathematical_claim_contract_audit.json\n M outputs/workspace_consistency_audit.json\n M outputs/workspace_hygiene_audit.json\n"
     },
     "core_docs": {
       "README.md": {
         "exists": true,
-        "size_bytes": 122926
+        "size_bytes": 131046
       },
       "state.md": {
         "exists": true,
-        "size_bytes": 45017
+        "size_bytes": 52187
       },
       "worklog.md": {
         "exists": true,
-        "size_bytes": 63604
+        "size_bytes": 67249
       },
       "artifact_index.md": {
         "exists": true,
-        "size_bytes": 53075
+        "size_bytes": 58844
       }
     }
   },
@@ -31,8 +31,8 @@
     "data_root": "/home/jasongao/Data/CalibGuard",
     "data_root_gib": 261.942,
     "nuscenes_root_gib": 251.314,
-    "e_wsl_available_gib": 25.04,
-    "root_available_gib": 582.59
+    "e_wsl_available_gib": 24.354,
+    "root_available_gib": 581.7
   },
   "nuscenes_data": {
     "train_info_rows": 28130,
