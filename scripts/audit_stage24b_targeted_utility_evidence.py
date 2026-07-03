@@ -108,7 +108,6 @@ ENGINEERED_FEATURES = [
     "multicamera_causal_agreement",
     "spatial_conflict_proxy",
     "risk_utility_spatial_coupling",
-    "source_rank_contrast_score",
 ]
 
 MODEL_NUMERIC_FEATURES = ENGINEERED_FEATURES + [
@@ -364,7 +363,7 @@ def derive_evidence_features(bank: pd.DataFrame) -> pd.DataFrame:
     out["multicamera_causal_agreement"] = multicam
     out["spatial_conflict_proxy"] = spatial_conflict
     out["risk_utility_spatial_coupling"] = spatial_coupling
-    out["source_rank_contrast_score"] = 0.0
+    out["source_rank_oracle_alignment_for_audit_only"] = 0.0
     return out
 
 
@@ -389,7 +388,7 @@ def add_source_rank_contrast(bank: pd.DataFrame, oracle: pd.DataFrame) -> pd.Dat
                 + 0.20 * support_margin
                 + 0.20 * coupling_margin
             )
-    out["source_rank_contrast_score"] = out["candidate_id"].map(contrast_values).fillna(0.0)
+    out["source_rank_oracle_alignment_for_audit_only"] = out["candidate_id"].map(contrast_values).fillna(0.0)
     return out
 
 
@@ -419,6 +418,13 @@ def make_pipeline() -> Pipeline:
 
 def train_targeted_probe(bank: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
     scored = bank.copy()
+    forbidden_model_features = [
+        feature
+        for feature in MODEL_NUMERIC_FEATURES + MODEL_CATEGORICAL_FEATURES
+        if "oracle" in feature or "for_audit" in feature or "label" in feature or "DeltaH" in feature
+    ]
+    if forbidden_model_features:
+        raise RuntimeError(f"forbidden diagnostic model features: {forbidden_model_features}")
     task_mask = scored["final_label"].isin({"beneficial", "no_risk_change"})
     train_mask = task_mask & (scored["scene_split"] == "calibration")
     train = scored[train_mask].copy()
@@ -509,7 +515,7 @@ def source_rank_rows(table: pd.DataFrame, relation: pd.DataFrame, oracle: pd.Dat
         "temporal_utility_persistence",
         "multicamera_causal_agreement",
         "risk_utility_spatial_coupling",
-        "source_rank_contrast_score",
+        "source_rank_oracle_alignment_for_audit_only",
         "stage24b_utility_realization_score",
     ]
     compact = table[cols].copy()
