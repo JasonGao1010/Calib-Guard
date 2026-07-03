@@ -1,19 +1,8 @@
 {
   "schema_version": "calibguard.state_only_language.v1",
-  "ready": false,
-  "files_with_hits": 2,
-  "hit_count": 2,
-  "hits": [
-    {
-      "file": "worklog.md",
-      "line": 10,
-      "code": "T010"
-    },
-    {
-      "file": "README.md",
-      "line": 25,
-      "code": "T010"
-    }
-  ],
+  "ready": true,
+  "files_with_hits": 0,
+  "hit_count": 0,
+  "hits": [],
   "scan_errors": []
 }

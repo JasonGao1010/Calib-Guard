@@ -7,7 +7,7 @@
 - 本轮先修复 Stage24-A 原始产物远端缺口：9 个 Stage24-A JSON/CSV/MD 输出已 force-add 并推到 `origin/main`；随后补入当前 mathematical claim contract 和 state-only language audit JSON。
 - 新增 Stage24-B targeted utility evidence audit。它只读现有写回前证据和审计表，把 utility realization 拆成 support realization、no-op proxy、temporal persistence、multi-camera agreement、risk-utility spatial coupling 和 source/rank contrast 六类诊断证据。
 - 关键读数：beneficial-vs-no-risk held-out AUC/AP 从 Stage24-A 的 0.6861 / 0.1457 小幅到 0.6882 / 0.1496；Stage23-C2 false moat 在 held-out rank0 top-500 中压下 310 / 423，但 top-500 仍为 85 beneficial / 10 harmful / 405 no-risk，beneficial clean prefix 仍为 0。
-- 判断：Stage24-B 当前是 `TargetedUtilityEvidenceMixedStillBlocked`。它说明 targeted utility evidence 有一点诊断信号，但仍不能进入 RUDA training；当前恢复路线是继续重做 utility realization evidence，而不是训练 selector。
+- 判断：Stage24-B 当前是 `TargetedUtilityEvidenceMixedStillBlocked`。它说明 targeted utility evidence 有一点诊断信号，但仍不能进入 RUDA training；当前 blocker 记录为 utility realization evidence redesign，而不是 selector training。
 - 边界保持不变：不训练 RUDA、不选 execution threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement、held-out 只作 audit。
 
 ## 2026-07-03 Stage24-A observability gap audit sync
