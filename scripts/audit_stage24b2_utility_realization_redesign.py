@@ -571,11 +571,19 @@ def add_noop_mimic_density(table: pd.DataFrame) -> tuple[pd.DataFrame, list[dict
     dist_no_risk = ((z - proto["no_risk_change"]) ** 2).mean(axis=1).pow(0.5)
     margin = dist_benefit - dist_no_risk
     out["stage24b2_noop_mimic_margin"] = margin
-    out["stage24b2_noop_mimic_score"] = (1.0 / (1.0 + np.exp(-margin.fillna(0.0)))).clip(lower=0.0, upper=1.0)
+    out["stage24b2_noop_mimic_score"] = (dist_benefit / (dist_benefit + dist_no_risk + 1e-9)).clip(
+        lower=0.0, upper=1.0
+    )
+    cal_no_risk = out[(out["scene_split"] == "calibration") & (out["final_label"] == "no_risk_change")]
+    mimic_threshold = float(cal_no_risk["stage24b2_noop_mimic_score"].median()) if len(cal_no_risk) else 0.50
+    support_low_threshold = (
+        float(cal_no_risk["stage24b2_counterfactual_support_delta"].quantile(0.60)) if len(cal_no_risk) else 0.0
+    )
+    pose_threshold = float(cal_no_risk["pose_shift_proxy"].quantile(0.50)) if len(cal_no_risk) else 0.0
     out["stage24b2_false_noop_mimic_detector"] = (
-        (out["stage24b2_noop_mimic_score"] >= 0.55)
-        & (out["stage24b2_counterfactual_support_delta"].fillna(0.0) <= out["stage24b2_counterfactual_support_delta"].quantile(0.60))
-        & (out["pose_shift_proxy"].fillna(0.0) >= out["pose_shift_proxy"].quantile(0.50))
+        (out["stage24b2_noop_mimic_score"] >= mimic_threshold)
+        & (out["stage24b2_counterfactual_support_delta"].fillna(0.0) <= support_low_threshold)
+        & (out["pose_shift_proxy"].fillna(0.0) >= pose_threshold)
     )
 
     c2_ids = set(read_csv_str(STAGE23C2_AUTOPSY).get("candidate_id", pd.Series(dtype=str)).astype(str))
@@ -620,6 +628,9 @@ def add_noop_mimic_density(table: pd.DataFrame) -> tuple[pd.DataFrame, list[dict
         "density_features": NOOP_DENSITY_FEATURES,
         "stage23c2_false_moat_rows": int(len(c2)),
         "stage23c2_false_moat_noop_mimic_rate": float(c2["stage24b2_false_noop_mimic_detector"].mean()) if len(c2) else 0.0,
+        "noop_mimic_score_threshold": mimic_threshold,
+        "support_low_threshold": support_low_threshold,
+        "pose_shift_threshold": pose_threshold,
         "labels_used_for_policy_execution": False,
     }
     return out, rows, summary
