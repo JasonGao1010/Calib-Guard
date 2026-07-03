@@ -2244,7 +2244,7 @@ def main() -> None:
 
     failures = [item for item in obligations if not item["passed"]]
     report = {
-        "schema_version": "calibguard.mathematical_claim_contract.stage24a.v1",
+        "schema_version": "calibguard.mathematical_claim_contract.stage24b.v1",
         "ready": not failures,
         "mathematical_scope": (
             "This is a bounded proof over current local finite artifacts. It does "
@@ -2418,6 +2418,15 @@ def main() -> None:
             "stage24a_false_moat_reproduction": rel(STAGE24A_FALSE_MOAT),
             "stage24a_hard_boundary_pair_audit": rel(STAGE24A_HARD_BOUNDARY),
             "stage24a_observability_gap_audit": rel(STAGE24A_AUDIT_MD),
+            "stage24b_targeted_utility_evidence_report": rel(STAGE24B_TARGETED_UTILITY),
+            "stage24b_support_realization_delta": rel(STAGE24B_SUPPORT_DELTA),
+            "stage24b_noop_proxy_audit": rel(STAGE24B_NOOP_PROXY),
+            "stage24b_temporal_utility_persistence": rel(STAGE24B_TEMPORAL),
+            "stage24b_multicamera_causal_agreement": rel(STAGE24B_MULTICAMERA),
+            "stage24b_risk_utility_spatial_coupling": rel(STAGE24B_SPATIAL),
+            "stage24b_source_rank_contrast": rel(STAGE24B_SOURCE_RANK),
+            "stage24b_false_moat_suppression_diagnostic": rel(STAGE24B_FALSE_MOAT),
+            "stage24b_utility_evidence_audit": rel(STAGE24B_AUDIT_MD),
             "active_docs": [rel(path) for path in ACTIVE_DOCS],
         },
         "derived_counts": derived_counts,
