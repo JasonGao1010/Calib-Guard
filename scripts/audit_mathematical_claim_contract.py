@@ -1868,6 +1868,83 @@ def check_boundaries(obligations: list[dict[str, Any]], data: dict[str, Any]) ->
         severity="P1",
     )
 
+    stage24a = data["stage24a_observability_gap"]
+    stage24a_checks = stage24a.get("checks") or {}
+    stage24a_dataset = stage24a.get("dataset_summary") or {}
+    stage24a_gap = stage24a.get("observability_gap") or {}
+    stage24a_critical = stage24a.get("critical_number_reproduction_summary") or {}
+    stage24a_oracle = stage24a_critical.get("stage22c_topm_oracle") or {}
+    stage24a_c_full = stage24a_critical.get("stage23c_full_top500") or {}
+    stage24a_c_heldout = stage24a_critical.get("stage23c_heldout_top500") or {}
+    stage24a_c3_heldout = stage24a_critical.get("stage23c3_heldout_top500") or {}
+    stage24a_c4_clean = stage24a_critical.get("stage23c4_clean_prefix") or {}
+    stage24a_l_c = stage24a_critical.get("stage23l_stage23c_reinterpretation") or {}
+    add(
+        obligations,
+        "Stage24-A confirms a diagnostic risk-utility observability gap without changing policy",
+        stage24a.get("ready") is True
+        and stage24a.get("stage") == "stage24a_observability_gap_audit"
+        and stage24a.get("result_level") == "ObservabilityGapConfirmedProceedStage24B"
+        and stage24a.get("main_verdict") == "ObservabilityGapConfirmedProceedStage24B"
+        and stage24a.get("recommended_next_stage") == "Stage24-B targeted utility evidence"
+        and int(stage24a_dataset.get("candidate_bank_rows", 0) or 0) == 136596
+        and int(stage24a_dataset.get("candidate_bank_samples", 0) or 0) == 34149
+        and int(stage24a_dataset.get("rank0_rows", 0) or 0) == 68298
+        and int(stage24a_dataset.get("rank1_topm_rows", 0) or 0) == 68298
+        and int(stage24a_dataset.get("final_label_missing", -1)) == 0
+        and int(stage24a_critical.get("passed", 0) or 0) == 8
+        and int(stage24a_critical.get("failed", -1)) == 0
+        and int(stage24a_oracle.get("beneficial", 0) or 0) == 6280
+        and int(stage24a_oracle.get("harmful", -1)) == 0
+        and int(stage24a_oracle.get("no_risk_change", -1)) == 0
+        and int(stage24a_c_full.get("beneficial", 0) or 0) == 500
+        and int(stage24a_c_full.get("harmful", -1)) == 0
+        and int(stage24a_c_full.get("no_risk_change", -1)) == 0
+        and int(stage24a_c_heldout.get("beneficial", 0) or 0) == 77
+        and int(stage24a_c_heldout.get("harmful", -1)) == 0
+        and int(stage24a_c_heldout.get("no_risk_change", 0) or 0) == 423
+        and int(stage24a_c3_heldout.get("beneficial", 0) or 0) == 80
+        and int(stage24a_c3_heldout.get("harmful", 0) or 0) == 1
+        and int(stage24a_c3_heldout.get("no_risk_change", 0) or 0) == 419
+        and int(stage24a_c4_clean.get("best_heldout_clean_prefix", 0) or 0) == 36
+        and int(stage24a_l_c.get("safe_nondegrading_prefix_length", 0) or 0) == 603
+        and int(stage24a_l_c.get("first_harmful_rank", 0) or 0) == 604
+        and float(stage24a_gap.get("harmful_vs_safe_heldout_auc", 0.0) or 0.0) > 0.98
+        and float(stage24a_gap.get("beneficial_vs_no_risk_heldout_auc", 1.0) or 1.0) < 0.70
+        and float(stage24a_gap.get("heldout_auc_gap_harmful_minus_utility", 0.0) or 0.0) > 0.29
+        and float(stage24a_gap.get("heldout_ap_gap_harmful_minus_utility", 0.0) or 0.0) > 0.77
+        and int(stage24a_gap.get("heldout_safe_prefix_from_t1", 0) or 0) == 7583
+        and int(stage24a_gap.get("heldout_beneficial_prefix_from_t2", -1)) == 0
+        and int(stage24a_gap.get("stage23c_heldout_false_moat_no_risk", 0) or 0) == 423
+        and stage24a_checks.get("policy_changed") is False
+        and stage24a_checks.get("threshold_retuned") is False
+        and stage24a_checks.get("threshold_selected_for_policy") is False
+        and stage24a_checks.get("new_accepts") == 0
+        and stage24a_checks.get("new_model_trained_for_policy") is False
+        and stage24a_checks.get("ruda_training_started") is False
+        and stage24a_checks.get("labels_used_for_policy_execution") is False
+        and stage24a_checks.get("heldout_used_for_training") is False
+        and stage24a_checks.get("heldout_used_for_threshold_selection") is False
+        and stage24a_checks.get("diagnostic_probe_trained") is True
+        and stage24a_checks.get("critical_reproduction_failed") is False
+        and not bool(stage24a_checks.get("forbidden_execution_feature_keys") or []),
+        {
+            "stage24a_result_level": stage24a.get("result_level"),
+            "stage24a_observability_gap": stage24a_gap,
+            "stage24a_dataset": stage24a_dataset,
+            "stage24a_critical_numbers": {
+                "stage22c_topm_oracle": stage24a_oracle,
+                "stage23c_full_top500": stage24a_c_full,
+                "stage23c_heldout_top500": stage24a_c_heldout,
+                "stage23c3_heldout_top500": stage24a_c3_heldout,
+                "stage23c4_clean_prefix": stage24a_c4_clean,
+                "stage23l_stage23c_reinterpretation": stage24a_l_c,
+            },
+            "stage24a_checks": stage24a_checks,
+        },
+        severity="P1",
+    )
+
 
 def check_auxiliary_tables(obligations: list[dict[str, Any]], data: dict[str, Any]) -> None:
     stage15_topk = data["stage15_topk"]
@@ -2069,6 +2146,7 @@ def load_data() -> dict[str, Any]:
         "stage23c4_representation_bottleneck": read_json(STAGE23C4_REPRESENTATION_BOTTLENECK),
         "stage23l_label_objective": read_json(STAGE23L_LABEL_OBJECTIVE),
         "stage24_0_workspace_substrate": read_json(STAGE24_0_WORKSPACE_SUBSTRATE),
+        "stage24a_observability_gap": read_json(STAGE24A_OBSERVABILITY_GAP),
         "stage15_topk": read_csv_rows(STAGE15_TOPK_TABLE),
         "stage16_curve": read_csv_rows(STAGE16_EXPANSION_CURVE),
         "stage16_2_curve": read_csv_rows(STAGE16_2_EXPANSION_CURVE),
