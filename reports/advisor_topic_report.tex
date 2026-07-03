@@ -4,9 +4,6 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
-\usepackage{graphicx}
-\usepackage{float}
-\usepackage{caption}
 \usepackage{hyperref}
 \usepackage{xcolor}
 \usepackage{enumitem}
@@ -18,23 +15,16 @@
   urlcolor=blue
 }
 
-\linespread{1.01}
-\setlist[itemize]{leftmargin=1.8em,itemsep=0.04em,topsep=0.1em}
-\setlist[enumerate]{leftmargin=1.8em,itemsep=0.04em,topsep=0.1em}
-\renewcommand{\arraystretch}{1.12}
-\setlength{\parskip}{0.08em}
+\linespread{1.02}
+\setlist[itemize]{leftmargin=1.8em,itemsep=0.05em,topsep=0.12em}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0.05em,topsep=0.12em}
+\renewcommand{\arraystretch}{1.14}
+\setlength{\parskip}{0.10em}
 \setlength{\tabcolsep}{3.5pt}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\newcolumntype{Z}{>{\raggedright\arraybackslash}p{0.26\textwidth}}
-\newcommand{\reportfig}[3]{%
-\begin{figure}[H]
-\centering
-\includegraphics[width=#1\textwidth]{#2}
-\caption*{#3}
-\end{figure}
-}
+\newcolumntype{Z}{>{\raggedright\arraybackslash}p{0.27\textwidth}}
 
-\title{\heiti 车载相机--激光雷达外参在线更新中的\\写回前风险控制}
+\title{\heiti 车载相机--激光雷达外参在线更新中的\\写回前风险控制：当前状态报告}
 \author{}
 \date{}
 
@@ -42,196 +32,223 @@
 \maketitle
 
 \begin{abstract}
-车辆运行过程中，相机和激光雷达之间的外参可能逐渐偏离原始标定值。上游在线校准方法可以给出新的候选外参，但候选外参并不一定适合直接写回系统：有些会改善三维检测，有些会损害检测结果，还有大量候选变化明显却没有带来有效收益。本课题把问题放在候选外参写回之前，研究如何用写回前就能获得的图像、点云、语义区域、投影几何和连续帧信息，判断候选外参是否值得写回。
+本课题研究在线相机--激光雷达外参候选在写回车辆系统之前的选择问题。给定上游方法产生的候选外参，系统只使用写回前可见的图像、点云、语义区域、投影几何、候选几何和相邻帧信息，判断候选是否应从当前外参切换到候选外参。离线标签、下游检测指标、人工标注、旧策略动作和旧策略概率不进入执行输入，只用于训练后审计和论文评价。
 
-当前结果表明，在 nuScenes 全量 68,298 个候选外参中，保守策略接受了 332 个有益候选，没有接受有害候选，也没有接受无明显改善候选。相比之下，直接写回全部候选会同时包含 5,229 个有益候选、4,334 个有害候选和 58,735 个无明显改善候选。当前结果不支持高召回自动更新的结论，但支持一个更保守的判断：在真实车载数据中，候选池里存在少量低风险、效果明确的外参更新。对风险较高或证据不足的候选，当前策略选择暂缓写回。
+截至当前工作区，唯一可作为主结果的可执行锚点仍是 BEVCalib-natural 上冻结的 Stage10 CalibGuard-Rule：在 full 68,298 个候选中接受 332 个 beneficial，未观察到 harmful 或 no-risk 接受。I2PNet-natural rank0 上的 frozen-policy transfer 是 supplement-level 证据，为 186 beneficial / 0 harmful / 0 no-risk，不合并进主表。Stage22-C 已证明 BEVCalib+I2PNet top-m candidate bank 存在 6,280 beneficial / 0 harmful / 0 no-risk 的离线 oracle 上限，但这是 label-aware upper bound，不是可执行策略。
+
+最新 Stage23/24 结果把问题边界进一步钉清楚：单一 strict-benefit ranker 在 full 上能出现干净高分岛，但 held-out 会被 no-risk 污染；Stage24-A 证明写回前证据对 harmful-risk 的可观测性明显强于 true beneficial utility；Stage24-B2 虽把 beneficial-vs-no-risk held-out AUC/AP 推到 0.7157 / 0.1674，并在 safety-filtered held-out rank0 top-500 中消掉 harmful，但 top-500 仍是 105 beneficial / 0 harmful / 395 no-risk，beneficial clean prefix 仍为 0。因此当前结论不是 CalibGuard-v2 已经可执行，而是：主线应从“扩大单一收益排序”转向“风险--收益可观测性差距与 utility realization evidence 重设计”。本报告已去除全部图片，只保留文字和表格。
 \end{abstract}
 
-\section{研究目的和意义}
+\section{核心研究判断}
 
-相机和激光雷达联合感知依赖准确的外参。车辆长期运行后，安装误差、震动、温度变化或维修操作都可能导致外参偏离原始标定值。在线校准方法可以提出新的候选外参，但候选外参并不一定适合直接写回车辆系统。一个候选外参即使在几何上看起来有所改善，也可能在下游三维检测中带来性能下降。
+当前最重要的判断有三条。
 
-本文的研究目的，是在上游在线校准方法和下游三维感知模型之间增加一个写回前风险判断环节。该环节不生成新的外参，重点是判断上游已经给出的候选外参在当前场景下是否适合写回。换言之，本文关注的问题是：候选外参进入系统前，其风险是否可以接受。
+第一，写回前风险控制这个问题成立。直接写回上游候选会把有益、有害和无明显改善候选一起送入系统；冻结 CalibGuard-Rule 虽然召回低，但已经给出一个 observed-clean 的 332 个 beneficial 接受集合。这支持“高精度、低召回的写回前风险控制”主线。
 
-这个判断环节有明确的系统必要性。车载系统对误写回较敏感，有害外参一旦进入系统，可能破坏图像和点云的对齐关系，进而影响三维目标检测。相比之下，对于证据不足的候选，暂缓写回通常仍可以等待更多帧或后续复核。因此，本文采用较保守的目标：先识别一批证据充分、误写回风险较低的候选，再讨论召回率扩展问题。
+第二，候选库上限足够大。Stage22-C 说明现有 BEVCalib+I2PNet top-m bank 的离线 oracle 可以达到 6,280 / 0 / 0。这意味着上游候选本身不是主要瓶颈，真正瓶颈是怎样不用离线标签，在写回前证据中把可执行的 beneficial 子集选出来。
 
-从当前实验看，在 68,298 个候选外参中，直接写回会引入大量有害或无明显改善的候选；而保守策略接受的 332 个候选均为有益候选。这一对比表明，写回前风险判断不是附加分析，而是在线外参更新进入车辆系统前需要处理的决策环节。
+第三，当前失败不是简单模型不够强，而是目标和证据的结构性错位。Stage23-L 显示 no-risk 不是 harmful，但也不能并入 beneficial；Stage24-A/B2 显示 harmful-risk 比 true utility 更容易被观察到。因此后续方法必须先保 harmful-risk veto，再解决 no-risk 与 beneficial 的 utility realization 区分，而不能继续把全部问题压到一个 strict-benefit ranker 上。
 
-\reportfig{0.82}{reports/figures/advisor_topic_report/fig01_problem_definition.pdf}{图 1：在线外参候选写回前风险控制问题。本文不重新生成外参候选，而是在候选写回车辆系统前判断其风险是否可接受。}
+\section{研究目的和系统意义}
 
-\section{目前存在的问题}
+相机和激光雷达联合感知依赖准确外参。车辆长期运行后，震动、温度变化、维修操作和安装偏移都可能让原始标定逐渐失效。在线校准方法可以提出新的候选外参，但候选外参并不天然适合写回车辆系统。一个候选即使在投影几何上看起来更合理，也可能让下游三维检测变差，或者只是造成几何变化但没有实际收益。
 
-围绕候选外参写回前判断，当前主要存在三类问题。
+本文关注的不是重新估计外参，而是在上游外参候选和下游三维感知之间加入一个写回前选择环节。该环节的输出是 accept 或 defer：accept 表示当前证据足够支持写回；defer 表示证据不足、存在风险冲突或当前收益不可确认，暂不写回。对于车辆系统，错误写回的代价通常高于暂缓写回，因此当前主目标是先形成一个可靠的低风险接受子集，再讨论如何扩大召回。
 
-\begin{enumerate}
-  \item \textbf{上游候选外参不能默认直接写回。} 在 68,298 个候选外参中，如果全部写回，会同时包含 5,229 个有益候选、4,334 个有害候选和 58,735 个无明显改善候选。这说明上游在线校准方法虽然能够产生候选外参，但候选池中有害样本和无明显改善样本占比很高。如果缺少写回前筛选，系统会把大量风险候选一并写回。
-  \item \textbf{正向证据和风险证据容易混在一起。} 有些候选在多相机语义区域上看起来更符合场景结构，但它们仍可能在前视局部区域造成边界损伤、空闲空间穿越或时序不稳定。只看正向证据，会把部分风险候选一并接受；只看前视图像，又会漏掉一部分真正有益的候选。因此，单一来源的证据不足以支撑可靠的写回判断。
-  \item \textbf{低召回不能靠简单放宽阈值解决。} 当前策略暂缓了大量候选，其中确实包含有益候选。但在一个重点恢复候选集合中，382 个候选只有 43 个有益，同时还有 35 个有害和 304 个无明显改善候选。该集合是从暂缓池中按低风险和可恢复线索抽出的检查子集。这说明暂缓池并不是一个可以直接释放的候选集合。简单放宽阈值虽然能提高接受数量，但也会引入有害候选和无明显改善候选。
-\end{enumerate}
+这个设定有明确的论文价值。它把在线外参更新从“生成更好候选”推进到“候选是否能安全进入系统”的决策问题，并强制建立信息边界：执行时不能看下游结果和离线标签，只能看写回前证据。这个边界让方法更接近真实车载部署，也避免把事后评价误写成执行能力。
 
-因此，本文不能只做候选收益打分，也不能依赖下游检测结果或人工标注作为写回前输入。更合适的方向是在写回前可见的信息范围内，同时检查正向证据、局部风险和时序稳定性。
+\section{信息边界}
 
-\reportfig{0.86}{reports/figures/advisor_topic_report/fig02_candidate_pool_composition.pdf}{图 2：全量候选池的事后标签组成。无明显改善候选占主要部分，同时有害候选数量不可忽略。}
-
-\reportfig{0.95}{reports/figures/advisor_topic_report/fig03_direct_vs_conservative.pdf}{图 3：直接写回与当前保守策略对比。当前策略接受数量很少，但接受集合中未观察到有害或无明显改善候选；零污染观察仍需配合置信上界理解。}
-
-\section{针对上述问题提出的创新点}
-
-针对上游候选不能直接写回、正向证据与风险证据混杂、召回扩展困难这三个问题，本文提出以下三点创新。
-
-\begin{enumerate}
-  \item \textbf{将研究对象从外参估计转向写回前风险控制。} 已有在线校准方法通常关注如何估计更准确的相机--激光雷达外参。本文不重新生成候选外参，而是研究候选外参进入系统前是否值得写回。这个问题位于上游校准和下游三维感知之间，直接对应车辆系统中的写回决策需求。通过这一设定，本文把在线外参更新的研究重点从候选生成扩展到写回前风险判断。
-  \item \textbf{在写回前信息边界内联合建模正向证据、局部风险和时序稳定性。} 为避免事后评价信息泄漏，本文只使用写回前能够获得的信息，包括当前外参、候选外参、图像、点云、语义区域、投影几何和同一场景连续帧。方法同时利用多相机语义证据补足前视视角的盲区，利用局部风险证据检查边界损伤、空闲空间穿越和局部对齐异常，再通过连续帧信息判断候选外参是否稳定。这样可以减少只看正向证据造成的风险候选误接受，也能降低只看前视图像带来的有益候选漏检。
-  \item \textbf{提出暂缓优先的高精度写回策略，并明确给出召回代价。} 针对暂缓池中有益、有害和无明显改善候选混杂、不能简单放宽阈值释放的问题，本文不直接扩大接受集合，而是优先保证接受集合的可靠性。对于存在风险冲突、二级风险、证据缺失或可见性不足的候选，策略先选择暂缓写回。这里的二级风险指较弱但仍需暂缓的风险信号。当前在 68,298 个候选外参中接受 332 个候选，接受集合中未观察到有害候选或无明显改善候选。同时，本文报告低召回带来的代价，将当前方法定位为高精度写回前风险控制，而不是高召回在线更新系统。
-\end{enumerate}
-
-\reportfig{0.86}{reports/figures/advisor_topic_report/fig04_method_overview.pdf}{图 4：写回前风险控制总体框架。模块只使用写回前可见证据进行正向支持、局部风险和时序稳定性判断；下游指标和标签只用于事后评价。}
-
-\section{研究边界}
-
-本课题的模块位于上游校准方法和下游感知模型之间。该模块不重新训练校准网络，也不改动三维检测网络；它只负责判断候选外参是否适合写回。
-
-写回前允许使用的信息包括：
+执行阶段允许使用的信息包括：
 
 \begin{itemize}
-  \item 当前相机--激光雷达外参和候选外参；
+  \item 当前外参、候选外参以及二者的相对几何变化；
   \item 原始图像和原始激光雷达点云；
-  \item 冻结的语义分割结果，如车辆、道路、建筑等区域；
-  \item 点云投影到图像后的几何关系；
-  \item 同一场景内相邻关键帧的时序一致性。
+  \item 冻结语义分割或语义 token 结果；
+  \item 点云投影到图像后的几何和语义支持关系；
+  \item 多相机可见性和相邻关键帧的一致性；
+  \item 候选自身的 source、rank、可用性和写回前证据完整性。
 \end{itemize}
 
-为避免把事后评价信息带入决策，写回前判断不使用下游检测指标、人工标注框、候选写回后的检测结果，也不使用下游检测器内部特征。下游检测结果只用于事后标记候选属于有益、有害或无明显改善。
+执行阶段禁止使用的信息包括：
 
-\section{数据、候选外参与评价对象}
+\begin{itemize}
+  \item offline effect label、beneficial / harmful / no-risk 标签；
+  \item 下游检测指标、写回后的检测输出和人工标注框；
+  \item 下游检测器内部特征；
+  \item 旧 policy action、旧 policy bucket、旧 policy probability；
+  \item 由离线标签推导出的 oracle source/rank 选择或 relation category。
+\end{itemize}
 
-实验使用 nuScenes trainval 数据。nuScenes 是自动驾驶领域常用的多传感器数据集，包含多相机、激光雷达、雷达和三维标注。本课题主要使用图像、点云、相机参数、外参、场景序列和三维检测评价。
+这一边界决定了报告中的 6,280 / 0 / 0 只能作为候选库上限，不能写成方法结果；Stage23/24 的 ranker、probe 和 evidence audit 只要没有固定执行阈值并通过 held-out clean 审计，也不能替代 Stage10 主结果。
 
-候选外参来自公开上游校准方法。当前主要候选来源为 BEVCalib，它从鸟瞰视角特征中估计相机--激光雷达外参。当前已整理出 68,298 个可追溯候选。另一个候选来源目前已有 6,019 条 nuScenes 验证结果，可用于后续检查候选来源是否影响结论；当前主结果仍围绕已经完整审计的 68,298 个候选展开。
+\section{数据、候选库和评价对象}
 
-下游评价使用公开三维检测模型作为感知标尺。当前主写回效果评价标尺是 BEVFusion；TransFusion-Lidar 保留为 LiDAR-only 复现参照，不计入相机--激光雷达外参写回的跨检测器泛化证据。其中 mAP 和 NDS 是 nuScenes 三维检测常用指标。本地复现结果如下。
+实验主数据为 nuScenes trainval。当前主写回效果评价标尺是 OpenPCDet-BEVFusion 复现链路。TransFusion-Lidar 保留为 LiDAR-only 复现参照，不作为相机--激光雷达外参写回的跨检测器泛化证据。第二下游目前仍停在 D1 contract / blocker 级别，没有建立 D2 output sensitivity，因此不能作为主 claim 支撑。
+
+候选库有三层口径。第一层是 BEVCalib-natural native full pool，共 68,298 个候选，是 Stage10 主结果的评价池。第二层是 BEVCalib-natural 与 I2PNet-natural 的 rank0 common-input pool，共 34,149 个 sample、68,298 个 rank0 candidate rows。第三层是 BEVCalib+I2PNet top-m candidate bank，共 136,596 个已有候选，覆盖 34,149 个 sample。Stage22-C 已补齐 top-m label materialization，最终 top-m label missing 为 0。
 
 \begin{table}[htbp]
 \centering
-\caption{下游三维检测评价标尺}
+\caption{当前候选池和标签物化状态}
 \small
-\begin{tabularx}{0.92\textwidth}{lccY}
+\begin{tabularx}{\textwidth}{ZrrY}
 \toprule
-模型 & mAP & NDS & 用途 \\
+对象 & sample 数 & candidate rows & 当前用途 \\
 \midrule
-BEVFusion & 0.677539 & 0.709800 & 主要写回效果评价标尺。\\
-TransFusion-Lidar & 0.645635 & 0.694351 & LiDAR-only 复现参照，不作为外参写回泛化证据。\\
+BEVCalib-natural native full pool & 34,149 & 68,298 & Stage10 主结果评价池，冻结策略 332 / 0 / 0。\\
+BEVCalib+I2PNet rank0 common-input pool & 34,149 & 68,298 & Stage18H/I 和 Stage23-C rank0 source-arbitration 审计。\\
+BEVCalib+I2PNet top-m candidate bank & 34,149 & 136,596 & Stage22-C 之后标签齐全，用于候选库上限和后续 evidence audit。\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-连续帧覆盖率也满足后续时序分析的基本需要。三帧窗口可覆盖约 95.0218\% 的候选，五帧窗口覆盖约 90.0436\%，七帧窗口覆盖约 85.0654\%。窗口覆盖本身还不代表方法有效，但说明时序证据具备真实数据基础。
+\section{当前可执行主结果}
 
-\section{方法思路}
+当前可执行主结果仍然是冻结的 Stage10 CalibGuard-Rule。它在 BEVCalib-natural full 68,298 个候选上接受 332 个 beneficial，未观察到 harmful 或 no-risk。这个结果的意义不是高召回，而是证明在严格写回前信息边界内，可以筛出一小部分 observed-clean update。
 
-方法按先排查风险、再确认收益的顺序进行。候选外参进入系统前，先比较当前外参和候选外参在图像--点云投影上的差异，再结合语义区域和连续帧稳定性判断候选是否可靠。
-
-判断主要依赖四类证据：
-
-\begin{enumerate}
-  \item \textbf{语义区域证据}：候选外参如果能把点云更稳定地投到车辆、道路边界和建筑结构等合理区域，说明候选外参可能带来更一致的图像--点云对应关系。
-  \item \textbf{多相机可见性证据}：只看前视相机容易漏掉侧向或后向可见的目标，多相机证据可以补足前视视角看不到的对应关系。
-  \item \textbf{局部风险证据}：如果候选外参让点云穿过空闲空间、贴近错误边界，或在连续帧中反复出现局部异常，就应暂缓写回。
-  \item \textbf{时序稳定性证据}：同一场景的相邻关键帧可以检查候选外参是单帧偶然合理，还是短时间内都保持一致。
-\end{enumerate}
-
-\reportfig{0.95}{reports/figures/advisor_topic_report/fig05_evidence_profile_contrast.pdf}{图 5：接受候选与暂缓候选的证据剖面对比。接受样本整体更稳定；暂缓池内部同时包含事后有益、有害和无明显改善候选。}
-
-最终输出包括接受、暂缓和风险诊断。接受表示证据稳定且没有明显风险；暂缓表示候选可能有价值，但目前证据还不够；风险诊断用于记录明显风险模式，不直接等同于系统中的永久拒绝决策。
-
-\reportfig{0.78}{reports/figures/advisor_topic_report/fig06_decision_regions.pdf}{图 6：写回前决策逻辑。候选只有在正向证据充分且风险证据弱时才被接受；风险冲突、证据缺失或二级风险优先暂缓。}
-
-因此，当前方法的定位是保守的写回前风险控制。它不替代上游校准或下游检测，作用是在现有感知系统中增加一层写回前判断。
-
-\section{实验过程中的关键发现}
-
-只使用单前视图像、浅层几何差异和简单语义时序证据时，有益候选和有害候选在特征分布上重叠明显。许多候选虽然有局部正向线索，但写回后并没有改善检测结果，部分样本还会造成性能下降。单一前视证据不足以支撑低风险写回判断。
-
-后续加入三维占据信息、局部图像--点云对齐、逐点对应关系和候选级局部证据后，这些特征能解释一部分风险样本，但仅靠这些线索仍难以区分真正有益候选和无明显改善候选。方法可以识别部分风险，却还不能稳定地把有益候选从大量无明显改善候选中挑出来。
-
-多相机语义证据能提供更稳定的正向线索。许多前视图像看不清的有益候选，在非前视相机中有更好的语义支持。实验显示，多相机证据确实能补足一部分前视盲区；但如果只看多相机正向证据，也会把部分风险样本一并接受。因此，最终策略需要同时利用正向证据和风险排查。
-
-当前保守策略遵循两个原则：只有正向证据强且风险证据弱的候选才接受；只要出现风险冲突、二级风险、时序证据缺失或可见性不足，就优先暂缓。该策略牺牲召回率，但在当前评价中没有接受有害候选或无明显改善候选。
-
-\section{主要结果}
-
-在 68,298 个候选外参上，直接写回全部候选会得到 5,229 个有益候选、4,334 个有害候选和 58,735 个无明显改善候选。这表明上游候选池中存在相当比例的风险候选，不能默认直接写回。
-
-保守策略只接受 332 个候选，全部为有益候选，没有有害候选，也没有无明显改善候选。接受比例约为 0.4861\%，覆盖全体有益候选约 6.3492\%。这一结果召回率很低，但给出了一小部分可信的低风险写回候选。
+直接写回对比说明风险是真实存在的。BEVCalib native direct writeback 为 5,229 beneficial / 4,334 harmful / 58,735 no-risk；I2PNet-natural rank0 direct writeback 为 2,521 beneficial / 3,848 harmful / 27,780 no-risk。I2PNet 上直接写回同样污染严重，但冻结 Stage10 规则零重调迁移到 I2PNet rank0 pool 后仍得到 186 / 0 / 0 的 supplement-level clean subset。
 
 \begin{table}[htbp]
 \centering
-\caption{全量候选池上的主结果与对比}
+\caption{主结果、直接写回和补充证据}
 \footnotesize
 \begin{tabularx}{\textwidth}{ZrrrrY}
 \toprule
-策略 & 接受数 & 有益 & 有害 & 无明显改善 & 解释 \\
+策略或审计对象 & 接受/写回数 & beneficial & harmful & no-risk & 结论 \\
 \midrule
-直接写回全部候选 & 68,298 & 5,229 & 4,334 & 58,735 & 未做筛选，有害和无明显改善候选均大量进入。\\
-小范围规则直接迁移 & 6,803 & 604 & 510 & 5,689 & 接受数增加，但有害和无明显改善候选也明显增加。\\
-只看多相机正向证据 & 8,320 & 775 & 649 & 6,896 & 正向线索有效，但缺少局部风险排查。\\
-去掉局部风险排查 & 36,981 & 3,361 & 2,769 & 30,851 & 接受数大幅增加，同时误接受很多有害和无明显改善候选。\\
-较早的中间规则 & 3,890 & 354 & 271 & 3,265 & 能解释部分样本，但全量候选上仍有较多误接受。\\
-\textbf{当前保守策略} & \textbf{332} & \textbf{332} & \textbf{0} & \textbf{0} & 当前主结果，接受集合中未观察到有害或无明显改善候选。\\
+BEVCalib native direct writeback & 68,298 & 5,229 & 4,334 & 58,735 & 不筛选会大量吸入 harmful 和 no-risk。\\
+BEVCalib Stage10 frozen CalibGuard-Rule & 332 & 332 & 0 & 0 & 当前唯一主结果；高精度、低召回。\\
+I2PNet rank0 direct writeback & 34,149 & 2,521 & 3,848 & 27,780 & 第二上游直接写回同样危险。\\
+I2PNet rank0 Stage10 frozen transfer & 186 & 186 & 0 & 0 & supplement-level zero-retune transfer evidence，不合并主表。\\
+BEVCalib+I2PNet top-m oracle & 6,280 & 6,280 & 0 & 0 & 离线 label-aware 上限，不是 executable selector。\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\reportfig{0.95}{reports/figures/advisor_topic_report/fig07_strategy_comparison.pdf}{图 7：不同策略的接受组成。扩大接受集合通常会同时引入有害候选和无明显改善候选；当前保守策略保持 332 个有益接受。}
+\section{为什么不能简单扩大接受集合}
 
-因此，候选外参池中存在一小部分低风险、效果明确的写回候选，但这个子集仍然很小。当前结果应被定位为高精度写回前风险控制，而不是全量高召回外参更新。
-
-\section{跨场景稳定性}
-
-为检查结果是否依赖特定场景，实验将全量候选按光照、天气、场景划分、时序完整性、扰动大小、目标密度和相机支持情况拆开检查。在所有包含接受样本的划分中，接受集合均未观察到有害候选或无明显改善候选。
-
-光照和天气来自 nuScenes 场景描述及日志时间；时序完整性指三帧证据是否齐全。场景四折 A--D 按 nuScenes 场景编号做确定性划分，同一场景只会落入同一折，用来检查结果是否集中在少数场景中。扰动大小按候选外参相对当前外参的旋转和平移幅度划分，目标密度按每帧三维目标数量划分；这些拆分都只用于稳定性检查。
+低召回不是单纯阈值太严。Stage10.23 已显示，非 accept 中还有 4,897 个 beneficial，但它们与 harmful/no-risk 在当前写回前特征空间中高度混叠。Stage21-A/B/C/E 进一步验证了这点：自动证书编译、token evidence head、positive island plus local veto grammar 和 bounded full-res/full-point pilot 都没有形成可泛化的 clean certificate。
 
 \begin{table}[htbp]
 \centering
-\caption{主结果在代表性数据划分上的稳定性}
-\small
-\begin{tabular}{lrrr@{\qquad}lrrr}
+\caption{Stage21 系列扩展尝试的结果边界}
+\footnotesize
+\begin{tabularx}{\textwidth}{ZrY}
 \toprule
-划分 & 有益 & 有害 & 无明显改善 & 划分 & 有益 & 有害 & 无明显改善 \\
+阶段 & 可新增主表接受 & 主要结论 \\
 \midrule
-白天 & 330 & 0 & 0 & 夜晚 & 2 & 0 & 0 \\
-雨天/湿路 & 104 & 0 & 0 & 普通天气 & 228 & 0 & 0 \\
-场景四折 A & 90 & 0 & 0 & 场景四折 B & 101 & 0 & 0 \\
-场景四折 C & 77 & 0 & 0 & 场景四折 D & 64 & 0 & 0 \\
-扰动较大候选 & 195 & 0 & 0 & 扰动较小候选 & 137 & 0 & 0 \\
-目标较密集场景 & 258 & 0 & 0 & 目标较稀疏场景 & 74 & 0 & 0 \\
+Stage21-A safety certificate compiler & 0 & 未找到满足 calibration clean 且 min-accept 条件的非平凡证书。\\
+Stage21-B token evidence head & 0 & formal full / held-out / I2PNet accepted 均为 0；仅有 3 / 0 / 0 的 subthreshold 小岛。\\
+Stage21-C clause/veto induction & 0 & calibration union 为 6 / 0 / 0，但 BEVCalib full 变成 6 / 1 / 11，I2PNet 为 3 / 4 / 17。\\
+Stage21-E full-res/full-point pilot & 0 & 局部 top-k 有 mixed signal，但 I2PNet supplement 污染没有稳定推迟。\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\reportfig{0.95}{reports/figures/advisor_topic_report/fig08_split_stability.pdf}{图 8：代表性数据划分上的稳定性检查。有接受样本的划分均未观察到有害或无明显改善候选；夜晚接受数只有 2 个，不支持强夜晚泛化结论。}
+这些失败结果反而有研究价值：它们说明召回扩展需要新的证据结构，而不是继续放宽 Stage10 规则或叠加泛泛特征。
 
-夜晚接受样本只有 2 个，因此不能据此给出强夜晚泛化结论；从现有拆分看，主结果未观察到有害候选或无明显改善候选，也不明显依赖单一场景或单一天气条件。
+\section{候选库上限与单一 ranker 的失败}
 
-\section{暂缓候选和召回代价}
+Stage22-C 把候选库上限拉开：BEVCalib+I2PNet top-m bank oracle 为 6,280 / 0 / 0，比 rank0 bank oracle 多 1,694 个 beneficial。这证明多源、多 rank 候选中确实存在大量可恢复的 beneficial，但 oracle 使用离线标签选择 source/rank，不能执行。
 
-低召回是当前策略的主要限制。大量候选被暂缓，其中也包含有益候选。由于保守策略优先避免误写回，暂缓池的组成需要单独分析。
+Stage23-C 尝试用 rank0 Tri-safe Moat Ranker 做 source arbitration。它的 full top-500 是 500 / 0 / 0，calibration-only diagnostic threshold 在 full arbitration table 上可达到 2,252 / 0 / 0。但 held-out top-500 只有 77 / 0 / 423，validation top-500 为 92 / 2 / 406。这说明 full 上的干净高分岛不能作为可执行阈值证据。
 
-对暂缓池的进一步分解显示，许多暂缓候选不能通过简单放宽阈值释放。在上述重点恢复候选集合中，共有 382 个候选，其中 43 个有益、35 个有害、304 个无明显改善。有害候选和无明显改善候选占比都不低，因此它还不能作为可直接释放的召回扩展集合。
+Stage23-C2 把污染定位为 no-risk false moat：423 个 held-out no-risk 中，395 个具有高正证据但没有实际收益，392 个证据完整但语义区分力弱。Stage23-C3 加入 no-gain / evidence-informativeness 诊断头后，held-out top-500 变成 80 / 1 / 419，只少 4 个 no-risk，还引入 1 个 harmful。Stage23-C4 的最佳 held-out clean prefix 只有 36。因此，当前 legal feature space 有局部信号，但还不足以直接进入 threshold selection。
 
-\reportfig{0.90}{reports/figures/advisor_topic_report/fig09_recovery_pool_composition.pdf}{图 9：重点恢复候选集合的组成。该集合中仍包含较多有害候选和无明显改善候选，因此暂缓池不能通过简单放宽阈值直接释放。}
+\begin{table}[htbp]
+\centering
+\caption{Stage23 对单一排序路线的诊断}
+\footnotesize
+\begin{tabularx}{\textwidth}{ZrrrrY}
+\toprule
+阶段或读数 & top-k / prefix & beneficial & harmful & no-risk & 判断 \\
+\midrule
+Stage23-C full top-500 & 500 & 500 & 0 & 0 & 训练/全量诊断上有干净高分岛。\\
+Stage23-C held-out top-500 & 500 & 77 & 0 & 423 & held-out 被 no-risk 污染，不能选执行阈值。\\
+Stage23-C3 held-out top-500 & 500 & 80 & 1 & 419 & no-risk 几乎没降，还引入 harmful。\\
+Stage23-C4 best held-out clean prefix & 36 & -- & -- & -- & current legal features 只有局部可分性。\\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-进一步分解后可以看到：
+\section{风险--收益可观测性差距}
 
-\begin{itemize}
-  \item 35 个有害候选都能由写回前可见的风险模式解释，常见原因包括前视局部风险被多相机正向证据遮住、时序不稳定、非前视冲突或可观测性不足。
-  \item 304 个无明显改善候选中，有 292 个带有二级风险。这里的二级风险指尚不足以直接判为有害、但仍显示局部风险或证据不足的信号；只有 12 个更接近真正中性样本。
-  \item 当前误接受较少的候选子集也只有 7 个有益、0 个有害、13 个无明显改善；如果同时要求没有有害和没有无明显改善，只剩 2 个有益候选。
-\end{itemize}
+Stage23-L 把 strict-benefit 和 safe-nondegrading 两个目标拆开统计。Stage23-C held-out top-500 在 strict-benefit 下是 77 beneficial / 0 harmful / 423 no-risk，strict contamination rate 为 0.846；但在 safe-nondegrading 下是 500 safe / 0 harmful，benefit rate 只有 0.154，safe prefix 为 603。这个结果说明：no-risk 不是 harmful，但也不是 beneficial。把 no-risk 当作安全可以解释 Stage23-C 为什么没有 harmful；把 no-risk 当作收益污染可以解释为什么它不能写成 strict-benefit selector。
 
-\reportfig{0.95}{reports/figures/advisor_topic_report/fig10_secondary_risk_decomposition.pdf}{图 10：无明显改善候选中的二级风险分解。大部分无明显改善候选仍带有局部风险或证据不足信号，不能简单视为安全中性样本。}
+Stage24-A 进一步用 calibration-only diagnostic probes 度量可分性。held-out harmful-vs-safe AUC/AP 为 0.9804 / 0.9180；beneficial-vs-no-risk AUC/AP 只有 0.6861 / 0.1457。按低 harmful risk 排序，held-out safe prefix 为 7,583；按 strict utility 排序，beneficial clean prefix 为 0。这是当前最重要的科学发现：写回前证据更容易判断“是否会伤害”，更难判断“是否真的带来收益”。
 
-这些结果表明，暂缓池中的样本混合关系已经比较明确：低召回并非单纯由阈值过严造成，而是与风险候选和无明显改善候选的混杂有关。现有证据还不足以支持新的召回扩展规则，后续需要在不引入有害候选的前提下继续提高接受数量。
+\begin{table}[htbp]
+\centering
+\caption{Stage24-A 可观测性差距审计}
+\small
+\begin{tabularx}{0.92\textwidth}{ZrrY}
+\toprule
+二分类或排序目标 & held-out AUC & held-out AP & 解释 \\
+\midrule
+harmful vs safe & 0.9804 & 0.9180 & harmful-risk 在写回前证据中较容易被观察。\\
+beneficial vs no-risk & 0.6861 & 0.1457 & true utility 与 no-risk 混叠严重。\\
+low harmful-risk ordering & -- & -- & held-out safe prefix 为 7,583。\\
+strict utility ordering & -- & -- & beneficial clean prefix 为 0。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+这个结果改变了论文主线。当前不应把论文写成“一个 ranker 解决写回选择”，而应写成“发现并量化 risk--utility observability gap，然后建立风险优先、收益再确认的候选仲裁框架”。但在结果上，框架还没有达到可执行 selector 的门槛。
+
+\section{Stage24-B/B2：utility evidence 重设计后的状态}
+
+Stage24-B 把现有写回前证据整理成六类 utility realization evidence：support realization delta、no-op proxy、temporal utility persistence、multi-camera causal agreement、risk-utility spatial coupling 和 source/rank contrast。结果是 beneficial-vs-no-risk held-out AUC/AP 只从 0.6861 / 0.1457 到 0.6882 / 0.1496；虽然压下 310 / 423 个旧 false-moat no-risk，但新的 held-out rank0 top-500 仍为 85 / 10 / 405，clean prefix 仍为 0。
+
+Stage24-B2 继续补入 counterfactual support delta、temporal neighbor persistence、no-op mimic density 和 safety-filtered utility top-k。它确认 Stage24-B 的 source/rank contrast 产物不是空表，包含 34,149 行，不需要修复。B2 后 beneficial-vs-no-risk held-out AUC/AP 提高到 0.7157 / 0.1674，harmful-vs-safe held-out AUC/AP 保持 0.9808 / 0.9201。safety-filtered held-out rank0 top-500 为 105 / 0 / 395，benefit rate 为 0.210，是 Stage23-C 0.154 的 1.36 倍。
+
+这个改进仍不够。clean prefix 仍为 0，benefit rate 没达到 Stage23-C 的 2 倍，也没有超过 Stage23-C4 clean prefix 36 的硬门槛。当前 verdict 是 \texttt{UtilityRealizationRedesignNoGoRUDABlocked}，Go/No-go 口径为 \texttt{NO\_GO\_RUDA}。
+
+\begin{table}[htbp]
+\centering
+\caption{Stage24-B/B2 utility realization evidence 结果}
+\footnotesize
+\begin{tabularx}{\textwidth}{ZrrrY}
+\toprule
+阶段 & beneficial-vs-no-risk AUC/AP & held-out top-500 组成 & clean prefix & 判断 \\
+\midrule
+Stage24-A baseline & 0.6861 / 0.1457 & -- & 0 & 证实 utility 与 no-risk 难分。\\
+Stage24-B targeted evidence & 0.6882 / 0.1496 & 85 / 10 / 405 & 0 & 压下部分旧 false moat，但引入 harmful，仍 blocked。\\
+Stage24-B2 redesigned evidence & 0.7157 / 0.1674 & 105 / 0 / 395 & 0 & safety-first 有效，但 utility clean 仍不够，NO\_GO RUDA。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{当前方法定位}
+
+当前可写的方法定位应保持克制但有力量：CalibGuard 不是一个已经部署级高召回的外参自动更新系统，而是一个严格信息边界下的写回前风险控制框架。它已经证明可以筛出 observed-clean 的低风险 beneficial 子集，也证明直接写回和宽松扩展会污染。同时，最新 Stage24 结果提供了更高级的科学叙事：risk 可观测，utility 难可观测，no-risk false moat 是扩大召回的核心障碍。
+
+因此，当前论文主张建议分成两层。
+
+\begin{enumerate}
+  \item \textbf{已成立主张：} 写回前风险控制是必要的；冻结 CalibGuard-Rule 在 BEVCalib-natural full pool 上给出 332 / 0 / 0；I2PNet rank0 transfer 给出 186 / 0 / 0 supplement evidence；直接写回和宽松基线污染严重。
+  \item \textbf{新发现主张：} Stage22/23/24 显示候选库有充足 oracle headroom，但 strict-benefit utility selection 与 harmful-risk filtering 难度不同；Stage24-A 的 AUC 差距和 prefix 差距支持 risk--utility observability gap。
+  \item \textbf{暂不能写的主张：} RUDA / CalibGuard-v2 已经可执行；top-m oracle 已转成 policy；高召回在线更新已经成立；第二下游跨检测器效果敏感性已经建立。
+\end{enumerate}
+
+\section{下一步研究方向}
+
+下一步不应马上训练 RUDA，也不应继续用单一 strict-benefit ranker 硬扫阈值。当前最需要的是 utility realization evidence redesign，目标是让 beneficial-vs-no-risk 的区分出现真实 clean prefix，而不是只提高 AUC 小数点。
+
+建议下一步围绕三个方向推进。
+
+\begin{enumerate}
+  \item \textbf{收益发生位置的因果化。} 目前 support delta 和 no-op proxy 仍太像统计相关性。需要明确候选外参是否把 LiDAR evidence 推向 detection-relevant semantic support，而不是背景边缘或无效区域。
+  \item \textbf{no-risk mimic 的 hard negative 建模。} Stage23-C2/B2 都显示 no-risk 会模仿 positive evidence。后续应专门构造 no-risk mimic density、counterfactual support collapse 和同样 positive 但无 downstream gain 的 hard pairs。
+  \item \textbf{safety-first 的 bank arbitration 预备审计。} B2 已经显示 safety-filtered top-500 可以消掉 harmful，但 no-risk 仍太多。后续可以先固定 harmful veto，再在 safety-passed pool 内专门做 utility verifier，而不是把 harmful、no-risk 和 beneficial 混在一个目标里。
+\end{enumerate}
+
+进入 RUDA training 的最低门槛应保持明确：beneficial-vs-no-risk held-out AUC 至少达到 0.75 以上；safety-filtered top-k 的 benefit rate 至少达到 Stage23-C 的 2 倍；beneficial clean prefix 至少超过 Stage23-C4 的 36，最好达到 200 以上；所有阈值只能由 calibration/development 选择，held-out 只做最终审计。
+
+\section{结论}
+
+截至 Stage24-B2，CalibGuard 的主结果仍是 332 beneficial / 0 harmful / 0 no-risk 的冻结规则；I2PNet rank0 的 186 / 0 / 0 是补充迁移证据；6,280 / 0 / 0 是 top-m candidate bank 的离线 oracle 上限。最新工作区没有把 oracle headroom 转化成可执行高召回 selector，也没有授权 RUDA 训练。
+
+但最新结果显著提高了论文的问题质量。Stage23-L 和 Stage24-A/B2 已经把失败机制从“模型没排好序”推进到“risk 与 utility 在写回前证据中的可观测性不同”：harmful-risk 容易过滤，true beneficial utility 容易被 no-risk mimic。接下来的核心任务是重新设计 utility realization evidence，让 safety-first controller 后面的收益验证器真正产生 clean prefix。只有越过这个门槛，CalibGuard-v2 / RUDA 才能从研究路线变成主方法结果。
 
 \end{document}
