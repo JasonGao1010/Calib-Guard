@@ -7,7 +7,7 @@
 - 本轮根据附件要求检查 Stage24-A，但 live workspace 已经存在 Stage24-A 脚本和输出；复跑审计后确认结果稳定：`result_level=ObservabilityGapConfirmedProceedStage24B`。
 - 关键判断：写回前证据对 harmful-risk 的可观测性明显强于 strict utility。held-out harmful-vs-safe AUC 为 0.9804，beneficial-vs-no-risk AUC 为 0.6861；safe prefix 为 7,583，beneficial clean prefix 为 0。
 - 修复同步缺口：把 Stage24-A 加入 workspace consistency 和 mathematical claim contract，并补齐 `artifact_index.md`、`state.md`、`README.md` 和 `paper/cvpr2027/claim_evidence_map.md` 的 Stage24-A 入口。
-- 边界保持不变：不训练 RUDA、不选 execution threshold、不新增 accept、不把 Stage22-C oracle 写成 policy；推荐后续阶段记录为 Stage24-B targeted utility evidence。
+- 边界保持不变：不训练 RUDA、不选 execution threshold、不新增 accept、不把 Stage22-C oracle 写成 policy；`recommended_next_stage=Stage24-B targeted utility evidence`。
 
 ## 2026-07-02 Stage24_0 RUDA 前 workspace substrate review
 
