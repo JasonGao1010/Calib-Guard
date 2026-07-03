@@ -122,9 +122,9 @@ function smallBox(x, y, w, h, title, body, opt = {}) {
 }
 
 function kpiRow(y, label, value, pct, color) {
-  tx(label, 11.28, y, 0.90, 0.20, { fontSize: 10.0, color: C.title });
-  tx(value, 11.28, y + 0.24, 0.95, 0.34, { fontSize: 21.0, bold: true, color });
-  tx(pct, 12.25, y + 0.31, 0.50, 0.18, { fontSize: 9.0, color: C.body });
+  tx(label, 11.20, y, 1.05, 0.20, { fontSize: 9.8, color: C.title });
+  tx(value, 11.20, y + 0.24, 1.22, 0.34, { fontSize: 19.5, bold: true, color, fit: "shrink" });
+  tx(pct, 12.36, y + 0.31, 0.48, 0.18, { fontSize: 8.4, color: C.body });
   line(10.66, y + 0.78, 2.05, 0.001, { color: C.line, width: 0.8 });
 }
 
@@ -160,7 +160,7 @@ tx("只用更新前可见证据\n不看更新后的效果", 4.36, 5.28, 1.18, 0.
 
 arrowRight(5.88, 3.72, 0.34);
 
-panel(6.22, 1.56, 2.58, 4.55, "下游离线审计（不可用于执行）");
+panel(6.22, 1.56, 2.58, 4.55, "下游离线审计（不可用于执行）", { titleSize: 10.8 });
 rect(6.42, 2.36, 2.18, 3.26, { shape: pptx.ShapeType.roundRect, fill: C.bg, lineColor: "9EA3A8", lineWidth: 0.75, dash: "dash" });
 tx("效果审计", 6.70, 2.60, 0.92, 0.20, { fontSize: 11.0, bold: true, color: C.title });
 tx("beneficial / harmful / no-risk", 6.70, 2.98, 1.65, 0.20, { fontSize: 9.0, color: C.body, align: "center" });
@@ -439,7 +439,7 @@ const manifest = {
         { id: "subtitle", role: "T3", font_size_pt: 11.5, editable: true },
         { id: "panel_titles", role: "T4", font_size_pt: 12.2, editable: true },
         { id: "flow_body", role: "T7", font_size_pt: 9.6, editable: true },
-        { id: "kpi_numbers", role: "T13", font_size_pt: 21.0, editable: true },
+        { id: "kpi_numbers", role: "T13", font_size_pt: 19.5, editable: true },
         { id: "kpi_labels", role: "T12", font_size_pt: 10.0, editable: true },
         { id: "so_what_label", role: "T9", font_size_pt: 13.0, editable: true },
         { id: "so_what_text", role: "T8", font_size_pt: 17.5, editable: true },
