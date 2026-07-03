@@ -170,6 +170,10 @@
 - Stage24-A 已复现 Stage22-C top-m oracle 6,280 / 0 / 0、Stage23-C full top-500 500 / 0 / 0、Stage23-C held-out top-500 77 / 0 / 423、Stage23-C3 held-out top-500 80 / 1 / 419、Stage23-C4 clean prefix 36 和 Stage23-L safe prefix 603。
 - Stage24-A 当前关键读数是：held-out harmful-vs-safe AUC 0.9804、AP 0.9180；beneficial-vs-no-risk AUC 0.6861、AP 0.1457；low-harmful ordering 的 held-out safe prefix 为 7,583，而 strict utility ordering 的 beneficial clean prefix 为 0。
 - Stage24-A 的当前解释是：写回前证据更容易观察 harmful-risk，true beneficial utility 更难和 no-risk 区分；Stage23-C 的 held-out false moat 主要来自 no-risk，而不是 harmful 泄漏。`recommended_next_stage=Stage24-B targeted utility evidence`，仍不能启动 RUDA selector。
+- Stage24-B targeted utility evidence audit 已完成，stage 为 `stage24b_targeted_utility_evidence_audit`，当前 `ready=true`、`result_level=TargetedUtilityEvidenceMixedStillBlocked`。
+- Stage24-B 只把现有写回前证据整理成 support realization delta、no-op proxy、temporal utility persistence、multi-camera causal agreement、risk-utility spatial coupling 和 source/rank contrast 六类 targeted utility evidence；不训练 RUDA、不选择 execution threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement。
+- Stage24-B 当前关键读数是：beneficial-vs-no-risk held-out AUC/AP 从 Stage24-A 的 0.6861 / 0.1457 小幅到 0.6882 / 0.1496；Stage23-C2 的 423 个 no-risk false moat 在 held-out rank0 top-500 中压下 310 个，suppression rate 为 0.7329；但 held-out rank0 top-500 仍为 85 beneficial / 10 harmful / 405 no-risk，beneficial clean prefix 仍为 0。
+- Stage24-B 的当前解释是：targeted utility evidence 有一点诊断信号，也能压下一部分旧 false moat，但没有形成 zero-harmful、strict-benefit clean prefix；`recommended_next_stage=redesign utility realization evidence before RUDA training`，仍不能启动 RUDA selector。
 
 ## 论文口径
 
@@ -202,6 +206,7 @@
 - 可写事实：Stage23-L audits label-objective sensitivity. It shows no-risk is not harmful by label semantics, but also not beneficial. Stage23-C held-out top-500 is safe-clean under safe-nondegrading with 0 harmful and benefit rate 0.154, while C3 introduces 1 harmful and therefore does not become a safer controller。
 - 可写事实：Stage24_0 audits the workspace substrate before RUDA work. It confirms candidate alignment, final top-m labels, split integrity, feature-leakage boundary, remote sync and Stage22/23 critical count reproduction, with `result_level=SubstrateReadyForStage24A`。
 - 可写事实：Stage24-A audits the observability gap in pre-writeback evidence. It finds held-out harmful-vs-safe AUC 0.9804 versus beneficial-vs-no-risk AUC 0.6861, with safe prefix 7,583 but beneficial clean prefix 0, supporting a risk-utility observability gap rather than an executable selector。
+- 可写事实：Stage24-B audits targeted utility-realization evidence. It slightly improves beneficial-vs-no-risk held-out AUC/AP to 0.6882 / 0.1496 and suppresses 310 / 423 Stage23-C2 false-moat no-risk rows from held-out rank0 top-500, but the diagnostic top-500 still has 85 beneficial / 10 harmful / 405 no-risk and clean prefix 0, so RUDA remains blocked。
 - 无证据支撑：部署级高召回在线更新。
 - 无证据支撑：完整跨候选源或跨检测器泛化已成立。
 - 无证据支撑：替代第二下游 detection output sensitivity 已建立。
@@ -220,6 +225,7 @@
 - 无证据支撑：Stage23-L 已经改变评价标签、把 no-risk 变成 beneficial、修改任何现有 policy/threshold/accept，或允许 Stage23-D。
 - 无证据支撑：Stage24_0 已经训练 RUDA、选择执行 threshold、新增 accept、替代 Stage10 frozen rule，或允许跳过 Stage24-A/24-B。
 - 无证据支撑：Stage24-A 已经训练 RUDA、选择 execution threshold、新增 accept、替代 Stage10 frozen rule、把 Stage22-C oracle 转成 policy，或证明 deployment-grade utility recovery。
+- 无证据支撑：Stage24-B 已经训练 RUDA、形成 executable selector、选择 execution threshold、新增 accept、解决 beneficial-vs-no-risk 可分性，或允许进入 RUDA training。
 - 无证据支撑：真实风险严格为 0。
 
 ## 已验证状态
@@ -255,3 +261,4 @@
 - `outputs/stage23c4_representation_bottleneck_report.json` 当前为 `ready=true`、`result_level=MixedNeedEvidenceAndProtocol`，最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408；C3 false-moat no-risk 为 32 suppressed、391 remained、28 new false moat，且 `threshold_selected_for_policy=false`、`new_accepts=0`、`stage23d_ready=false`、`stage23d_entered=false`。
 - `outputs/stage24_0_workspace_substrate_review_report.json` 当前为 `ready=true`、`result_level=SubstrateReadyForStage24A`，blocking issue 为 0；candidate bank 为 136,596 rows / 34,149 samples，final label missing 为 0，split overlap 为 0，execution feature leakage 为 0，remote sync gap 为 0，且 `ruda_training_started=false`、`stage24a_entered=false`、`new_accepts=0`。
 - `outputs/stage24a_observability_gap_report.json` 当前为 `ready=true`、`result_level=ObservabilityGapConfirmedProceedStage24B`；critical reproduction failed 为 false，held-out harmful-vs-safe AUC 为 0.9804，beneficial-vs-no-risk AUC 为 0.6861，safe prefix 为 7,583，beneficial clean prefix 为 0，且 `policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`、`heldout_used_for_training=false`。
+- `outputs/stage24b_targeted_utility_evidence_report.json` 当前为 `ready=true`、`result_level=TargetedUtilityEvidenceMixedStillBlocked`；beneficial-vs-no-risk held-out AUC/AP 为 0.6882 / 0.1496，held-out rank0 top-500 为 85 beneficial / 10 harmful / 405 no-risk，Stage23-C2 false moat suppression 为 310 / 423，beneficial clean prefix 为 0，且 `policy_changed=false`、`threshold_selected_for_policy=false`、`ruda_training_started=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`、`heldout_used_for_training=false`。
