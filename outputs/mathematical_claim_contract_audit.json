@@ -1,5 +1,5 @@
 {
-  "schema_version": "calibguard.mathematical_claim_contract.stage24b.v1",
+  "schema_version": "calibguard.mathematical_claim_contract.stage24b2.v1",
   "ready": true,
   "mathematical_scope": "This is a bounded proof over current local finite artifacts. It does not prove later code changes, external dependency correctness, hidden dataset corruption, or true-world risk being mathematically zero.",
   "checked_artifacts": {
@@ -178,6 +178,12 @@
     "stage24b_source_rank_contrast": "outputs/stage24b_source_rank_contrast.csv",
     "stage24b_false_moat_suppression_diagnostic": "outputs/stage24b_false_moat_suppression_diagnostic.csv",
     "stage24b_utility_evidence_audit": "outputs/stage24b_utility_evidence_audit.md",
+    "stage24b2_source_rank_contrast_repair_report": "outputs/stage24b2_source_rank_contrast_repair_report.json",
+    "stage24b2_counterfactual_support_delta": "outputs/stage24b2_counterfactual_support_delta.csv",
+    "stage24b2_temporal_neighbor_persistence": "outputs/stage24b2_temporal_neighbor_persistence.csv",
+    "stage24b2_noop_mimic_density_audit": "outputs/stage24b2_noop_mimic_density_audit.csv",
+    "stage24b2_safety_filtered_utility_topk": "outputs/stage24b2_safety_filtered_utility_topk.csv",
+    "stage24b2_go_nogo_report": "outputs/stage24b2_go_nogo_report.json",
     "active_docs": [
       "README.md",
       "state.md",
@@ -203,7 +209,7 @@
       "no_risk_change": 0
     }
   },
-  "proof_obligation_count": 53,
+  "proof_obligation_count": 54,
   "failures": [],
   "proof_obligations": [
     {
@@ -2672,6 +2678,64 @@
           "stage24b_is_targeted_utility_evidence_audit": true,
           "stage24b_is_policy_evidence": false,
           "forbidden_execution_feature_keys": []
+        }
+      }
+    },
+    {
+      "name": "Stage24-B2 improves utility observability but remains No-go for RUDA training",
+      "passed": true,
+      "severity_if_failed": "P1",
+      "evidence": {
+        "stage24b2_result_level": "UtilityRealizationRedesignNoGoRUDABlocked",
+        "stage24b2_go_nogo": "NO_GO_RUDA",
+        "stage24b2_diagnostic_summary": {
+          "stage24a_beneficial_vs_no_risk_heldout_auc": 0.6861380268918295,
+          "stage24b_beneficial_vs_no_risk_heldout_auc": 0.6881971444940556,
+          "stage24b2_beneficial_vs_no_risk_heldout_auc": 0.715674886250162,
+          "stage24b2_beneficial_vs_no_risk_heldout_ap": 0.16738382109419286,
+          "stage24b2_harmful_vs_safe_heldout_auc": 0.980832937903128,
+          "stage24b2_harmful_vs_safe_heldout_ap": 0.9201119630695519,
+          "safety_filtered_heldout_rank0_top500_counts": {
+            "beneficial": 105,
+            "harmful": 0,
+            "no_risk_change": 395,
+            "label_missing": 0
+          },
+          "safety_filtered_heldout_rank0_top500_benefit_rate": 0.21,
+          "stage23c_heldout_top500_benefit_rate": 0.154,
+          "benefit_rate_ratio_vs_stage23c": 1.3636363636363635,
+          "safety_filtered_heldout_rank0_clean_prefix": 0,
+          "stage23c4_best_clean_prefix": 36,
+          "safety_filtered_heldout_rank0_eligible_rows": 5814,
+          "stage23c2_false_moat_remaining_top500": 72
+        },
+        "stage24b2_pass_criteria": {
+          "source_rank_contrast_file_nonempty": true,
+          "source_rank_contrast_row_count_audited": true,
+          "heldout_harmful_vs_safe_auc_at_least_0_95": true,
+          "safety_filtered_heldout_rank0_top500_harmful_zero": true,
+          "beneficial_vs_no_risk_heldout_auc_at_least_0_70": true,
+          "beneficial_vs_no_risk_heldout_auc_at_least_0_75": false,
+          "benefit_rate_at_least_2x_stage23c": false,
+          "clean_prefix_exceeds_stage23c4_36": false
+        },
+        "stage24b2_checks": {
+          "policy_changed": false,
+          "threshold_retuned": false,
+          "threshold_selected_for_policy": false,
+          "new_accepts": 0,
+          "stage10_main_table_unchanged": true,
+          "stage18i_supplement_table_unchanged": true,
+          "generated_new_extrinsics": false,
+          "downstream_rerun": false,
+          "ruda_training_started": false,
+          "new_model_trained_for_policy": false,
+          "diagnostic_probe_trained": true,
+          "labels_used_for_policy_execution": false,
+          "heldout_used_for_training": false,
+          "heldout_used_for_threshold_selection": false,
+          "oracle_source_rank_used_for_b2_margin": false,
+          "stage24b2_is_policy_evidence": false
         }
       }
     },

@@ -1199,8 +1199,8 @@
     {
       "path": "outputs",
       "exists": true,
-      "file_count": 2679,
-      "size_bytes": 51888135193
+      "file_count": 2685,
+      "size_bytes": 51974726905
     },
     {
       "path": "external",
@@ -1211,8 +1211,8 @@
     {
       "path": "scripts/__pycache__",
       "exists": true,
-      "file_count": 182,
-      "size_bytes": 6289036
+      "file_count": 183,
+      "size_bytes": 6359825
     },
     {
       "path": "calibguard/__pycache__",
@@ -1227,7 +1227,7 @@
       "size_bytes": 192
     }
   ],
-  "output_root_file_count": 1031,
+  "output_root_file_count": 1037,
   "output_chunk_dirs": [
     "outputs/stage18i_i2pnet_natural_chunks",
     "outputs/stage10_9_controlled_wider_chunks",
