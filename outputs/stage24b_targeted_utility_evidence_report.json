@@ -2,7 +2,7 @@
   "schema_version": "calibguard.stage24b_targeted_utility_evidence.v1",
   "stage": "stage24b_targeted_utility_evidence_audit",
   "ready": true,
-  "generated_at_utc": "2026-07-03T09:08:24.190154+00:00",
+  "generated_at_utc": "2026-07-03T16:11:49.707150+00:00",
   "result_level": "TargetedUtilityEvidenceMixedStillBlocked",
   "main_verdict": "TargetedUtilityEvidenceMixedStillBlocked",
   "main_observation": "Stage24-B derives targeted utility realization evidence, but the diagnostic gate is still not strong enough to justify RUDA selector training.",
