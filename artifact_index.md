@@ -4,7 +4,7 @@
 
 ## 1. 核心文档
 
-- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B/C 契约审计、candidate-bank oracle 上限和 I2PNet top-m label materialization，Stage23-A/B/C/C2/C3/QA/C4/L hard-boundary dataset、unified evidence table、rank0 Moat Ranker diagnostic、held-out no-risk autopsy、split-stable no-gain head diagnostic、substrate integrity audit、legal-feature separability audit 和 label-objective sensitivity audit，以及 Stage24_0 RUDA 前 workspace substrate review。
+- `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B/C 契约审计、candidate-bank oracle 上限和 I2PNet top-m label materialization，Stage23-A/B/C/C2/C3/QA/C4/L hard-boundary dataset、unified evidence table、rank0 Moat Ranker diagnostic、held-out no-risk autopsy、split-stable no-gain head diagnostic、substrate integrity audit、legal-feature separability audit 和 label-objective sensitivity audit，以及 Stage24_0 RUDA 前 workspace substrate review 和 Stage24-A observability gap audit。
 - `state.md`：当前事实、证据边界和已完成审计状态。
 - `artifact_index.md`：当前文件。
 - `worklog.md`：压缩后的关键历史。
@@ -541,6 +541,21 @@
 
 读法：Stage24_0 是 RUDA / CalibGuard-v2 前的底座审查，不是训练阶段。当前 `ready=true`、`result_level=SubstrateReadyForStage24A`：candidate bank 为 136,596 行、34,149 个 sample，final top-m label missing 为 0，split overlap 为 0，execution feature leakage 为 0，review-critical remote sync gap 为 0；关键读数可重建，包括 Stage22-C top-m oracle 6,280 / 0 / 0、Stage23-C held-out top-500 77 / 0 / 423、Stage23-C3 held-out top-500 80 / 1 / 419、Stage23-C4 held-out clean prefix 36 和 Stage23-L safe-nondegrading 500 safe / 0 harmful。`recommended_next_stage` 字段为 Stage24-A observability gap audit；RUDA 训练和主结果改写仍未开始。
 
+### Stage24-A observability gap audit
+
+- `scripts/audit_stage24a_observability_gap.py`
+- `outputs/stage24a_observability_gap_report.json`
+- `outputs/stage24a_pairwise_separability_table.csv`
+- `outputs/stage24a_topk_objective_gap.csv`
+- `outputs/stage24a_clean_prefix_by_task.csv`
+- `outputs/stage24a_split_gap_table.csv`
+- `outputs/stage24a_source_rank_observability.csv`
+- `outputs/stage24a_false_moat_reproduction.csv`
+- `outputs/stage24a_hard_boundary_pair_audit.csv`
+- `outputs/stage24a_observability_gap_audit.md`
+
+读法：Stage24-A 是 observability gap diagnostic，不是 RUDA training，也不是 execution selector。当前 `ready=true`、`result_level=ObservabilityGapConfirmedProceedStage24B`：Stage22/23 关键旧数字全部复现；held-out harmful-vs-safe AUC 为 0.9804、AP 为 0.9180，beneficial-vs-no-risk AUC 为 0.6861、AP 为 0.1457。按低 harmful 风险排序，held-out safe prefix 为 7,583；按 strict utility 排序，beneficial clean prefix 为 0。当前判断是写回前证据更容易识别 harmful-risk，true beneficial utility 更难和 no-risk 区分。`policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`、`heldout_used_for_training=false`；下一步是 Stage24-B targeted utility evidence。
+
 ## 7. 关键脚本索引
 
 脚本保持在 `scripts/` 根下，不按目录移动。
@@ -607,6 +622,10 @@
 - `scripts/audit_stage23c2_heldout_no_risk_contamination_autopsy.py`
 - `scripts/audit_stage23c3_split_stable_no_gain_head.py`
 - `scripts/audit_stage23qa_substrate_integrity.py`
+- `scripts/audit_stage23c4_legal_feature_separability.py`
+- `scripts/audit_stage23l_label_objective_sensitivity.py`
+- `scripts/audit_stage24_0_workspace_substrate_review.py`
+- `scripts/audit_stage24a_observability_gap.py`
 
 ### 图和汇报
 
@@ -641,4 +660,5 @@
 - Stage23-C4 legal-feature separability audit 当前为 ready，`result_level=MixedNeedEvidenceAndProtocol`；最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408，不选 threshold、不新增 accept，Stage23-D 仍暂停。
 - Stage23-L label objective sensitivity audit 当前为 ready，`result_level=ObjectiveMismatchLikely`；Stage23-C held-out top-500 在 safe-nondegrading 下为 500 safe / 0 harmful，benefit rate 为 0.154；C3 held-out top-500 仍有 1 harmful，不选 threshold、不新增 accept，Stage23-D 仍暂停。
 - Stage24_0 workspace substrate review 当前为 ready，`result_level=SubstrateReadyForStage24A`；candidate bank、final labels、split、feature leakage、remote sync 和 Stage22/23 critical count reproduction 都无 blocking issue。`recommended_next_stage` 字段为 Stage24-A observability gap audit；RUDA 训练和新增 accept 均未开始。
+- Stage24-A observability gap audit 当前为 ready，`result_level=ObservabilityGapConfirmedProceedStage24B`；held-out harmful-vs-safe AUC 为 0.9804，beneficial-vs-no-risk AUC 为 0.6861，safe prefix 为 7,583，beneficial clean prefix 为 0。它确认当前写回前证据的 harmful-risk 可观测性强于 strict utility 可观测性；不训练 RUDA、不选 threshold、不新增 accept。下一步是 Stage24-B targeted utility evidence。
 - `paper/cvpr2027/main.pdf` 是当前已编译作者稿。
