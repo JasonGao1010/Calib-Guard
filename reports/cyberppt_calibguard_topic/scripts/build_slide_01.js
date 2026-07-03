@@ -487,4 +487,12 @@ fs.mkdirSync(path.dirname(OUT_PPTX), { recursive: true });
 fs.mkdirSync(path.dirname(MANIFEST), { recursive: true });
 fs.writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2) + "\n", "utf8");
 
-pptx.writeFile({ fileName: OUT_PPTX });
+async function main() {
+  await pptx.writeFile({ fileName: OUT_PPTX });
+  console.log(JSON.stringify({ pptx: OUT_PPTX, manifest: MANIFEST }));
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
