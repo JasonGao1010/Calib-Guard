@@ -6,6 +6,15 @@
   "fidelity_requirement": "high_fidelity",
   "high_fidelity_required": true,
   "target_language": "中文",
+  "user_overrides": [
+    {
+      "date": "2026-07-03",
+      "scope": "slides_after_slide_01",
+      "instruction": "只管蓝图中的文字部分，全部图标部分都留空",
+      "implementation_rule": "后续页面不再还原不承载证据或关键含义的图标/装饰图标区域；文字、数字、图表、表格、页脚和证据标签仍使用原生可编辑对象重建。",
+      "qa_treatment": "图标留空登记为用户批准的视觉简化，不作为 High/Critical 视觉语义偏差；若图标本身承载证据含义，则改为文字标签保留含义。"
+    }
+  ],
   "slides": [
     {
       "slide": 1,
@@ -88,8 +97,8 @@
           "reports/cyberppt_calibguard_topic/qa/slide-01/technical_background-side-by-side.png",
           "reports/cyberppt_calibguard_topic/qa/slide-01/footer-side-by-side.png"
         ],
-        "page_status": "ready_for_user_review",
-        "user_confirmed": false,
+        "page_status": "approved",
+        "user_confirmed": true,
         "made_before_next_slide": true
       },
       "blueprint_reconstruction_plan": {

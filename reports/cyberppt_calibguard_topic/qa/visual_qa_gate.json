@@ -51,7 +51,7 @@
           "severity": "Medium",
           "description": "Native editable reconstruction differs from ImageGen raster texture in this region; no High/Critical semantic drift detected.",
           "evidence": "reports/cyberppt_calibguard_topic/qa/slide-01/cover_title_block-side-by-side.png",
-          "accepted_by_user": false
+          "accepted_by_user": true
         }
       ],
       "evidence": {
@@ -84,7 +84,7 @@
       "blueprint_background_not_used": true,
       "deliverable_allowed": true,
       "notes": [
-        "Page status remains ready_for_user_review until user confirms slide 01.",
+        "Slide 01 approved by user on 2026-07-03.",
         "No full-page blueprint background or rasterized key text is used in the PPTX."
       ]
     }
