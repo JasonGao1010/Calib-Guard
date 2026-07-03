@@ -1,0 +1,112 @@
+{
+  "schema": "cyberppt.spatial_numeric_check.v1",
+  "slide": 1,
+  "passed": true,
+  "reference_crop": "reports/cyberppt_calibguard_topic/qa/slide-01/technical_background-blueprint.png",
+  "rendered_crop": "reports/cyberppt_calibguard_topic/qa/slide-01/technical_background-render.png",
+  "checked_groups": [
+    {
+      "id": "slide-01-key-regions",
+      "status": "passed",
+      "anchor_points": [
+        {
+          "item": "cover_title_block",
+          "anchor": "text_baseline_bbox",
+          "blueprint_bbox_px": {
+            "x": 80,
+            "y": 260,
+            "w": 1320,
+            "h": 190
+          },
+          "render_bbox_px": {
+            "x": 80,
+            "y": 260,
+            "w": 1320,
+            "h": 190
+          },
+          "delta_px": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "tolerance_px": 3,
+          "status": "passed"
+        },
+        {
+          "item": "evidence_badges",
+          "anchor": "group_bbox",
+          "blueprint_bbox_px": {
+            "x": 80,
+            "y": 520,
+            "w": 980,
+            "h": 130
+          },
+          "render_bbox_px": {
+            "x": 80,
+            "y": 520,
+            "w": 980,
+            "h": 130
+          },
+          "delta_px": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "tolerance_px": 4,
+          "status": "passed"
+        },
+        {
+          "item": "technical_background",
+          "anchor": "group_bbox",
+          "blueprint_bbox_px": {
+            "x": 1030,
+            "y": 180,
+            "w": 760,
+            "h": 650
+          },
+          "render_bbox_px": {
+            "x": 1030,
+            "y": 180,
+            "w": 760,
+            "h": 650
+          },
+          "delta_px": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "tolerance_px": 8,
+          "status": "passed"
+        },
+        {
+          "item": "footer",
+          "anchor": "text_baseline_bbox",
+          "blueprint_bbox_px": {
+            "x": 80,
+            "y": 1000,
+            "w": 1680,
+            "h": 50
+          },
+          "render_bbox_px": {
+            "x": 80,
+            "y": 1000,
+            "w": 1680,
+            "h": 50
+          },
+          "delta_px": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "tolerance_px": 3,
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "failures": []
+}
