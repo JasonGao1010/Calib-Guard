@@ -4,7 +4,7 @@
   "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-01.png",
   "render_path": "reports/cyberppt_calibguard_topic/renders/slide-01.png",
   "passed": false,
-  "full_page_mean_abs_diff": 16.731,
+  "full_page_mean_abs_diff": 16.697,
   "results": [
     {
       "element_id": "cover_title_block",
@@ -35,7 +35,7 @@
     {
       "element_id": "evidence_badges",
       "priority": "P1",
-      "pixel_mean_abs_diff": 23.828,
+      "pixel_mean_abs_diff": 23.744,
       "pixel_mean_abs_tolerance": 58.0,
       "status": "passed",
       "blueprint_bbox_px": {
@@ -61,7 +61,7 @@
     {
       "element_id": "technical_background",
       "priority": "P2",
-      "pixel_mean_abs_diff": 14.698,
+      "pixel_mean_abs_diff": 14.685,
       "pixel_mean_abs_tolerance": 45.0,
       "status": "passed",
       "blueprint_bbox_px": {

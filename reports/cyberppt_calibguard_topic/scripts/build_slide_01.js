@@ -132,7 +132,7 @@ function badge(x, labelStrong, labelTail, icon) {
   if (icon === "shield") shieldNative(x + 0.18, 4.55, 0.28);
   if (icon === "ban") banIcon(x + 0.18, 4.55, 0.28);
   const badgeText = labelTail ? `${labelStrong} ${labelTail}` : labelStrong;
-  tx(badgeText, x + 0.70, 4.535, 1.35, 0.25, { fontSize: 12.9, bold: true, color: C.accent, fit: "shrink" });
+  tx(badgeText, x + 0.66, 4.535, 1.46, 0.25, { fontSize: 11.7, bold: true, color: C.accent, fit: "shrink" });
 }
 
 // Small technical marks.
@@ -412,9 +412,9 @@ const manifest = {
         { id: "cover_title_line_1", role: "C0", font_size_pt: 35.5, editable: true },
         { id: "cover_title_line_2", role: "C0", font_size_pt: 32.5, editable: true },
         { id: "subtitle", role: "T3", font_size_pt: 18.8, editable: true },
-        { id: "badge_main_result", role: "T6", font_size_pt: 12.9, editable: true },
-        { id: "badge_blocker", role: "T6", font_size_pt: 12.9, editable: true },
-        { id: "badge_no_go", role: "T6", font_size_pt: 12.9, editable: true },
+        { id: "badge_main_result", role: "T6", font_size_pt: 11.7, editable: true },
+        { id: "badge_blocker", role: "T6", font_size_pt: 11.7, editable: true },
+        { id: "badge_no_go", role: "T6", font_size_pt: 11.7, editable: true },
         { id: "coordinate_labels", role: "T11", font_size_pt: 8.8, editable: true },
         { id: "footer_date", role: "T14", font_size_pt: 8.6, editable: true },
         { id: "footer_source", role: "T14", font_size_pt: 8.3, editable: true },

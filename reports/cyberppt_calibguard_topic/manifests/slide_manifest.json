@@ -811,19 +811,19 @@
         {
           "id": "badge_main_result",
           "role": "T6",
-          "font_size_pt": 12.9,
+          "font_size_pt": 11.7,
           "editable": true
         },
         {
           "id": "badge_blocker",
           "role": "T6",
-          "font_size_pt": 12.9,
+          "font_size_pt": 11.7,
           "editable": true
         },
         {
           "id": "badge_no_go",
           "role": "T6",
-          "font_size_pt": 12.9,
+          "font_size_pt": 11.7,
           "editable": true
         },
         {
