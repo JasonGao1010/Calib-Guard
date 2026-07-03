@@ -181,7 +181,7 @@
     \begin{column}{0.44\textwidth}
       \begin{itemize}
         \item Candidate bank: 136,596 rows.
-        \item Offline oracle: 6,280 / 0 / 0。
+        \item Oracle: 6,280/0/0, audit only.
         \item New executable accepts: 0。
       \end{itemize}
     \end{column}
@@ -245,13 +245,15 @@
 {
 \setbeamercolor{background canvas}{bg=Primary}
 \begin{frame}{结论：当前论文口径应守住 bounded controller，后续先补收益证据}
-  \color{white}
-  \begin{enumerate}
-    \item Stage10 主结果已经冻结：332 beneficial / 0 harmful / 0 no-risk。
-    \item Stage18I 是 supplement-level clean subset，不合入主表。
-    \item Stage24-B2 说明 safety-first ordering 有价值，但 RUDA 仍不达标。
-    \item 组会讨论重点：no-risk 与 beneficial 需要什么新证据区分。
-  \end{enumerate}
+  \vspace{0.15cm}
+  {\color{white}
+  \begin{tabularx}{\textwidth}{>{\bfseries}rX}
+    1. & Stage10 主结果已经冻结：332 beneficial / 0 harmful / 0 no-risk。\\[0.28cm]
+    2. & Stage18I 是 supplement-level clean subset，不合入主表。\\[0.28cm]
+    3. & Stage24-B2 说明 safety-first ordering 有价值，但 RUDA 仍不达标。\\[0.28cm]
+    4. & 组会讨论重点：no-risk 与 beneficial 需要什么新证据区分。\\
+  \end{tabularx}
+  }
   \vfill
   {\small\color{PaleBlue}Project: JasonGao1010/CalibGuard \quad Work in progress, feedback welcome.}
 \end{frame}
