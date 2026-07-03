@@ -1,0 +1,399 @@
+{
+  "schema_version": "calibguard.stage24a_observability_gap.v1",
+  "stage": "stage24a_observability_gap_audit",
+  "ready": true,
+  "generated_at_utc": "2026-07-03T08:37:19.041486+00:00",
+  "result_level": "ObservabilityGapConfirmedProceedStage24B",
+  "main_verdict": "ObservabilityGapConfirmedProceedStage24B",
+  "main_observation": "Pre-writeback evidence shows a risk-utility observability gap: harmful degradation is more observable than strict beneficial utility, while no-risk candidates remain the main false-moat mode.",
+  "policy_changed": false,
+  "threshold_retuned": false,
+  "new_accepts": 0,
+  "new_model_trained_for_policy": false,
+  "labels_used_for_policy_execution": false,
+  "heldout_used_for_training": false,
+  "heldout_used_for_threshold_selection": false,
+  "dataset_summary": {
+    "candidate_bank_rows": 136596,
+    "candidate_bank_samples": 34149,
+    "rank0_rows": 68298,
+    "rank1_topm_rows": 68298,
+    "final_label_missing": 0,
+    "model_feature_columns": 45,
+    "numeric_feature_columns": 31,
+    "categorical_feature_columns": 14,
+    "stage24_0_result_level": "SubstrateReadyForStage24A"
+  },
+  "critical_number_reproduction_summary": {
+    "rows": 8,
+    "passed": 8,
+    "failed": 0,
+    "stage22c_topm_oracle": {
+      "method": "BEVCalib + I2PNet top-m bank oracle",
+      "pool_samples": 34149,
+      "candidate_rows": 136596,
+      "accepted": 6280,
+      "beneficial": 6280,
+      "harmful": 0,
+      "no_risk_change": 0,
+      "label_missing": 0,
+      "oracle_uses_offline_labels": true,
+      "oracle_used_for_policy_execution": false,
+      "generated_new_extrinsics": false,
+      "role": "primary_multi_source_topm_headroom"
+    },
+    "stage23c_full_top500": {
+      "accepted": 500,
+      "beneficial": 500,
+      "harmful": 0,
+      "no_risk_change": 0,
+      "label_missing": 0
+    },
+    "stage23c_heldout_top500": {
+      "accepted": 500,
+      "beneficial": 77,
+      "harmful": 0,
+      "no_risk_change": 423,
+      "label_missing": 0
+    },
+    "stage23c3_heldout_top500": {
+      "accepted": 500,
+      "beneficial": 80,
+      "harmful": 1,
+      "no_risk_change": 419,
+      "label_missing": 0
+    },
+    "stage23c4_clean_prefix": {
+      "methods": 36,
+      "best_heldout_clean_prefix": 36,
+      "best_heldout_top500_contamination": 408,
+      "signal_method_count": 7,
+      "best_rows": [
+        {
+          "method_family": "stage10_anchor_distance_veto",
+          "feature_family": "stage23c_score_only",
+          "heldout_clean_prefix": 36,
+          "heldout_top500_beneficial": 83,
+          "heldout_top500_harmful": 0,
+          "heldout_top500_no_risk_change": 417
+        },
+        {
+          "method_family": "stage10_anchor_distance_veto",
+          "feature_family": "risk_evidence_only",
+          "heldout_clean_prefix": 36,
+          "heldout_top500_beneficial": 74,
+          "heldout_top500_harmful": 28,
+          "heldout_top500_no_risk_change": 398
+        },
+        {
+          "method_family": "stage10_anchor_distance_veto",
+          "feature_family": "stage23c3_score_only",
+          "heldout_clean_prefix": 36,
+          "heldout_top500_beneficial": 74,
+          "heldout_top500_harmful": 0,
+          "heldout_top500_no_risk_change": 426
+        },
+        {
+          "method_family": "stage10_anchor_distance_veto",
+          "feature_family": "geometry_only",
+          "heldout_clean_prefix": 36,
+          "heldout_top500_beneficial": 72,
+          "heldout_top500_harmful": 27,
+          "heldout_top500_no_risk_change": 401
+        },
+        {
+          "method_family": "stage10_anchor_distance_veto",
+          "feature_family": "positive_evidence_only",
+          "heldout_clean_prefix": 36,
+          "heldout_top500_beneficial": 69,
+          "heldout_top500_harmful": 37,
+          "heldout_top500_no_risk_change": 394
+        },
+        {
+          "method_family": "stage10_anchor_distance_veto",
+          "feature_family": "source_relation_only",
+          "heldout_clean_prefix": 36,
+          "heldout_top500_beneficial": 65,
+          "heldout_top500_harmful": 33,
+          "heldout_top500_no_risk_change": 402
+        },
+        {
+          "method_family": "stage10_anchor_distance_veto",
+          "feature_family": "temporal_multicamera_only",
+          "heldout_clean_prefix": 36,
+          "heldout_top500_beneficial": 64,
+          "heldout_top500_harmful": 45,
+          "heldout_top500_no_risk_change": 391
+        },
+        {
+          "method_family": "one_feature_threshold",
+          "feature_family": "stage23c3_score_only",
+          "heldout_clean_prefix": 1,
+          "heldout_top500_beneficial": 92,
+          "heldout_top500_harmful": 17,
+          "heldout_top500_no_risk_change": 391
+        }
+      ]
+    },
+    "stage23l_stage23c_reinterpretation": {
+      "accepted": 500,
+      "beneficial": 77,
+      "harmful": 0,
+      "no_risk_change": 423,
+      "strict_clean": false,
+      "strict_contamination": 423,
+      "strict_contamination_rate": 0.846,
+      "safe_clean": true,
+      "safe_rows": 500,
+      "unsafe_rows": 0,
+      "harmful_rate": 0.0,
+      "benefit_rate": 0.154,
+      "no_effect_rate": 0.846,
+      "interpretation": "safe_but_low_benefit",
+      "beneficial_clean_prefix_length": 1,
+      "safe_nondegrading_prefix_length": 603,
+      "first_harmful_rank": 604,
+      "first_no_risk_rank": 2,
+      "first_nonbeneficial_rank": 2,
+      "verdict": "safe_nondegrading_clean_but_low_benefit",
+      "meaning": "Stage23-C held-out top-500 avoids harmful rows, but most rows are no-risk rather than beneficial."
+    }
+  },
+  "diagnostic_probe_summary": {
+    "T1_harmful_vs_safe": {
+      "trained": true,
+      "probe_role": "diagnostic_calibration_only",
+      "train_split": "calibration",
+      "train_rows": 61569,
+      "class_counts": {
+        "positive": 5030,
+        "negative": 56539
+      },
+      "positive_labels": [
+        "harmful"
+      ],
+      "negative_labels": [
+        "beneficial",
+        "no_risk_change"
+      ],
+      "purpose": "safety risk observability"
+    },
+    "T2_beneficial_vs_no_risk": {
+      "trained": true,
+      "probe_role": "diagnostic_calibration_only",
+      "train_split": "calibration",
+      "train_rows": 56539,
+      "class_counts": {
+        "positive": 4732,
+        "negative": 51807
+      },
+      "positive_labels": [
+        "beneficial"
+      ],
+      "negative_labels": [
+        "no_risk_change"
+      ],
+      "purpose": "strict utility observability"
+    },
+    "T3_beneficial_vs_harmful": {
+      "trained": true,
+      "probe_role": "diagnostic_calibration_only",
+      "train_split": "calibration",
+      "train_rows": 9762,
+      "class_counts": {
+        "positive": 4732,
+        "negative": 5030
+      },
+      "positive_labels": [
+        "beneficial"
+      ],
+      "negative_labels": [
+        "harmful"
+      ],
+      "purpose": "benefit versus degradation separation"
+    },
+    "T4_no_risk_vs_harmful": {
+      "trained": true,
+      "probe_role": "diagnostic_calibration_only",
+      "train_split": "calibration",
+      "train_rows": 56837,
+      "class_counts": {
+        "positive": 51807,
+        "negative": 5030
+      },
+      "positive_labels": [
+        "no_risk_change"
+      ],
+      "negative_labels": [
+        "harmful"
+      ],
+      "purpose": "safe no-effect versus degradation separation"
+    }
+  },
+  "harmful_vs_safe": {
+    "calibration": {
+      "eval_rows": 61569,
+      "positive_rows": 5030,
+      "negative_rows": 56539,
+      "auc": 0.9806012155721993,
+      "ap": 0.9172830622876962,
+      "pairwise_accuracy": 0.9806012155721993
+    },
+    "heldout": {
+      "eval_rows": 20430,
+      "positive_rows": 1558,
+      "negative_rows": 18872,
+      "auc": 0.9804063086173129,
+      "ap": 0.917977235983506,
+      "pairwise_accuracy": 0.9804063086173129
+    },
+    "purpose": "safety risk observability"
+  },
+  "beneficial_vs_norisk": {
+    "calibration": {
+      "eval_rows": 56539,
+      "positive_rows": 4732,
+      "negative_rows": 51807,
+      "auc": 0.6729990444572377,
+      "ap": 0.14402092824252624,
+      "pairwise_accuracy": 0.6729990444572377
+    },
+    "heldout": {
+      "eval_rows": 18872,
+      "positive_rows": 1541,
+      "negative_rows": 17331,
+      "auc": 0.6861380268918295,
+      "ap": 0.1456768990698493,
+      "pairwise_accuracy": 0.6861380268918295
+    },
+    "purpose": "strict utility observability"
+  },
+  "beneficial_vs_harmful": {
+    "calibration": {
+      "eval_rows": 9762,
+      "positive_rows": 4732,
+      "negative_rows": 5030,
+      "auc": 0.9837006700288548,
+      "ap": 0.9828800319502877,
+      "pairwise_accuracy": 0.9837006700288548
+    },
+    "heldout": {
+      "eval_rows": 3099,
+      "positive_rows": 1541,
+      "negative_rows": 1558,
+      "auc": 0.9844448572563871,
+      "ap": 0.9843141256602274,
+      "pairwise_accuracy": 0.9844448572563871
+    },
+    "purpose": "benefit versus degradation separation"
+  },
+  "norisk_vs_harmful": {
+    "calibration": {
+      "eval_rows": 56837,
+      "positive_rows": 51807,
+      "negative_rows": 5030,
+      "auc": 0.9806447051280442,
+      "ap": 0.9978923045394494,
+      "pairwise_accuracy": 0.9806447051280442
+    },
+    "heldout": {
+      "eval_rows": 18889,
+      "positive_rows": 17331,
+      "negative_rows": 1558,
+      "auc": 0.980414935386656,
+      "ap": 0.9980077382616195,
+      "pairwise_accuracy": 0.980414935386656
+    },
+    "purpose": "safe no-effect versus degradation separation"
+  },
+  "observability_gap": {
+    "harmful_vs_safe_heldout_auc": 0.9804063086173129,
+    "beneficial_vs_no_risk_heldout_auc": 0.6861380268918295,
+    "heldout_auc_gap_harmful_minus_utility": 0.29426828172548347,
+    "harmful_vs_safe_heldout_ap": 0.917977235983506,
+    "beneficial_vs_no_risk_heldout_ap": 0.1456768990698493,
+    "heldout_ap_gap_harmful_minus_utility": 0.7723003369136567,
+    "heldout_safe_prefix_from_t1": 7583,
+    "heldout_beneficial_prefix_from_t2": 0,
+    "heldout_prefix_gap_safe_minus_beneficial": 7583,
+    "stage23c_heldout_false_moat_no_risk": 423,
+    "stage23l_safe_nondegrading_prefix": 603,
+    "interpretation": "risk_more_observable_than_strict_utility"
+  },
+  "hard_boundary_summary": {
+    "stage23c_heldout_top500_no_risk_false_moat": 423,
+    "stage23c3_heldout_top500_harmful_introduced": 1,
+    "stage10_accepted_332_anchor": 332,
+    "stage22c_topm_oracle_selected_beneficial": 6280,
+    "stage23c2_autopsy_rows": 423,
+    "hard_pair_rows": 9,
+    "hard_triplet_rows": 3
+  },
+  "checks": {
+    "policy_changed": false,
+    "threshold_retuned": false,
+    "threshold_selected_for_policy": false,
+    "new_accepts": 0,
+    "stage10_main_table_unchanged": true,
+    "stage18i_supplement_table_unchanged": true,
+    "generated_new_extrinsics": false,
+    "downstream_rerun": false,
+    "new_model_trained_for_policy": false,
+    "diagnostic_probe_trained": true,
+    "ruda_training_started": false,
+    "labels_used_for_policy_execution": false,
+    "heldout_used_for_training": false,
+    "heldout_used_for_threshold_selection": false,
+    "stage23d_entered": false,
+    "stage24a_is_observability_gap_audit": true,
+    "stage24a_is_policy_evidence": false,
+    "critical_reproduction_failed": false,
+    "forbidden_execution_feature_keys": []
+  },
+  "claim_boundary": {
+    "stage24a_is_diagnostic_observability_audit": true,
+    "stage24a_is_not_ruda_training": true,
+    "stage24a_is_not_executable_selector": true,
+    "stage24a_selects_no_policy_threshold": true,
+    "stage24a_adds_no_accepts": true,
+    "offline_labels_are_training_and_audit_targets_only": true,
+    "heldout_is_audit_only": true,
+    "stage22c_oracle_remains_offline_upper_bound": true,
+    "stage10_main_table_unchanged": true
+  },
+  "recommended_next_stage": "Stage24-B targeted utility evidence",
+  "inputs": {
+    "stage22a_candidate_bank_contract": "outputs/stage22a_candidate_bank_contract.csv",
+    "stage22c_i2pnet_topm_label_materialization_report": "outputs/stage22c_i2pnet_topm_label_materialization_report.json",
+    "stage22c_topm_oracle_method_table": "outputs/stage22c_topm_oracle_method_table.csv",
+    "stage22c_i2pnet_topm_effect_labels": "outputs/stage22c_i2pnet_topm_effect_labels.csv",
+    "stage22c_best_source_rank_oracle": "outputs/stage22c_best_source_rank_oracle.csv",
+    "stage23b_unified_prewriteback_evidence_report": "outputs/stage23b_unified_prewriteback_evidence_report.json",
+    "stage23b_prewriteback_evidence_table": "outputs/stage23b_prewriteback_evidence_table.csv",
+    "stage23b_sample_relation_table": "outputs/stage23b_sample_relation_table.csv",
+    "stage23c_rank0_moat_ranker_report": "outputs/stage23c_rank0_moat_ranker_report.json",
+    "stage23c_rank0_source_arbitration": "outputs/stage23c_rank0_source_arbitration.csv",
+    "stage23c3_split_stability_report": "outputs/stage23c3_split_stability_report.json",
+    "stage23c3_split_stable_arbitration": "outputs/stage23c3_split_stable_arbitration.csv",
+    "stage23c4_representation_bottleneck_report": "outputs/stage23c4_representation_bottleneck_report.json",
+    "stage23c4_clean_prefix_upper_bound": "outputs/stage23c4_clean_prefix_upper_bound.csv",
+    "stage23l_label_objective_sensitivity_report": "outputs/stage23l_label_objective_sensitivity_report.json",
+    "stage23l_topk_objective_sensitivity": "outputs/stage23l_topk_objective_sensitivity.csv",
+    "stage23c2_heldout_no_risk_autopsy": "outputs/stage23c2_heldout_no_risk_autopsy.csv",
+    "stage23a_hard_boundary_pairs": "outputs/stage23a_hard_boundary_pairs.csv",
+    "stage23a_hard_boundary_triplets": "outputs/stage23a_hard_boundary_triplets.csv",
+    "stage24_0_workspace_substrate_review_report": "outputs/stage24_0_workspace_substrate_review_report.json"
+  },
+  "outputs": {
+    "report": "outputs/stage24a_observability_gap_report.json",
+    "pairwise_separability_table": "outputs/stage24a_pairwise_separability_table.csv",
+    "topk_objective_gap": "outputs/stage24a_topk_objective_gap.csv",
+    "clean_prefix_by_task": "outputs/stage24a_clean_prefix_by_task.csv",
+    "split_gap_table": "outputs/stage24a_split_gap_table.csv",
+    "source_rank_observability": "outputs/stage24a_source_rank_observability.csv",
+    "false_moat_reproduction": "outputs/stage24a_false_moat_reproduction.csv",
+    "hard_boundary_pair_audit": "outputs/stage24a_hard_boundary_pair_audit.csv",
+    "audit_md": "outputs/stage24a_observability_gap_audit.md"
+  },
+  "failures": []
+}

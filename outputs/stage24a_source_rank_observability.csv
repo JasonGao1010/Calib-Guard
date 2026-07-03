@@ -1,0 +1,9 @@
+row_type,source,rank,rows,beneficial,harmful,no_risk_change,label_missing,harmful_vs_safe_auc,beneficial_vs_no_risk_auc,observability_auc_gap,labels_used_for_policy_execution,policy_action
+source_rank_pool,BEVCalib-natural,0,34149,2609,2167,29373,0,0.9782816084,0.6908941531,0.2873874553,false,diagnostic_probe_audit_only
+source_rank_pool,BEVCalib-natural,1,34149,2620,2167,29362,0,0.9771340143,0.6829222457,0.2942117687,false,diagnostic_probe_audit_only
+source_rank_pool,I2PNet-natural,0,34149,2521,3848,27780,0,0.9837952882,0.6597780658,0.3240172224,false,diagnostic_probe_audit_only
+source_rank_pool,I2PNet-natural,1,34149,2502,3842,27805,0,0.5827240884,0.4993914453,0.08333264314,false,diagnostic_probe_audit_only
+topm_oracle_selected_beneficial,BEVCalib-natural,0,2370,2370,0,0,0,,,,false,offline_oracle_accounting_only
+topm_oracle_selected_beneficial,BEVCalib-natural,1,1625,1625,0,0,0,,,,false,offline_oracle_accounting_only
+topm_oracle_selected_beneficial,I2PNet-natural,0,1969,1969,0,0,0,,,,false,offline_oracle_accounting_only
+topm_oracle_selected_beneficial,I2PNet-natural,1,316,316,0,0,0,,,,false,offline_oracle_accounting_only
