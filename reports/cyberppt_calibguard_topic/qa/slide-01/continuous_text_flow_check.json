@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checked_text_runs": [
+    "cover_title_line_1",
+    "cover_title_line_2",
+    "subtitle",
+    "footer_source"
+  ],
+  "issues": []
+}

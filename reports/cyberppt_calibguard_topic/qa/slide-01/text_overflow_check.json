@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checked_regions": [
+    "title block",
+    "subtitle",
+    "badge row",
+    "footer"
+  ],
+  "overflows": []
+}

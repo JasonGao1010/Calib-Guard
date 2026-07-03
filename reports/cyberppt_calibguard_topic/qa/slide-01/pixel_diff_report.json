@@ -1,0 +1,123 @@
+{
+  "schema": "cyberppt.pixel_diff.v1",
+  "slide": 1,
+  "blueprint_path": "reports/cyberppt_calibguard_topic/blueprints/slide-01.png",
+  "render_path": "reports/cyberppt_calibguard_topic/renders/slide-01.png",
+  "passed": false,
+  "full_page_mean_abs_diff": 16.731,
+  "results": [
+    {
+      "element_id": "cover_title_block",
+      "priority": "P0",
+      "pixel_mean_abs_diff": 64.984,
+      "pixel_mean_abs_tolerance": 62.0,
+      "status": "review",
+      "blueprint_bbox_px": {
+        "x": 80,
+        "y": 260,
+        "w": 1320,
+        "h": 190
+      },
+      "render_bbox_px": {
+        "x": 80,
+        "y": 260,
+        "w": 1320,
+        "h": 190
+      },
+      "delta_px": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "tolerance_px": 3
+    },
+    {
+      "element_id": "evidence_badges",
+      "priority": "P1",
+      "pixel_mean_abs_diff": 23.828,
+      "pixel_mean_abs_tolerance": 58.0,
+      "status": "passed",
+      "blueprint_bbox_px": {
+        "x": 80,
+        "y": 520,
+        "w": 980,
+        "h": 130
+      },
+      "render_bbox_px": {
+        "x": 80,
+        "y": 520,
+        "w": 980,
+        "h": 130
+      },
+      "delta_px": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "tolerance_px": 4
+    },
+    {
+      "element_id": "technical_background",
+      "priority": "P2",
+      "pixel_mean_abs_diff": 14.698,
+      "pixel_mean_abs_tolerance": 45.0,
+      "status": "passed",
+      "blueprint_bbox_px": {
+        "x": 1030,
+        "y": 180,
+        "w": 760,
+        "h": 650
+      },
+      "render_bbox_px": {
+        "x": 1030,
+        "y": 180,
+        "w": 760,
+        "h": 650
+      },
+      "delta_px": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "tolerance_px": 8
+    },
+    {
+      "element_id": "footer",
+      "priority": "P0",
+      "pixel_mean_abs_diff": 5.558,
+      "pixel_mean_abs_tolerance": 55.0,
+      "status": "passed",
+      "blueprint_bbox_px": {
+        "x": 80,
+        "y": 1000,
+        "w": 1680,
+        "h": 50
+      },
+      "render_bbox_px": {
+        "x": 80,
+        "y": 1000,
+        "w": 1680,
+        "h": 50
+      },
+      "delta_px": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "tolerance_px": 3
+    }
+  ],
+  "failures": [
+    {
+      "id": "cover_title_block",
+      "severity": "Medium",
+      "description": "Native editable reconstruction differs from ImageGen raster texture in this region; no High/Critical semantic drift detected.",
+      "evidence": "reports/cyberppt_calibguard_topic/qa/slide-01/cover_title_block-side-by-side.png",
+      "accepted_by_user": false
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "cyberppt.component_signature_check.v1",
+  "slide": 1,
+  "passed": true,
+  "checked_components": [
+    "cover_title",
+    "evidence_badges",
+    "technical_background",
+    "footer"
+  ],
+  "missing_components": [],
+  "type_changes": []
+}
