@@ -2594,8 +2594,87 @@ def main() -> None:
     else:
         failures.append("Stage24-0 workspace substrate review report is missing")
 
+    if STAGE24A_REPORT.exists():
+        stage24a_state = json.loads(STAGE24A_REPORT.read_text(encoding="utf-8"))
+        checks = stage24a_state.get("checks") or {}
+        dataset = stage24a_state.get("dataset_summary") or {}
+        gap = stage24a_state.get("observability_gap") or {}
+        critical = stage24a_state.get("critical_number_reproduction_summary") or {}
+        stage22c_oracle = critical.get("stage22c_topm_oracle") or {}
+        stage23c_full = critical.get("stage23c_full_top500") or {}
+        stage23c_heldout = critical.get("stage23c_heldout_top500") or {}
+        stage23c3_heldout = critical.get("stage23c3_heldout_top500") or {}
+        stage23c4_clean = critical.get("stage23c4_clean_prefix") or {}
+        stage23l_c = critical.get("stage23l_stage23c_reinterpretation") or {}
+        forbidden_keys = checks.get("forbidden_execution_feature_keys") or []
+        if (
+            stage24a_state.get("ready") is not True
+            or stage24a_state.get("stage") != "stage24a_observability_gap_audit"
+            or stage24a_state.get("result_level") != "ObservabilityGapConfirmedProceedStage24B"
+            or stage24a_state.get("main_verdict") != "ObservabilityGapConfirmedProceedStage24B"
+            or stage24a_state.get("recommended_next_stage") != "Stage24-B targeted utility evidence"
+            or int(dataset.get("candidate_bank_rows", 0) or 0) != 136596
+            or int(dataset.get("candidate_bank_samples", 0) or 0) != 34149
+            or int(dataset.get("rank0_rows", 0) or 0) != 68298
+            or int(dataset.get("rank1_topm_rows", 0) or 0) != 68298
+            or int(dataset.get("final_label_missing", -1)) != 0
+            or int(critical.get("passed", 0) or 0) != 8
+            or int(critical.get("failed", -1)) != 0
+            or int(stage22c_oracle.get("beneficial", 0) or 0) != 6280
+            or int(stage22c_oracle.get("harmful", -1)) != 0
+            or int(stage22c_oracle.get("no_risk_change", -1)) != 0
+            or int(stage23c_full.get("beneficial", 0) or 0) != 500
+            or int(stage23c_full.get("harmful", -1)) != 0
+            or int(stage23c_full.get("no_risk_change", -1)) != 0
+            or int(stage23c_heldout.get("beneficial", 0) or 0) != 77
+            or int(stage23c_heldout.get("harmful", -1)) != 0
+            or int(stage23c_heldout.get("no_risk_change", 0) or 0) != 423
+            or int(stage23c3_heldout.get("beneficial", 0) or 0) != 80
+            or int(stage23c3_heldout.get("harmful", 0) or 0) != 1
+            or int(stage23c3_heldout.get("no_risk_change", 0) or 0) != 419
+            or int(stage23c4_clean.get("best_heldout_clean_prefix", 0) or 0) != 36
+            or int(stage23l_c.get("safe_nondegrading_prefix_length", 0) or 0) != 603
+            or int(stage23l_c.get("first_harmful_rank", 0) or 0) != 604
+            or float(gap.get("harmful_vs_safe_heldout_auc", 0.0) or 0.0) < 0.98
+            or float(gap.get("beneficial_vs_no_risk_heldout_auc", 1.0) or 1.0) > 0.70
+            or float(gap.get("heldout_auc_gap_harmful_minus_utility", 0.0) or 0.0) < 0.29
+            or float(gap.get("heldout_ap_gap_harmful_minus_utility", 0.0) or 0.0) < 0.77
+            or int(gap.get("heldout_safe_prefix_from_t1", 0) or 0) != 7583
+            or int(gap.get("heldout_beneficial_prefix_from_t2", -1)) != 0
+            or int(gap.get("stage23c_heldout_false_moat_no_risk", 0) or 0) != 423
+            or checks.get("policy_changed") is not False
+            or checks.get("threshold_retuned") is not False
+            or checks.get("threshold_selected_for_policy") is not False
+            or checks.get("new_accepts") != 0
+            or checks.get("new_model_trained_for_policy") is not False
+            or checks.get("ruda_training_started") is not False
+            or checks.get("labels_used_for_policy_execution") is not False
+            or checks.get("heldout_used_for_training") is not False
+            or checks.get("heldout_used_for_threshold_selection") is not False
+            or checks.get("diagnostic_probe_trained") is not True
+            or checks.get("stage24a_is_observability_gap_audit") is not True
+            or checks.get("stage24a_is_policy_evidence") is not False
+            or checks.get("critical_reproduction_failed") is not False
+            or bool(forbidden_keys)
+        ):
+            failures.append("Stage24-A observability gap audit is not locked to the diagnostic risk-utility gap boundary")
+        for label, path in {
+            "Stage24-A pairwise separability table": STAGE24A_PAIRWISE,
+            "Stage24-A top-k objective gap": STAGE24A_TOPK,
+            "Stage24-A clean prefix table": STAGE24A_CLEAN_PREFIX,
+            "Stage24-A split gap table": STAGE24A_SPLIT_GAP,
+            "Stage24-A source-rank observability": STAGE24A_SOURCE_RANK,
+            "Stage24-A false moat reproduction": STAGE24A_FALSE_MOAT,
+            "Stage24-A hard-boundary pair audit": STAGE24A_HARD_BOUNDARY,
+            "Stage24-A audit md": STAGE24A_AUDIT_MD,
+        }.items():
+            if not path.exists() or path.stat().st_size == 0:
+                failures.append(f"{label} is missing or empty")
+    else:
+        failures.append("Stage24-A observability gap report is missing")
+
     result = {
-        "schema_version": "calibguard.workspace_consistency.stage24_0.v1",
+        "schema_version": "calibguard.workspace_consistency.stage24a.v1",
         "ready": not failures,
         "checked_files": [rel(path) for path in REFERENCE_FILES if path.exists()],
         "script_reference_count": len(script_refs),
@@ -3295,6 +3374,33 @@ def main() -> None:
         else None,
         "stage24_0_remote_sync_gap_audit": rel(STAGE24_0_REMOTE_SYNC)
         if STAGE24_0_REMOTE_SYNC.exists()
+        else None,
+        "stage24a_observability_gap_report": rel(STAGE24A_REPORT)
+        if STAGE24A_REPORT.exists()
+        else None,
+        "stage24a_pairwise_separability_table": rel(STAGE24A_PAIRWISE)
+        if STAGE24A_PAIRWISE.exists()
+        else None,
+        "stage24a_topk_objective_gap": rel(STAGE24A_TOPK)
+        if STAGE24A_TOPK.exists()
+        else None,
+        "stage24a_clean_prefix_by_task": rel(STAGE24A_CLEAN_PREFIX)
+        if STAGE24A_CLEAN_PREFIX.exists()
+        else None,
+        "stage24a_split_gap_table": rel(STAGE24A_SPLIT_GAP)
+        if STAGE24A_SPLIT_GAP.exists()
+        else None,
+        "stage24a_source_rank_observability": rel(STAGE24A_SOURCE_RANK)
+        if STAGE24A_SOURCE_RANK.exists()
+        else None,
+        "stage24a_false_moat_reproduction": rel(STAGE24A_FALSE_MOAT)
+        if STAGE24A_FALSE_MOAT.exists()
+        else None,
+        "stage24a_hard_boundary_pair_audit": rel(STAGE24A_HARD_BOUNDARY)
+        if STAGE24A_HARD_BOUNDARY.exists()
+        else None,
+        "stage24a_observability_gap_audit": rel(STAGE24A_AUDIT_MD)
+        if STAGE24A_AUDIT_MD.exists()
         else None,
         "local_pair_workspace_readiness": rel(LOCAL_PAIR_WORKSPACE_READINESS)
         if LOCAL_PAIR_WORKSPACE_READINESS.exists()
