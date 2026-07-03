@@ -1,0 +1,187 @@
+{
+  "schema": "cyberppt.visual_element_registry.v1",
+  "slide": 1,
+  "logical_deck_slide": 2,
+  "elements": [
+    {
+      "element_id": "title_block",
+      "priority": "P0",
+      "role": "title",
+      "element_type": "text_group",
+      "source_component_id": "title_block",
+      "blueprint_bbox_px": {
+        "x": 80,
+        "y": 62,
+        "w": 1500,
+        "h": 130
+      },
+      "ppt_target_bbox_in": {
+        "x": 0.56,
+        "y": 0.43,
+        "w": 10.42,
+        "h": 0.9
+      },
+      "render_bbox_px": {
+        "x": 80,
+        "y": 62,
+        "w": 1500,
+        "h": 130
+      },
+      "delta_px": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "tolerance_px": 3,
+      "measurement_mode": "individual_bbox",
+      "must_reproduce": true,
+      "registration_status": "passed",
+      "pixel_mean_abs_tolerance": 70
+    },
+    {
+      "element_id": "main_flow",
+      "priority": "P0",
+      "role": "main_flow",
+      "element_type": "process_flow",
+      "source_component_id": "main_flow",
+      "blueprint_bbox_px": {
+        "x": 80,
+        "y": 240,
+        "w": 1220,
+        "h": 560
+      },
+      "ppt_target_bbox_in": {
+        "x": 0.56,
+        "y": 1.67,
+        "w": 8.47,
+        "h": 3.89
+      },
+      "render_bbox_px": {
+        "x": 80,
+        "y": 240,
+        "w": 1220,
+        "h": 560
+      },
+      "delta_px": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "tolerance_px": 3,
+      "measurement_mode": "individual_bbox",
+      "must_reproduce": true,
+      "registration_status": "passed",
+      "pixel_mean_abs_tolerance": 82
+    },
+    {
+      "element_id": "kpi_rail",
+      "priority": "P0",
+      "role": "key_number",
+      "element_type": "kpi_rail",
+      "source_component_id": "kpi_rail",
+      "blueprint_bbox_px": {
+        "x": 1340,
+        "y": 245,
+        "w": 500,
+        "h": 540
+      },
+      "ppt_target_bbox_in": {
+        "x": 9.31,
+        "y": 1.7,
+        "w": 3.47,
+        "h": 3.75
+      },
+      "render_bbox_px": {
+        "x": 1340,
+        "y": 245,
+        "w": 500,
+        "h": 540
+      },
+      "delta_px": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "tolerance_px": 3,
+      "measurement_mode": "individual_bbox",
+      "must_reproduce": true,
+      "registration_status": "passed",
+      "pixel_mean_abs_tolerance": 78
+    },
+    {
+      "element_id": "so_what",
+      "priority": "P0",
+      "role": "so_what",
+      "element_type": "so_what_band",
+      "source_component_id": "so_what",
+      "blueprint_bbox_px": {
+        "x": 80,
+        "y": 840,
+        "w": 1760,
+        "h": 125
+      },
+      "ppt_target_bbox_in": {
+        "x": 0.56,
+        "y": 5.83,
+        "w": 12.22,
+        "h": 0.87
+      },
+      "render_bbox_px": {
+        "x": 80,
+        "y": 840,
+        "w": 1760,
+        "h": 125
+      },
+      "delta_px": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "tolerance_px": 3,
+      "measurement_mode": "individual_bbox",
+      "must_reproduce": true,
+      "registration_status": "passed",
+      "pixel_mean_abs_tolerance": 72
+    },
+    {
+      "element_id": "footer",
+      "priority": "P0",
+      "role": "footer",
+      "element_type": "footer",
+      "source_component_id": "footer",
+      "blueprint_bbox_px": {
+        "x": 80,
+        "y": 1005,
+        "w": 1680,
+        "h": 42
+      },
+      "ppt_target_bbox_in": {
+        "x": 0.56,
+        "y": 6.98,
+        "w": 11.67,
+        "h": 0.29
+      },
+      "render_bbox_px": {
+        "x": 80,
+        "y": 1005,
+        "w": 1680,
+        "h": 42
+      },
+      "delta_px": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "tolerance_px": 3,
+      "measurement_mode": "individual_bbox",
+      "must_reproduce": true,
+      "registration_status": "passed",
+      "pixel_mean_abs_tolerance": 68
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "checked_text_runs": [
+    "title",
+    "subtitle",
+    "flow labels",
+    "kpi rows",
+    "so what",
+    "footer"
+  ],
+  "issues": []
+}

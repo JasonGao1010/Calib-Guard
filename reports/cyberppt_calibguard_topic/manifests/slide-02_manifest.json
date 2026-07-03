@@ -195,7 +195,8 @@
             "tolerance_px": 3,
             "measurement_mode": "individual_bbox",
             "must_reproduce": true,
-            "registration_status": "passed"
+            "registration_status": "passed",
+            "pixel_mean_abs_tolerance": 70
           },
           {
             "element_id": "main_flow",
@@ -230,7 +231,8 @@
             "tolerance_px": 3,
             "measurement_mode": "individual_bbox",
             "must_reproduce": true,
-            "registration_status": "passed"
+            "registration_status": "passed",
+            "pixel_mean_abs_tolerance": 82
           },
           {
             "element_id": "kpi_rail",
@@ -265,7 +267,8 @@
             "tolerance_px": 3,
             "measurement_mode": "individual_bbox",
             "must_reproduce": true,
-            "registration_status": "passed"
+            "registration_status": "passed",
+            "pixel_mean_abs_tolerance": 78
           },
           {
             "element_id": "so_what",
@@ -300,7 +303,8 @@
             "tolerance_px": 3,
             "measurement_mode": "individual_bbox",
             "must_reproduce": true,
-            "registration_status": "passed"
+            "registration_status": "passed",
+            "pixel_mean_abs_tolerance": 72
           },
           {
             "element_id": "footer",
@@ -335,10 +339,14 @@
             "tolerance_px": 3,
             "measurement_mode": "individual_bbox",
             "must_reproduce": true,
-            "registration_status": "passed"
+            "registration_status": "passed",
+            "pixel_mean_abs_tolerance": 68
           }
         ],
         "blueprint_measurement_table": {
+          "schema": "cyberppt.measurement.v1",
+          "slide": 1,
+          "logical_deck_slide": 2,
           "blueprint_canvas_px": {
             "w": 1920,
             "h": 1080
@@ -659,7 +667,8 @@
           "tolerance_px": 3,
           "measurement_mode": "individual_bbox",
           "must_reproduce": true,
-          "registration_status": "passed"
+          "registration_status": "passed",
+          "pixel_mean_abs_tolerance": 70
         },
         {
           "element_id": "main_flow",
@@ -694,7 +703,8 @@
           "tolerance_px": 3,
           "measurement_mode": "individual_bbox",
           "must_reproduce": true,
-          "registration_status": "passed"
+          "registration_status": "passed",
+          "pixel_mean_abs_tolerance": 82
         },
         {
           "element_id": "kpi_rail",
@@ -729,7 +739,8 @@
           "tolerance_px": 3,
           "measurement_mode": "individual_bbox",
           "must_reproduce": true,
-          "registration_status": "passed"
+          "registration_status": "passed",
+          "pixel_mean_abs_tolerance": 78
         },
         {
           "element_id": "so_what",
@@ -764,7 +775,8 @@
           "tolerance_px": 3,
           "measurement_mode": "individual_bbox",
           "must_reproduce": true,
-          "registration_status": "passed"
+          "registration_status": "passed",
+          "pixel_mean_abs_tolerance": 72
         },
         {
           "element_id": "footer",
@@ -799,10 +811,14 @@
           "tolerance_px": 3,
           "measurement_mode": "individual_bbox",
           "must_reproduce": true,
-          "registration_status": "passed"
+          "registration_status": "passed",
+          "pixel_mean_abs_tolerance": 68
         }
       ],
       "blueprint_measurement_table": {
+        "schema": "cyberppt.measurement.v1",
+        "slide": 1,
+        "logical_deck_slide": 2,
         "blueprint_canvas_px": {
           "w": 1920,
           "h": 1080
@@ -1021,6 +1037,9 @@
         "allowed_text_overlaps": []
       },
       "spatial_registration_check": {
+        "schema": "cyberppt.spatial_numeric_check.v1",
+        "slide": 1,
+        "logical_deck_slide": 2,
         "passed": true,
         "reference_crop": "reports/cyberppt_calibguard_topic/qa/slide-02/main_flow-blueprint.png",
         "rendered_crop": "reports/cyberppt_calibguard_topic/qa/slide-02/main_flow-render.png",
@@ -1157,7 +1176,7 @@
       "container_overflow_check": {
         "passed": true,
         "checked_regions": [
-          "title block",
+          "title",
           "flow panels",
           "kpi rail",
           "so what",
@@ -1170,6 +1189,7 @@
         "checked_text_runs": [
           "title",
           "subtitle",
+          "flow labels",
           "kpi rows",
           "so what",
           "footer"
@@ -1189,6 +1209,15 @@
         "continuous_text_flow_check_required": true,
         "table_semantic_typography_required": false,
         "table_density_check_required": false
+      },
+      "qa_artifacts": {
+        "component_signature_check_path": "reports/cyberppt_calibguard_topic/qa/slide-02/component_signature_check.json",
+        "visual_element_registry_path": "reports/cyberppt_calibguard_topic/qa/slide-02/visual_element_registry_slide-02.json",
+        "bbox_delta_report_path": "reports/cyberppt_calibguard_topic/qa/slide-02/bbox_delta_report.json",
+        "overlay_comparison_path": "reports/cyberppt_calibguard_topic/qa/slide-02/overlay.png",
+        "pixel_diff_report_path": "reports/cyberppt_calibguard_topic/qa/slide-02/pixel_diff_report.json",
+        "measurement_evidence_path": "reports/cyberppt_calibguard_topic/qa/slide-02/blueprint_measurement_table.json",
+        "spatial_numeric_check_path": "reports/cyberppt_calibguard_topic/qa/slide-02/spatial_numeric_check.json"
       }
     }
   ]

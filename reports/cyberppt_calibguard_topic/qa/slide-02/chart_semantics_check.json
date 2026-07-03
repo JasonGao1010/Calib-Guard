@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "main_chart_semantics": "process-flow plus KPI rail",
+  "downgraded_to_default_chart": false,
+  "icon_regions_left_blank_by_user_override": true
+}

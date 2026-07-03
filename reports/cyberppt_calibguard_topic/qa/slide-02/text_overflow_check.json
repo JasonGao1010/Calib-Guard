@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checked_regions": [
+    "title",
+    "flow panels",
+    "kpi rail",
+    "so what",
+    "footer"
+  ],
+  "overflows": []
+}

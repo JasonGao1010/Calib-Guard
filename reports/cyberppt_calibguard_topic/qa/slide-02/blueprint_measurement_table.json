@@ -1,0 +1,112 @@
+{
+  "schema": "cyberppt.measurement.v1",
+  "slide": 1,
+  "logical_deck_slide": 2,
+  "blueprint_canvas_px": {
+    "w": 1920,
+    "h": 1080
+  },
+  "ppt_canvas_in": {
+    "w": 13.333,
+    "h": 7.5
+  },
+  "scale_x": 0.006944,
+  "scale_y": 0.006944,
+  "regions": [
+    {
+      "id": "title_block",
+      "priority": "P0",
+      "role": "title",
+      "blueprint_bbox_px": {
+        "x": 80,
+        "y": 62,
+        "w": 1500,
+        "h": 130
+      },
+      "ppt_target_bbox_in": {
+        "x": 0.56,
+        "y": 0.43,
+        "w": 10.42,
+        "h": 0.9
+      },
+      "tolerance_px": 3,
+      "must_match_geometry": true
+    },
+    {
+      "id": "main_flow",
+      "priority": "P0",
+      "role": "main_flow",
+      "blueprint_bbox_px": {
+        "x": 80,
+        "y": 240,
+        "w": 1220,
+        "h": 560
+      },
+      "ppt_target_bbox_in": {
+        "x": 0.56,
+        "y": 1.67,
+        "w": 8.47,
+        "h": 3.89
+      },
+      "tolerance_px": 3,
+      "must_match_geometry": true
+    },
+    {
+      "id": "kpi_rail",
+      "priority": "P0",
+      "role": "key_number",
+      "blueprint_bbox_px": {
+        "x": 1340,
+        "y": 245,
+        "w": 500,
+        "h": 540
+      },
+      "ppt_target_bbox_in": {
+        "x": 9.31,
+        "y": 1.7,
+        "w": 3.47,
+        "h": 3.75
+      },
+      "tolerance_px": 3,
+      "must_match_geometry": true
+    },
+    {
+      "id": "so_what",
+      "priority": "P0",
+      "role": "so_what",
+      "blueprint_bbox_px": {
+        "x": 80,
+        "y": 840,
+        "w": 1760,
+        "h": 125
+      },
+      "ppt_target_bbox_in": {
+        "x": 0.56,
+        "y": 5.83,
+        "w": 12.22,
+        "h": 0.87
+      },
+      "tolerance_px": 3,
+      "must_match_geometry": true
+    },
+    {
+      "id": "footer",
+      "priority": "P0",
+      "role": "footer",
+      "blueprint_bbox_px": {
+        "x": 80,
+        "y": 1005,
+        "w": 1680,
+        "h": 42
+      },
+      "ppt_target_bbox_in": {
+        "x": 0.56,
+        "y": 6.98,
+        "w": 11.67,
+        "h": 0.29
+      },
+      "tolerance_px": 3,
+      "must_match_geometry": true
+    }
+  ]
+}
