@@ -2,7 +2,7 @@
   "schema_version": "calibguard.stage24a_observability_gap.v1",
   "stage": "stage24a_observability_gap_audit",
   "ready": true,
-  "generated_at_utc": "2026-07-03T08:37:19.041486+00:00",
+  "generated_at_utc": "2026-07-03T16:10:01.531562+00:00",
   "result_level": "ObservabilityGapConfirmedProceedStage24B",
   "main_verdict": "ObservabilityGapConfirmedProceedStage24B",
   "main_observation": "Pre-writeback evidence shows a risk-utility observability gap: harmful degradation is more observable than strict beneficial utility, while no-risk candidates remain the main false-moat mode.",
