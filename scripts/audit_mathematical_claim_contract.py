@@ -2156,6 +2156,7 @@ def load_data() -> dict[str, Any]:
         "stage23l_label_objective": read_json(STAGE23L_LABEL_OBJECTIVE),
         "stage24_0_workspace_substrate": read_json(STAGE24_0_WORKSPACE_SUBSTRATE),
         "stage24a_observability_gap": read_json(STAGE24A_OBSERVABILITY_GAP),
+        "stage24b_targeted_utility": read_json(STAGE24B_TARGETED_UTILITY),
         "stage15_topk": read_csv_rows(STAGE15_TOPK_TABLE),
         "stage16_curve": read_csv_rows(STAGE16_EXPANSION_CURVE),
         "stage16_2_curve": read_csv_rows(STAGE16_2_EXPANSION_CURVE),
