@@ -1,0 +1,316 @@
+\documentclass[aspectratio=169,14pt]{ctexbeamer}
+
+\usepackage{fontspec}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage{xcolor}
+
+\usetikzlibrary{positioning}
+
+\setCJKmainfont{Noto Sans CJK SC}
+\setsansfont{DejaVu Sans}
+\setmainfont{DejaVu Sans}
+
+\definecolor{Primary}{HTML}{1F4E79}
+\definecolor{Accent}{HTML}{2E75B6}
+\definecolor{Body}{HTML}{2D2D2D}
+\definecolor{Muted}{HTML}{6B7280}
+\definecolor{Rule}{HTML}{D9E2EC}
+\definecolor{Good}{HTML}{2E7D32}
+\definecolor{Risk}{HTML}{C62828}
+\definecolor{NoRisk}{HTML}{8A6D3B}
+\definecolor{PaleBlue}{HTML}{EAF3FB}
+\definecolor{PaleYellow}{HTML}{FFF7D6}
+
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{
+  \hfill\color{Muted}\scriptsize\insertframenumber/\inserttotalframenumber\hspace{0.45cm}\vspace{0.22cm}
+}
+\setbeamertemplate{itemize item}{\color{Accent}$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{Accent}$-$}
+\setbeamercolor{normal text}{fg=Body,bg=white}
+\setbeamercolor{frametitle}{fg=Primary}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamerfont{normal text}{size=\large}
+\setbeamerfont{itemize/enumerate body}{size=\large}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+\setlength{\parskip}{0.35em}
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.18}
+
+\newcommand{\source}[1]{%
+  \vfill
+  {\scriptsize\color{Muted}Source: #1}
+}
+
+\newcommand{\metricbox}[3]{%
+  \begin{minipage}[t]{0.30\linewidth}
+    \begin{beamercolorbox}[wd=\linewidth,sep=0.8em,rounded=true,shadow=false]{normal text}
+      {\color{Primary}\bfseries #1}\par
+      {\LARGE\bfseries #2}\par
+      {\small\color{Muted}#3}
+    \end{beamercolorbox}
+  \end{minipage}
+}
+
+\newcommand{\stackbar}[7]{%
+  \begin{tikzpicture}[x=1cm,y=1cm,baseline=(label.base)]
+    \node[anchor=east] (label) at (0,0.18) {\small #1};
+    \draw[fill=Good,draw=none] (0.25,0) rectangle ++(#2,0.34);
+    \draw[fill=Risk,draw=none] (0.25+#2,0) rectangle ++(#3,0.34);
+    \draw[fill=NoRisk,draw=none] (0.25+#2+#3,0) rectangle ++(#4,0.34);
+    \draw[draw=Rule] (0.25,0) rectangle ++(8,0.34);
+    \node[anchor=west] at (8.45,0.17) {\small #5 / #6 / #7};
+  \end{tikzpicture}
+}
+
+\title{CalibGuard 组会汇报：主规则已冻结，RUDA 暂不应启动}
+\subtitle{Risk-controlled online camera extrinsic update selection}
+\author{Jason Gao}
+\institute{CalibGuard workspace}
+\date{2026-07-03}
+
+\begin{document}
+
+{
+\setbeamercolor{background canvas}{bg=Primary}
+\begin{frame}[plain]
+  \vspace{0.8cm}
+  {\color{white}\bfseries\LARGE CalibGuard 组会汇报：主规则已冻结，RUDA 暂不应启动\par}
+  \vspace{0.35cm}
+  {\color{PaleBlue}\large Risk-controlled online camera extrinsic update selection\par}
+  \vfill
+  {\color{PaleBlue}Jason Gao \quad CalibGuard workspace\par}
+  {\color{PaleBlue}2026-07-03\par}
+\end{frame}
+}
+
+\begin{frame}{研究问题已经收束为：写回前证据能否安全挑出有收益的外参更新}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.54\textwidth}
+      \begin{itemize}
+        \item 输入是当前外参、候选外参和参考审计外参。
+        \item 执行阶段只能用写回前证据。
+        \item 主目标是 strict-benefit：只接受有收益更新。
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{tikzpicture}[node distance=0.42cm]
+        \node[draw=Accent,rounded corners,fill=PaleBlue,minimum width=4.2cm,minimum height=0.85cm] (base) {$T_{\mathrm{base}}$};
+        \node[draw=Accent,rounded corners,fill=PaleBlue,below=of base,minimum width=4.2cm,minimum height=0.85cm] (prop) {$T_{\mathrm{prop}}$};
+        \node[draw=Primary,rounded corners,fill=PaleYellow,below=of prop,minimum width=4.2cm,minimum height=0.95cm] (rule) {pre-update evidence};
+        \node[draw=Good,rounded corners,fill=white,below=of rule,minimum width=4.2cm,minimum height=0.85cm] (act) {accept / defer / reject};
+        \draw[->,thick,Accent] (base) -- (prop);
+        \draw[->,thick,Accent] (prop) -- (rule);
+        \draw[->,thick,Good] (rule) -- (act);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \source{README.md; state.md}
+\end{frame}
+
+\begin{frame}{Stage10 给出一个很小但干净的 observed-clean 接受区}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \metricbox{Full pool}{68,298}{BEVCalib-natural candidates}
+
+      \vspace{0.35cm}
+      \metricbox{Accepted}{332}{beneficial only}
+
+      \vspace{0.35cm}
+      \metricbox{Observed contamination}{0}{harmful + no-risk}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{tabularx}{\linewidth}{lrrr}
+        \toprule
+        Method & Beneficial & Harmful & No-risk \\
+        \midrule
+        Direct writeback & 5,229 & 4,334 & 58,735 \\
+        CalibGuard-Rule & \textbf{332} & \textbf{0} & \textbf{0} \\
+        \bottomrule
+      \end{tabularx}
+
+      \vspace{0.5cm}
+      {\small Finite-sample 95\% contamination upper bound: 0.8983\%.}
+    \end{column}
+  \end{columns}
+  \source{outputs/stage10\_25\_paper\_facing\_closure\_report.json; outputs/stage10\_21\_finite\_sample\_reliability\_report.json}
+\end{frame}
+
+\begin{frame}{低召回来自可观测混叠，不能靠简单释放 missed beneficial 解决}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{tikzpicture}[scale=0.92]
+        \draw[fill=Good!18,draw=Good,thick] (0,0) circle (1.15);
+        \node[color=Good] at (0,0) {\bfseries 332 accepted};
+        \draw[fill=NoRisk!18,draw=NoRisk,thick] (3.1,0.35) circle (1.2);
+        \node[color=NoRisk] at (3.1,0.35) {\bfseries no-risk};
+        \draw[fill=Risk!16,draw=Risk,thick] (2.6,-1.15) circle (1.15);
+        \node[color=Risk] at (2.6,-1.15) {\bfseries harmful};
+        \node[draw=Primary,rounded corners,fill=PaleYellow,align=center] at (1.75,-0.38) {4,897 missed\\beneficial};
+        \draw[->,thick,Primary] (1.75,-0.15) -- (2.35,0.25);
+        \draw[->,thick,Primary] (1.75,-0.55) -- (2.1,-1.0);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{itemize}
+        \item 非 accept 中仍有 4,897 个 beneficial。
+        \item 99.8\% 更接近 harmful/no-risk 邻居，而非 accepted beneficial。
+        \item 结论是 defer-boundary，不是新 accept 证据。
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \source{outputs/stage10\_25\_paper\_facing\_closure\_report.json; outputs/stage10\_23\_defer\_boundary\_report.json}
+\end{frame}
+
+\begin{frame}{第二真实上游支持 supplement clean subset，但不能改写 Stage10 主表}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.51\textwidth}
+      \begin{tabularx}{\linewidth}{lrrr}
+        \toprule
+        I2PNet rank0 pool & Beneficial & Harmful & No-risk \\
+        \midrule
+        Direct writeback & 2,521 & 3,848 & 27,780 \\
+        Frozen rule accept & \textbf{186} & \textbf{0} & \textbf{0} \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{itemize}
+        \item Canonical pool: 34,149 rows.
+        \item Accepted bucket 只计 R0\_safe\_accept。
+        \item policy unchanged; threshold not retuned.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \source{outputs/stage18i\_i2pnet\_natural\_transfer\_report.json}
+\end{frame}
+
+\begin{frame}{候选库有 label-aware 上限空间，但可执行 selector 仍卡在 no-risk false moat}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.50\textwidth}
+      \metricbox{Candidate bank}{136,596}{BEVCalib + I2PNet candidates}
+
+      \vspace{0.35cm}
+      \metricbox{Offline oracle}{6,280 / 0 / 0}{upper bound only}
+
+      \vspace{0.35cm}
+      \metricbox{Executable new accepts}{0}{policy unchanged}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \stackbar{Stage23-C held-out top-500}{1.232}{0}{6.768}{77}{0}{423}
+
+      \vspace{0.35cm}
+      \stackbar{Stage23-C3 held-out top-500}{1.28}{0.016}{6.704}{80}{1}{419}
+
+      \vspace{0.45cm}
+      {\small\color{Muted}Numbers are beneficial / harmful / no-risk.}
+    \end{column}
+  \end{columns}
+  \source{outputs/stage22c\_i2pnet\_topm\_label\_materialization\_report.json; outputs/stage23c\_rank0\_moat\_ranker\_report.json; outputs/stage23c3\_split\_stability\_report.json}
+\end{frame}
+
+\begin{frame}{Stage24-A 说明 harmful 风险好识别，真实收益难和 no-risk 分开}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{tabularx}{\linewidth}{lcc}
+        \toprule
+        Diagnostic task & Held-out AUC & AP \\
+        \midrule
+        Harmful vs safe & \textbf{0.9804} & \textbf{0.9180} \\
+        Beneficial vs no-risk & 0.6861 & 0.1457 \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item Low harmful-risk ordering gives safe prefix 7,583.
+        \item Strict utility ordering gives beneficial clean prefix 0.
+        \item Main blocker is utility realization, not harmful leakage alone.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \source{outputs/stage24a\_observability\_gap\_report.json}
+\end{frame}
+
+\begin{frame}{Stage24-B2 有进展，但没有达到 RUDA 启动线}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.46\textwidth}
+      \stackbar{Stage23-C}{1.232}{0}{6.768}{77}{0}{423}
+
+      \vspace{0.25cm}
+      \stackbar{Stage24-B}{1.36}{0.16}{6.48}{85}{10}{405}
+
+      \vspace{0.25cm}
+      \stackbar{Stage24-B2}{1.68}{0}{6.32}{105}{0}{395}
+
+      \vspace{0.25cm}
+      {\small\color{Muted}Top-500 counts: beneficial / harmful / no-risk.}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{itemize}
+        \item Benefit rate: 0.210, only 1.36x Stage23-C.
+        \item Beneficial clean prefix remains 0.
+        \item Current verdict: \textbf{NO\_GO\_RUDA}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \source{outputs/stage24b2\_go\_nogo\_report.json}
+\end{frame}
+
+\begin{frame}{组会讨论应聚焦收益证据设计，而不是提前包装 CalibGuard-v2}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.50\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,sep=0.9em,rounded=true]{normal text}
+        {\color{Primary}\bfseries 建议讨论的问题}\par
+        \begin{itemize}
+          \item no-risk 与 beneficial 需要什么新证据区分？
+          \item evidence enrichment 先做 targeted verifier 还是新候选生成？
+          \item strict-benefit 与 safe-nondegrading 是否分成两层控制器？
+        \end{itemize}
+      \end{beamercolorbox}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,sep=0.9em,rounded=true]{normal text}
+        {\color{Primary}\bfseries 暂时不做的事}\par
+        \begin{itemize}
+          \item 不训练 RUDA execution selector。
+          \item 不选新 threshold。
+          \item 不新增 accept，不改 Stage10/18I。
+        \end{itemize}
+      \end{beamercolorbox}
+    \end{column}
+  \end{columns}
+  \source{state.md; outputs/stage24b2\_go\_nogo\_report.json}
+\end{frame}
+
+{
+\setbeamercolor{background canvas}{bg=Primary}
+\begin{frame}{结论：当前论文口径应守住 bounded controller，并把后续工作写成收益可观测性诊断}
+  \color{white}
+  \begin{enumerate}
+    \item Stage10 主结果已经冻结：332 beneficial / 0 harmful / 0 no-risk。
+    \item Stage18I 是 supplement-level clean subset，不合入主表。
+    \item Stage24-B2 说明 safety-first ordering 有价值，但 RUDA 仍不达标。
+    \item 下一步先补收益证据，再谈可执行 selector。
+  \end{enumerate}
+  \vfill
+  {\small\color{PaleBlue}Project: JasonGao1010/CalibGuard \quad Work in progress, feedback welcome.}
+\end{frame}
+}
+
+\appendix
+\begin{frame}{References}
+  \small
+  \begin{itemize}
+    \item CalibGuard workspace, \textit{README.md}, \textit{state.md}, \textit{artifact\_index.md}, \textit{worklog.md}, accessed 2026-07-03.
+    \item Stage10 reports: \textit{stage10\_25\_paper\_facing\_closure\_report.json}, \textit{stage10\_21\_finite\_sample\_reliability\_report.json}.
+    \item Stage18I report: \textit{stage18i\_i2pnet\_natural\_transfer\_report.json}.
+    \item Stage23/24 reports: \textit{stage23c\_rank0\_moat\_ranker\_report.json}, \textit{stage24a\_observability\_gap\_report.json}, \textit{stage24b2\_go\_nogo\_report.json}.
+  \end{itemize}
+\end{frame}
+
+\end{document}
