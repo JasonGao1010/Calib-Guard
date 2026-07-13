@@ -1,12 +1,12 @@
 {
   "schema_version": "calibguard.workspace_data_governance.stage18i_i2pnet_natural_frozen_policy.v1",
-  "ready": true,
+  "ready": false,
   "workspace": {
     "path": "/home/jasongao/Study/CalibGuard",
     "git": {
       "git_dir_exists": true,
       "valid_git_repository": true,
-      "status_or_error": " M outputs/stage24_0_remote_sync_gap_audit.md\n M outputs/stage24_0_workspace_substrate_review_report.json\n M outputs/workspace_hygiene_audit.json\n"
+      "status_or_error": " M outputs/workspace_consistency_audit.json\n"
     },
     "core_docs": {
       "README.md": {
@@ -29,34 +29,34 @@
   },
   "storage": {
     "data_root": "/home/jasongao/Data/CalibGuard",
-    "data_root_gib": 261.942,
-    "nuscenes_root_gib": 251.314,
-    "e_wsl_available_gib": 24.353,
-    "root_available_gib": 581.682
+    "data_root_gib": null,
+    "nuscenes_root_gib": null,
+    "e_wsl_available_gib": 92.979,
+    "root_available_gib": 659.573
   },
   "nuscenes_data": {
-    "train_info_rows": 28130,
-    "val_info_rows": 6019,
+    "train_info_rows": 0,
+    "val_info_rows": 0,
     "trainval_ready": true,
-    "samples_lidar_top": 34149,
-    "sweeps_lidar_top": 297737,
+    "samples_lidar_top": 0,
+    "sweeps_lidar_top": 0,
     "official_10sweep_ready": true,
     "missing_lidar_sweep_refs": 0
   },
   "upstream_cache": {
-    "ready_for_reuse": true,
+    "ready_for_reuse": false,
     "paths": {
       "trainval_candidates": {
         "path": "/home/jasongao/Data/CalibGuard/cache/candidates/bevcalib_candidates_nuscenes_trainval.jsonl",
-        "exists": true,
-        "rows": 68298,
-        "size_bytes": 188170256
+        "exists": false,
+        "rows": 0,
+        "size_bytes": 0
       },
       "i2pnet_val_candidates": {
         "path": "/home/jasongao/Data/CalibGuard/cache/candidates/i2pnet_candidates_nuscenes_val.jsonl",
-        "exists": true,
-        "rows": 6019,
-        "size_bytes": 10326167
+        "exists": false,
+        "rows": 0,
+        "size_bytes": 0
       }
     }
   },
@@ -65,10 +65,10 @@
     "official_10sweep_eval_ready": true
   },
   "direct_writeback_benchmark": {
-    "manifest_rows": 68298,
-    "result_rows": 68298,
+    "manifest_rows": 0,
+    "result_rows": 0,
     "missing_rows": 0,
-    "completion_fraction": 1.0,
+    "completion_fraction": 0.0,
     "raw_comparison_ready": true
   },
   "stage5_effect_benchmark": {
@@ -114,777 +114,219 @@
     "stage14_ssl_training_present": true,
     "stage14_ssl_representation_audit_present": true,
     "stage15_ssl_offline_extension_present": true,
-    "stage9_v2_computation_started": true,
-    "stage9_beneficial_rescue_audit_ready": true,
-    "stage9_score_compression_observable_audit_ready": true,
-    "stage9_v5_2_dense_compression_loss_inspection_ready": true,
-    "stage9_v5_5_beneficial_visibility_attribution_ready": true,
-    "stage9_v5_5_front_vs_bev_visibility_gap_ready": true,
-    "stage9_v5_5_multicam_visibility_probe_ready": true,
-    "stage9_v6_multicam_semantic_cache_ready": true,
-    "stage9_v6_multicam_semantic_cache_quality_ready": true,
-    "stage9_v6_visibility_guided_dense_probe_ready": true,
-    "stage9_v6_1_plus_cvpr_robustness_ready": true,
-    "stage10_small_scope_v6_prototype_ready": true,
-    "stage10_1_ordinary_1950_multicam_expansion_ready": true,
-    "stage10_2_failure_type_diagnosis_ready": true,
-    "stage12_1_risk_coverage_ready": true,
-    "stage12_3_i2pnet_preflight_ready": true,
-    "stage12_4_second_downstream_preflight_ready": true,
-    "stage12_5_statistical_reliability_ready": true,
-    "stage12_6_cvpr_package_ready": true,
-    "stage13_generalization_addendum_ready": true,
-    "stage13_5_rule_baseline_ready": true,
-    "stage14_ssl_manifest_ready": true,
-    "stage14_ssl_leakage_ready": true,
-    "stage14_ssl_training_ready": true,
-    "stage14_ssl_representation_ready": true,
-    "stage15_ssl_extension_ready": true,
-    "stage18b_reviewer_risk_ready": true,
+    "stage9_v2_computation_started": false,
+    "stage9_beneficial_rescue_audit_ready": false,
+    "stage9_score_compression_observable_audit_ready": false,
+    "stage9_v5_2_dense_compression_loss_inspection_ready": false,
+    "stage9_v5_5_beneficial_visibility_attribution_ready": false,
+    "stage9_v5_5_front_vs_bev_visibility_gap_ready": false,
+    "stage9_v5_5_multicam_visibility_probe_ready": false,
+    "stage9_v6_multicam_semantic_cache_ready": false,
+    "stage9_v6_multicam_semantic_cache_quality_ready": false,
+    "stage9_v6_visibility_guided_dense_probe_ready": false,
+    "stage9_v6_1_plus_cvpr_robustness_ready": false,
+    "stage10_small_scope_v6_prototype_ready": false,
+    "stage10_1_ordinary_1950_multicam_expansion_ready": false,
+    "stage10_2_failure_type_diagnosis_ready": false,
+    "stage12_1_risk_coverage_ready": false,
+    "stage12_3_i2pnet_preflight_ready": false,
+    "stage12_4_second_downstream_preflight_ready": false,
+    "stage12_5_statistical_reliability_ready": false,
+    "stage12_6_cvpr_package_ready": false,
+    "stage13_generalization_addendum_ready": false,
+    "stage13_5_rule_baseline_ready": false,
+    "stage14_ssl_manifest_ready": false,
+    "stage14_ssl_leakage_ready": false,
+    "stage14_ssl_training_ready": false,
+    "stage14_ssl_representation_ready": false,
+    "stage15_ssl_extension_ready": false,
+    "stage18b_reviewer_risk_ready": false,
     "stage18b_policy_changed": false,
     "stage18b_labels_used_for_policy_execution": false,
     "stage18c_generalization_closure_present": true,
-    "stage18c_generalization_closure_ready": true,
+    "stage18c_generalization_closure_ready": false,
     "stage18c_downstream2_extrinsic_sensitive": false,
-    "stage18c_i2pnet_projection_checked": true,
-    "stage18d_simulated_update_selection_ready": true,
-    "stage18d_full_audit": true,
+    "stage18c_i2pnet_projection_checked": false,
+    "stage18d_simulated_update_selection_ready": false,
+    "stage18d_full_audit": false,
     "stage18d_policy_changed": false,
     "stage18d_labels_used_for_policy_execution": false
   },
   "stage12_cvpr_enhancement": {
-    "main_result": {
-      "accepted_rows": 332,
-      "beneficial": 332,
-      "harmful": 0,
-      "no_risk_change": 0,
-      "zero_contamination_upper_95_rate": 0.008983,
-      "zero_contamination_upper_95_count": 2.982
-    },
-    "risk_coverage_ready": true,
-    "statistical_reliability_ready": true,
+    "main_result": null,
+    "risk_coverage_ready": false,
+    "statistical_reliability_ready": false,
     "i2pnet_candidate_source": {
-      "candidate_cache_rows": 6019,
-      "candidate_compatibility": {
-        "ready": true,
-        "rows": 6019,
-        "unique_candidates": 6019,
-        "unique_samples": 6019,
-        "duplicate_candidates": 0,
-        "duplicate_samples": 0,
-        "source_counts": {
-          "I2PNet": 6019
-        },
-        "extrinsic_convention_counts": {
-          "lidar_to_camera": 6019
-        },
-        "matrix_failures": 0,
-        "metadata_missing": 0,
-        "temporal_complete_samples": 5719,
-        "current_candidate_nonzero": 6019,
-        "current_reference_nonzero": 6019,
-        "candidate_reference_nonzero": 6019
-      },
-      "transfer_status": {
-        "candidate_preflight_ready": true,
-        "bevfusion_metric_harm_ready": true,
-        "bevfusion_metric_harm_rows": 6019,
-        "bevfusion_effect_labels_ready": true,
-        "bevfusion_effect_label_rows": 6019,
-        "frozen_policy_transfer_ready": false,
-        "stage13_transfer_report": "outputs/stage13_i2pnet_frozen_policy_transfer_report.json",
-        "stage13_transfer_status": "blocked_before_frozen_policy_transfer_due_evidence_quality",
-        "raw_transfer_ready": false,
-        "v6_quality_ready": false,
-        "dense_token_rows": 8,
-        "status": "blocked_before_frozen_policy_transfer_due_evidence_quality",
-        "blockers": [
-          "i2pnet_frozen_policy_table_not_ready",
-          "i2pnet_frozen_policy_execution_preconditions_not_ready",
-          "i2pnet_multicam_prewriteback_quality_not_ready",
-          "i2pnet_dense_token_overlap_partial"
-        ]
-      },
-      "claim_boundary": {
-        "candidate_source_compatibility_audit_complete": true,
-        "cross_source_main_result_supported": false,
-        "blocked_result_must_not_be_claimed_as_generalization": true,
-        "policy_changed": false
-      }
+      "candidate_cache_rows": 0,
+      "candidate_compatibility": null,
+      "transfer_status": null,
+      "claim_boundary": null
     },
     "second_downstream": {
-      "stage12_4_checks": {
-        "downstream_reproduction_ready": true,
-        "bevfusion_primary_ready": true,
-        "transfusion_lidar_ready_but_not_camera_sensitive": true,
-        "mv2d_checkpoint_present": true,
-        "mv2d_repo_ready": false,
-        "second_camera_sensitive_downstream_ready": false,
-        "residual_gap_recorded": true,
-        "stage12_3_preflight_available": true
-      },
-      "claim_boundary": {
-        "transfusion_lidar_is_not_writeback_generalization_evidence": true,
-        "second_camera_sensitive_axis_supported": false,
-        "residual_downstream_gap": true,
-        "do_not_claim_cross_detector_writeback_generalization": true
-      }
+      "stage12_4_checks": null,
+      "claim_boundary": null
     },
-    "claim_boundary": {
-      "cvpr_enhancement_package_ready": true,
-      "main_claim_remains_high_precision_safe_subset": true,
-      "do_not_claim_deployment_ready_online_update": true,
-      "do_not_claim_cross_source_generalization_yet": true,
-      "do_not_claim_cross_detector_generalization_yet": true
-    },
-    "status_note": "write_cvpr_manuscript_around_stage12_package_or_materialize_blocked_generalization_axes"
+    "claim_boundary": null,
+    "status_note": null
   },
   "stage13_generalization": {
-    "ready": true,
-    "stage13_status": "stage13_i2pnet_and_second_downstream_generalization_blocked",
+    "ready": false,
+    "stage13_status": null,
     "i2pnet_axis": {
-      "candidate_cache_rows": 6019,
-      "metric_harm_rows": 6019,
-      "effect_label_rows": 6019,
+      "candidate_cache_rows": 0,
+      "metric_harm_rows": 0,
+      "effect_label_rows": 0,
       "policy_transfer_rows": 0,
-      "transfer_status": "blocked_before_frozen_policy_transfer_due_evidence_quality",
+      "transfer_status": null,
       "raw_transfer_ready": false,
       "v6_quality_ready": false,
-      "dense_token_rows": 8,
-      "blockers": [
-        "i2pnet_frozen_policy_table_not_ready",
-        "i2pnet_frozen_policy_execution_preconditions_not_ready",
-        "i2pnet_multicam_prewriteback_quality_not_ready",
-        "i2pnet_dense_token_overlap_partial"
-      ],
-      "claim_boundary": {
-        "cross_source_transfer_supported": false,
-        "negative_transfer": false,
-        "blocked_result_must_not_be_claimed_as_generalization": true,
-        "policy_changed": false,
-        "labels_used_for_policy_execution": false,
-        "stage5_labels_are_evaluation_only": true,
-        "main_bevcalib_stage5_labels_not_overwritten": true,
-        "prewriteback_evidence_quality_must_hold_before_transfer_claim": true
-      }
+      "dense_token_rows": 0,
+      "blockers": null,
+      "claim_boundary": null
     },
     "second_downstream_axis": {
       "second_camera_sensitive_downstream_ready": false,
-      "bounded_blocker": true,
-      "claim_boundary": {
-        "second_camera_sensitive_axis_supported": false,
-        "transfusion_lidar_is_not_writeback_generalization_evidence": true,
-        "bounded_blocker": true,
-        "do_not_claim_cross_detector_writeback_generalization": true,
-        "mv2d_official_repo": "https://github.com/tusen-ai/MV2D"
-      }
+      "bounded_blocker": false,
+      "claim_boundary": null
     },
-    "claim_boundary": {
-      "cross_source_transfer_supported": false,
-      "cross_detector_writeback_generalization_supported": false,
-      "main_claim_remains_332_0_0": true,
-      "do_not_merge_stage13_intermediate_results_into_main_table": true,
-      "do_not_claim_cross_source_generalization_until_all_i2pnet_gates_ready": true,
-      "do_not_claim_calibguard_generalization_failure_from_current_i2pnet_cache": true,
-      "do_not_claim_cross_detector_generalization_until_second_camera_sensitive_downstream_ready": true,
-      "policy_changed": false,
-      "labels_used_for_policy_execution": false
-    },
+    "claim_boundary": null,
     "status_note": null
   },
   "stage13_5_14_15_ssl": {
-    "rule_baseline_ready": true,
-    "rule_baseline_main_result": {
-      "accepted_rows": 332,
-      "beneficial": 332,
-      "harmful": 0,
-      "no_risk_change": 0
-    },
-    "manifest_ready": true,
-    "manifest_rows": 63370,
-    "eligible_intersection_candidates": 63378,
-    "leakage_ready": true,
-    "training_ready": true,
-    "training_rows": 63370,
-    "representation_ready": true,
-    "embedding_rows": 63370,
-    "stage15_extension_ready": true,
-    "stage15_extension_verdict": "quality_audit_only_candidate",
-    "stage15_zero_harmful_topk_audit": {
-      "candidate_rows_ranked": 58122,
-      "first_harmful_rank": 50,
-      "max_zero_harm_zero_no_risk_beneficial": 0,
-      "max_zero_harm_no_risk_le5_beneficial": 1
-    },
+    "rule_baseline_ready": false,
+    "rule_baseline_main_result": null,
+    "manifest_ready": false,
+    "manifest_rows": null,
+    "eligible_intersection_candidates": null,
+    "leakage_ready": false,
+    "training_ready": false,
+    "training_rows": null,
+    "representation_ready": false,
+    "embedding_rows": null,
+    "stage15_extension_ready": false,
+    "stage15_extension_verdict": null,
+    "stage15_zero_harmful_topk_audit": null,
     "claim_boundary": {
       "calibguard_rule_changed": false,
       "new_accepts_merged_to_main_table": false,
-      "labels_used_only_for_offline_audit": true
+      "labels_used_only_for_offline_audit": false
     }
   },
   "stage18b_reviewer_risk_reduction": {
-    "ready": true,
-    "stage": "stage18b_cvpr_reviewer_risk_reduction",
-    "main_result": {
-      "accepted_rows": 332,
-      "beneficial": 332,
-      "harmful": 0,
-      "no_risk_change": 0
-    },
-    "outputs": {
-      "cross_distribution_stability": "outputs/stage18b_cross_distribution_stability.csv",
-      "minimal_sufficiency_ablation": "outputs/stage18b_minimal_sufficiency_ablation.csv",
-      "strong_learning_baselines": "outputs/stage18b_strong_learning_baselines.csv",
-      "confidence_calibration_curve": "outputs/stage18b_confidence_calibration_curve.csv",
-      "confidence_calibration_summary": "outputs/stage18b_confidence_calibration_summary.csv",
-      "accept_confidence_histogram": "outputs/stage18b_accept_confidence_histogram.csv",
-      "boundary_hardness_curve": "outputs/stage18b_boundary_hardness_curve.csv",
-      "basin_geometry_projection": "outputs/stage18b_basin_geometry_projection.csv",
-      "basin_geometry_summary": "outputs/stage18b_basin_geometry_summary.csv",
-      "audit_md": "outputs/stage18b_cvpr_reviewer_risk_reduction_audit.md"
-    },
-    "checks": {
-      "main_result_unchanged_332_0_0": true,
-      "policy_changed": false,
-      "accept_rows_added": false,
-      "labels_used_for_policy_execution": false,
-      "labels_used_for_training_calibration_and_audit_only": true,
-      "i2pnet_blocked_or_validated_before_source_shift_claim": true,
-      "strong_learning_does_not_dominate_rule": true,
-      "all_outputs_written": true
-    },
-    "claim_boundary": {
-      "reviewer_risk_reduction_only": true,
-      "finite_candidate_pool_only": true,
-      "audit_only_no_policy_merge": true,
-      "no_stage18_deep_replacement_route_started": true,
-      "do_not_claim_global_optimality": true,
-      "do_not_claim_true_zero_risk": true,
-      "do_not_claim_universal_non_learnability": true,
-      "do_not_claim_deployment_grade_high_recall": true,
-      "metadata_splits_are_audit_only": true,
-      "no_risk_counts_as_contamination": true
-    },
-    "i2pnet_source_axis_status": "blocked",
+    "ready": false,
+    "stage": null,
+    "main_result": null,
+    "outputs": null,
+    "checks": {},
+    "claim_boundary": {},
+    "i2pnet_source_axis_status": null,
     "governance_note": "Stage18B uses labels and metadata for training, calibration, stratification, and audit only; it does not change CalibGuard-Rule execution inputs."
   },
   "stage18c_generalization_closure": {
-    "ready": true,
-    "generalization_claim_level": "blocker",
-    "main_result": {
-      "accepted_rows": 332,
-      "beneficial": 332,
-      "harmful": 0,
-      "no_risk_change": 0,
-      "unchanged": true
-    },
-    "policy_changed": false,
-    "threshold_retuned": false,
-    "labels_used_for_policy_execution": false,
-    "stage18c_accept_merged_into_main_table": false,
+    "ready": false,
+    "generalization_claim_level": null,
+    "main_result": null,
+    "policy_changed": null,
+    "threshold_retuned": null,
+    "labels_used_for_policy_execution": null,
+    "stage18c_accept_merged_into_main_table": null,
     "downstream2": {
-      "camera_sensitive": true,
-      "extrinsic_sensitive": false,
-      "metric_noise_floor_estimated": false,
-      "d0": {
-        "gate": "D0-F",
-        "status": "blocked_runtime_output_sensitivity_not_established",
-        "patch_success_rows": 20,
-        "geometry_changed_rows": 20,
-        "geometry_tensor_changes": true,
-        "detection_output_evaluated": false,
-        "detection_output_changes": false,
-        "detection_output_status": "not_evaluated_runtime_or_adapter_missing",
-        "downstream2_camera_sensitive": true,
-        "downstream2_extrinsic_sensitive": false
-      }
+      "camera_sensitive": null,
+      "extrinsic_sensitive": null,
+      "metric_noise_floor_estimated": null,
+      "d0": {}
     },
     "i2pnet": {
-      "transfer_status": "blocked_candidate_semantics_contract",
-      "candidate_semantics_checked": true,
-      "coordinate_contract_passed": false,
-      "projection_magnitude_checked": true,
-      "final_compatible_rows": 0,
-      "claim_boundary": {
-        "do_not_claim_i2pnet_generalization_success": true,
-        "do_not_claim_calibguard_generalization_failure": true,
-        "blocked_result_is_interface_evidence": true
-      }
+      "transfer_status": null,
+      "candidate_semantics_checked": null,
+      "coordinate_contract_passed": null,
+      "projection_magnitude_checked": null,
+      "final_compatible_rows": null,
+      "claim_boundary": {}
     },
-    "claim_boundary": {
-      "no_cross_downstream_claim_without_downstream2_extrinsic_sensitive": true,
-      "no_cross_source_claim_without_i2pnet_coordinate_contract_and_compatible_subset": true,
-      "blocked_axes_must_not_be_written_as_calibguard_method_failure": true
-    },
+    "claim_boundary": {},
     "status_note": null
   },
   "stage18d_simulated_update_selection": {
-    "ready": true,
-    "full_audit": true,
-    "stage": "stage18d_controlled_simulated_update_selection",
-    "main_result_unchanged": {
-      "protocol": "BEVCalib-natural",
-      "accepted_beneficial": 332,
-      "accepted_harmful": 0,
-      "accepted_no_risk": 0
-    },
-    "protocol_summaries": {
-      "BEVCalib-natural": {
-        "protocol": "BEVCalib-natural",
-        "candidate_source": "BEVCalib",
-        "candidate_generation_type": "upstream_generated_natural_candidate",
-        "num_candidates": 68298,
-        "num_evidence_ready": 60350,
-        "evidence_ready_rate": 0.883628,
-        "direct_beneficial": 5229,
-        "direct_harmful": 4334,
-        "direct_no_risk": 58735,
-        "calibguard_accepted_total": 332,
-        "calibguard_accepted_beneficial": 332,
-        "calibguard_accepted_harmful": 0,
-        "calibguard_accepted_no_risk": 0,
-        "accepted_precision_observed": 1.0,
-        "beneficial_recall_observed": 0.063492,
-        "accepted_contamination_rate_observed": 0.0,
-        "accepted_among_evidence_ready_total": 332,
-        "accepted_among_evidence_ready_beneficial": 332,
-        "accepted_among_evidence_ready_harmful": 0,
-        "accepted_among_evidence_ready_no_risk": 0,
-        "coverage_failure_rows": 7948,
-        "decision_failure_rows": 60018,
-        "risk_contamination_rows": 0,
-        "claim_level": "main"
-      },
-      "I2PNet-sim": {
-        "protocol": "I2PNet-sim",
-        "candidate_source": "I2PNet",
-        "candidate_generation_type": "init_to_pred",
-        "num_candidates": 6019,
-        "num_evidence_ready": 8,
-        "evidence_ready_rate": 0.001329,
-        "direct_beneficial": 1902,
-        "direct_harmful": 848,
-        "direct_no_risk": 3269,
-        "calibguard_accepted_total": 0,
-        "calibguard_accepted_beneficial": 0,
-        "calibguard_accepted_harmful": 0,
-        "calibguard_accepted_no_risk": 0,
-        "accepted_precision_observed": 0.0,
-        "beneficial_recall_observed": 0.0,
-        "accepted_contamination_rate_observed": 0.0,
-        "accepted_among_evidence_ready_total": 0,
-        "accepted_among_evidence_ready_beneficial": 0,
-        "accepted_among_evidence_ready_harmful": 0,
-        "accepted_among_evidence_ready_no_risk": 0,
-        "coverage_failure_rows": 6011,
-        "decision_failure_rows": 8,
-        "risk_contamination_rows": 0,
-        "claim_level": "blocker"
-      },
-      "GT-perturb-sim": {
-        "protocol": "GT-perturb-sim",
-        "candidate_source": "reference_perturbation_roles",
-        "candidate_generation_type": "paired_reverse_controlled_switch",
-        "num_candidates": 136596,
-        "num_evidence_ready": 60350,
-        "evidence_ready_rate": 0.441814,
-        "direct_beneficial": 9563,
-        "direct_harmful": 9563,
-        "direct_no_risk": 117470,
-        "calibguard_accepted_total": 332,
-        "calibguard_accepted_beneficial": 332,
-        "calibguard_accepted_harmful": 0,
-        "calibguard_accepted_no_risk": 0,
-        "accepted_precision_observed": 1.0,
-        "beneficial_recall_observed": 0.034717,
-        "accepted_contamination_rate_observed": 0.0,
-        "accepted_among_evidence_ready_total": 332,
-        "accepted_among_evidence_ready_beneficial": 332,
-        "accepted_among_evidence_ready_harmful": 0,
-        "accepted_among_evidence_ready_no_risk": 0,
-        "coverage_failure_rows": 76246,
-        "decision_failure_rows": 60018,
-        "risk_contamination_rows": 0,
-        "claim_level": "validated_extension"
-      }
-    },
-    "reference_boundary": {
-      "reference_used_for_construction": true,
-      "reference_used_for_offline_labeling": true,
-      "reference_used_for_policy_execution": false,
-      "downstream_used_for_policy_execution": false,
-      "labels_used_for_policy_execution": false,
-      "policy_changed": false,
-      "threshold_retuned": false,
-      "stage18d_accept_merged_into_main_table": false
-    },
-    "claim_boundary": {
-      "reference_used_for_construction": true,
-      "reference_used_for_offline_labeling": true,
-      "reference_used_for_policy_execution": false,
-      "downstream_used_for_policy_execution": false,
-      "labels_used_for_policy_execution": false,
-      "policy_changed": false,
-      "threshold_retuned": false,
-      "stage18d_accept_merged_into_main_table": false,
-      "simulated_protocols_are_extensions_not_main_table": true,
-      "natural_protocol_remains_main_result": true,
-      "do_not_claim_real_online_deployment_from_simulated_protocol": true,
-      "do_not_use_gt_or_effect_labels_for_policy_execution": true
-    },
+    "ready": false,
+    "full_audit": false,
+    "stage": null,
+    "main_result_unchanged": {},
+    "protocol_summaries": {},
+    "reference_boundary": {},
+    "claim_boundary": {},
     "i2pnet": {
-      "ready": true,
-      "full_audit": true,
-      "summary": {
-        "protocol": "I2PNet-sim",
-        "candidate_source": "I2PNet",
-        "candidate_generation_type": "init_to_pred",
-        "num_candidates": 6019,
-        "num_evidence_ready": 8,
-        "evidence_ready_rate": 0.001329,
-        "direct_beneficial": 1902,
-        "direct_harmful": 848,
-        "direct_no_risk": 3269,
-        "calibguard_accepted_total": 0,
-        "calibguard_accepted_beneficial": 0,
-        "calibguard_accepted_harmful": 0,
-        "calibguard_accepted_no_risk": 0,
-        "accepted_precision_observed": 0.0,
-        "beneficial_recall_observed": 0.0,
-        "accepted_contamination_rate_observed": 0.0,
-        "accepted_among_evidence_ready_total": 0,
-        "accepted_among_evidence_ready_beneficial": 0,
-        "accepted_among_evidence_ready_harmful": 0,
-        "accepted_among_evidence_ready_no_risk": 0,
-        "coverage_failure_rows": 6011,
-        "decision_failure_rows": 8,
-        "risk_contamination_rows": 0,
-        "claim_level": "blocker"
-      },
-      "pred_semantics": {
-        "pred_semantics_assumption": "absolute",
-        "pred_semantics_confidence": "high",
-        "inverse_candidate_checked": true,
-        "residual_candidate_checked": true,
-        "convention_selection_uses_labels": false
-      },
-      "claim_boundary": {
-        "reference_used_for_construction": true,
-        "reference_used_for_offline_labeling": true,
-        "reference_used_for_policy_execution": false,
-        "downstream_used_for_policy_execution": false,
-        "labels_used_for_policy_execution": false,
-        "policy_changed": false,
-        "threshold_retuned": false,
-        "stage18d_accept_merged_into_main_table": false,
-        "simulated_protocol_not_real_online_deployment": true,
-        "stage18c_old_contract_not_overwritten": true,
-        "formal_policy_protocol_fixed_before_audit": "T_prop=pred"
-      }
+      "ready": false,
+      "full_audit": false,
+      "summary": null,
+      "pred_semantics": null,
+      "claim_boundary": null
     },
     "gtperturb": {
-      "ready": true,
-      "full_audit": true,
-      "summary": {
-        "protocol": "GT-perturb-sim",
-        "candidate_source": "reference_perturbation_roles",
-        "candidate_generation_type": "paired_reverse_controlled_switch",
-        "num_candidates": 136596,
-        "num_evidence_ready": 60350,
-        "evidence_ready_rate": 0.441814,
-        "direct_beneficial": 9563,
-        "direct_harmful": 9563,
-        "direct_no_risk": 117470,
-        "calibguard_accepted_total": 332,
-        "calibguard_accepted_beneficial": 332,
-        "calibguard_accepted_harmful": 0,
-        "calibguard_accepted_no_risk": 0,
-        "accepted_precision_observed": 1.0,
-        "beneficial_recall_observed": 0.034717,
-        "accepted_contamination_rate_observed": 0.0,
-        "accepted_among_evidence_ready_total": 332,
-        "accepted_among_evidence_ready_beneficial": 332,
-        "accepted_among_evidence_ready_harmful": 0,
-        "accepted_among_evidence_ready_no_risk": 0,
-        "coverage_failure_rows": 76246,
-        "decision_failure_rows": 60018,
-        "risk_contamination_rows": 0,
-        "claim_level": "validated_extension"
-      },
-      "paired_reverse_direction": true,
-      "claim_boundary": {
-        "reference_used_for_construction": true,
-        "reference_used_for_offline_labeling": true,
-        "reference_used_for_policy_execution": false,
-        "downstream_used_for_policy_execution": false,
-        "labels_used_for_policy_execution": false,
-        "policy_changed": false,
-        "threshold_retuned": false,
-        "stage18d_accept_merged_into_main_table": false,
-        "construction_type_is_not_effect_label": true,
-        "offline_effect_label_uses_delta_h": true,
-        "reverse_direction_without_materialized_preupdate_evidence_forced_to_defer": true
-      }
+      "ready": false,
+      "full_audit": false,
+      "summary": null,
+      "paired_reverse_direction": null,
+      "claim_boundary": null
     }
   },
   "stage18e_multi_upstream_scaffold": {
-    "ready": true,
-    "stage": "stage18e_real_multi_upstream_generalization_scaffold",
-    "real_multi_upstream_generalization_ready": false,
-    "fixed_downstream": "OpenPCDet-BEVFusion",
-    "policy_changed": false,
-    "threshold_retuned": false,
-    "stage10_12_main_table_changed": false,
-    "current_ladder_rows": [
-      {
-        "protocol": "BEVCalib-natural",
-        "level": "G3_frozen_zero_shot",
-        "candidate_source": "BEVCalib",
-        "candidate_rows": 68298,
-        "evidence_ready_rows": 60350,
-        "accepted_beneficial": 332,
-        "accepted_harmful": 0,
-        "accepted_no_risk": 0,
-        "direct_beneficial": 5229,
-        "beneficial_recall_observed": 0.063492,
-        "minimum_clean_accept_bar_passed": true,
-        "strong_success_bar_passed": true,
-        "claim_level": "main_anchor"
-      },
-      {
-        "protocol": "I2PNet-natural",
-        "level": "G1_adapter_compatible",
-        "candidate_source": "I2PNet",
-        "candidate_rows": 68298,
-        "evidence_ready_rows": 0,
-        "accepted_beneficial": 0,
-        "accepted_harmful": 0,
-        "accepted_no_risk": 0,
-        "direct_beneficial": 0,
-        "beneficial_recall_observed": 0.0,
-        "minimum_clean_accept_bar_passed": false,
-        "strong_success_bar_passed": false,
-        "claim_level": "adapter_ready_needs_effect_labels_and_policy_audit",
-        "blocker": "effect_label_and_policy_audit_not_materialized",
-        "recovery_cache_rows_not_counted_as_natural_protocol": 68298
-      },
-      {
-        "protocol": "UniCalib-natural",
-        "level": "G0_blocker",
-        "candidate_source": "UniCalib",
-        "candidate_rows": 0,
-        "evidence_ready_rows": 0,
-        "accepted_beneficial": 0,
-        "accepted_harmful": 0,
-        "accepted_no_risk": 0,
-        "direct_beneficial": 0,
-        "beneficial_recall_observed": 0.0,
-        "minimum_clean_accept_bar_passed": false,
-        "strong_success_bar_passed": false,
-        "claim_level": "blocker",
-        "blocker": "official_or_near_official_manifest_missing",
-        "recovery_cache_rows_not_counted_as_natural_protocol": 0
-      }
-    ],
-    "claim_boundary": {
-      "bevcalib_natural_remains_main_anchor": true,
-      "i2pnet_sim_is_not_i2pnet_natural": true,
-      "engineering_reconstruction_is_not_official_reproduction": true,
-      "fixed_downstream_first_stage_only": true,
-      "mv2d_is_deferred_until_upstream_axis_is_valid": true,
-      "do_not_claim_real_multi_upstream_success_until_all_new_upstreams_leave_G0": true
-    }
+    "ready": false,
+    "stage": null,
+    "real_multi_upstream_generalization_ready": null,
+    "fixed_downstream": null,
+    "policy_changed": null,
+    "threshold_retuned": null,
+    "stage10_12_main_table_changed": null,
+    "current_ladder_rows": null,
+    "claim_boundary": {}
   },
   "stage18f_i2pnet_natural_materialization": {
-    "ready": true,
-    "stage": "stage18f_i2pnet_natural_materialization",
-    "generalization_level": "G1_adapter_compatible",
-    "run_scope": {
-      "max_rows": 0,
-      "info_pkls": [
-        "/home/jasongao/Data/CalibGuard/nuscenes/nuscenes_infos_10sweeps_train.pkl",
-        "/home/jasongao/Data/CalibGuard/nuscenes/nuscenes_infos_10sweeps_val.pkl"
-      ],
-      "source_rows_read": 68298,
-      "natural_rows_written": 68298,
-      "unique_samples_written": 34149,
-      "full_audit": true
-    },
-    "compatibility": {
-      "candidate_rows": 68298,
-      "compatible_rows": 4918,
-      "magnitude_bin_counts": {
-        "bin_large": 63376,
-        "compatible_rows": 4918,
-        "bin_medium": 1953,
-        "bin_small": 2965,
-        "bin_invalid": 4
-      }
-    },
-    "effect_label_audit_materialized": false,
-    "frozen_policy_audit_materialized": false,
-    "claim_boundary": {
-      "bevcalib_natural_remains_main_anchor": true,
-      "i2pnet_artificial_init_not_used_as_T_base": true,
-      "i2pnet_pred_fixed_as_absolute_T_prop": true,
-      "reference_used_for_policy_execution": false,
-      "labels_used_for_policy_execution": false,
-      "downstream_used_for_policy_execution": false,
-      "policy_changed": false,
-      "threshold_retuned": false,
-      "stage10_12_main_table_changed": false,
-      "do_not_claim_second_upstream_success_without_effect_label_and_policy_audit": true
-    }
+    "ready": false,
+    "stage": null,
+    "generalization_level": null,
+    "run_scope": {},
+    "compatibility": {},
+    "effect_label_audit_materialized": null,
+    "frozen_policy_audit_materialized": null,
+    "claim_boundary": {}
   },
   "stage18g_universal_common_input_protocol": {
-    "ready": true,
-    "stage": "stage18g_universal_common_input_protocol",
-    "target_common_input_pool": 34149,
-    "full_common_input_comparison_ready": true,
-    "current_executable_pool": 34149,
-    "coverage": [
-      {
-        "schema_version": "calibguard.stage18g_upstream_coverage.v1",
-        "upstream_source": "BEVCalib",
-        "protocol": "BEVCalib-natural",
-        "candidate_manifest": "/home/jasongao/Data/CalibGuard/cache/candidates/bevcalib_candidates_nuscenes_trainval.jsonl",
-        "candidate_manifest_exists": true,
-        "target_samples": 34149,
-        "covered_samples": 34149,
-        "missing_samples": 0,
-        "native_candidate_rows": 68298,
-        "common_input_main_candidates": 34149,
-        "candidate_per_sample_main": 1,
-        "native_supplement_only_candidates": 34149,
-        "admission_level": "U3_full_common_input_ready"
-      },
-      {
-        "schema_version": "calibguard.stage18g_upstream_coverage.v1",
-        "upstream_source": "I2PNet",
-        "protocol": "I2PNet-natural",
-        "candidate_manifest": "/home/jasongao/Data/CalibGuard/cache/candidates/i2pnet_natural_candidates_nuscenes_trainval.jsonl",
-        "candidate_manifest_exists": true,
-        "target_samples": 34149,
-        "covered_samples": 34149,
-        "missing_samples": 0,
-        "native_candidate_rows": 68298,
-        "common_input_main_candidates": 34149,
-        "candidate_per_sample_main": 1,
-        "native_supplement_only_candidates": 34149,
-        "admission_level": "U3_full_common_input_ready"
-      },
-      {
-        "schema_version": "calibguard.stage18g_upstream_coverage.v1",
-        "upstream_source": "UniCalib",
-        "protocol": "UniCalib-natural",
-        "candidate_manifest": "/home/jasongao/Data/CalibGuard/cache/candidates/unicalib_candidates_nuscenes_trainval.jsonl",
-        "candidate_manifest_exists": false,
-        "target_samples": 34149,
-        "covered_samples": 0,
-        "missing_samples": 34149,
-        "native_candidate_rows": 0,
-        "common_input_main_candidates": 0,
-        "candidate_per_sample_main": 1,
-        "native_supplement_only_candidates": 0,
-        "admission_level": "U0_blocker"
-      }
-    ],
-    "claim_boundary": {
-      "target_pool_not_reduced_to_current_second_upstream": true,
-      "i2pnet_trainval_pool_requires_real_T_prop_materialization": true,
-      "i2pnet_U3_pool_ready_is_not_zero_shot_transfer_success": true,
-      "full_upstream_generalization_requires_U3_full_common_input_ready": true,
-      "rank0_only_in_common_input_main": true,
-      "native_extra_candidates_are_supplement_only": true,
-      "no_candidate_duplication_or_perturbation_to_fill_pool": true,
-      "policy_changed": false,
-      "threshold_retuned": false,
-      "stage10_12_main_table_changed": false
-    }
+    "ready": false,
+    "stage": null,
+    "target_common_input_pool": null,
+    "full_common_input_comparison_ready": null,
+    "current_executable_pool": null,
+    "coverage": null,
+    "claim_boundary": {}
   },
   "stage18h_i2pnet_natural_effect_label_audit": {
-    "audit_ready": true,
-    "ready": true,
-    "stage": "stage18h_i2pnet_natural_direct_writeback_effect_labels",
-    "target_common_input_pool": 34149,
-    "rank0_only": true,
-    "metric_harm_rows": 34149,
-    "effect_label_rows": 34149,
-    "full_pool_effect_labels_materialized": true,
-    "frozen_policy_audit_materialized": false,
-    "primary_effect_label_counts": {
-      "no_risk_change": 27780,
-      "harmful": 3848,
-      "beneficial": 2521
-    },
-    "claim_boundary": {
-      "stage10_remains_frozen_main_anchor": true,
-      "direct_writeback_only": true,
-      "not_zero_shot_transfer": true,
-      "stage18i_must_run_after_stage18h": true,
-      "compatible_subset_diagnostic_only": true,
-      "native_4918_compatible_rows_reference_only": true,
-      "policy_changed": false,
-      "threshold_retuned": false,
-      "labels_used_for_policy_execution": false,
-      "downstream_used_for_policy_execution": false,
-      "downstream_used_for_offline_effect_labels": true
-    },
-    "outputs": {
-      "direct_metric_harm_manifest": "outputs/stage18h_i2pnet_natural_direct_metric_harm_manifest.jsonl",
-      "metric_harm_jsonl": "outputs/stage18h_i2pnet_natural_bevfusion_metric_harm_10sweep.jsonl",
-      "metric_harm_audit": "outputs/stage18h_i2pnet_natural_metric_harm_audit.json",
-      "effect_labels_csv": "outputs/stage18h_i2pnet_natural_effect_labels.csv",
-      "direct_writeback_audit": "outputs/stage18h_i2pnet_natural_direct_writeback_audit.csv",
-      "magnitude_bins": "outputs/stage18h_i2pnet_natural_magnitude_bins.csv",
-      "compatible_subset_diagnostic": "outputs/stage18h_i2pnet_natural_compatible_subset_diagnostic.csv",
-      "report": "outputs/stage18h_i2pnet_natural_effect_label_report.json",
-      "audit_md": "outputs/stage18h_i2pnet_natural_effect_label_audit.md"
-    }
+    "audit_ready": false,
+    "ready": null,
+    "stage": null,
+    "target_common_input_pool": null,
+    "rank0_only": null,
+    "metric_harm_rows": null,
+    "effect_label_rows": null,
+    "full_pool_effect_labels_materialized": null,
+    "frozen_policy_audit_materialized": null,
+    "primary_effect_label_counts": {},
+    "claim_boundary": null,
+    "outputs": {}
   },
   "stage18i_i2pnet_natural_frozen_policy_audit": {
-    "ready": true,
-    "stage": "stage18i_i2pnet_natural_frozen_policy_audit",
-    "transfer_status": "clean_transfer_with_supplement_level_coverage",
-    "target_common_input_pool": 34149,
-    "rank0_only": true,
-    "direct_writeback_counts": {
-      "rows": 34149,
-      "beneficial": 2521,
-      "harmful": 3848,
-      "no_risk_change": 27780,
-      "missing": 0
-    },
-    "accepted_definition": "R0_safe_accept",
-    "accepted_counts": {
-      "rows": 186,
-      "beneficial": 186,
-      "harmful": 0,
-      "no_risk_change": 0,
-      "missing": 0
-    },
-    "stage18f_compatible_rows": 4918,
-    "stage18h_rank0_compatible_subset": 2463,
-    "claim_boundary": {
-      "second_upstream_direct_writeback_risk_evidence": true,
-      "frozen_policy_transfer_audit_materialized": true,
-      "cross_upstream_transfer_supported": true,
-      "blocked_transfer_if_accept_contaminated": false,
-      "stage10_main_table_unchanged": true,
-      "high_conf_quality_buckets_diagnostic_only": true,
-      "compatible_subset_diagnostic_only": true,
-      "policy_changed": false,
-      "threshold_retuned": false,
-      "labels_used_for_policy_execution": false
-    },
-    "outputs": {
-      "frozen_policy_audit": "outputs/stage18i_i2pnet_natural_frozen_policy_audit.csv",
-      "bucket_composition": "outputs/stage18i_i2pnet_natural_bucket_composition.csv",
-      "magnitude_evidence_shift": "outputs/stage18i_i2pnet_natural_magnitude_evidence_shift.csv",
-      "compatible_diagnostic": "outputs/stage18i_i2pnet_natural_compatible_diagnostic.csv",
-      "report": "outputs/stage18i_i2pnet_natural_transfer_report.json",
-      "audit_md": "outputs/stage18i_i2pnet_natural_transfer_audit.md"
-    }
+    "ready": false,
+    "stage": null,
+    "transfer_status": null,
+    "target_common_input_pool": null,
+    "rank0_only": null,
+    "direct_writeback_counts": {},
+    "accepted_definition": null,
+    "accepted_counts": {},
+    "stage18f_compatible_rows": null,
+    "stage18h_rank0_compatible_subset": null,
+    "claim_boundary": {},
+    "outputs": {}
   },
   "route_gates": {
     "nuscenes_data_gate": {
