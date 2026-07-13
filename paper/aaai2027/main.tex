@@ -1,22 +1,25 @@
 \documentclass[10pt,twocolumn,letterpaper]{article}
 
-% Working draft. Replace this preamble with the official AAAI-27 kit when released.
+% Working layout. Replace with the official AAAI-27 author kit before submission.
 \usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{tabularx}
 \usepackage{array}
-\usepackage{hyperref}
 \usepackage{xcolor}
 \usepackage{url}
-\usepackage{amssymb}
+\usepackage{hyperref}
 
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\method}{CalibGuard}
 \newcommand{\rulemethod}{CalibGuard-Rule}
-\hypersetup{pdftitle={CalibGuard: Selective Risk Control for Online LiDAR--Camera Calibration Writeback}}
+\newcommand{\beneficial}{beneficial}
+\newcommand{\harmful}{harmful}
+\newcommand{\neutral}{neutral}
+\hypersetup{pdftitle={CalibGuard: What Can Be Known Before Writing Back an Online LiDAR--Camera Calibration Update?}}
 
-\title{\method: Selective Risk Control for Online LiDAR--Camera Calibration Writeback}
+\title{\method: What Can Be Known Before Writing Back an Online LiDAR--Camera Calibration Update?}
 \author{Anonymous AAAI Submission}
 \date{}
 
@@ -24,267 +27,478 @@
 \maketitle
 
 \begin{abstract}
-Online LiDAR--camera calibration methods can propose extrinsic updates, but a
-geometrically plausible update may still degrade downstream perception. We
-study the decision that precedes system writeback: given a current extrinsic
-and a proposed extrinsic, should the proposal be accepted using only evidence
-available before its downstream effect is observed? We formulate this as
-selective pre-writeback risk control and instantiate a conservative controller
-that accepts only when positive alignment evidence is complete and multiple
-risk vetoes remain inactive. On 68,298 BEVCalib proposals evaluated through a
-BEVFusion downstream protocol on nuScenes, direct writeback contains 5,229
-beneficial, 4,334 harmful, and 58,735 neutral proposals. The fixed controller
-accepts 332 proposals, all beneficial under the offline labels, with no observed
-harmful or neutral accept. This covers 6.35\% of beneficial proposals; the
-one-sided 95\% upper confidence bound on accepted-set contamination is 0.90\%.
-Further diagnostics show a marked information asymmetry: harmful proposals are
-readily separable from safe ones (held-out AUC 0.980), whereas beneficial and
-neutral proposals remain difficult to distinguish (AUC 0.686). The result is a
-bounded finite-sample claim: conservative writeback can isolate a small
-high-confidence subset, but current evidence does not support high-recall or
-deployment-level guarantees.
+Online LiDAR--camera calibration methods estimate candidate extrinsic updates,
+but estimation does not answer whether a candidate should be written back to a
+live perception system. The decision must be made before the candidate's
+downstream effect is observed. We formulate this missing step as selective
+pre-writeback risk control and study its information boundary: what can be
+decided from current sensor observations, projection geometry, semantic support,
+multi-camera agreement, and temporal consistency, without using annotations or
+post-writeback detector outcomes? CalibGuard implements a conservative
+accept--defer--flag controller over this legal evidence. In a finite audit of
+68,298 BEVCalib proposals evaluated with a BEVFusion downstream protocol on
+nuScenes, unconditional writeback contains 5,229 beneficial, 4,334 harmful, and
+58,735 neutral proposals. The frozen controller accepts 332 proposals, all
+beneficial under the offline labels, with no observed harmful or neutral accept.
+This subset covers 6.35\% of beneficial proposals; zero observed contamination
+among 332 accepts gives a one-sided 95\% upper bound of 0.90\%, not a zero-risk
+guarantee. Held-out diagnostics expose the central limitation. Harmful proposals
+are readily separated from safe outcomes (AUC 0.980), whereas beneficial and
+neutral proposals remain difficult to distinguish (AUC 0.686). Targeted utility
+features improve the latter AUC by only 0.002. These results identify a
+risk--utility observability gap: pre-writeback evidence supports reliable
+deferral and a small high-confidence subset, but does not yet support high-recall
+benefit selection.
 \end{abstract}
 
 \section{Introduction}
 
-Camera--LiDAR calibration is commonly framed as estimation: infer an extrinsic
-transformation that aligns two sensors. Online estimators make this problem
-operational by proposing corrections from driving data
-\cite{iyer2018calibnet,lv2021lccnet,yuan2025bevcalib}. Yet a live perception
-system faces another decision after estimation and before writeback: whether a
-proposal is sufficiently supported to replace the current extrinsic.
+An online sensor-calibration system has two responsibilities. It must estimate a
+plausible transformation between sensors, and it must decide whether that
+transformation is suitable for use. Most calibration research concentrates on
+the first responsibility. Learned targetless systems infer LiDAR--camera
+extrinsics from geometric, photometric, or BEV representations
+\cite{iyer2018calibnet,lv2021lccnet,yuan2025bevcalib}. Their output is a
+candidate pose. A live perception stack still needs an answer to a different
+question: should this pose replace the current calibration now?
 
-This decision matters because projection plausibility does not imply downstream
-utility. A proposal can improve detection, degrade it, or change geometry
-without measurable benefit. The decision also precedes the effect: ground-truth
-boxes, post-writeback detection metrics, and effect labels cannot be controller
-inputs. When evidence is weak, retaining the current calibration is a legitimate
-action rather than a failed prediction.
+The distinction is consequential. A candidate can look geometrically plausible
+yet degrade projected geometry, cross-sensor association, or 3D detection. It
+can also change the extrinsic without producing a measurable downstream benefit.
+Both cases matter when writeback is treated as an intervention rather than a
+passive prediction. More importantly, the system must decide before observing
+the intervention's outcome. Ground-truth boxes, post-writeback detection
+metrics, and labels that say whether the candidate helped are unavailable at
+decision time.
 
-We introduce \method{}, a selective risk-control formulation for calibration
-writeback. Its controller consumes only pre-writeback evidence and returns
-\emph{accept}, \emph{defer}, or \emph{flag}. The present instantiation is a
-fixed, defer-first rule whose purpose is to identify a small observed-clean
-subset, not to maximize recall.
+This paper asks: \emph{Can an online calibration system decide whether to write
+back a proposed LiDAR--camera extrinsic using only pre-writeback evidence, and
+what information boundary limits safe expansion beyond a conservative accepted
+subset?} We study this question through \method{}, a decision layer between a
+calibration estimator and the perception stack. The controller may accept a
+candidate, defer it while retaining the current extrinsic, or flag a recognizable
+risk pattern (Figure~\ref{fig:problem}). Deferral is a valid selective action,
+not a prediction error.
 
-Our contributions are:
+The empirical answer is asymmetric. Under a fixed offline effect protocol,
+\rulemethod{} isolates 332 beneficial candidates without an observed harmful or
+neutral accept. Its coverage is intentionally low. Diagnostics built from the
+same legal evidence show why: degradation is highly observable before writeback,
+but strict beneficial utility is not. A held-out probe separates harmful from
+safe outcomes with AUC 0.980, while beneficial-versus-neutral AUC is 0.686. A
+label-aware oracle finds far more useful candidates in the candidate bank, so
+proposal scarcity alone is not the bottleneck. The missing capability is legal,
+generalizable evidence that a plausible update will be strictly useful rather
+than merely non-harmful.
+
+The paper makes four contributions:
 \begin{itemize}
-    \item We formulate online calibration writeback as a selective decision
-    problem with an explicit boundary between executable evidence and offline
-    evaluation labels.
-    \item We construct a conservative controller combining positive support,
-    multi-camera and temporal agreement, evidence completeness, and local-risk
-    vetoes.
-    \item We evaluate 68,298 proposals and quantify both the benefit--coverage
-    trade-off and finite-sample uncertainty. We further diagnose why broader
-    acceptance remains difficult: risk is observable, but strict utility is
-    weakly separable from no effect.
+    \item We separate calibration estimation from calibration writeback and
+    formalize the latter as selective decision-making under a strict temporal
+    and informational boundary.
+    \item We present a defer-first controller that combines positive alignment
+    support with evidence-completeness, multi-camera, temporal, and localized
+    risk checks.
+    \item We quantify a finite observed-clean accept subset, its low coverage,
+    and its binomial uncertainty against an unconditional-writeback baseline.
+    \item We identify a risk--utility observability gap that explains why
+    current evidence supports conservative safety decisions more strongly than
+    high-recall benefit selection.
 \end{itemize}
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{../cvpr2027/figures/problem_definition.pdf}
-    \caption{A calibration method proposes an extrinsic update. \method{}
-    decides whether it is eligible for writeback using only pre-writeback
-    evidence; downstream effects are reserved for offline evaluation.}
-    \label{fig:setting}
+    \caption{Calibration estimation produces a candidate extrinsic. \method{}
+    controls writeback before downstream effects are visible. Offline effect
+    labels evaluate the decision but never enter controller execution.}
+    \label{fig:problem}
 \end{figure}
 
 \section{Related Work}
 
-\textbf{LiDAR--camera calibration.}
-CalibNet learns targetless calibration from geometric and photometric
-consistency \cite{iyer2018calibnet}; LCCNet uses cost-volume reasoning and
-iterative refinement \cite{lv2021lccnet}; and BEVCalib uses geometry-guided BEV
-representations \cite{yuan2025bevcalib}. These approaches estimate candidate
-transformations. Our focus is the downstream control decision governing whether
-a candidate may be written back.
+\textbf{Extrinsic calibration.}
+CalibNet learns targetless LiDAR--camera calibration through geometric and
+photometric consistency \cite{iyer2018calibnet}. LCCNet uses cost-volume
+reasoning and iterative refinement for online self-calibration
+\cite{lv2021lccnet}. BEVCalib estimates calibration with geometry-guided BEV
+representations and evaluates on multiple driving benchmarks
+\cite{yuan2025bevcalib}. These systems address how to construct a candidate
+transformation. Our problem begins after that candidate exists and asks whether
+the evidence available before deployment supports writeback.
 
-\textbf{Selective decision making.}
-Selective prediction allows a model to abstain when evidence is insufficient
-and studies the trade-off between coverage and risk
-\cite{geifman2017selective,geifman2019selectivenet}. Conformal risk control
-provides risk guarantees under explicit assumptions \cite{angelopoulos2024conformal}.
-Our setting differs in timing and supervision: writeback is decided before its
-perception effect is available, and we make no distribution-free guarantee.
-Instead, we report a finite audited subset and its uncertainty.
+\textbf{Selective prediction and abstention.}
+Selective classification trades coverage for risk by allowing a predictor to
+abstain \cite{geifman2017selective}. SelectiveNet jointly learns predictions and
+a selection function \cite{geifman2019selectivenet}. This perspective motivates
+deferral in \method{}, but calibration writeback is an intervention: the label
+of interest is the downstream change caused by replacing the current extrinsic.
+It cannot be observed before the action.
 
-\section{Selective Pre-Writeback Risk Control}
+\textbf{Risk control and reliability monitoring.}
+Conformal risk control calibrates procedures to user-specified risks under
+formal assumptions \cite{angelopoulos2024conformal}, while confidence and
+out-of-distribution methods detect unreliable neural predictions
+\cite{hendrycks2017baseline}. We do not claim a distribution-free guarantee.
+Our result is a finite audit with an explicit confidence bound. The diagnostic
+goal is also different: we compare the observability of harmful degradation with
+the observability of strict beneficial utility.
 
-For proposal $i$, let $T_i^c$ be the current extrinsic, $T_i^p$ the proposed
-extrinsic, and $X_i^{\mathrm{pre}}$ all information visible before writeback. A
-controller $g$ returns
-\[
- g(T_i^c,T_i^p,X_i^{\mathrm{pre}})\in
- \{\mathrm{accept},\mathrm{defer},\mathrm{flag}\}.
-\]
-Allowed evidence includes raw camera and LiDAR observations, fixed semantic
-regions, projection geometry, multi-camera consistency, and same-scene temporal
-support. Forbidden inputs include annotations, post-writeback detector outputs,
-detector internal activations, and effect labels.
+\section{Problem Formulation}
 
-Offline, a downstream risk $R_0$ compares writing the proposal with retaining
-the current extrinsic:
-\[
- \Delta R_0(i)=R_0(T_i^p)-R_0(T_i^c).
-\]
-A proposal is beneficial when $\Delta R_0<0$, harmful when $\Delta R_0>0$, and
-neutral within numerical tolerance. If $B,H,N$ denote these subsets and $A$ is
-the controller's accept set, the audited objective is to enlarge $|A\cap B|$
-while maintaining $A\cap(H\cup N)=\varnothing$ on the finite evaluation pool.
-This condition describes observed composition, not true-world zero risk.
+For sample $i$, let $T_i^c$ be the current LiDAR-to-camera extrinsic and $T_i^p$
+an estimator's proposal. Let $X_i^{\mathrm{pre}}$ contain all evidence available
+before replacing $T_i^c$. A controller returns
+\begin{equation}
+g(T_i^c,T_i^p,X_i^{\mathrm{pre}})\in
+\{\text{accept},\text{defer},\text{flag}\}.
+\end{equation}
+Acceptance makes a proposal eligible for writeback. Deferral retains the current
+extrinsic. Flagging records an interpretable risk pattern for monitoring; it is
+not a claim that the proposal should be permanently rejected.
 
-\subsection{Controller}
+\subsection{Information Boundary}
 
-\rulemethod{} follows four stages. First, missing semantic, multi-camera, or
-temporal evidence causes deferral. Second, positive support measures whether the
-proposal increases semantically plausible target and structure alignment.
-Third, local risk checks veto proposals showing free-space crossings, boundary
-damage, unstable temporal support, diffuse evidence, or camera-wise conflicts.
-Finally, a proposal is accepted only when evidence is complete, positive support
-is strong, and every veto remains inactive. Recognizable high-risk cases may be
-flagged for analysis; all other cases are deferred.
+Table~\ref{tab:boundary} defines the decision boundary. Legal evidence must
+exist before the intervention and be computable without annotations. Offline
+effect evidence is used only after the controller is fixed. This distinction is
+the central validity condition of the study.
 
-The predicates and thresholds are fixed before full-pool evaluation. Effect
-labels are never used during controller execution. This structure encodes an
-asymmetric cost: accepting a poorly supported update is more consequential than
-deferring a potentially beneficial one.
+\begin{table}[t]
+\centering
+\small
+\begin{tabularx}{\linewidth}{YY}
+\toprule
+Legal for execution & Offline evaluation only \\
+\midrule
+Current and proposed extrinsics & Ground-truth 3D boxes \\
+Raw images and LiDAR points & Post-writeback detector metrics \\
+Fixed semantic regions & Beneficial/harmful/neutral labels \\
+Projection and geometric support & Detector activations after writeback \\
+Multi-camera and temporal agreement & Label-aware oracle selections \\
+Evidence availability indicators & Thresholds selected on held-out labels \\
+\bottomrule
+\end{tabularx}
+\caption{Pre-writeback information boundary.}
+\label{tab:boundary}
+\end{table}
+
+\subsection{Offline Effect Labels}
+
+The offline protocol compares downstream risk after writing the proposal with
+risk under the current extrinsic:
+\begin{equation}
+\Delta R_0(i)=R_0(T_i^p)-R_0(T_i^c).
+\end{equation}
+The primary $R_0$ averages missed-ground-truth risk over the ten nuScenes
+detection classes and center-distance thresholds of 0.5, 1, 2, and 4 meters. A
+proposal is \beneficial{} if $\Delta R_0<0$, \harmful{} if $\Delta R_0>0$, and
+\neutral{} within numerical tolerance.
+
+Neutral proposals are included in contamination because the strict writeback
+objective requires evidence of improvement, not only absence of measured
+degradation. This choice distinguishes \emph{safety} (avoid harmful writes) from
+\emph{effectiveness} (write only when benefit is supported).
+
+Let $B,H,N$ be the three outcome sets and $A_g$ the proposals accepted by $g$.
+The finite audited objective is
+\begin{equation}
+\max_g |A_g\cap B| \quad \text{s.t.}\quad
+A_g\cap(H\cup N)=\varnothing.
+\end{equation}
+The constraint is evaluated on a finite candidate pool. Satisfying it does not
+imply zero population risk.
+
+\section{CalibGuard}
+
+\rulemethod{} is a fixed, defer-first controller. It does not predict the
+offline label directly. Instead, it constructs a pre-writeback certificate from
+three evidence groups and accepts only their intersection.
+
+\textbf{Positive support.}
+The controller measures whether the proposed extrinsic increases projected
+support in semantically plausible target and structure regions. It aggregates
+evidence across cameras so that one favorable view cannot dominate a conflicting
+multi-view pattern.
+
+\textbf{Observability and persistence.}
+The controller verifies that the semantic, projection, multi-camera, and
+same-scene temporal evidence required for a decision is present. Temporal support
+tests whether a favorable pattern persists beyond a single frame. Missing or
+unstable evidence causes deferral.
+
+\textbf{Localized risk.}
+Risk checks search for free-space crossings, boundary damage, weak structural
+support, camera-wise risk tails, and conflicts between positive evidence and
+localized degradation. A triggered hard or secondary-risk condition vetoes
+acceptance.
+
+The decision procedure is
+\begin{enumerate}
+    \item defer if required evidence is incomplete;
+    \item compute positive, multi-camera, and temporal support;
+    \item flag or defer if a localized risk or instability condition fires;
+    \item accept only when support is sufficient and every veto is inactive.
+\end{enumerate}
+All conditions are fixed before the full-pool audit. Labels and downstream
+changes are never controller inputs. The controller is deliberately asymmetric:
+weak positive evidence cannot override a risk veto, while uncertainty defaults
+to retaining the current calibration.
 
 \section{Experimental Protocol}
 
-We use nuScenes trainval \cite{caesar2020nuscenes}. BEVCalib supplies candidate
-extrinsics, and downstream effects are measured with a BEVFusion perception
-pipeline \cite{liu2022bevfusion} implemented through OpenPCDet
-\cite{openpcdet2020}. The full evaluation has 68,298 candidate rows. Direct
-writeback accepts every candidate and provides the raw composition baseline.
+\subsection{Candidate and Effect Evaluation}
 
-The primary label uses average missed-ground-truth risk across ten nuScenes
-classes and center-distance thresholds of 0.5, 1, 2, and 4 meters. Controller
-features are computed before writeback; labels are attached only for evaluation.
-We report accepted-set composition, beneficial coverage, and contamination,
-where contamination means harmful or neutral accepts.
+Experiments use nuScenes trainval \cite{caesar2020nuscenes}. BEVCalib supplies
+candidate extrinsics, and their downstream effects are evaluated with a
+BEVFusion perception pipeline \cite{liu2022bevfusion} implemented through
+OpenPCDet \cite{openpcdet2020}. The resulting pool contains 68,298 candidate
+rows. ``No update'' retains the current extrinsic. ``Direct writeback'' accepts
+every proposal and reveals the unfiltered outcome composition.
 
-For zero observed contamination among $n$ accepted proposals, the one-sided
-95\% Clopper--Pearson upper bound is
-\[
- p_{\mathrm{upper}}=1-0.05^{1/n}.
-\]
-This explicitly separates a zero observed count from a claim of zero underlying
-risk.
+The central controller result is the repository's frozen aggregate audit. The
+Stage22--24 diagnostic tables used below remain machine-readable in the current
+workspace. The release-grade Stage10 per-candidate lock referenced by the
+project records is not present in the current checkout; consequently, we report
+the aggregate result but do not claim that the present package independently
+reconstructs every accepted row.
+
+\subsection{Diagnostic Questions}
+
+We use existing held-out diagnostic results to answer two questions. First, can
+pre-writeback evidence distinguish harmful proposals from safe proposals, where
+safe combines beneficial and neutral outcomes? Second, can the same evidence
+distinguish beneficial proposals from neutral ones? The first measures safety
+observability; the second measures strict utility observability.
+
+The diagnostics use calibration data for model fitting and reserve held-out
+labels for evaluation. They do not select an execution threshold or add accepted
+proposals. We report area under the ROC curve (AUC), average precision (AP), and
+the outcome composition among high-scoring held-out proposals.
+
+\subsection{Finite-Sample Uncertainty}
+
+If a finite accepted set of size $n$ contains zero observed contaminations, the
+one-sided 95\% Clopper--Pearson upper bound is
+\begin{equation}
+p_{\mathrm{upper}}=1-0.05^{1/n}.
+\end{equation}
+This quantity is an uncertainty statement under a binomial model. It prevents a
+zero count from being reported as proof of zero underlying risk.
 
 \section{Results}
 
-\subsection{Main Result}
+\subsection{Selective Writeback Finds a Small Observed-Clean Subset}
 
-Table~\ref{tab:main} gives the central comparison. Direct writeback shows that
-only 7.66\% of candidates are beneficial, while harmful and neutral writes are
-common. \rulemethod{} accepts 332 candidates, all beneficial in the recorded
-offline labels. The accepted set is 0.4861\% of all candidates and 6.3492\% of
-all beneficial candidates.
+Direct writeback contains 5,229 beneficial, 4,334 harmful, and 58,735 neutral
+proposals (Table~\ref{tab:main}). Only 7.66\% of unfiltered proposals are
+beneficial. The writeback decision is therefore substantive: automatically
+accepting a geometrically plausible candidate usually produces no measured
+benefit and sometimes degrades the downstream outcome.
+
+\rulemethod{} accepts 332 proposals, all beneficial under the recorded offline
+labels, with no observed harmful or neutral accept. This is 0.4861\% of all
+proposals and 6.3492\% of beneficial proposals. The controller trades most
+potential benefit for precision under the strict utility objective.
 
 \begin{table}[t]
 \centering
 \small
 \begin{tabular}{lrrrr}
 \toprule
-Method & Accept & Ben. & Harm. & Neutral \\
+Decision & Accepted & Ben. & Harm. & Neutral \\
 \midrule
 No update & 0 & 0 & 0 & 0 \\
 Direct writeback & 68,298 & 5,229 & 4,334 & 58,735 \\
 \rulemethod{} & 332 & 332 & 0 & 0 \\
 \bottomrule
 \end{tabular}
-\caption{Full-pool writeback results. Zero harmful and neutral accepts are
-finite observed counts, not a deployment guarantee.}
+\caption{Finite full-pool writeback audit. The last row reports observed
+composition, not guaranteed population risk.}
 \label{tab:main}
 \end{table}
 
-With $n=332$, the exact one-sided 95\% contamination upper bound is 0.008983;
-the rule-of-three approximation is $3/332=0.009036$. Thus the defensible result
-is an observed-clean subset with an upper contamination bound of approximately
-0.9\%, rather than a zero-risk controller.
+For $n=332$, the one-sided 95\% upper bound on accepted-set contamination is
+0.008983. The rule-of-three approximation is $3/332=0.009036$. Thus ``0 observed
+contaminations'' supports an approximately 0.9\% upper confidence bound under
+the model, not a claim that real-world contamination is exactly zero.
 
-\subsection{Why Broader Acceptance Is Difficult}
+\subsection{Risk Is More Observable Than Strict Utility}
 
-We evaluate whether existing pre-writeback evidence separates three offline
-outcomes on a held-out split. Harmful proposals are highly separable from safe
-(beneficial or neutral) proposals: AUC is 0.9804 and average precision is
-0.9180. Beneficial proposals are much harder to distinguish from neutral ones:
-AUC is 0.6861 and average precision is 0.1457.
+Table~\ref{tab:observability} shows a large diagnostic gap. On held-out data,
+legal pre-writeback evidence separates harmful proposals from safe proposals
+with AUC 0.9804 and AP 0.9180. It separates beneficial proposals from neutral
+ones with AUC 0.6861 and AP 0.1457. The same evidence that supports effective
+risk vetoes is therefore much less informative about whether a safe-looking
+proposal will produce a strict downstream improvement.
 
-Targeted utility features---support realization, no-op proxies, temporal
-persistence, multi-camera agreement, spatial coupling, and source/rank
-contrast---raise beneficial-versus-neutral AUC only to 0.6882 and average
-precision to 0.1496. Among the 500 highest-scoring held-out rank-0 proposals,
-only 85 are beneficial, 10 are harmful, and 405 are neutral. The beneficial
-clean prefix remains zero. These diagnostics do not define a new execution
-policy; they show that the current information is substantially better at
-recognizing degradation than at proving strict benefit.
+Targeted utility evidence combines support realization, a no-op proxy, temporal
+persistence, multi-camera agreement, spatial risk--utility coupling, and
+source/rank contrast. Beneficial-versus-neutral AUC rises to 0.6882 and AP to
+0.1496, gains of only 0.0021 and 0.0040. This small change does not close the
+utility gap.
 
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{lcc}
+\begin{tabularx}{\linewidth}{Yccc}
 \toprule
-Held-out diagnostic & AUC & AP \\
+Held-out task & AUC & AP & Role \\
 \midrule
-Harmful vs. safe & 0.9804 & 0.9180 \\
-Beneficial vs. neutral & 0.6861 & 0.1457 \\
-Targeted utility vs. neutral & 0.6882 & 0.1496 \\
+Harmful vs. safe & 0.9804 & 0.9180 & Risk diagnostic \\
+Beneficial vs. neutral & 0.6861 & 0.1457 & Utility diagnostic \\
+Targeted utility vs. neutral & 0.6882 & 0.1496 & Utility diagnostic \\
 \bottomrule
-\end{tabular}
-\caption{Pre-writeback observability. Risk is much easier to identify than
-strict beneficial utility. All rows are diagnostic-only.}
+\end{tabularx}
+\caption{Pre-writeback observability. All results are diagnostic-only and do
+not define an execution policy.}
 \label{tab:observability}
 \end{table}
 
-\subsection{Candidate-Bank Headroom}
+Ranking behavior makes the limitation concrete. An earlier held-out rank-0
+score produces 77 beneficial, 0 harmful, and 423 neutral proposals in its top
+500. A split-stability variant produces 80/1/419. Targeted utility features move
+the composition to 85/10/405. The beneficial clean prefix remains zero. Better
+average discrimination does not yield a threshold suitable for strict-benefit
+writeback.
 
-The available candidate bank contains additional beneficial proposals. An
-offline top-$m$ oracle over BEVCalib and a second candidate source selects 6,280
-beneficial proposals with no harmful or neutral rows. This oracle directly uses
-offline labels and is not executable. Its gap from the 332 accepted proposals
-therefore measures candidate-bank headroom, not controller performance. Together
-with Table~\ref{tab:observability}, it locates the bottleneck: beneficial
-candidates exist, but current legal evidence does not identify them cleanly.
+\subsection{Useful Candidates Exist Beyond the Accepted Set}
+
+Low controller coverage could reflect either a poor candidate bank or weak
+selection evidence. The existing top-$m$ candidate bank helps distinguish these
+explanations. Direct writeback over 136,596 BEVCalib and second-source rows
+contains 10,252 beneficial, 12,024 harmful, and 114,320 neutral outcomes. A
+label-aware oracle selecting the best existing source/rank candidate per sample
+identifies 6,280 beneficial outcomes with no harmful or neutral selection.
+
+The oracle is intentionally non-executable: it uses offline effect labels. It
+does not demonstrate a better controller. It shows that useful candidates exist
+and that proposal availability is not the only bottleneck. The gap between the
+oracle and legal selectors is evidence for an information problem: the current
+pre-writeback representation does not reliably reveal which safe-looking
+candidate will be strictly beneficial.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabularx}{\linewidth}{Yrrrr}
+\toprule
+Existing candidate-bank view & Select & Ben. & Harm. & Neutral \\
+\midrule
+Top-$m$ direct writeback & 136,596 & 10,252 & 12,024 & 114,320 \\
+Label-aware top-$m$ oracle & 6,280 & 6,280 & 0 & 0 \\
+Held-out diagnostic top-500 & 500 & 85 & 10 & 405 \\
+\bottomrule
+\end{tabularx}
+\caption{Headroom and execution boundary. The oracle uses offline labels; the
+held-out ranking is diagnostic and remains contaminated.}
+\label{tab:headroom}
+\end{table}
 
 \section{Discussion}
 
-The results support selective calibration maintenance under an abstention-first
-objective. They do not show that a manually structured controller is generally
-superior to learning. The fixed controller encodes a useful finite certificate,
-while current diagnostic models expose an observability limitation: degradation
-leaves stronger pre-writeback signatures than strict downstream improvement.
+\subsection{What the Result Establishes}
 
-This distinction also clarifies safety and effectiveness generalization. The
-evidence supports safety-oriented deferral on one candidate-generator and one
-downstream evaluation protocol. It does not establish effectiveness across
-candidate sources, detectors, datasets, or real deployments. A broader claim
-requires preserved candidate semantics and a second camera-sensitive detector,
-neither of which is established by the evidence used in the main result.
+The primary result is narrower than deployment safety and more informative than
+a favorable precision number. It establishes that, under one finite
+nuScenes--BEVCalib--BEVFusion protocol, a pre-writeback certificate can isolate
+a small observed-clean subset without consulting the post-writeback outcome. It
+also identifies why simple expansion is difficult. Harmful degradation has a
+strong observable signature, but absence of risk does not imply downstream
+benefit.
+
+This asymmetry suggests two distinct research targets. \emph{Safety
+generalization} asks whether a controller continues to defer harmful candidates
+under changes in scenes, candidate sources, and downstream systems.
+\emph{Effectiveness generalization} asks whether it can continue to identify
+beneficial candidates at useful coverage. Strong performance on the former does
+not establish the latter. The present evidence is stronger for risk-sensitive
+deferral than for benefit recovery.
+
+\subsection{Why a Fixed Rule Is Scientifically Relevant}
+
+A fixed controller can appear less novel than a learned selector. Its role here
+is not to claim universal superiority. It is an empirical certificate that
+defines a clean finite region and exposes the structure a learned policy must
+recover. The diagnostic probes then test whether current legal features support
+that recovery. Their failure to obtain a clean held-out utility prefix, despite
+high risk AUC and substantial oracle headroom, is the more general result. It
+locates the unresolved problem at utility observability rather than model size or
+candidate count.
+
+\subsection{Alternative Interpretations}
+
+The 332 accepted proposals might be viewed as threshold cherry-picking. Two
+boundaries constrain that interpretation: the controller is frozen before the
+full-pool audit, and diagnostic labels are excluded from execution. Nevertheless,
+the absent per-candidate release artifact prevents the current checkout from
+independently demonstrating the full freeze history. We therefore treat artifact
+restoration as a submission requirement rather than using governance records as
+a substitute for machine-verifiable provenance.
+
+Neutral proposals could also be treated as safe rather than contaminated. Under
+that objective, risk-only selection is much easier, which is consistent with the
+0.980 harmful-versus-safe AUC. Our strict objective counts neutral writebacks as
+failures because an intervention should have evidence of benefit. Reporting both
+views makes the design choice explicit: CalibGuard's strongest evidence concerns
+safety, while its accepted subset additionally meets strict finite utility.
 
 \section{Limitations}
 
-The accepted subset has low recall. All labels arise from a fixed offline
-nuScenes--BEVFusion protocol, and the main evaluation uses one candidate source
-and one downstream detector. The rule contains hand-designed predicates and is
-not shown to be universally optimal. The zero observed contamination count has
-substantial finite-sample uncertainty and can shift under distribution change.
-Finally, the current repository independently preserves the aggregate main
-claim across manuscript and governance records, but the submission package must
-restore or regenerate a release-grade per-candidate audit table before an
-artifact or reproducibility claim is made.
+The study uses one dataset, one primary candidate generator, and one
+camera-sensitive downstream evaluation pipeline. The accepted subset has low
+recall, and its zero observed contamination count has finite-sample uncertainty.
+Offline labels depend on a particular downstream risk definition and numerical
+tolerance. The controller contains hand-designed predicates, and no result here
+establishes global optimality or universal non-learnability.
+
+Cross-source and cross-detector effectiveness remain unresolved. The present
+paper does not use the repository's narrative-only I2PNet supplement as a main
+quantitative result because its referenced machine artifacts are absent from the
+current checkout. The same restriction excludes later Stage24-B2 numbers.
+Finally, the missing release-grade Stage10 per-candidate audit blocks a strong
+artifact-reproducibility claim even though the aggregate 332/0/0 result is
+consistent across the manuscript and project records.
 
 \section{Conclusion}
 
-\method{} treats online calibration writeback as a selective risk-control
-decision rather than automatic acceptance of an estimator output. On a finite
-68,298-candidate evaluation, a conservative controller isolates 332 beneficial
-proposals with no observed harmful or neutral accept and an approximately 0.9\%
-upper confidence bound on contamination. The accompanying diagnostics explain
-the low coverage: current pre-writeback evidence identifies harmful risk far
-more reliably than strict benefit. This supports a bounded conservative result,
-while leaving higher-recall selection and cross-system validation open.
+Online calibration needs a decision layer between estimation and writeback.
+CalibGuard formulates this layer as selective risk control under a strict
+pre-writeback information boundary. In a finite 68,298-candidate audit, its
+defer-first controller identifies 332 beneficial proposals with no observed
+harmful or neutral accept and an approximately 0.9\% upper confidence bound on
+contamination. The broader diagnostic result is an observability gap: current
+evidence recognizes harmful degradation far more reliably than strict beneficial
+utility. This supports conservative deferral and a small high-confidence subset,
+while leaving high-recall selection and cross-system effectiveness as open
+problems.
+
+\section*{Data Availability}
+The study uses the public nuScenes dataset and public method implementations as
+cited. The current repository does not contain a release-grade per-candidate
+artifact supporting independent reconstruction of the main accepted set; no
+artifact-availability claim is made in this draft.
+
+\section*{Ethics Declaration}
+This study uses an existing autonomous-driving dataset and does not involve human
+participants. The controller is not presented as deployment-ready. The principal
+safety concern is overgeneralizing a finite offline result to real operation.
+
+\section*{Author Contributions}
+Anonymous author(s): conceptualization, methodology, software, validation,
+analysis, visualization, and writing.
+
+\section*{Conflict of Interest}
+The author(s) declare no competing interests.
+
+\section*{Funding}
+No external funding is reported in this working draft.
+
+\section*{AI Usage Disclosure}
+AI-assisted tools were used for manuscript structure, language revision, and
+formatting. The author(s) directed the research claims, checked numerical
+statements against repository evidence, and remain responsible for the accuracy
+and integrity of the manuscript.
 
 \bibliographystyle{plain}
 \bibliography{../cvpr2027/references}
