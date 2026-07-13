@@ -106,14 +106,17 @@ The paper makes four contributions:
     high-recall benefit selection.
 \end{itemize}
 
-\begin{figure}[t]
+\begin{figure*}[t]
     \centering
-    \includegraphics[width=\linewidth]{../cvpr2027/figures/problem_definition.pdf}
-    \caption{Calibration estimation produces a candidate extrinsic. \method{}
-    controls writeback before downstream effects are visible. Offline effect
-    labels evaluate the decision but never enter controller execution.}
+    \includegraphics[width=\textwidth]{figures/fig1_system_overview.pdf}
+    \caption{System setting and information boundary. (a) Calibration
+    estimation produces a candidate extrinsic; \method{} controls writeback
+    before downstream effects are visible. (b) Raw observations and geometric,
+    semantic, multi-camera, and temporal evidence are legal for execution.
+    Ground truth, post-writeback metrics, effect labels, and label-aware oracles
+    are restricted to offline evaluation.}
     \label{fig:problem}
-\end{figure}
+\end{figure*}
 
 \section{Related Work}
 
@@ -159,29 +162,10 @@ not a claim that the proposal should be permanently rejected.
 
 \subsection{Information Boundary}
 
-Table~\ref{tab:boundary} defines the decision boundary. Legal evidence must
+Figure~\ref{fig:problem}b defines the decision boundary. Legal evidence must
 exist before the intervention and be computable without annotations. Offline
 effect evidence is used only after the controller is fixed. This distinction is
 the central validity condition of the study.
-
-\begin{table}[t]
-\centering
-\small
-\begin{tabularx}{\linewidth}{YY}
-\toprule
-Legal for execution & Offline evaluation only \\
-\midrule
-Current and proposed extrinsics & Ground-truth 3D boxes \\
-Raw images and LiDAR points & Post-writeback detector metrics \\
-Fixed semantic regions & Beneficial/harmful/neutral labels \\
-Projection and geometric support & Detector activations after writeback \\
-Multi-camera and temporal agreement & Label-aware oracle selections \\
-Evidence availability indicators & Thresholds selected on held-out labels \\
-\bottomrule
-\end{tabularx}
-\caption{Pre-writeback information boundary.}
-\label{tab:boundary}
-\end{table}
 
 \subsection{Offline Effect Labels}
 
@@ -325,7 +309,7 @@ the model, not a claim that real-world contamination is exactly zero.
 
 \subsection{Risk Is More Observable Than Strict Utility}
 
-Table~\ref{tab:observability} shows a large diagnostic gap. On held-out data,
+Figure~\ref{fig:observability}a shows a large diagnostic gap. On held-out data,
 legal pre-writeback evidence separates harmful proposals from safe proposals
 with AUC 0.9804 and AP 0.9180. It separates beneficial proposals from neutral
 ones with AUC 0.6861 and AP 0.1457. The same evidence that supports effective
@@ -338,24 +322,20 @@ source/rank contrast. Beneficial-versus-neutral AUC rises to 0.6882 and AP to
 0.1496, gains of only 0.0021 and 0.0040. This small change does not close the
 utility gap.
 
-\begin{table}[t]
+\begin{figure*}[t]
 \centering
-\small
-\begin{tabularx}{\linewidth}{Yccc}
-\toprule
-Held-out task & AUC & AP & Role \\
-\midrule
-Harmful vs. safe & 0.9804 & 0.9180 & Risk diagnostic \\
-Beneficial vs. neutral & 0.6861 & 0.1457 & Utility diagnostic \\
-Targeted utility vs. neutral & 0.6882 & 0.1496 & Utility diagnostic \\
-\bottomrule
-\end{tabularx}
-\caption{Pre-writeback observability. All results are diagnostic-only and do
-not define an execution policy.}
-\label{tab:observability}
-\end{table}
+\includegraphics[width=\textwidth]{figures/fig2_observability_gap.pdf}
+\caption{Risk--utility observability gap. (a) Held-out harmful-versus-safe
+discrimination is strong, whereas beneficial-versus-neutral discrimination is
+weak and improves only marginally with targeted utility evidence. (b) The
+top-500 proposals remain neutral-dominated across three diagnostic rankings.
+(c) Current pre-writeback evidence supports risk-sensitive deferral more
+strongly than high-recall benefit selection. All panels are diagnostic-only.}
+\label{fig:observability}
+\end{figure*}
 
-Ranking behavior makes the limitation concrete. An earlier held-out rank-0
+Ranking behavior makes the limitation concrete (Figure~\ref{fig:observability}b).
+An earlier held-out rank-0
 score produces 77 beneficial, 0 harmful, and 423 neutral proposals in its top
 500. A split-stability variant produces 80/1/419. Targeted utility features move
 the composition to 85/10/405. The beneficial clean prefix remains zero. Better
@@ -378,22 +358,18 @@ oracle and legal selectors is evidence for an information problem: the current
 pre-writeback representation does not reliably reveal which safe-looking
 candidate will be strictly beneficial.
 
-\begin{table}[t]
+\begin{figure*}[t]
 \centering
-\small
-\begin{tabularx}{\linewidth}{Yrrrr}
-\toprule
-Existing candidate-bank view & Select & Ben. & Harm. & Neutral \\
-\midrule
-Top-$m$ direct writeback & 136,596 & 10,252 & 12,024 & 114,320 \\
-Label-aware top-$m$ oracle & 6,280 & 6,280 & 0 & 0 \\
-Held-out diagnostic top-500 & 500 & 85 & 10 & 405 \\
-\bottomrule
-\end{tabularx}
-\caption{Headroom and execution boundary. The oracle uses offline labels; the
-held-out ranking is diagnostic and remains contaminated.}
-\label{tab:headroom}
-\end{table}
+\includegraphics[width=\textwidth]{figures/fig3_candidate_headroom.pdf}
+\caption{Candidate headroom and execution boundary. (a) The frozen controller
+selects a small observed-clean subset; the held-out diagnostic ranking is
+contaminated; and the label-aware oracle exposes substantially larger beneficial
+headroom. The symmetric-log scale preserves the selected-set size contrast.
+(b) Both the frozen controller and oracle are 100\% beneficial in their recorded
+finite selections, but only the former is execution-legal. Oracle results use
+offline labels and cannot be interpreted as controller performance.}
+\label{fig:headroom}
+\end{figure*}
 
 \section{Discussion}
 
