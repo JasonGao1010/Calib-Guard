@@ -3,6 +3,7 @@
   "ready": false,
   "core_files": [
     "README.md",
+    "task_plan.md",
     "state.md",
     "artifact_index.md",
     "worklog.md"
@@ -1455,8 +1456,8 @@
     {
       "path": "outputs",
       "exists": true,
-      "file_count": 69,
-      "size_bytes": 147999422
+      "file_count": 88,
+      "size_bytes": 198780656
     },
     {
       "path": "external",
@@ -1467,8 +1468,8 @@
     {
       "path": "scripts/__pycache__",
       "exists": true,
-      "file_count": 183,
-      "size_bytes": 6359825
+      "file_count": 185,
+      "size_bytes": 6468970
     },
     {
       "path": "calibguard/__pycache__",
@@ -1483,7 +1484,7 @@
       "size_bytes": 192
     }
   ],
-  "output_root_file_count": 69,
+  "output_root_file_count": 88,
   "output_chunk_dirs": [],
   "output_backup_or_log_files": [],
   "retired_output_files": [],

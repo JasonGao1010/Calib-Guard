@@ -29,8 +29,8 @@
 
 - `paper/aaai2027/research_contract.md`：标题、RQ、四项贡献、信息边界、确认门、禁用 claim 和止损条件。
 - `paper/aaai2027/aaai27_sprint_plan.md`：2026-07-16 至 2026-07-31 的阶段日程、WP 和完成定义。
-- `paper/aaai2027/claim_evidence_map.md`：claim map v2；区分 supported、partial、blocked、diagnostic 和 oracle。
-- `paper/aaai2027/main.tex`、`paper/aaai2027/main.pdf`：当前工作稿；P1-P3 前数字和结果段不视为冻结稿。
+- `paper/aaai2027/claim_evidence_map.md`：当前 claim map；区分 supported-retrospective、partial、blocked、diagnostic 和 oracle。
+- `paper/aaai2027/main.tex`、`paper/aaai2027/main.pdf`：当前工作稿；正文已改用 P3 scene-grouped OOF 数字并移除旧 Figure 2/3 的跨单位比较，模板仍待迁移。
 - `paper/aaai2027/rewrite_blueprint.md`：早期七页结构草案；与 P0 文件冲突时，以 research contract 和 sprint plan 为准。
 - `paper/aaai2027/p3_observability_protocol.md`：P3 运行前冻结的 rank0 common-input、scene-grouped nested evaluation、模型族、统计量和判定门。
 
@@ -54,11 +54,17 @@ P1 Stage5 raw-trail recovery:
 - `scripts/build_stage5_risk_optimal_effect_labels.py` 已修复相对 CLI 输出路径在写完文件后触发 `Path.relative_to` 崩溃的问题。
 - 当前 P1 machine result 为 `PrimaryEffectTrailRecoveredPolicyTrailBlocked`：effect-label provenance 已恢复；frozen policy、candidate transforms、Stage10.19 lock/hash 和历史开发 scene 仍缺。
 
-P3 observability family（pre-run frozen）：
+P3 observability family（completed）：
 
 - 主池固定为两个候选源共享且证据完整的 rank0 common-input pool：68,298 行、34,149 个 sample、850 个 scene。
 - 完整 top-m 池缺少 I2PNet rank1 的标签和合法特征，不进入主诊断，也不使用 oracle 选择补写。
-- 预定输出由 `scripts/audit_aaai_p3_scene_observability.py` 生成；运行前只以 `paper/aaai2027/p3_observability_protocol.md` 为准，旧 Stage24 fixed-split 数字只作 legacy reference。
+- `scripts/audit_aaai_p3_scene_observability.py`：按预冻结协议执行四个 learned families、五个 outer scene folds、inner scene validation、五个 seeds、10,000 scene bootstrap、LOSO、top-k/coverage 和分层统计。
+- `outputs/aaai_p3_observability_report.json`、`paper/aaai2027/p3_observability_report.md`：canonical decision 为 `RetrospectiveObservabilityGapSupportedWithNightStratumCaveat`。
+- `outputs/aaai_p3_feature_manifest.csv`、`outputs/aaai_p3_fold_manifest.csv`、`outputs/aaai_p3_hyperparameter_selection.csv`、`outputs/aaai_p3_fold_metrics.csv`、`outputs/aaai_p3_model_metrics.csv`：feature/split/model 主审计表。
+- `outputs/aaai_p3_bootstrap_summary.csv`、`outputs/aaai_p3_scene_metrics.csv`、`outputs/aaai_p3_loso_influence.csv`、`outputs/aaai_p3_topk_composition.csv`、`outputs/aaai_p3_coverage_curve.csv`、`outputs/aaai_p3_stratified_metrics.csv`：统计和论文支撑表。
+- `outputs/aaai_p3_oof_scores.csv` 与 `outputs/aaai_p3_scene_bootstrap.csv`：可由脚本和冻结输入确定性重建的本地大表，默认不进 Git；前者 68,298 行，后者 230,000 行。
+- 主结论：四模型 scene-macro risk AUC 为 0.9522–0.9698，utility AUC 为 0.5880–0.6050；四个 paired gap 95% lower bound 均高于 0.355，utility clean prefix 均为 0。两个 source 方向一致，但 description-derived night/dark harmful-risk AUC 只有 0.8415–0.9052。linear-margin utility top-500 为 80/18/402；其 cutoff 位于 1,497-row equal-score block，排序使用 score 后接 candidate ID 的冻结二级键，prefix 只计完整 score block。
+- 旧 Stage24 fixed-split 数字仅作 legacy reference；P3 不选 threshold、不新增 accept、不授权 RUDA，也不声称 untouched confirmation。
 
 `paper/cvpr2027/` 是当前 bounded-controller baseline 稿，不是深度学习新稿。
 
@@ -188,7 +194,7 @@ P3 observability family（pre-run frozen）：
 - `outputs/stage10_25_forbidden_claim_scan.txt`
 - `outputs/stage10_25_paper_closure_audit.md`
 
-读法：这是当前最重要的 canonical evidence。主结果是 full 68,298 上 332 beneficial / 0 harmful / 0 no-risk。Stage10.19 是论文提交前的 final locked audit：它把 BEVCalib-natural full candidate pool、frozen policy、逐候选 `T_base / T_prop / action / bucket / offline_label / DeltaH` 和 sha256 hash 固定在一起。Stage10.20 只读 Stage10.19，检查 accepted 332 不是近零 no-op 或 label-threshold artifact；accepted rotation median 约 0.605 deg、translation median 约 0.0815 m、主 reprojection shift median 约 18.87 px，near-zero accepted 为 0。Stage10.21 只读 Stage10.19/10.20，把 332/0/0 写成 finite-sample observed-clean reliability：精确 95% contamination upper bound 为 0.008983，rule-of-three 近似为 0.009036，不能读成真实风险严格为 0。Stage10.22 只读 Stage10.19 和 Stage18B，把 certificate ablation 整理成最终主文表；它证明任一关键证据族缺失都会污染 clean accept，不证明某个模块单独贡献最大。Stage10.23 只读 Stage10.19/10.20/Stage11 OOF 和 frozen policy table，把低召回解释成 defer-boundary evidence：4,897 个 missed beneficial 在当前 pre-update 特征空间里与 harmful/no-risk 混叠，四条 release order 都会早期污染；它不改 policy，不新增 accept。Stage10.24 只读 Stage10.19/10.23 审计链和真实 nuScenes 图像/点云，把 clean accept、harmful defer、no-risk defer 和 ambiguity pairs 做成定性说明图；它不提供新统计证明，不改 policy，不新增 accept。Stage10.25 只做 paper-facing closure audit：检查主文、README、claim map、figure inventory 与 Stage10.19-10.24 产物是否一致；它不新增实验、不改 policy、不新增 accept，完成后 Stage10 主线可冻结。
+读法：这里登记的是历史 Stage10 evidence family，不是当前可独立复验的 canonical lock。项目记录把 Stage10.19 描述为 final locked audit，并把 full 68,298 上的 controller composition 写成 332 beneficial / 0 harmful / 0 no-risk；但 Stage10.19 policy/transform/per-candidate lock 当前缺失。现有主机只能用恢复的 Stage5 raw trail验证 direct 5,229/4,334/58,735，再从后期 Stage23B 表回溯重建 332/0/0 composition。Stage10.20–10.25 的历史摘要和残存 supporting outputs不得替代缺失的 freeze provenance、historical development split 或 scene-disjoint confirmation。
 
 ### Stage 11-12：学习负边界和 CVPR baseline package
 
@@ -351,7 +357,7 @@ P3 observability family（pre-run frozen）：
 - `outputs/stage18i_i2pnet_natural_transfer_report.json`
 - `outputs/stage18i_i2pnet_natural_transfer_audit.md`
 
-读法：Stage18I 在 Stage18H 的 34,149 行 I2PNet-natural rank0 common-input pool 上执行冻结 Stage10 CalibGuard-Rule。`ready=true`、`transfer_status=clean_transfer_with_supplement_level_coverage`：direct-writeback baseline 是 2,521 beneficial / 3,848 harmful / 27,780 no-risk；`R0_safe_accept` 是唯一 accepted bucket，得到 186 beneficial / 0 harmful / 0 no-risk。high-confidence 和 quality buckets 只作诊断，Stage18H labels 只作 audit labels，`policy_changed=false`、`threshold_retuned=false`、`stage18i_accept_merged_into_main_table=false`。compatible diagnostic 必须同时记录 Stage18H rank0 compatible subset 2,463 和 Stage18F native compatible rows 4,918，不能混用。
+读法：这里列出的是历史 Stage18I machine family 的预期文件名和叙事记录；当前 checkout 中该 family 缺失。历史记录为 I2PNet-natural rank0 common-input 上 186 beneficial / 0 harmful / 0 no-risk，但恢复前不能写成当前 `ready=true`、不能并入主表，也不能承担 controller transfer 或多上游泛化结论。Stage18H direct-writeback labels仍可作为 P3 rank0 source 的离线 outcome evidence。
 
 ### Stage 20-B：second-downstream replacement screening
 
@@ -701,31 +707,16 @@ P3 observability family（pre-run frozen）：
 
 `outputs/` 里还有大量 smoke、intermediate、inspection、ablation 和历史探索文件。它们当前不移动、不删除，统一视为 supporting / legacy evidence。当前 canonical gate、论文包、导师报告和 Stage18 blocker 边界仍可引用其中一部分产物。
 
-## 9. 当前审计状态
+## 9. 审计产物索引与当前边界
 
-- opening、local-pair、reproduction、mathematical claim contract、workspace consistency、data governance 和 workspace hygiene 均有对应 canonical audit output。
-- Stage10.19 final locked full audit family 当前缺失；332/0/0 是历史冻结主结果，恢复前不能宣称当前 checkout 可独立复验。
-- Stage10.20 accepted update non-triviality audit 当前为 ready；它只证明 accepted update 不是 no-op，不改 policy、不新增 accept。
-- Stage10.24 qualitative case panel 当前为 ready；它只说明 Stage10.23 defer-boundary 的真实案例形态，不改 policy、不新增 accept。
-- Stage18A-H 的主要审计入口仍可检索；Stage18I machine family 当前缺失，186/0/0 仅保留为待恢复的历史 supplement result。
-- Stage21-A safety certificate compiler 当前为 ready，但 `result_level=Fail`；它是 methodization boundary evidence，不改 Stage10 主表。
-- Stage21-B token evidence head 当前为 ready，但 `result_level=Fail`；formal certificate 为 0/0/0，诊断小岛为 3/0/0 且不用于决策；它是 learning-boundary evidence，不改 Stage10 主表。
-- Stage21-C clause/veto grammar induction 当前为 ready，但 `result_level=Fail`；calibration union 为 6/0/0，BEVCalib full 为 6/1/11，I2PNet 为 3/4/17；它是 structure-boundary evidence，不改 Stage10 主表。
-- Stage21-D evidence utilization inventory 当前为 ready，`result_level=DiagnosticOnly`；它记录 token coverage、missing-token label breakdown、camera/sweep coverage 和 gap priority，不改 Stage10 主表。
-- Stage21-E bounded full-res/full-point pilot 当前为 ready，`result_level=NegativeOrMixedDiagnosticSignal`；它记录 2786 行 bounded subset、四种 feature version 的 diagnostic scores 和 top-k curves，不改 Stage10 主表。
-- Stage22-A full data-to-downstream contract audit 当前为 ready；它记录 34,149 sample rows、136,596 candidate-bank rows 和 68,298 rank0 downstream packet rows，不生成新外参、不改 Stage10 主表。
-- Stage22-B candidate-bank headroom oracle 当前为 ready；primary rank0 bank oracle 为 4,586 beneficial / 0 harmful / 0 no-risk，`oracle_used_for_policy_execution=false`。
-- Stage22-C I2PNet top-m label materialization 当前为 ready；I2PNet rank1/top-m 34,149 / 34,149 行 labels 已补齐，rank1 标签为 2,502 beneficial / 3,842 harmful / 27,805 no-risk，BEVCalib+I2PNet top-m bank oracle 为 6,280 beneficial / 0 harmful / 0 no-risk，`oracle_used_for_policy_execution=false`、`policy_changed=false`、`threshold_retuned=false`。
-- Stage23-A hard-boundary dataset 当前为 ready；它记录 25,214 个 hard candidate、23,630 个 hard pair、4,897 个 triplet 和 34,149 行 source-disagreement table，不训练 selector、不改 Stage10 主表。
-- Stage23-B unified pre-writeback evidence table 当前为 ready；它记录 136,596 行 candidate evidence 和 34,149 行 rank0 relation table，不训练 selector、不改 Stage10 主表。
-- Stage23-C rank0 Moat Ranker diagnostic 当前为 ready，但 `result_level=DiagnosticBlockedHeldoutTop500Contaminated`；full top-500 为 500/0/0，held-out top-500 为 77/0/423，不选 threshold、不新增 accept。
-- Stage23-C2 held-out no-risk autopsy 当前为 ready，`result_level=NoRiskAutopsyReady`；它定位 423 个 held-out no-risk false-moat rows 的污染来源，不训练 selector、不选 threshold、不新增 accept，Stage23-D 仍暂停。
-- Stage23-C3 split-stable no-gain head diagnostic 当前为 ready，`result_level=NoGainHeadDiagnosticMixedStillBlocked`；primary held-out top-500 为 80/1/419，相比 baseline 77/0/423 没有形成 clean prefix，不选 threshold、不新增 accept，Stage23-D 仍暂停。
-- Stage23-QA substrate integrity audit 当前为 ready，`result_level=MinorIssuesProceedWithCaveats`；它没有发现 blocking substrate mismatch，但把 C3 validation 降级为 development diagnostic。
-- Stage23-C4 legal-feature separability audit 当前为 ready，`result_level=MixedNeedEvidenceAndProtocol`；最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408，不选 threshold、不新增 accept，Stage23-D 仍暂停。
-- Stage23-L label objective sensitivity audit 当前为 ready，`result_level=ObjectiveMismatchLikely`；Stage23-C held-out top-500 在 safe-nondegrading 下为 500 safe / 0 harmful，benefit rate 为 0.154；C3 held-out top-500 仍有 1 harmful，不选 threshold、不新增 accept，Stage23-D 仍暂停。
-- Stage24_0 workspace substrate review 当前为 ready，`result_level=SubstrateReadyForStage24A`；candidate bank、final labels、split、feature leakage、remote sync 和 Stage22/23 critical count reproduction 都无 blocking issue。`recommended_next_stage` 字段为 Stage24-A observability gap audit；RUDA 训练和新增 accept 均未开始。
-- Stage24-A observability gap audit 当前为 ready，`result_level=ObservabilityGapConfirmedProceedStage24B`；held-out harmful-vs-safe AUC 为 0.9804，beneficial-vs-no-risk AUC 为 0.6861，safe prefix 为 7,583，beneficial clean prefix 为 0。它确认当前写回前证据的 harmful-risk 可观测性强于 strict utility 可观测性；不训练 RUDA、不选 threshold、不新增 accept。`recommended_next_stage=Stage24-B targeted utility evidence`。
-- Stage24-B targeted utility evidence audit 当前为 ready，`result_level=TargetedUtilityEvidenceMixedStillBlocked`；beneficial-vs-no-risk held-out AUC/AP 为 0.6882 / 0.1496，held-out rank0 top-500 为 85 / 10 / 405，Stage23-C2 false moat suppression 为 310 / 423，beneficial clean prefix 为 0。它说明 targeted utility evidence 仍不足以进入 RUDA training。
-- Stage24-B2 machine family 当前缺失；历史叙事记录为 `NO_GO_RUDA`、0.7157 / 0.1674、105 / 0 / 395 和 beneficial clean prefix 0，恢复前不得当作当前可机验结果。
-- `paper/cvpr2027/main.pdf` 是当前已编译作者稿。
+- 本索引前文保留旧 Stage 文件名，作用是定位历史 provenance；文件名出现不等于当前 checkout 中仍可读取，也不等于旧 `ready` 状态仍有效。
+- AAAI-P3 当前可机验：`outputs/aaai_p3_observability_report.json` 为 `ready=true`，四模型 scene-grouped OOF 主门通过，带 night/dark 描述子集 caveat。
+- P3 的可复核材料包括协议、主报告、feature/fold/model/bootstrap/LOSO/top-k/coverage/strata 表，以及本地大表 OOF scores 和 scene bootstrap。大表不进入 Git。
+- P1 Stage5 primary effect trail 已恢复并隔离重建；68,298 个 BEVCalib candidate IDs 与 Stage23B 零错配。Stage10 frozen policy chronology 未恢复。
+- `outputs/workspace_consistency_audit.json` 当前 `ready=false`，failure count 为 301；旧 Stage12–24 canonical families 大量缺失。
+- `outputs/mathematical_claim_contract_audit.json` 当前 `ready=false`，42 项检查失败；缺失 Stage10 locked table 和旧 finite-evidence families。
+- `outputs/workspace_hygiene_audit.json` 当前 `ready=false`，failure count 为 255；主体是旧 canonical outputs/reports 缺失。
+- `outputs/readme_visualization_integrity_audit.json` 当前 `ready=false`；旧 README visualization tree 缺失。
+- `outputs/reproduction_gate_readiness.json` 是 Stage18D 时期的 legacy snapshot，内部局部 gate 状态不能代表当前完整复现状态。
+- Stage10.19、Stage18I、Stage24-B2 machine family 当前缺失。332/0/0 只作 retrospective controller composition；186/0/0 和旧 B2 数字只列恢复边界。
+- 当前 AAAI 作者稿在 `paper/aaai2027/`；`paper/cvpr2027/` 只作历史 provenance 和写作素材。

@@ -57,10 +57,11 @@ The fourth contribution is the main AAAI-facing distinction. It turns low recall
 
 ### Chain C — Low coverage follows an information asymmetry
 
-- Evidence: Stage24A held-out harmful-vs-safe AUC/AP = 0.9804/0.9180; beneficial-vs-neutral = 0.6861/0.1457.
-- Evidence: Stage24B improves beneficial-vs-neutral only to 0.6882/0.1496; held-out rank0 top-500 remains 85/10/405 with clean prefix 0.
-- Claim: current legal evidence represents degradation more clearly than strict benefit.
-- Boundary: these are diagnostic probes, not execution policies.
+- Evidence: P3 evaluates four predeclared learned families with scene-grouped nested OOF on the 68,298-row two-source rank0 common pool.
+- Evidence: harmful-vs-safe scene AUC is 0.9522–0.9698, beneficial-vs-neutral scene AUC is 0.5880–0.6050, and every paired gap 95% lower bound exceeds 0.355.
+- Evidence: all four utility top-500 sets are no-risk dominated and all beneficial-only prefixes are 0. The direction holds for both candidate sources; night/dark descriptions attenuate harmful-risk AUC to 0.8415–0.9052.
+- Claim: current legal evidence represents degradation more clearly than strict benefit under the audited population, feature set, and model menu.
+- Boundary: these are retrospective diagnostics, not execution policies, untouched confirmation, or an impossibility result.
 
 ### Chain D — Candidate scarcity is not the primary bottleneck
 
@@ -103,9 +104,9 @@ The fourth contribution is the main AAAI-facing distinction. It turns low recall
 
 ### Page 5 — Information-boundary experiments
 
-- Stage24A/B results reframed as risk and utility observability experiments.
-- Table comparing held-out AUC/AP.
-- Top-500 composition demonstrating false utility moat.
+- P3 common-protocol risk and utility observability experiment.
+- Table comparing four-model pooled AUC/AP, scene AUC/CI, and paired gaps.
+- Common-population top-500 composition demonstrating no-risk utility contamination.
 - Interpret why a strong risk detector does not imply a high-precision benefit selector.
 
 ### Page 6 — Headroom, counterarguments, and discussion
@@ -132,7 +133,7 @@ The fourth contribution is the main AAAI-facing distinction. It turns low recall
 | Figure 1: decision-layer overview | Defines the new problem | Existing figure can be redesigned; no new experimental data |
 | Table 1: legal information boundary | Prevents label leakage ambiguity | Method/protocol statement |
 | Table 2: primary writeback result | Supports the finite observed-clean subset | Aggregate main result; source artifact restoration still required |
-| Figure 2: risk–utility observability gap | Carries the AAAI-facing empirical insight | Reconstruct only from existing Stage24 tables, no experiment rerun |
+| Table: P3 risk–utility observability gap | Carries the AAAI-facing empirical insight | Completed scene-grouped OOF evidence; four learned families and common rank0 pool |
 | Table 3: diagnostic and oracle boundary | Separates executable controller, diagnostic probes, and label oracle | Existing Stage22–24 artifacts |
 
 ## Content explicitly removed from the old narrative
@@ -147,4 +148,4 @@ The fourth contribution is the main AAAI-facing distinction. It turns low recall
 
 ## Drafting gate
 
-After user approval, replace `paper/aaai2027/main.tex` from the first line rather than revising the current text. The new draft must follow this architecture, compile cleanly, and undergo a claim/citation audit before delivery.
+The P3 results pass has updated `paper/aaai2027/main.tex`. The remaining drafting gate is official-template migration plus claim/citation and provenance audit; no legacy Stage24 single-split number may return as a headline.

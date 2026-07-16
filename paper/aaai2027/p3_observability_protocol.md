@@ -22,7 +22,7 @@ The audit asks whether harmful-risk remains more observable than strict utility 
 - Expected labels: 5,130 beneficial, 6,015 harmful, and 57,153 no-risk.
 - Each scene is assigned to exactly one outer fold. The two source candidates for a sample always remain together.
 
-The full 136,596-row top-m bank is excluded from this audit because the current checkout lacks the 34,149 I2PNet rank1 effect-label rows and those rows do not have a complete legal-feature trail in the surviving table. Missing rows will not be imputed or reconstructed from oracle choices.
+The full 136,596-row top-m bank is excluded because I2PNet rank1 does not have the complete scene assignment and legal-feature trail required by the common-input audit. Separate offline labels, where available, do not repair that execution-feature gap. Missing fields will not be imputed or reconstructed from oracle choices.
 
 ## Legal information boundary
 
@@ -85,3 +85,11 @@ The method-route exception is evaluated but cannot be activated after its frozen
 - If a fold contains only one task class, the audit is blocked rather than silently dropping the fold.
 - If fewer than three learned families complete five-seed out-of-fold evaluation, the multi-model claim is blocked.
 - P3 results do not change the frozen controller, select a writeback threshold, add accepts, or authorize RUDA.
+
+## Post-run reproducibility clarification
+
+This clarification was added after the first full run in response to an independent output audit; it does not alter the model menu, features, folds, labels, hyperparameter selection, AUC statistics, or decision thresholds.
+
+- Exact score ties use candidate ID ascending as the frozen secondary ordering key. Top-k rows report the cutoff tie-block size and B/H/N composition.
+- Harmful-free and beneficial-only prefixes include only complete score blocks. An equal-score block is never split to create a cleaner threshold.
+- A canonical full run requires the frozen nuScenes `scene.json` SHA-256 and complete coverage of all 850 audited scenes. Missing or changed metadata blocks the full report instead of silently dropping weather/lighting strata.

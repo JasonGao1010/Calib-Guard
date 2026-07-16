@@ -13,6 +13,7 @@ OUTPUT = ROOT / "outputs" / "workspace_hygiene_audit.json"
 
 CORE_FILES = [
     "README.md",
+    "task_plan.md",
     "state.md",
     "artifact_index.md",
     "worklog.md",
@@ -34,9 +35,11 @@ ALLOWED_ROOT_ENTRIES = {
     "outputs",
     "paper",
     "pytest.ini",
+    "recovery",
     "reports",
     "scripts",
     "state.md",
+    "task_plan.md",
     "tests",
     "worklog.md",
 }

@@ -1,0 +1,189 @@
+{
+  "schema_version": "calibguard.aaai27.p3_scene_observability.v2",
+  "phase": "P3_scene_grouped_observability",
+  "generated_at_utc": "2026-07-16T06:42:34.667025+00:00",
+  "ready": true,
+  "smoke": false,
+  "result_level": "RetrospectiveObservabilityGapSupportedWithNightStratumCaveat",
+  "main_conclusion": "Across the predeclared learned families, scene-grouped out-of-fold evidence supports a retrospective risk-utility observability asymmetry; harmful-risk identification is weaker in descriptions mentioning night or dark conditions.",
+  "scope": {
+    "rows": 68298,
+    "samples": 34149,
+    "scenes": 850,
+    "sources": [
+      "BEVCalib-natural",
+      "I2PNet-natural"
+    ],
+    "labels": {
+      "no_risk_change": 57153,
+      "harmful": 6015,
+      "beneficial": 5130
+    },
+    "input": "outputs/stage23b_prewriteback_evidence_table.csv",
+    "input_sha256": "1da140a660fcad30c0a1a9e0b28b90b55f08ab628742b5710ca86bf87e559a8c",
+    "feature_count": 44,
+    "numeric_feature_count": 30,
+    "categorical_feature_count": 14,
+    "outer_folds": 5,
+    "inner_groups": 4,
+    "seeds": [
+      20260716,
+      20260717,
+      20260718,
+      20260719,
+      20260720
+    ],
+    "bootstrap_replicates": 10000
+  },
+  "scene_metadata": {
+    "available": true,
+    "scene_json_sha256": "bdc3211bfbfda652d5e9dab73c45c7132925ca84f869bf45e8e14edeafb1d20b",
+    "covered_scenes": 850,
+    "boundary": "description-derived strata, not measured weather or illumination ground truth"
+  },
+  "magnitude_strata": {
+    "rotation_positive_median_deg": 0.3862495,
+    "translation_positive_median_m": 0.13458900000000001,
+    "tertile_q1": 1.537131977894928,
+    "tertile_q2": 3.7666361923445453
+  },
+  "strata_summary": {
+    "learned_model_level_direction_checks": 36,
+    "learned_model_level_positive_direction_checks": 36,
+    "all_reported_strata_preserve_direction": true,
+    "night_risk_auc_min": 0.8414682841459441,
+    "night_risk_auc_max": 0.9052425020230281,
+    "night_utility_auc_min": 0.5847662744427594,
+    "night_utility_auc_max": 0.6221451231658627,
+    "caveat": "All learned model/stratum comparisons preserve the risk-over-utility direction, but harmful-risk AUC is attenuated in descriptions mentioning night or dark conditions. The stratum is description-derived rather than measured illumination ground truth."
+  },
+  "decision": {
+    "observability_gap_pass": true,
+    "learned_families_completed": 4,
+    "learned_families_with_positive_direction": 4,
+    "best_risk_familywise_ci95_low": 0.9642850515767553,
+    "strongest_utility_familywise_ci95_high": 0.6171370222322262,
+    "best_utility_beneficial_only_prefix": 0,
+    "no_risk_is_main_utility_contaminant": true,
+    "utility_top500_ties": {
+      "logistic": {
+        "cutoff_score": 0.7661221623420715,
+        "strictly_better_rows": 499,
+        "cutoff_tie_rows": 1,
+        "cutoff_tie_beneficial": 0,
+        "cutoff_tie_harmful": 0,
+        "cutoff_tie_no_risk_change": 1
+      },
+      "linear_margin": {
+        "cutoff_score": 1.0,
+        "strictly_better_rows": 0,
+        "cutoff_tie_rows": 1497,
+        "cutoff_tie_beneficial": 257,
+        "cutoff_tie_harmful": 46,
+        "cutoff_tie_no_risk_change": 1194
+      },
+      "gradient_boosted": {
+        "cutoff_score": 0.7226676940917969,
+        "strictly_better_rows": 499,
+        "cutoff_tie_rows": 1,
+        "cutoff_tie_beneficial": 0,
+        "cutoff_tie_harmful": 1,
+        "cutoff_tie_no_risk_change": 0
+      },
+      "small_mlp": {
+        "cutoff_score": 0.7733150124549866,
+        "strictly_better_rows": 499,
+        "cutoff_tie_rows": 1,
+        "cutoff_tie_beneficial": 1,
+        "cutoff_tie_harmful": 0,
+        "cutoff_tie_no_risk_change": 0
+      }
+    },
+    "paired_gap": {
+      "logistic": {
+        "valid_scenes": 750,
+        "point_estimate": 0.37862298307346154,
+        "ci95_low": 0.3657601767653386,
+        "ci95_high": 0.3916126813346386
+      },
+      "linear_margin": {
+        "valid_scenes": 750,
+        "point_estimate": 0.3705403530301772,
+        "ci95_low": 0.3573250843140242,
+        "ci95_high": 0.38398894602814737
+      },
+      "gradient_boosted": {
+        "valid_scenes": 750,
+        "point_estimate": 0.3704814076033912,
+        "ci95_low": 0.3584448382663185,
+        "ci95_high": 0.3827456630190597
+      },
+      "small_mlp": {
+        "valid_scenes": 750,
+        "point_estimate": 0.36766610990328746,
+        "ci95_low": 0.3552232002041591,
+        "ci95_high": 0.38049910011255567
+      },
+      "rule_projection_fixed": {
+        "valid_scenes": 750,
+        "point_estimate": -0.004398951203308299,
+        "ci95_low": -0.022530405365913296,
+        "ci95_high": 0.01373974031530181
+      },
+      "geometry_fixed": {
+        "valid_scenes": 750,
+        "point_estimate": 0.06112163322684219,
+        "ci95_low": 0.046197105074086094,
+        "ci95_high": 0.0762417564939789
+      },
+      "stage23c_ranker_legacy": {
+        "valid_scenes": 750,
+        "point_estimate": -0.0195083987598164,
+        "ci95_low": -0.03756118086621278,
+        "ci95_high": -0.0013735723721500564
+      }
+    }
+  },
+  "method_route_exception": {
+    "model": "small_mlp",
+    "pooled_oof_auc": 0.6838795263450874,
+    "top500_benefit_rate": 0.266,
+    "beneficial_only_prefix": 0,
+    "auc_at_least_0_75": false,
+    "benefit_rate_at_least_2x_stage23c_0_154": false,
+    "clean_prefix_above_36": false,
+    "all_conditions_pass": false
+  },
+  "integrity": {
+    "policy_changed": false,
+    "threshold_selected_for_policy": false,
+    "new_accepts": 0,
+    "ruda_authorized": false,
+    "labels_used_for_policy_execution": false,
+    "old_policy_actions_used_as_features": false,
+    "scene_identity_used_as_feature": false,
+    "legacy_ranker_used_for_primary_gate": false,
+    "untouched_confirmation_claimed": false,
+    "feature_leakage_keys": [],
+    "ranking_tie_break": "score_then_candidate_id_ascending",
+    "prefix_definition": "complete_score_blocks_only"
+  },
+  "boundary": "systematic retrospective scene-grouped OOF audit on observed nuScenes scenes; not untouched confirmation, deployment safety, impossibility, or external generalization",
+  "outputs": {
+    "report": "outputs/aaai_p3_observability_report.json",
+    "features": "outputs/aaai_p3_feature_manifest.csv",
+    "folds": "outputs/aaai_p3_fold_manifest.csv",
+    "hyper": "outputs/aaai_p3_hyperparameter_selection.csv",
+    "fold_metrics": "outputs/aaai_p3_fold_metrics.csv",
+    "model_metrics": "outputs/aaai_p3_model_metrics.csv",
+    "scene_metrics": "outputs/aaai_p3_scene_metrics.csv",
+    "bootstrap_raw": "outputs/aaai_p3_scene_bootstrap.csv",
+    "bootstrap_summary": "outputs/aaai_p3_bootstrap_summary.csv",
+    "loso": "outputs/aaai_p3_loso_influence.csv",
+    "topk": "outputs/aaai_p3_topk_composition.csv",
+    "coverage": "outputs/aaai_p3_coverage_curve.csv",
+    "strata": "outputs/aaai_p3_stratified_metrics.csv",
+    "oof": "outputs/aaai_p3_oof_scores.csv",
+    "markdown": "paper/aaai2027/p3_observability_report.md"
+  }
+}

@@ -8,9 +8,17 @@ AAAI-27 投稿类型已经冻结为 critical empirical paper，研究对象是�
 
 P0 已完成：研究问题、四项贡献、禁止结论、确认门和止损条件已写入 `paper/aaai2027/research_contract.md`；12 天进度见 `paper/aaai2027/aaai27_sprint_plan.md`；当前执行入口见 `task_plan.md`。P1 已从 Git 不可达对象隔离恢复 68,298 行 Stage5 downstream raw trail，并重建出 BEVCalib direct 5,229/4,334/58,735；重建标签与 Stage23B 的 68,298 个 BEVCalib candidate IDs 全重合，label mismatch 为 0。Stage23B 仍可二次复核 frozen accept 332/0/0；332 个 accept 分布在 193 个 scene，最大单 scene 占 3.01%。但 frozen-policy table、原始 `T_base/T_prop`、Stage10 lock/hash、I2PNet 的 186 accepted bucket和 Stage9/10 开发 scene 列表仍缺。因此 332/0/0 只能作为 retrospective controller composition；186/0/0 和 B2 仍不进入最终量化论证。
 
+P3 已完成并通过主门：在两个候选源共享的 68,298-row rank0 pool 上，四个预声明模型的 scene-macro harmful-risk AUC 为 0.9522–0.9698，strict-utility AUC 为 0.5880–0.6050，四个 paired gap CI lower 均高于 0.355，utility clean prefix 均为 0。两个 source 方向一致，但 description-derived night/dark harmful-risk AUC 降到 0.8415–0.9052。当前结果等级是 `RetrospectiveObservabilityGapSupportedWithNightStratumCaveat`；不启动 RUDA，不新增 selector 或 accept。
+
 论文最终只保留四条主线：写回决策问题定义、risk–utility 经验可观测性差异、小型 finite observed-clean 接受区域，以及 candidate headroom 与 executable utility identification 的差距。旧阶段编号只用于内部检索，不进入正文。
 
 ## 一句话结论
+
+当前最可信的论文结论是：在已审计的 nuScenes 场景、rank0 候选、合法写回前特征和四类模型中，harmful update 明显比 strict beneficial update 更容易被识别；高分 utility 区域仍主要被 no-risk 污染。332/0/0 只保留为后期表可回溯的 controller composition，因为原始 policy lock 和历史开发边界尚未恢复。
+
+## 历史阶段流水（仅用于检索）
+
+以下长段记录旧 Stage 体系和当时判断；凡与上面的 AAAI 当前主线、`state.md` 或 `task_plan.md` 冲突，以后者为准。Stage10.19、Stage18I、Stage24-B2 machine family 当前均缺失，旧 Stage24 单 split 数字也不再承担论文 headline。
 
 CalibGuard 研究相机-LiDAR 外参的 **extrinsic update selection / pre-update risk control**：给定 `T_base / T_prop / T_ref`，只用更新前可见证据判断是否允许从 `T_base` 切换到 `T_prop`。BEVCalib-natural 仍是主结果：full 68,298 个候选上，冻结的 CalibGuard-Rule 接受 332 beneficial / 0 harmful / 0 no-risk。Stage18C 保留为 real-current transfer contract blocker；Stage18D 已完成 controlled simulated update-selection 审计：I2PNet-sim 是 blocker，GT-perturb-sim 是 validated_extension，但不合并进主表。Stage18G 已把通用上游比较池固定为 BEVCalib-natural 的完整 nuScenes trainval 输入：`target_common_input_pool=34,149`；I2PNet-natural 现在也用真实 trainval `T_prop` 覆盖 34,149 个 sample，达到 `U3_full_common_input_ready`。Stage18H 已完成 rank0 direct-writeback effect-label audit：34,149 / 34,149 行全部 materialized，得到 2,521 beneficial / 3,848 harmful / 27,780 no-risk。Stage18I 在同一个 rank0 full common-input pool 上执行冻结 Stage10 CalibGuard-Rule：只把 `R0_safe_accept` 计为接受，得到 186 beneficial / 0 harmful / 0 no-risk。这是 supplement-level I2PNet-natural frozen-policy transfer evidence；Stage10 主表仍保持 332/0/0，不改 policy，不调 threshold。Stage20-B 已把第二下游改成 D0-D5 readiness ladder：MV2D 和 PointPainting-style 只到 D1 contract evidence，BEVDepth/BEVDet、BEVFormer 和 MIT-BEVFusion implementation-2 仍是 D0 asset/runtime blocker；Stage20-C0 又检查 PointPainting-style 是否有真实 detector consumer，结果没有物化 detector boxes。Stage21-A `stage21a_safety_certificate_compiler` 已作为方法化审计执行，`full_pool_used_for_compilation=false`，但 Stage21-A 当前是 Fail：单正证据 clause + 自动 veto 的 certificate compiler 没有恢复满足 calibration clean 且 `min_accept>=20` 的非平凡接受区域，full / held-out / I2PNet 编译证书 accepted 均为 0。Stage21-B `stage21b_token_evidence_head` 进一步训练 token-level evidence head，并只在 calibration scenes 选 certificate threshold；当前同样是 Fail，未找到非平凡 calibration-clean certificate，formal full / held-out / I2PNet accepted 仍为 0/0/0；诊断上只存在 3 beneficial / 0 harmful / 0 no-risk 的 calibration-clean 小岛，低于 `min_accept=20`，不作为执行证书。Stage21-C `stage21c_clause_veto_induction` 进一步把问题改成 positive islands + local veto grammar，但仍是 Fail：calibration union 为 6 beneficial / 0 harmful / 0 no-risk，full audit 变成 6 / 1 / 11，I2PNet-natural 为 3 / 4 / 17，说明这种结构语法能找到很小的校准干净岛，但不能形成可泛化 clean certificate。Stage21-D `stage21d_evidence_utilization_inventory` 已完成只读诊断盘点：Stage10 主表保持 68,298 rows 和 332/0/0，BEVCalib token coverage 为 64,850 / 68,298，I2PNet token coverage 为 32,430 / 34,149，并把 CAM_FRONT dense tokens、five non-front semantic cache、10-sweep / 1-sweep fallback 分开记录。Stage21-E `stage21e_bounded_fullres_fullpoint_pilot` 已完成 bounded compression-gap pilot：2786 行 near-boundary subset 上比较 current、full-res image、full-point 和 full-res+full-point 两条诊断排序，结果为 `NegativeOrMixedDiagnosticSignal`；held-out 有局部 top-k 改善，但 I2PNet supplement 上污染没有推迟，因此不能直接进入 risk-moat expansion，也不能新增 accept。Stage22-A/B/C 已把 Stage22 重心改成候选库契约、oracle 上限和 top-m label materialization：Stage22-A 盘清 34,149 个 sample、136,596 个已有候选、68,298 个 rank0 downstream packet；Stage22-B 的 BEVCalib+I2PNet rank0 candidate-bank oracle 为 4,586 beneficial / 0 harmful / 0 no-risk；Stage22-C 补齐 I2PNet rank1/top-m 34,149 行 effect labels，rank1 标签为 2,502 beneficial / 3,842 harmful / 27,805 no-risk，BEVCalib+I2PNet top-m bank oracle 为 6,280 beneficial / 0 harmful / 0 no-risk。这个 6,280/0/0 仍是 offline-label upper bound，不是可执行策略，不改 Stage10 主表。Stage23-A 已把 Stage10.23、Stage21C/E 和 Stage22A/B/C 暴露的失败边界整理成 hard-boundary dataset：25,214 个 hard candidate、23,630 个 pair、4,897 个 triplet 和 34,149 行 rank0 source-disagreement table；Stage23-B 又把 136,596 个已有候选统一成 pre-writeback evidence table，并输出 34,149 行 rank0 relation table。Stage23-A/B 都是 Stage23 selector 的训练/审计材料，不是可执行 policy，不新增 accept。因此当前仍没有 D2 output sensitivity，也没有 D3-D5 跨检测器 effect-label 或 frozen-policy transfer，自动证书编译、token evidence learning、clause/veto induction、bounded full-res/full-point pilot、Stage22 oracle 和 Stage23-A/B dataset 都还不能替代 frozen rule。
 
@@ -97,18 +105,18 @@ CalibGuard 的输入只能来自更新前能看到的信息。离线标签、GT�
 7. Stage18C generalization closure 包已经生成。MV2D 在 Stage20-B 中被重新登记为 `D1_geometry_compatible_runtime_output_blocker`：patch 后 `lidar2img` 几何张量 20/20 发生变化，但 MV2D official runtime / output sensitivity 没建立，所以不能进入 D2 主实验。I2PNet compatible subset 最终为 0 行，只能写接口 blocker。
 8. Stage18D controlled simulated update selection 把问题统一成 `T_base / T_prop / T_ref`。BEVCalib-natural 的 `332/0/0` 仍是 `claim_level=main`；I2PNet-sim 当前为 `claim_level=blocker`，主要问题是 evidence-ready coverage 只有 8/6,019；GT-perturb-sim 为 `claim_level=validated_extension`，accepted 为 332 beneficial / 0 harmful / 0 no-risk，而 direct simulated switch 是 9,563 beneficial / 9,563 harmful / 117,470 no-risk。
 9. Stage18D 统一 I/O 契约审计已完成：BEVCalib / I2PNet 都能压成同一个 `T_base / T_prop / T_ref` 几何接口；OpenPCDet-BEVFusion 和 MV2D 在投影公式上都能压成 `K @ T`。MV2D 的差别是字段表示，必须写 `extrinsics=T.T`，不能直接写 `T`。
-10. Stage18E 真实多上游接入 scaffold 已完成。固定第一阶段下游为 OpenPCDet-BEVFusion，按 `G3 frozen zero-shot -> G2 calibrated transfer -> G1 adapter-compatible -> G0 blocker` 降级。当前 BEVCalib-natural 是 G3 主锚点；Stage18F 已把 I2PNet-natural natural-current trainval manifest 物化为 68,298 行，覆盖 34,149 个 sample；Stage18I 又在 rank0 full common-input pool 上给出 supplement-level frozen-policy evidence；UniCalib-natural 因 official / near-official manifest 未物化为 G0。
+10. Stage18E 真实多上游接入 scaffold 已完成。固定第一阶段下游为 OpenPCDet-BEVFusion，按 `G3 frozen zero-shot -> G2 calibrated transfer -> G1 adapter-compatible -> G0 blocker` 降级。当前 BEVCalib-natural 是 G3 历史主锚点；Stage18F 已把 I2PNet-natural natural-current trainval manifest 物化为 68,298 行，覆盖 34,149 个 sample；Stage18I 的 supplement-level frozen-policy 数字只有历史记录，machine family 当前缺失；UniCalib-natural 因 official / near-official manifest 未物化为 G0。
 11. Stage18G universal upstream pool protocol 已完成。上游目标池固定为 34,149 个 CAM_FRONT/LIDAR_TOP trainval samples，不随第二上游覆盖率收缩；BEVCalib-natural 和 I2PNet-natural 都是 `U3_full_common_input_ready`，pairwise executable pool 是 34,149，UniCalib-natural 是 `U0_blocker`。
 12. 第二下游还没有 full runtime switch ready。当前 OpenPCDet 10-sweep info 缺 MV2D 官方 two-frame/30f camera-sweep 输入，缺 `cam_intrinsic` alias 和 camera sweep 的 `lidar2img / intrinsics / extrinsics`；MV2D detection output 仍是 `detection_output_evaluated=false`。
-13. Stage18D 不是修复 Stage18C，Stage18E/F/G/H/I 也不是完整多上游成功结论。Stage18C 测 real-current transfer contract，Stage18D 测 simulated update protocol，Stage18E/F/G 物化真实多上游接入门、I2PNet-natural adapter 和固定上游池，Stage18H/I 只覆盖 I2PNet-natural rank0 full pool 的标签基线和冻结策略审计；这些证据不能互相覆盖。
+13. Stage18D 不是修复 Stage18C，Stage18E/F/G/H/I 也不是完整多上游成功结论。Stage18C 测 real-current transfer contract，Stage18D 测 simulated update protocol，Stage18E/F/G 物化真实多上游接入门、I2PNet-natural adapter 和固定上游池，Stage18H 覆盖 rank0 full pool 标签基线；Stage18I 冻结策略审计待 machine family 恢复。这些证据不能互相覆盖。
 14. 观测 0 harmful 不等于真实风险严格为 0。当前论文口径只能写 observed-clean high-precision subset；它不是部署级高召回在线更新。
-15. Stage10.19 final locked audit 已把 BEVCalib-natural full 68,298、Stage10.8 frozen CalibGuard-Rule、逐候选 `T_base / T_prop / action / bucket / offline_label / DeltaH` 和方法对照表锁到同一份 manifest。主结果仍是 332 beneficial / 0 harmful / 0 no-risk。
+15. 历史记录称 Stage10.19 final locked audit 曾把 BEVCalib-natural full 68,298、Stage10.8 rule、逐候选 `T_base / T_prop / action / bucket / offline_label / DeltaH` 和方法对照表锁到同一份 manifest；该 family 当前缺失。现有机器只能回溯重建 332/0/0 composition，不能重建 freeze history。
 16. Stage10.20 accepted update non-triviality audit 已完成。accepted 332 的 rotation median 约 0.605 deg，translation median 约 0.0815 m，主 reprojection shift median 约 18.87 px；near-zero accepted 为 0，330 个 accepted 同时具有非零 pose 和 reprojection magnitude。它只说明 332 accept 不是 no-op 或近阈值伪影，不新增 accept，不改 policy。
-17. Stage10.22 certificate ablation final table 已完成。主表固定到 Stage10.19 的 `332/332/0/0`，并把 Stage18B leave-one-out 结果整理成 reviewer-facing 表：w/o semantic 为 `195/1/136`，w/o temporal 为 `161/3/168`，w/o multi-camera 为 `207/0/125`，w/o projection 为 `288/0/44`，w/o risk veto 为 `167/2/163`。补充 cumulative 表采用 gate-shrink 诊断口径，最终由 risk veto 和 evidence completeness 收束到 clean accept region。
+17. Stage10.22 certificate ablation 是历史 supporting table；其 Stage10.19 输入链当前不完整，因此不进入 AAAI 主张。旧读数可用于恢复核对，但不能替代缺失的 policy lock。
 18. Stage10.23 defer boundary audit 已完成。67,966 个非 accept 候选中仍有 4,897 beneficial，但 bucket composition、nearest-neighbor ambiguity 和 promotion contamination curve 都显示这些 beneficial 被 harmful/no-risk 包围：99.8% 的 missed beneficial 离最近 harmful/no-risk 比离 accepted beneficial 更近；positive-evidence、near-accept、relaxed-certificate 和 recovery 排序都会在 top-k 很早出现 contamination。这一步支撑的是低召回来自当前写回前证据的可辨识边界，不新增 accept，不改 policy。
-19. Stage10.24 qualitative case panel 已完成。它固定 12 个 case units：accepted beneficial、deferred harmful、deferred no-risk 和 Stage10.23 ambiguity pairs；主图只放 4 个 reviewer-facing panels，补充图放完整 case set。所有 case 都来自 Stage10.19 / Stage10.23 审计链，离线 label 只作为 audit 展示，不参与 policy execution。
+19. Stage10.24 qualitative case panel 的图和摘要仍在，但它依赖的 Stage10.19 provenance family 当前缺失；它只能作历史 illustration，不提供新的确认性统计或 freeze 证据。
 20. Stage18H I2PNet-natural direct writeback effect-label audit 已完成 canonical rank0 主池。OpenPCDet-BEVFusion 10-sweep metric-harm 为 34,149 / 34,149 行，direct-writeback labels 为 2,521 beneficial / 3,848 harmful / 27,780 no-risk。它可以写成 second upstream direct-writeback risk evidence，但 Stage18H 本身不是 frozen-policy transfer。
-21. Stage18I I2PNet-natural frozen-policy audit 已完成 canonical 34,149 rank0 common-input pool。冻结 Stage10 CalibGuard-Rule 不改 policy、不调 threshold，只把 `R0_safe_accept` 计为接受；结果为 186 beneficial / 0 harmful / 0 no-risk，`transfer_status=clean_transfer_with_supplement_level_coverage`。high-confidence 和 quality buckets 只做诊断，Stage18H labels 只作 audit labels，Stage18I 不合入 Stage10 主表。
+21. Stage18I 的历史叙事记录是 34,149-row I2PNet-natural rank0 pool 上 186 beneficial / 0 harmful / 0 no-risk，且只计 `R0_safe_accept`。当前 machine family 缺失，恢复前不能称 canonical ready、不能进入论文量化结论，也不能承担 controller transfer。
 22. Stage20-B downstream ladder screening 已完成。MV2D 是 `D1_geometry_compatible_runtime_output_blocker`，PointPainting-style 是 `D1_feature_contract_only`；BEVDepth/BEVDet 和 BEVFormer 是 `D0_asset_blocker`，MIT-BEVFusion implementation-2 是 `D0_runtime_dependency_blocker`。Stage20-C0 继续查 PointPainting-style 是否有真实 detector consumer，结论是 `D1_plus_consumer_blocker`：本地只有 loader hook 和参考 detector，没有训练好的 PointPainting detector boxes。没有候选达到 D2，也没有 D3-D5 跨检测器证据。
 23. Stage21-A safety certificate compiler 已完成方法化审计。它只用写回前 primitive，在 scene-level calibration split 上搜索 certificate，并把 full pool、held-out 和 I2PNet 只作为 audit；`policy_changed=false`、`labels_used_for_policy_execution=false`、`full_pool_used_for_compilation=false`、`scene_split_overlap=false`。当前结果是 Fail：compiled certificate 为 0 beneficial / 0 harmful / 0 no-risk，说明这个自动编译设置没有恢复非平凡 clean accept region，不能替代 frozen CalibGuard-Rule，也不能写成方法化成功。
 24. Stage21-B token evidence head 已完成方法化学习审计。它复用 full dense token-set 和 I2PNet-natural token-set，训练 token MLP + pooled evidence heads，输出 `E_pos / E_risk / E_missing / E_conflict / E_secondary`，但 threshold 只从 calibration scenes 选择，full / held-out / I2PNet 只作 audit。当前结果是 Fail：没有找到非平凡 calibration-clean certificate，BEVCalib full、held-out 和 I2PNet-natural formal accepted 都是 0 / 0 / 0；诊断小证书最多只有 3 calibration beneficial / 0 harmful / 0 no-risk，低于 `min_accept=20`，不进入执行。它说明现有 token evidence head 也不足以自动恢复 clean accept region，不能替代 frozen CalibGuard-Rule。
@@ -401,7 +409,7 @@ Stage10.23/10.24 把低召回的解释补齐：定量审计说明 missed benefic
 
 第七，模拟协议会不会被 reviewer 认为 GT 泄漏。Stage18D 明确分开 construction/offline labeling 和 policy execution：`reference_used_for_policy_execution=false`，`downstream_used_for_policy_execution=false`，`labels_used_for_policy_execution=false`，`stage18d_accept_merged_into_main_table=false`。I2PNet-sim 固定 `T_prop=pred`，只用 pred semantics sanity audit 决定 convention；GT-perturb-sim 用 paired reverse direction 和 `construction_type`，真正的 `offline_effect_label` 只由 `Delta H = H(T_prop) - H(T_base)` 决定。
 
-第八，真实多上游是不是已经成立。Stage18E 固定第一阶段下游为 OpenPCDet-BEVFusion，把 BEVCalib-natural、I2PNet-natural 和 UniCalib-natural 放进同一套 manifest / ladder 审计。当前只有 BEVCalib-natural 是 `G3_frozen_zero_shot` 主锚点；Stage18F/G 后 I2PNet-natural 已达到 trainval upstream pool U3，Stage18H 给出 full direct-writeback labels，Stage18I 给出 frozen-policy supplement accept set；UniCalib-natural 仍是 `G0_blocker`。安全写法是“真实多上游评估门和降级阶梯已经建立，I2PNet-natural 上游池和 frozen-policy 补充审计已物化”，不能写成真实多上游泛化整体成功。
+第八，真实多上游是不是已经成立。Stage18E 固定第一阶段下游为 OpenPCDet-BEVFusion，把 BEVCalib-natural、I2PNet-natural 和 UniCalib-natural 放进同一套 manifest / ladder 审计。Stage18F/G 后 I2PNet-natural 已达到 trainval upstream pool U3，Stage18H 给出 full direct-writeback labels；Stage18I frozen-policy supplement family 当前缺失，UniCalib-natural 仍是 `G0_blocker`。安全写法只到“共同上游池和 direct-label 比较已建立”，不能写 controller transfer 或真实多上游泛化整体成功。
 
 ### 13. 深度分支的当前缺口
 
@@ -1134,11 +1142,11 @@ Stage18F 的目标是把 I2PNet-natural 从缺 manifest 的 G0 推到合法 adap
 - `T_prop` 固定为 I2PNet prediction 的 absolute lidar-to-camera `pred`，不按 labels 或 downstream metrics 选择 convention。
 - `T_ref` 只用于离线审计，不进入 policy execution。
 - 全量 68,298 行 I2PNet-natural trainval manifest contract 通过，覆盖 34,149 个 samples；4,918 行通过 p99 pose + reprojection compatible subset。
-- full direct-writeback effect-label audit 已由 Stage18H 物化；frozen policy audit 已由 Stage18I 在 rank0 full common-input pool 上物化，结果是 186 beneficial / 0 harmful / 0 no-risk。Stage18F 自身仍只是 materialization stage，不执行 frozen policy，也不改变 Stage18E ladder 的主锚点定义。
+- full direct-writeback effect-label audit 已由 Stage18H 物化；Stage18I frozen-policy family 当前缺失，历史 186/0/0 只作为恢复目标。Stage18F 自身仍只是 materialization stage，不执行 frozen policy，也不改变 Stage18E ladder 的主锚点定义。
 
 ### 论文安全写法
 
-可以写：Stage18E/F/G establishes the contract, fallback ladder, and full trainval upstream pool for real multi-upstream evaluation. BEVCalib-natural remains the only Stage10 main-anchor source, while I2PNet-natural is trainval-pool ready and has Stage18H direct-label plus Stage18I frozen-policy supplement evidence.
+可以写：Stage18E/F/G establishes the contract, fallback ladder, and full trainval upstream pool for real multi-upstream evaluation; I2PNet-natural is trainval-pool ready and has Stage18H direct labels. Stage18I controller-transfer wording remains blocked by missing machine artifacts.
 
 不能写：Stage18E/F 已经证明真实多上游泛化；I2PNet-sim 等价于 I2PNet-natural；I2PNet-natural 的 G1 adapter-ready 等价于 Stage10 主表扩展；UniCalib engineering reconstruction 等价于 official reproduction。
 
@@ -1160,7 +1168,7 @@ Stage18G 的目标是把“上游泛化比较用哪批输入”一次性锁死�
 - BEVCalib-natural 覆盖 34,149 / 34,149 个 target samples，级别是 `U3_full_common_input_ready`。
 - I2PNet-natural 覆盖 34,149 / 34,149 个 target samples，级别是 `U3_full_common_input_ready`。
 - UniCalib-natural 尚无合法 manifest，级别是 `U0_blocker`。
-- 当前 BEVCalib-I2PNet pairwise common-input pool 已 ready；Stage18H 已完成 full direct-writeback effect labels，Stage18I 已完成 frozen-policy supplement audit。full upstream generalization 仍不能扩展到 UniCalib 或第二下游。
+- 当前 BEVCalib-I2PNet pairwise common-input pool 已 ready，Stage18H full direct-writeback effect labels 可读取；Stage18I frozen-policy supplement family 缺失。full upstream generalization 不能扩展到 controller transfer、UniCalib 或第二下游。
 
 ### 论文安全写法
 
@@ -1208,11 +1216,11 @@ Stage18I 只问 frozen CalibGuard-Rule 在第二真实上游的同一批 rank0 c
 - `outputs/stage18i_i2pnet_natural_transfer_report.json`
 - `outputs/stage18i_i2pnet_natural_transfer_audit.md`
 
-当前 full result：canonical full pool 为 34,149 行，direct-writeback label baseline 仍是 2,521 beneficial / 3,848 harmful / 27,780 no-risk。冻结 policy 的 `R0_safe_accept` 为 186 行，全部是 beneficial，harmful 为 0，no-risk 为 0，missing label 为 0。`transfer_status=clean_transfer_with_supplement_level_coverage`。
+当前状态：本节列出的 Stage18I 文件名对应 machine family 已缺失。仍可读取的是 Stage18H 的 34,149-row direct-writeback label baseline：2,521 beneficial / 3,848 harmful / 27,780 no-risk。186/0/0 和 `transfer_status` 只保留为历史恢复目标。
 
-bucket 口径必须固定：Stage18I 只把 `R0_safe_accept` 计为 accepted。`high_conf_quality_candidate`、`quality_audit_bucket`、`secondary_risk_defer`、`risk_conflict_defer`、`reject_diagnostic` 和普通 defer 全部只作诊断。compatible subset 也只作诊断：Stage18H rank0 compatible subset 为 2,463 行，direct labels 为 135 beneficial / 140 harmful / 2,188 no-risk，其中 frozen policy accept 5 行且全部 beneficial；Stage18F native compatible rows 为 4,918，只是参考计数，不能和 2,463 混用。
+历史 bucket 口径称 Stage18I 只把 `R0_safe_accept` 计为 accepted；恢复 machine family 后必须重新核验。当前可写的 compatible subset 只限 Stage18H direct labels：2,463 行为 135 beneficial / 140 harmful / 2,188 no-risk；Stage18F native compatible rows 4,918 只是另一口径参考，不能混用。
 
-可以写：Stage18I materializes a frozen-policy audit on the full 34,149-row I2PNet-natural rank0 common-input pool, with `policy_changed=false`, `threshold_retuned=false`, and 186 beneficial / 0 harmful / 0 no-risk accepted under `R0_safe_accept` only.
+恢复后才可以写：Stage18I materializes a frozen-policy audit on the full 34,149-row I2PNet-natural rank0 common-input pool. 当前只能写 Stage18H direct-label baseline 和 P3 source-stratified observability，不写 186/0/0 transfer。
 
 不能写：Stage18I 修改 Stage10 main table；Stage18H labels 进入 policy execution；high-confidence 或 quality buckets 也算 accepted；compatible subset 替代 full pool；I2PNet-natural supplement evidence 证明真实多上游或跨检测器泛化整体成立。
 
@@ -1256,20 +1264,22 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 
 ## 当前论文状态
 
-`paper/cvpr2027/` 是 bounded-controller baseline 稿，并已接入 Stage18A/18B 的 reviewer-risk 证据。Stage18C 只能作为泛化接口 blocker 写入 limitation 或 supplement。Stage18D 可以作为 protocol extension 小表或补充材料，但不能把 simulated result 合并进 BEVCalib-natural 主表。Stage18E/F/G 可以作为真实多上游评估门、I2PNet-natural G1 adapter-compatible / U3 pool-ready 状态和 UniCalib blocker 写入 limitation、supplement 或工作区状态说明。Stage18H 可以作为 full direct-writeback risk audit；Stage18I 可以作为 I2PNet-natural frozen-policy supplement evidence。Stage20-B/C0 只能作为第二下游 D0-D5 readiness ladder 和 consumer-blocker localization。Stage22-A/B/C 只能写成 candidate-bank upper-bound 与 label-materialization audit：它证明已有候选库里存在更大的 label-aware top-m headroom，但还没有学习出可执行选择器。Stage23-A/B 只能写成 hard-boundary dataset 与 unified evidence table materialization。Stage23-C 只能写成 rank0 score diagnostic：它显示训练 split 内有干净前缀，但 held-out no-risk 污染严重，还没有形成可执行 selector。Stage23-C2 只能写成 held-out no-risk false-moat contamination autopsy：它定位 no-risk 假高分原因，不提供 executable threshold。Stage23-C3 只能写成 split-stable no-gain / evidence-informativeness diagnostic：它验证当前 no-gain head 只能轻微压低 no-risk，且会引入 harmful，不能进入 threshold selection。Stage23-C4 只能写成 legal-feature separability / representation bottleneck audit：它显示现有 legal features 有局部信号，但 held-out clean prefix 仍远不够。Stage23-L 只能写成 objective-sensitivity evidence：no-risk 不是 harmful，但也不是 beneficial；Stage23-C 在 safe-nondegrading 下 held-out top-500 为 500 safe / 0 harmful，C3 仍有 1 harmful。它们都不能改写 Stage10 主表，也不能写成完整真实多上游或跨检测器泛化已经成立。
+当前投稿包是 `paper/aaai2027/`。P3 common-protocol OOF 已进入正文主表，旧 Figure 2/3 因候选单位和 population 不可比而撤下。`paper/cvpr2027/` 及下列 Stage 描述只作历史证据索引。
+
+`paper/cvpr2027/` 是 bounded-controller 历史稿。Stage18C/D 只提供 blocker 或 controlled-simulation 背景；Stage18E/F/G/H 只支持多上游接入、共同输入池和 direct-label 风险基线。Stage18I machine family 缺失，不能作为当前 supplement evidence。Stage20–24 的旧诊断链只作历史索引；AAAI 正文的 observability headline 以 P3 common-protocol OOF 为准。Stage22 oracle 仍只表示 offline headroom，任何旧 Stage 结果都不能替代缺失的 Stage10 policy provenance 或写成完整真实多上游/跨检测器泛化。
 
 论文安全口径：
 
 - 可以写：pre-writeback risk control。
-- 可以写：332 beneficial / 0 harmful / 0 no-risk observed-clean subset。
-- 可以写：final locked audit fixes the full 68,298 BEVCalib-natural pool, frozen policy, per-candidate audit rows, and sha256 manifest。
+- 可以写：a later surviving table retrospectively reconstructs 332 beneficial / 0 harmful / 0 no-risk controller composition；freeze and confirmation provenance remain missing。
+- 恢复后才可以写：final locked audit fixes the full 68,298 BEVCalib-natural pool, frozen policy, per-candidate audit rows, and sha256 manifest。
 - 可以写：Stage10.20 shows the accepted 332 updates are non-trivial in pose/reprojection magnitude and not merely near-threshold no-op updates。
 - 可以写：direct writeback and relaxed baselines are contaminated。
-- 可以写：within the current finite audited family, the rule is non-dominated in the observed safety regime。
+- 历史 supporting wording：旧 audit family 把 rule 写成 observed safety regime 内 non-dominated；当前 AAAI 主张不依赖它。
 - 可以写：learning branches are currently bounded, and generalization evidence is split between blockers and supplement-level I2PNet-natural audit results。
 - 可以写：Stage18C is a blocker audit with `generalization_claim_level=blocker`。
 - 可以写：Stage18D is controlled simulated update-selection extension evidence, not a main-table replacement。
-- 可以写：Stage18E/F/G establishes a real multi-upstream evaluation gate with I2PNet-natural at G1 adapter-compatible / U3 pool-ready and UniCalib-natural still at G0/U0 blocker；Stage18H adds a full direct-writeback risk audit, and Stage18I adds frozen-policy supplement evidence for I2PNet-natural。
+- 可以写：Stage18E/F/G establishes a real multi-upstream evaluation gate and Stage18H adds full I2PNet-natural direct-writeback labels；Stage18I frozen-policy supplement family 当前缺失，186/0/0 只能列入恢复清单。
 - 可以写：Stage20-B/C0 screens camera-sensitive downstream readiness through a D0-D5 ladder and localizes why D2 detection-output sensitivity is not yet established。
 - 可以写：Stage21-A audits whether a safety certificate can be compiled automatically from pre-update primitives; current result is Fail with 0 accepted rows, so it is methodization boundary evidence rather than a replacement method。
 - 可以写：Stage21-B audits whether a token-level evidence head plus calibration-only certificate can recover a clean accept region; current result is Fail with formal 0 accepted rows, while the best diagnostic clean island has only 3 calibration beneficial rows below `min_accept=20`, so it is learning-boundary evidence rather than a replacement method。
@@ -1284,8 +1294,8 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 - 可以写：Stage23-C4 audits whether current legal pre-writeback features can separate beneficial from no-risk false-moat rows. The best held-out clean prefix is 36 and the best held-out top-500 still has 408 contaminated rows, so the result is `MixedNeedEvidenceAndProtocol` rather than threshold-ready evidence。
 - 可以写：Stage23-L audits label-objective sensitivity. Under strict-benefit, Stage23-C held-out top-500 remains 77 / 0 / 423 and fails the beneficial-only objective; under safe-nondegrading, the same set is 500 safe / 0 harmful with benefit rate 0.154. C3 is not safer because its held-out top-500 includes 1 harmful。
 - 可以写：Stage24_0 audits whether the workspace substrate is ready before RUDA work. It confirms 136,596 candidate-bank rows, 0 final top-m label missing, 0 split overlap, 0 execution feature leakage, 0 remote sync gaps for the review-critical files, and reproduces the Stage22/23 critical counts. It only authorizes Stage24-A observability-gap audit.
-- 可以写：Stage24-A audits the risk-utility observability gap in pre-writeback evidence. On held-out rows, harmful-vs-safe AUC is 0.9804 and AP is 0.9180, while beneficial-vs-no-risk AUC is 0.6861 and AP is 0.1457. Low-harmful ordering gives safe prefix 7,583, but strict utility ordering gives beneficial clean prefix 0, so no-risk false moat is the main strict-benefit blocker.
-- 可以写：Stage24-B audits targeted utility-realization evidence. It slightly improves beneficial-vs-no-risk held-out AUC/AP to 0.6882 / 0.1496 and suppresses 310 / 423 Stage23-C2 false-moat no-risk rows from held-out rank0 top-500, but the diagnostic top-500 still contains 85 beneficial / 10 harmful / 405 no-risk and clean prefix remains 0, so RUDA remains blocked.
+- Legacy only：Stage24-A/B 的单 split AUC 和旧 top-500 数字用于历史判断回看，不进入 AAAI headline。
+- 可以写：AAAI-P3 scene-grouped OOF covers four predeclared learned families on the 68,298-row two-source rank0 pool. Risk scene AUC is 0.9522–0.9698, utility is 0.5880–0.6050, every paired gap CI lower exceeds 0.355, and every utility clean prefix is 0. The result is retrospective and carries a night/dark caveat。
 - 恢复后才可以写：Stage24-B2 historical records describe a `NO_GO_RUDA` diagnostic with 0.7157 / 0.1674 and 105 / 0 / 395; the current checkout does not contain the machine family needed to use those numbers in the final paper.
 - 不能写：部署级高召回在线更新。
 - 不能写：完整跨候选源或跨检测器泛化已成立。
@@ -1325,33 +1335,16 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 
 ## 当前审计状态
 
-- Workspace consistency：ready。
-- Mathematical claim contract：ready。
-- Reproduction gates：ready。
-- Stage18E multi-upstream scaffold：ready。
-- `real_multi_upstream_generalization_ready=false`。
-- Stage10.19 final locked full audit：ready。
-- Stage20-B downstream ladder screening：ready=false，best_level=`B1_contract_only`，best_downstream_ladder_level=`D1_geometry_compatible_runtime_output_blocker`，D2-D5 均未成立。
-- Stage20-C0 PointPainting detector-consumer check：ready=false，downstream_ladder_level=`D1_plus_consumer_blocker`，stop_reason=`real_detector_consumer_not_materialized`。
-- Stage10.20 accepted update non-triviality audit：ready。
-- Stage10.24 qualitative case panel：ready。
-- Stage10.25 paper-facing closure audit：ready。
-- Stage18I I2PNet-natural frozen-policy audit：ready，supplement-level only。
-- Stage21-A safety certificate compiler：ready，result_level=`Fail`，compiled certificate accepted 0/0/0，methodization boundary only。
-- Stage21-B token evidence head：ready，result_level=`Fail`，formal token certificate accepted 0/0/0；diagnostic subthreshold clean island 为 3/0/0，learning-boundary only。
-- Stage21-C clause/veto grammar induction：ready，result_level=`Fail`，calibration union 为 6/0/0，但 full 为 6/1/11，I2PNet 为 3/4/17；structure-boundary only。
-- Stage21-D evidence utilization inventory：ready，result_level=`DiagnosticOnly`；token coverage 为 BEVCalib 64,850 / 68,298、I2PNet 32,430 / 34,149；five non-front camera cache 为 BEVCalib 341,490 rows、I2PNet 170,745 rows；`policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`。
-- Stage22-A full data-to-downstream contract audit：ready；34,149 samples、136,596 native candidates、68,298 rank0 downstream packet rows；`generated_new_extrinsics=false`、`stage10_main_table_unchanged=true`。
-- Stage22-B candidate-bank headroom oracle：ready；BEVCalib+I2PNet rank0 bank oracle 为 4,586/0/0，`oracle_uses_offline_labels=true`、`oracle_used_for_policy_execution=false`、`headroom_verdict=strong_headroom_stage22c_first`。
-- Stage22-C I2PNet top-m label materialization：ready；34,149 / 34,149 rank1 metric-harm rows 和 effect labels 已物化，rank1 labels 为 2,502 beneficial / 3,842 harmful / 27,805 no-risk，I2PNet top-m label table 为 68,298 rows，label missing 为 0；BEVCalib+I2PNet top-m bank oracle 为 6,280/0/0，且 `policy_changed=false`、`threshold_retuned=false`、`stage10_main_table_unchanged=true`。
-- Stage23-C rank0 Moat Ranker diagnostic：ready，result_level=`DiagnosticBlockedHeldoutTop500Contaminated`；full top-500 为 500/0/0，held-out top-500 为 77/0/423；`threshold_selected_for_policy=false`、`new_accepts=0`。
-- Stage23-C2 held-out no-risk contamination autopsy：ready，result_level=`NoRiskAutopsyReady`；held-out top-500 no-risk autopsy rows 为 423；主要原因桶为 hazard too low、split distribution shift、positive evidence high but no actual gain、evidence complete but semantically uninformative、counterpart relation misleading；`threshold_selected_for_policy=false`、`new_accepts=0`、`new_selector_trained=false`、`stage23d_entered=false`。
-- Stage23-C3 split-stable no-gain head diagnostic：ready，result_level=`NoGainHeadDiagnosticMixedStillBlocked`；primary held-out top-500 为 80/1/419，相比 Stage23-C baseline 77/0/423 只减少 4 个 no-risk、增加 1 个 harmful，held-out clean prefix delta 为 0；`threshold_selected_for_policy=false`、`new_accepts=0`、`stage23d_ready=false`、`stage23d_entered=false`。
-- Stage23-C4 legal-feature separability audit：ready，result_level=`MixedNeedEvidenceAndProtocol`；最佳 held-out clean prefix 为 36，最佳 held-out top-500 contamination 为 408；C3 false-moat no-risk 为 32 suppressed、391 remained、28 new false moat，且 harmful introduced 为 1；`threshold_selected_for_policy=false`、`new_accepts=0`、`stage23d_ready=false`、`stage23d_entered=false`。
-- Stage23-L label objective sensitivity audit：ready，result_level=`ObjectiveMismatchLikely`；Stage23-C held-out top-500 在 safe-nondegrading 下为 500 safe / 0 harmful，benefit rate 为 0.154，safe prefix 为 603；Stage23-C3 held-out top-500 为 80/1/419，safe prefix 为 441；`objective_changed_for_existing_results=false`、`new_accepts=0`、`stage23d_entered=false`。
-- Stage24_0 workspace substrate review：ready，result_level=`SubstrateReadyForStage24A`；candidate bank 为 136,596 rows / 34,149 samples，final top-m label missing 为 0，split overlap 为 0，execution feature leakage 为 0，remote sync gaps 为 0；复现 Stage22-C 6,280/0/0、Stage23-C held-out 77/0/423、Stage23-C3 held-out 80/1/419、Stage23-C4 clean prefix 36；`ruda_training_started=false`、`stage24a_entered=false`、`new_accepts=0`。
-- Stage24-A observability gap audit：ready，result_level=`ObservabilityGapConfirmedProceedStage24B`；held-out harmful-vs-safe AUC 为 0.9804，beneficial-vs-no-risk AUC 为 0.6861，safe prefix 为 7,583，beneficial clean prefix 为 0；`policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`、`heldout_used_for_training=false`。
-- Stage24-B targeted utility evidence audit：ready，result_level=`TargetedUtilityEvidenceMixedStillBlocked`；beneficial-vs-no-risk held-out AUC/AP 为 0.6882 / 0.1496，held-out rank0 top-500 为 85 / 10 / 405，Stage23-C2 false moat suppression 为 310 / 423，beneficial clean prefix 为 0；`policy_changed=false`、`threshold_selected_for_policy=false`、`ruda_training_started=false`、`new_accepts=0`。
-- Stage24-B2 utility realization redesign audit：machine family missing；历史记录为 `NO_GO_RUDA`、0.7157 / 0.1674、105 / 0 / 395、beneficial clean prefix 0，恢复前不得当作当前可机验结果。
+- AAAI-P3 scene-grouped observability audit：`ready=true`，`result_level=RetrospectiveObservabilityGapSupportedWithNightStratumCaveat`；输入哈希、850-scene metadata、五折 scene isolation、200 个 outer fits、排序并列规则和 Markdown 重建均已动态复核。
+- State-only language audit：`ready=true`；其职责只是保证事实文档不混入行动指令。
+- Workspace consistency：`ready=false`，当前 canonical audit 报告 301 项失败，主体是旧 Stage12–24 文件族缺失；这不否定 P3 数值，但阻止把历史 package 写成当前完整可复验。
+- Mathematical claim contract：`ready=false`，42 项失败；旧 finite-policy、Stage12–24 证据族和 Stage10 locked table 缺失。
+- Workspace hygiene：`ready=false`，255 项失败；主要是旧 canonical outputs 和 report families 缺失，不是未跟踪缓存污染。
+- README visualization integrity：`ready=false`；旧 `outputs/visualizations/readme_stage_real_scene_examples/` 树和逐 Stage 文件夹缺失。
+- `outputs/reproduction_gate_readiness.json` 是停留在 Stage18D 语义/时序门的 legacy snapshot，内部局部 gate 标为 ready，但不能代表当前完整复现状态。
+- Stage10.19、Stage18I、Stage24-B2 machine family 均缺失；332/0/0、186/0/0 和旧 B2 数字只能按各自 provenance 边界处理。
+- Stage18I 历史兼容边界保持 `stage18i_accept_merged_into_main_table=false`；这不替代缺失的 Stage18I machine family。
+- Stage18G 历史兼容记录包含 `full_common_input_comparison_ready=true`；对应 machine family 当前缺失，因此不作为本轮完整复现通过标记。
+- P1 已恢复 Stage5 primary effect trail，并在隔离重建中得到 5,229/4,334/58,735；它不恢复 frozen policy chronology。
 
-这些检查通过只说明当前工作区口径一致、证据链可读。它们不代表课题已经达到 CVPR 稳定接收。
+当前不是“所有检查通过”：P3 诊断完成且主门通过，controller provenance gate 仍未通过。工作区也不代表课题已经达到 AAAI 稳定接收。

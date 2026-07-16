@@ -4,9 +4,9 @@
 
 - Goal: 以 AAAI-27 Main Technical Track 为目标，把 CalibGuard 收束成一篇 critical empirical paper。
 - Active route: `risk–utility observability in pre-writeback decision making`。
-- Status: P0 路线与主张已于 2026-07-16 冻结；P1 已从 Git 不可达对象恢复完整 Stage5 downstream/effect-label trail，但 frozen-policy trail 与历史开发/确认边界仍 blocked。
-- Active blocker: Stage10.19 的 frozen policy、candidate transform cache 和历史开发列表仍缺；Stage18I、Stage24-B2 的原始缓存和若干上游表也不在当前机器。
-- Next step: 定向恢复 primary inputs 与 P3 并行；P3 已冻结为 rank0 common-input 上的 scene-grouped nested retrospective audit，协议见 `paper/aaai2027/p3_observability_protocol.md`。
+- Status: P0 路线与主张已冻结；P1 已恢复完整 Stage5 downstream/effect-label trail；P3 scene-grouped OOF 审计已完成并通过 observability-gap 门，但带 night/dark 描述子集 caveat。
+- Active blocker: Stage10.19 的 frozen policy、candidate transform cache 和历史开发列表仍缺；Stage18I、Stage24-B2 的原始缓存和若干上游表也不在当前机器。332/0/0 仍只能写 retrospective controller composition。
+- Next step: 进入 P2/P5 结果冻结与统计收口；不再扩模型或特征。先固定 P3 产物和论文主表，再决定是恢复 controller provenance，还是永久降级为 retrospective wording。
 
 ## Submission Constraints
 
@@ -79,7 +79,9 @@
 - P1 recovery: `outputs/aaai_p1_evidence_recovery_report.json`、`outputs/aaai_p1_evidence_manifest.csv`、`outputs/aaai_p1_scene_split_report.csv`、`paper/aaai2027/p1_evidence_recovery_report.md`。
 - Derived recovery reproduces BEVCalib direct 5,229/4,334/58,735 and frozen accept 332/0/0 from the tracked Stage23B table. It does not recreate `T_base/T_prop`, original hashes, I2PNet 186/0/0, or historical development provenance。
 - P1 raw recovery: `recovery/p1_stage5_raw/README.md`；68,298 行 Stage5 raw trail 重建标签后与 Stage23B BEVCalib candidate IDs 全重合且 0 label mismatch。它恢复 effect-label provenance，不恢复 frozen policy 或 historical confirmation。
-- P3 pre-run protocol: `paper/aaai2027/p3_observability_protocol.md`；只使用完整的 68,298-row rank0 common-input pool，不补写缺失的 I2PNet rank1 标签。
+- P3 frozen protocol: `paper/aaai2027/p3_observability_protocol.md`；只使用完整的 68,298-row rank0 common-input pool，不补写缺失的 I2PNet rank1 标签。
+- P3 result: `outputs/aaai_p3_observability_report.json`、`paper/aaai2027/p3_observability_report.md`。四个 learned families 的 scene-macro risk AUC 为 0.9522–0.9698，utility AUC 为 0.5880–0.6050；四个 paired gap CI lower 均高于 0.355，utility clean prefix 均为 0。
+- P3 boundary: `RetrospectiveObservabilityGapSupportedWithNightStratumCaveat`；两个 rank0 source 均保持 risk > utility，但 description-derived night/dark harmful-risk AUC 降到 0.8415–0.9052。P3 不选 execution threshold、不新增 accept、不授权 RUDA。
 
 ## Historical Compatibility Anchors
 

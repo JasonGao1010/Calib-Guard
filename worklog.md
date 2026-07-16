@@ -2,6 +2,15 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-16 14:06 /03-/04 P3 scene-grouped observability audit
+
+- 按运行前冻结协议完成 68,298-row rank0 common-input retrospective audit：34,149 samples、850 scenes、两个 candidate sources、44 个 legal features、五个 outer scene folds、inner scene validation、四个 learned families 和五个 seeds，共完成 200 个 outer fits。
+- 四模型 scene-macro harmful-vs-safe AUC 为 0.9522–0.9698，beneficial-vs-no-risk AUC 为 0.5880–0.6050；四个 paired scene-AUC gap 的 95% lower bound 均高于 0.355。familywise best-risk lower bound 为 0.9643，strongest-utility upper bound 为 0.6171。
+- 四个 utility top-500 分别为 101/14/385、80/18/402、113/85/302、133/24/343，全部以 no-risk 为主要污染，beneficial-only clean prefix 均为 0。linear-margin 的 cutoff 位于 1,497-row equal-score block，按 candidate ID 冻结二级排序；预声明 method-route exception 三个条件全部失败，RUDA 和新 selector 继续暂停。
+- 两个 source 均保持 risk AUC 高于 utility AUC；36/36 learned model-by-stratum 比较方向一致。description-derived night/dark harmful-risk AUC 只有 0.8415–0.9052，因此结果等级固定为 `RetrospectiveObservabilityGapSupportedWithNightStratumCaveat`。
+- 旧 Stage24 fixed-split 数字降为 legacy reference；旧 Figure 2/3 因混用候选单位和不同 population 从 AAAI 正文撤下，改用统一 P3 OOF 主表和 evidence-role 分池表。
+- 边界不变：P3 不选 execution threshold、不新增 accept、不授权 RUDA，不声称 untouched confirmation、部署安全、信息论不可识别或外部泛化。
+
 ## 2026-07-16 13:07 /03 P1 Stage5 raw-trail recovery
 
 - 从两个可能被 Git garbage collection 清除的 unreachable blobs 隔离恢复 68,298 行 downstream metric raw trail 和 68,298 行 manifest，并在 E 盘保存 34 MB 压缩镜像。
@@ -14,7 +23,7 @@
 - P3 主池固定为 BEVCalib/I2PNet 共享且完整的 rank0 common-input pool：68,298 行、34,149 个 sample、850 个 scene；完整 top-m 池因 I2PNet rank1 标签和合法特征缺失而排除。
 - 运行前冻结 scene-grouped outer audit、inner scene validation、四个 learned model families、五个 seeds、10,000 scene bootstrap、LOSO influence、coverage 和分层统计。
 - Stage24 fixed-split 数字降为 legacy reference；旧 split 已被多次查看，不能承担最终 headline claim。P3 不改 controller、不选执行 threshold、不新增 accept，也不授权 RUDA。
-- Evidence: `paper/aaai2027/p3_observability_protocol.md`；下一步实现并运行 `scripts/audit_aaai_p3_scene_observability.py`。
+- Evidence: `paper/aaai2027/p3_observability_protocol.md`；该协议随后由 `scripts/audit_aaai_p3_scene_observability.py` 完整执行。
 
 ## 2026-07-16 AAAI-P1 derived evidence recovery
 

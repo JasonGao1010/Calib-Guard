@@ -38,17 +38,19 @@ post-writeback detector outcomes? CalibGuard implements a conservative
 accept--defer--flag controller over this legal evidence. In a finite audit of
 68,298 BEVCalib proposals evaluated with a BEVFusion downstream protocol on
 nuScenes, unconditional writeback contains 5,229 beneficial, 4,334 harmful, and
-58,735 neutral proposals. The frozen controller accepts 332 proposals, all
-beneficial under the offline labels, with no observed harmful or neutral accept.
-This subset covers 6.35\% of beneficial proposals; zero observed contamination
-among 332 accepts gives a one-sided 95\% upper bound of 0.90\%, not a zero-risk
-guarantee. Held-out diagnostics expose the central limitation. Harmful proposals
-are readily separated from safe outcomes (AUC 0.980), whereas beneficial and
-neutral proposals remain difficult to distinguish (AUC 0.686). Targeted utility
-features improve the latter AUC by only 0.002. These results identify a
-risk--utility observability gap: pre-writeback evidence supports reliable
-deferral and a small high-confidence subset, but does not yet support high-recall
-benefit selection.
+58,735 neutral proposals. A recovered effect trail and a surviving later action
+table retrospectively reconstruct 332 accepted proposals, all beneficial under
+the offline labels. Zero observed contamination gives a one-sided 95\%
+candidate-level upper bound of 0.90\%, not a zero-risk guarantee. We then audit
+68,298 rank-0 rows from two candidate sources with four predeclared model
+families and scene-grouped out-of-fold evaluation. Harmful-versus-safe scene AUC
+is 0.952--0.970, compared with 0.588--0.605 for beneficial-versus-neutral
+utility; every paired scene-AUC gap has a 95\% lower bound above 0.355. All
+utility rankings have a zero beneficial-only prefix and neutral outcomes
+dominate their top 500. The direction holds for both sources, although
+harmful-risk AUC falls to 0.841--0.905 in description-derived night/dark strata.
+The evidence supports a retrospective risk--utility observability gap, not
+high-recall benefit selection or a deployment guarantee.
 \end{abstract}
 
 \section{Introduction}
@@ -80,16 +82,15 @@ candidate, defer it while retaining the current extrinsic, or flag a recognizabl
 risk pattern (Figure~\ref{fig:problem}). Deferral is a valid selective action,
 not a prediction error.
 
-The empirical answer is asymmetric. Under a fixed offline effect protocol,
-\rulemethod{} isolates 332 beneficial candidates without an observed harmful or
-neutral accept. Its coverage is intentionally low. Diagnostics built from the
-same legal evidence show why: degradation is highly observable before writeback,
-but strict beneficial utility is not. A held-out probe separates harmful from
-safe outcomes with AUC 0.980, while beneficial-versus-neutral AUC is 0.686. A
-label-aware oracle finds far more useful candidates in the candidate bank, so
-proposal scarcity alone is not the bottleneck. The missing capability is legal,
-generalizable evidence that a plausible update will be strictly useful rather
-than merely non-harmful.
+The empirical answer is asymmetric. Under a fixed offline effect protocol, a
+surviving action/effect table retrospectively attributes 332 beneficial and no
+observed harmful or neutral proposals to \rulemethod{}. Its coverage is low.
+Across four learned families, scene-grouped out-of-fold diagnostics built from
+the same legal evidence separate harmful from safe outcomes much more reliably
+than beneficial from neutral outcomes. A label-aware oracle finds far more
+useful candidates in the candidate bank, so proposal scarcity alone is not the
+only bottleneck. The missing capability is legal, generalizable evidence that a
+plausible update will be strictly useful rather than merely non-harmful.
 
 The paper makes four contributions:
 \begin{itemize}
@@ -224,10 +225,13 @@ The decision procedure is
     \item flag or defer if a localized risk or instability condition fires;
     \item accept only when support is sufficient and every veto is inactive.
 \end{enumerate}
-All conditions are fixed before the full-pool audit. Labels and downstream
-changes are never controller inputs. The controller is deliberately asymmetric:
-weak positive evidence cannot override a risk veto, while uncertainty defaults
-to retaining the current calibration.
+Project records describe these conditions as fixed before the full-pool audit,
+and the surviving execution features exclude labels and downstream changes.
+The original policy lock and historical development split are absent from the
+current package, so the freeze chronology is not independently reconstructed.
+The controller is deliberately asymmetric: weak positive evidence cannot
+override a risk veto, while uncertainty defaults to retaining the current
+calibration.
 
 \section{Experimental Protocol}
 
@@ -236,29 +240,40 @@ to retaining the current calibration.
 Experiments use nuScenes trainval \cite{caesar2020nuscenes}. BEVCalib supplies
 candidate extrinsics, and their downstream effects are evaluated with a
 BEVFusion perception pipeline \cite{liu2022bevfusion} implemented through
-OpenPCDet \cite{openpcdet2020}. The resulting pool contains 68,298 candidate
-rows. ``No update'' retains the current extrinsic. ``Direct writeback'' accepts
-every proposal and reveals the unfiltered outcome composition.
+OpenPCDet \cite{openpcdet2020}. The controller-composition audit contains
+68,298 BEVCalib candidate rows. No update retains the current extrinsic; direct
+writeback accepts every proposal and reveals the unfiltered outcome composition.
 
-The central controller result is the repository's frozen aggregate audit. The
-Stage22--24 diagnostic tables used below remain machine-readable in the current
-workspace. The release-grade Stage10 per-candidate lock referenced by the
-project records is not present in the current checkout; consequently, we report
-the aggregate result but do not claim that the present package independently
-reconstructs every accepted row.
+The direct-writeback outcome trail is recovered at row level. Controller
+composition is reconstructed from a later surviving action/effect table. The
+release-grade policy and transform lock referenced by project records is absent
+from the current package; consequently, the 332/0/0 composition is retrospective
+and does not establish a historically untouched or scene-disjoint confirmation.
 
-\subsection{Diagnostic Questions}
+\subsection{Scene-Grouped Observability Audit}
 
-We use existing held-out diagnostic results to answer two questions. First, can
-pre-writeback evidence distinguish harmful proposals from safe proposals, where
-safe combines beneficial and neutral outcomes? Second, can the same evidence
-distinguish beneficial proposals from neutral ones? The first measures safety
-observability; the second measures strict utility observability.
+The observability audit uses a separate common-input population: one rank-0
+BEVCalib row and one rank-0 I2PNet row for each of 34,149 samples. This again
+totals 68,298 rows, but it is not the controller-composition population. It
+spans 850 scenes and contains 5,130 beneficial, 6,015 harmful, and 57,153 neutral
+outcomes. Forty-four legal pre-writeback features are shared across both
+sources; scene identity, offline labels, downstream outcomes, and historical
+policy actions are excluded.
 
-The diagnostics use calibration data for model fitting and reserve held-out
-labels for evaluation. They do not select an execution threshold or add accepted
-proposals. We report area under the ROC curve (AUC), average precision (AP), and
-the outcome composition among high-scoring held-out proposals.
+We ask whether these features distinguish harmful proposals from safe proposals
+(beneficial or neutral), and whether they distinguish beneficial proposals from
+neutral ones. Four predeclared learned families---logistic regression, a linear
+margin model, gradient-boosted trees, and a small multilayer perceptron---use
+five scene-disjoint outer folds. Hyperparameters are selected only within each
+outer training partition by scene-grouped inner validation. Five seeds produce
+complete out-of-fold scores. No diagnostic score selects an execution threshold
+or adds accepted proposals.
+
+We report pooled AUC and average precision (AP), scene-macro AUC, 10,000-replicate
+scene bootstrap intervals, paired scene-AUC gaps, leave-one-scene-out influence,
+top-$k$ composition, coverage, and source and description-derived strata. The
+old repeatedly viewed fixed split is retained only as a legacy reference and is
+excluded from the primary gate.
 
 \subsection{Finite-Sample Uncertainty}
 
@@ -280,10 +295,11 @@ beneficial. The writeback decision is therefore substantive: automatically
 accepting a geometrically plausible candidate usually produces no measured
 benefit and sometimes degrades the downstream outcome.
 
-\rulemethod{} accepts 332 proposals, all beneficial under the recorded offline
-labels, with no observed harmful or neutral accept. This is 0.4861\% of all
-proposals and 6.3492\% of beneficial proposals. The controller trades most
-potential benefit for precision under the strict utility objective.
+The later action/effect table marks 332 proposals as accepted, all beneficial
+under the recorded offline labels, with no observed harmful or neutral accept.
+This is 0.4861\% of all proposals and 6.3492\% of beneficial proposals. The
+recorded controller composition trades most potential benefit for precision
+under the strict utility objective.
 
 \begin{table}[t]
 \centering
@@ -297,50 +313,72 @@ Direct writeback & 68,298 & 5,229 & 4,334 & 58,735 \\
 \rulemethod{} & 332 & 332 & 0 & 0 \\
 \bottomrule
 \end{tabular}
-\caption{Finite full-pool writeback audit. The last row reports observed
-composition, not guaranteed population risk.}
+\caption{Finite full-pool outcome audit. Direct-writeback labels are recovered
+from a primary row-level trail; the last row is a retrospective controller
+composition from a later table, not a reconstructed confirmation split or a
+population-risk guarantee.}
 \label{tab:main}
 \end{table}
 
 For $n=332$, the one-sided 95\% upper bound on accepted-set contamination is
-0.008983. The rule-of-three approximation is $3/332=0.009036$. Thus ``0 observed
-contaminations'' supports an approximately 0.9\% upper confidence bound under
-the model, not a claim that real-world contamination is exactly zero.
+0.008983. This candidate-level binomial calculation treats rows as independent
+and may be optimistic. The accepts span 193 observed scenes; treating each
+accepted scene as one event gives a retrospective scene-event bound of 0.015402.
+Neither calculation establishes zero real-world contamination or repairs the
+missing historical development split.
 
 \subsection{Risk Is More Observable Than Strict Utility}
 
-Figure~\ref{fig:observability}a shows a large diagnostic gap. On held-out data,
-legal pre-writeback evidence separates harmful proposals from safe proposals
-with AUC 0.9804 and AP 0.9180. It separates beneficial proposals from neutral
-ones with AUC 0.6861 and AP 0.1457. The same evidence that supports effective
-risk vetoes is therefore much less informative about whether a safe-looking
-proposal will produce a strict downstream improvement.
+All four learned families show the same asymmetry (Table~\ref{tab:p3}). Their
+scene-macro harmful-versus-safe AUCs range from 0.9522 to 0.9698, whereas
+beneficial-versus-neutral AUCs range from 0.5880 to 0.6050. The 95\% lower
+bound on each paired scene-AUC gap exceeds 0.355. A familywise scene bootstrap
+places the lower bound for the best risk model at 0.9643 and the upper bound for
+the strongest utility model at 0.6171.
 
-Targeted utility evidence combines support realization, a no-op proxy, temporal
-persistence, multi-camera agreement, spatial risk--utility coupling, and
-source/rank contrast. Beneficial-versus-neutral AUC rises to 0.6882 and AP to
-0.1496, gains of only 0.0021 and 0.0040. This small change does not close the
-utility gap.
-
-\begin{figure*}[t]
+\begin{table*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig2_observability_gap.pdf}
-\caption{Risk--utility observability gap. (a) Held-out harmful-versus-safe
-discrimination is strong, whereas beneficial-versus-neutral discrimination is
-weak and improves only marginally with targeted utility evidence. (b) The
-top-500 proposals remain neutral-dominated across three diagnostic rankings.
-(c) Current pre-writeback evidence supports risk-sensitive deferral more
-strongly than high-recall benefit selection. All panels are diagnostic-only.}
-\label{fig:observability}
-\end{figure*}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+Model & Risk AUC/AP & Risk scene AUC [95\% CI] &
+Utility AUC/AP & Utility scene AUC [95\% CI] & Utility top-500 B/H/N \\
+\midrule
+Logistic & .9813/.9246 & .9625 [.9549, .9695] &
+.6715/.1397 & .5881 [.5760, .6002] & 101/14/385 \\
+Linear margin & .9727/.9051 & .9522 [.9437, .9601] &
+.6673/.1347 & .5880 [.5759, .6004] & 80/18/402 \\
+Gradient boosted & .9886/.9403 & .9698 [.9638, .9752] &
+.6810/.1495 & .6024 [.5910, .6138] & 113/85/302 \\
+Small MLP & .9851/.9336 & .9684 [.9625, .9739] &
+.6839/.1521 & .6050 [.5930, .6169] & 133/24/343 \\
+\bottomrule
+\end{tabular}
+\caption{Scene-grouped out-of-fold observability audit on the common rank-0
+pool. AUC/AP are pooled over OOF rows; scene AUC intervals use 10,000
+scene-bootstrap replicates. Scores are retrospective diagnostics, not execution
+policies. B/H/N denotes beneficial/harmful/neutral composition. The linear
+margin cutoff lies inside a 1,497-row equal-score block (257/46/1,194 B/H/N);
+its displayed top 500 uses candidate ID as a fixed secondary key.}
+\label{tab:p3}
+\end{table*}
 
-Ranking behavior makes the limitation concrete (Figure~\ref{fig:observability}b).
-An earlier held-out rank-0
-score produces 77 beneficial, 0 harmful, and 423 neutral proposals in its top
-500. A split-stability variant produces 80/1/419. Targeted utility features move
-the composition to 85/10/405. The beneficial clean prefix remains zero. Better
-average discrimination does not yield a threshold suitable for strict-benefit
-writeback.
+Ranking behavior makes the limitation concrete. Neutral outcomes are the
+largest component of every utility top 500. The small MLP retrieves the most
+beneficial rows (133), but also 24 harmful and 343 neutral rows. Every learned
+utility ranking has a beneficial-only prefix of zero. The predeclared exception
+for reopening a learned-method route therefore fails: the best pooled utility
+AUC is 0.6839, its benefit rate is 0.266, and its clean prefix does not exceed
+36.
+
+The direction is reproduced within both rank-0 sources. Across learned models,
+BEVCalib risk AUC is 0.963--0.986 versus utility AUC 0.681--0.695; I2PNet risk
+AUC is 0.978--0.990 versus utility AUC 0.653--0.672. All 36 reported
+model-by-stratum comparisons preserve risk AUC above utility AUC. The main
+caveat is the description-derived night/dark subset, where harmful-risk AUC
+falls to 0.841--0.905. These descriptions are not measured illumination labels,
+and the attenuation prevents an unconditional strong-risk claim.
 
 \subsection{Useful Candidates Exist Beyond the Accepted Set}
 
@@ -348,40 +386,54 @@ Low controller coverage could reflect either a poor candidate bank or weak
 selection evidence. The existing top-$m$ candidate bank helps distinguish these
 explanations. Direct writeback over 136,596 BEVCalib and second-source rows
 contains 10,252 beneficial, 12,024 harmful, and 114,320 neutral outcomes. A
-label-aware oracle selecting the best existing source/rank candidate per sample
-identifies 6,280 beneficial outcomes with no harmful or neutral selection.
+label-aware oracle accepts only the 6,280 samples for which offline outcomes
+identify a beneficial existing source/rank candidate, with no harmful or neutral
+oracle selection.
 
 The oracle is intentionally non-executable: it uses offline effect labels. It
 does not demonstrate a better controller. It shows that useful candidates exist
-and that proposal availability is not the only bottleneck. The gap between the
-oracle and legal selectors is evidence for an information problem: the current
-pre-writeback representation does not reliably reveal which safe-looking
-candidate will be strictly beneficial.
+and that proposal availability is not the only bottleneck. Table~\ref{tab:roles}
+keeps the three populations and evidence roles separate. Their counts are not a
+head-to-head performance comparison.
 
-\begin{figure*}[t]
+\begin{table*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig3_candidate_headroom.pdf}
-\caption{Candidate headroom and execution boundary. (a) The frozen controller
-selects a small observed-clean subset; the held-out diagnostic ranking is
-contaminated; and the label-aware oracle exposes substantially larger beneficial
-headroom. The symmetric-log scale preserves the selected-set size contrast.
-(b) Both the frozen controller and oracle are 100\% beneficial in their recorded
-finite selections, but only the former is execution-legal. Oracle results use
-offline labels and cannot be interpreted as controller performance.}
-\label{fig:headroom}
-\end{figure*}
+\small
+\begin{tabularx}{\textwidth}{@{}Y Y l l Y@{}}
+\toprule
+Evidence & Population & Reported selection & B/H/N & Role \\
+\midrule
+\rulemethod{} composition & 68,298 BEVCalib candidate rows &
+332 accepted & 332/0/0 & Retrospective controller \\
+Small-MLP utility ranking & 68,298 two-source rank-0 rows &
+Top 500 & 133/24/343 & OOF diagnostic \\
+Label-aware oracle & 136,596 two-source top-$m$ rows &
+6,280 accepted & 6,280/0/0 & Offline headroom \\
+\bottomrule
+\end{tabularx}
+\caption{Evidence roles and distinct audited populations. The diagnostic and
+oracle rows neither modify the controller nor add executable accepts. The
+controller row lacks the original policy-lock provenance.}
+\label{tab:roles}
+\end{table*}
+
+The gap between oracle headroom and legal OOF rankings supports an empirical
+identification problem: the audited pre-writeback representation does not
+reliably reveal which safe-looking candidate will be strictly beneficial. It
+does not establish information-theoretic impossibility.
 
 \section{Discussion}
 
 \subsection{What the Result Establishes}
 
 The primary result is narrower than deployment safety and more informative than
-a favorable precision number. It establishes that, under one finite
-nuScenes--BEVCalib--BEVFusion protocol, a pre-writeback certificate can isolate
-a small observed-clean subset without consulting the post-writeback outcome. It
-also identifies why simple expansion is difficult. Harmful degradation has a
-strong observable signature, but absence of risk does not imply downstream
-benefit.
+a favorable precision number. Under one finite
+nuScenes--BEVCalib--BEVFusion protocol, surviving records contain a small
+observed-clean controller subset whose execution representation excludes
+post-writeback outcomes. The missing original policy lock prevents a stronger
+confirmation claim. The scene-grouped audit more securely identifies why simple
+expansion is difficult: harmful degradation has a strong observable signature,
+but absence of risk does not imply downstream benefit.
 
 This asymmetry suggests two distinct research targets. \emph{Safety
 generalization} asks whether a controller continues to defer harmful candidates
@@ -394,39 +446,42 @@ deferral than for benefit recovery.
 \subsection{Why a Fixed Rule Is Scientifically Relevant}
 
 A fixed controller can appear less novel than a learned selector. Its role here
-is not to claim universal superiority. It is an empirical certificate that
-defines a clean finite region and exposes the structure a learned policy must
-recover. The diagnostic probes then test whether current legal features support
-that recovery. Their failure to obtain a clean held-out utility prefix, despite
-high risk AUC and substantial oracle headroom, is the more general result. It
-locates the unresolved problem at utility observability rather than model size or
-candidate count.
+is not to claim universal superiority. Its retrospective composition defines a
+finite reference region and exposes the structure a learned policy would need
+to recover. The predeclared diagnostic families then test whether current legal
+features support that recovery. All four obtain a zero beneficial-only OOF
+prefix despite high risk AUC and substantial oracle headroom. This locates the
+unresolved problem at utility observability within the audited representation
+and model menu, not at candidate scarcity alone.
 
 \subsection{Alternative Interpretations}
 
-The 332 accepted proposals might be viewed as threshold cherry-picking. Two
-boundaries constrain that interpretation: the controller is frozen before the
-full-pool audit, and diagnostic labels are excluded from execution. Nevertheless,
-the absent per-candidate release artifact prevents the current checkout from
-independently demonstrating the full freeze history. We therefore treat artifact
-restoration as a submission requirement rather than using governance records as
-a substitute for machine-verifiable provenance.
+The 332 accepted proposals might be viewed as threshold cherry-picking. Project
+records describe a rule frozen before the full-pool audit, and the surviving
+execution representation excludes diagnostic labels. Nevertheless, the absent
+policy lock and historical development split prevent the current package from
+independently demonstrating that freeze history. We therefore report 332/0/0 as
+retrospective composition and treat provenance restoration as a submission
+requirement.
 
 Neutral proposals could also be treated as safe rather than contaminated. Under
-that objective, risk-only selection is much easier, which is consistent with the
-0.980 harmful-versus-safe AUC. Our strict objective counts neutral writebacks as
-failures because an intervention should have evidence of benefit. Reporting both
-views makes the design choice explicit: CalibGuard's strongest evidence concerns
-safety, while its accepted subset additionally meets strict finite utility.
+that objective, risk-only discrimination is much easier, as the four-model OOF
+audit shows. Our strict objective counts neutral writebacks as failures because
+an intervention should have evidence of benefit. Reporting both views makes the
+design choice explicit: the strongest reproducible diagnostic evidence concerns
+risk observability, while the recorded controller subset additionally has strict
+finite utility composition.
 
 \section{Limitations}
 
-The study uses one dataset, one primary candidate generator, and one
-camera-sensitive downstream evaluation pipeline. The accepted subset has low
-recall, and its zero observed contamination count has finite-sample uncertainty.
-Offline labels depend on a particular downstream risk definition and numerical
-tolerance. The controller contains hand-designed predicates, and no result here
-establishes global optimality or universal non-learnability.
+The study uses one dataset, two candidate sources for the rank-0 diagnostic, and
+one camera-sensitive downstream evaluation pipeline. The accepted subset has
+low recall, and its zero observed contamination count has finite-sample and
+within-scene dependence uncertainty. Offline labels depend on a particular
+downstream risk definition and numerical tolerance. The controller contains
+hand-designed predicates, and no result here establishes global optimality or
+universal non-learnability. Scene grouping addresses within-dataset scene
+reuse, not external dataset or detector generalization.
 
 Cross-source and cross-detector effectiveness remain unresolved. The present
 paper does not use the repository's narrative-only I2PNet supplement as a main
@@ -440,14 +495,14 @@ consistent across the manuscript and project records.
 
 Online calibration needs a decision layer between estimation and writeback.
 CalibGuard formulates this layer as selective risk control under a strict
-pre-writeback information boundary. In a finite 68,298-candidate audit, its
-defer-first controller identifies 332 beneficial proposals with no observed
-harmful or neutral accept and an approximately 0.9\% upper confidence bound on
-contamination. The broader diagnostic result is an observability gap: current
-evidence recognizes harmful degradation far more reliably than strict beneficial
-utility. This supports conservative deferral and a small high-confidence subset,
-while leaving high-recall selection and cross-system effectiveness as open
-problems.
+pre-writeback information boundary. In the recovered 68,298-candidate outcome
+trail, a later action table retrospectively marks 332 beneficial proposals with
+no observed harmful or neutral accept; the original policy lock remains missing.
+Across four scene-grouped OOF model families and two rank-0 candidate sources,
+harmful degradation is substantially more observable than strict beneficial
+utility, while utility top ranks remain neutral-dominated. This supports a
+bounded empirical case for risk-sensitive deferral and leaves high-recall
+selection, night/dark robustness, and cross-system effectiveness open.
 
 \section*{Data Availability}
 The study uses the public nuScenes dataset and public method implementations as
