@@ -17,6 +17,8 @@
 - P3 is complete with `result_level=RetrospectiveObservabilityGapSupportedWithNightStratumCaveat`. On the 68,298-row two-source rank0 common pool, four learned families have scene-macro risk AUC 0.9522–0.9698 versus utility AUC 0.5880–0.6050; every paired gap CI lower bound is above 0.355 and every utility clean prefix is 0.
 - P3 preserves the risk-over-utility direction for both candidate sources and all 36 reported learned model/stratum comparisons. Description-derived night/dark harmful-risk AUC is weaker at 0.8415–0.9052; these descriptions are not measured illumination ground truth.
 - P3 is a retrospective scene-grouped OOF audit, not untouched confirmation or an executable selector. It changes no policy, selects no execution threshold, adds no accepts, and does not authorize RUDA.
+- A strict reproducibility audit exposed that the legacy Stage23-B builder could overwrite canonical tables after failed preflight. The two tracked tables were restored byte-for-byte to the hashes frozen by P3, and the builder now fails before opening outputs and publishes individual files by atomic replacement. Regression tests verify preservation on missing inputs.
+- The incident did not change the recovered Stage5 labels, Stage23-B canonical table hashes, or P3 recomputed metrics. It does invalidate any blanket claim that all historical build paths were already safe or end-to-end reproducible.
 - `paper/aaai2027/research_contract.md` and `paper/aaai2027/claim_evidence_map.md` define the current paper boundary.
 
 ## Controller composition boundary

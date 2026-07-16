@@ -66,6 +66,12 @@ P3 observability family（completed）：
 - 主结论：四模型 scene-macro risk AUC 为 0.9522–0.9698，utility AUC 为 0.5880–0.6050；四个 paired gap 95% lower bound 均高于 0.355，utility clean prefix 均为 0。两个 source 方向一致，但 description-derived night/dark harmful-risk AUC 只有 0.8415–0.9052。linear-margin utility top-500 为 80/18/402；其 cutoff 位于 1,497-row equal-score block，排序使用 score 后接 candidate ID 的冻结二级键，prefix 只计完整 score block。
 - 旧 Stage24 fixed-split 数字仅作 legacy reference；P3 不选 threshold、不新增 accept、不授权 RUDA，也不声称 untouched confirmation。
 
+Stage23-B publication safety:
+
+- `scripts/audit_stage23b_unified_prewriteback_evidence_table.py`：materialization 现在先做完整 preflight 和行数校验，失败时保留既有 canonical outputs；CSV/JSON/Markdown 使用同目录临时文件原子替换。
+- `tests/test_stage23b_preservation.py`：覆盖缺输入不覆盖正式产物和原子文本替换。
+- `--repair-derived-from-canonical` 只允许在两张 tracked canonical 表与 P3 冻结 SHA256 完全一致时，重建 ignored report/availability 文件；它不恢复缺失的 Stage10/18I primary provenance。
+
 `paper/cvpr2027/` 是当前 bounded-controller baseline 稿，不是深度学习新稿。
 
 - `paper/cvpr2027/main.tex`、`paper/cvpr2027/main.pdf`：当前英文作者稿。

@@ -2,6 +2,14 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-16 15:32 strict reproducibility audit and Stage23-B publication guard
+
+- 完整复现审计发现一个会破坏正式证据的高风险缺陷：Stage23-B builder 在关键上游缺失时仍会继续打开并覆盖 canonical CSV。审计实际触发了该路径，两张表被写空并由自动同步记录。
+- 已停止自动同步，按 P3 冻结输入的原始 SHA256 从提交 `0b87e99` 恢复两张 tracked canonical 表；恢复提交为 `9974cd1`。恢复后的 evidence table hash 为 `1da140a660fcad30c0a1a9e0b28b90b55f08ab628742b5710ca86bf87e559a8c`，relation table hash 为 `dd3c0f1fd689b6797083534e66a59dc53491fb8bf0a384a970c9242bad64d741`。
+- Stage23-B builder 现在先完成依赖与行数校验，失败时不会打开正式输出；文本和 CSV 改为同目录临时文件完成后原子替换。另加 canonical-hash 约束的 derived-metadata repair 模式，只恢复 ignored summary artifacts，不伪造缺失的 Stage10/18I provenance。
+- 新增 preservation regression tests，覆盖缺输入时保留既有字节和原子文本替换。与 core/P3 helper 一起动态回归为 7 passed；真实缺输入调用也已验证为 fail-before-write，两个 canonical hash 保持不变。
+- 这次事故不改变 P1/P3 数字，但说明旧工作区不能仅凭 `ready=true` 称为完整可复现。后续 full/smoke 入口必须默认写隔离目录，只有输入、schema、hash 和完整性检查都通过后才能发布 canonical 产物。
+
 ## 2026-07-16 14:06 /03-/04 P3 scene-grouped observability audit
 
 - 按运行前冻结协议完成 68,298-row rank0 common-input retrospective audit：34,149 samples、850 scenes、两个 candidate sources、44 个 legal features、五个 outer scene folds、inner scene validation、四个 learned families 和五个 seeds，共完成 200 个 outer fits。

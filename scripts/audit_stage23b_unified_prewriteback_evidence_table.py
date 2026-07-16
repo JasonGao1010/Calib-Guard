@@ -8,10 +8,12 @@ trained, no threshold is selected, and no accepted rows are added.
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
 import math
+import tempfile
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -39,6 +41,8 @@ STAGE = "stage23b_unified_prewriteback_evidence_table"
 SCHEMA_VERSION = "calibguard.stage23b_unified_prewriteback_evidence_table.v1"
 LABELS = ("beneficial", "harmful", "no_risk_change", "label_missing")
 SOURCES = ("BEVCalib-natural", "I2PNet-natural")
+CANONICAL_EVIDENCE_SHA256 = "1da140a660fcad30c0a1a9e0b28b90b55f08ab628742b5710ca86bf87e559a8c"
+CANONICAL_RELATION_SHA256 = "dd3c0f1fd689b6797083534e66a59dc53491fb8bf0a384a970c9242bad64d741"
 EXECUTION_FEATURE_COLUMNS = (
     "source",
     "protocol",
@@ -89,6 +93,16 @@ EXECUTION_FEATURE_COLUMNS = (
 )
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser("Stage23-B unified pre-writeback evidence table")
+    parser.add_argument(
+        "--repair-derived-from-canonical",
+        action="store_true",
+        help="Rebuild only the ignored report/availability artifacts from the tracked canonical tables.",
+    )
+    return parser.parse_args()
+
+
 def rel(path: Path) -> str:
     try:
         return str(path.resolve().relative_to(ROOT))
@@ -136,8 +150,7 @@ def iter_csv(path: Path):
 
 
 def write_json(path: Path, payload: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    atomic_write_text(path, json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
 
 
 def write_csv(path: Path, rows: list[dict[str, Any]], fieldnames: list[str] | None = None) -> None:
@@ -148,10 +161,46 @@ def write_csv(path: Path, rows: list[dict[str, Any]], fieldnames: list[str] | No
             for key in row:
                 if key not in fieldnames:
                     fieldnames.append(key)
-    with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows([{key: serialize(row.get(key, "")) for key in fieldnames} for row in rows])
+    temp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w",
+            encoding="utf-8",
+            newline="",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            temp_path = Path(handle.name)
+            writer = csv.DictWriter(handle, fieldnames=fieldnames)
+            writer.writeheader()
+            for row in rows:
+                writer.writerow({key: serialize(row.get(key, "")) for key in fieldnames})
+        temp_path.replace(path)
+    finally:
+        if temp_path is not None and temp_path.exists():
+            temp_path.unlink()
+
+
+def atomic_write_text(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            temp_path = Path(handle.name)
+            handle.write(text)
+        temp_path.replace(path)
+    finally:
+        if temp_path is not None and temp_path.exists():
+            temp_path.unlink()
 
 
 def serialize(value: Any) -> Any:
@@ -413,27 +462,7 @@ def forbidden_execution_keys() -> list[str]:
     return find_forbidden_prewriteback_keys({key: "" for key in EXECUTION_FEATURE_COLUMNS})
 
 
-def write_audit_md(report: dict[str, Any]) -> None:
-    summary = report["table_summary"]
-    lines = [
-        "# Stage23-B Unified Pre-Writeback Evidence Audit",
-        "",
-        "This is an evidence-table materialization step, not a trained selector.",
-        "",
-        f"- Evidence rows: {summary['evidence_rows']}",
-        f"- Rank0 relation rows: {summary['relation_rows']}",
-        f"- Candidate-bank rows expected: {summary['expected_candidate_bank_rows']}",
-        f"- Labels used for policy execution: {report['checks']['labels_used_for_policy_execution']}",
-        f"- New accepts: {report['checks']['new_accepts']}",
-        "",
-        "Offline labels and source-relation categories stay audit/training targets.",
-        "The execution feature column list excludes labels, old policy actions, and downstream metrics.",
-        "",
-    ]
-    AUDIT_MD.write_text("\n".join(lines), encoding="utf-8")
-
-
-def main() -> None:
+def required_input_failures() -> list[str]:
     failures: list[str] = []
     for path in (
         STAGE22A_REPORT,
@@ -453,6 +482,38 @@ def main() -> None:
         failures.append("Stage22-A candidate bank is not ready at 136,596 rows")
     if stage23a.get("ready") is not True:
         failures.append("Stage23-A hard-boundary dataset is not ready")
+    return failures
+
+
+def write_audit_md(report: dict[str, Any]) -> None:
+    summary = report["table_summary"]
+    lines = [
+        "# Stage23-B Unified Pre-Writeback Evidence Audit",
+        "",
+        "This is an evidence-table materialization step, not a trained selector.",
+        "",
+        f"- Evidence rows: {summary['evidence_rows']}",
+        f"- Rank0 relation rows: {summary['relation_rows']}",
+        f"- Candidate-bank rows expected: {summary['expected_candidate_bank_rows']}",
+        f"- Labels used for policy execution: {report['checks']['labels_used_for_policy_execution']}",
+        f"- New accepts: {report['checks']['new_accepts']}",
+        "",
+        "Offline labels and source-relation categories stay audit/training targets.",
+        "The execution feature column list excludes labels, old policy actions, and downstream metrics.",
+        "",
+    ]
+    atomic_write_text(AUDIT_MD, "\n".join(lines))
+
+
+def materialize() -> None:
+    failures = required_input_failures()
+    if failures:
+        detail = "\n".join(f"- {failure}" for failure in failures)
+        raise RuntimeError(
+            "Stage23-B preflight failed before any canonical output was opened. "
+            "Existing outputs were preserved.\n"
+            f"{detail}"
+        )
 
     candidate_rows = list(iter_csv(STAGE22A_CANDIDATES))
     policy_by_id = load_policy_tables()
@@ -520,6 +581,14 @@ def main() -> None:
         failures.append(f"evidence row count mismatch: {len(evidence_rows)}")
     if len(relation_rows) != 34149:
         failures.append(f"rank0 relation row count mismatch: {len(relation_rows)}")
+
+    if failures:
+        detail = "\n".join(f"- {failure}" for failure in failures)
+        raise RuntimeError(
+            "Stage23-B validation failed before output publication. "
+            "Existing outputs were preserved.\n"
+            f"{detail}"
+        )
 
     write_csv(EVIDENCE_TABLE, evidence_rows)
     write_csv(RELATION_TABLE, relation_rows)
@@ -592,6 +661,122 @@ def main() -> None:
     write_json(REPORT, report)
     write_audit_md(report)
     print(json.dumps({"ready": report["ready"], **report["table_summary"]}, ensure_ascii=False, sort_keys=True))
+
+
+def repair_derived_from_canonical() -> None:
+    evidence_hash = sha256_file(EVIDENCE_TABLE)
+    relation_hash = sha256_file(RELATION_TABLE)
+    if evidence_hash != CANONICAL_EVIDENCE_SHA256 or relation_hash != CANONICAL_RELATION_SHA256:
+        raise RuntimeError(
+            "Refusing derived-metadata repair because the tracked canonical table hashes do not match "
+            f"the frozen P3 inputs: evidence={evidence_hash}, relation={relation_hash}"
+        )
+
+    evidence_rows = read_csv(EVIDENCE_TABLE)
+    relation_rows = read_csv(RELATION_TABLE)
+    avail_rows = availability_rows(evidence_rows)
+    label_counts = Counter(normalize_label(row.get("audit_label_for_training_only")) for row in evidence_rows)
+    policy_available = sum(to_bool(row.get("policy_table_available")) for row in evidence_rows)
+    token_available = sum(to_bool(row.get("token_available")) for row in evidence_rows)
+    failures = []
+    expected = {
+        "evidence_rows": 136596,
+        "unique_candidate_ids": 136596,
+        "relation_rows": 34149,
+        "policy_table_available_rows": 102447,
+        "token_available_rows": 97280,
+        "feature_availability_groups": 19,
+    }
+    observed = {
+        "evidence_rows": len(evidence_rows),
+        "unique_candidate_ids": len({row.get("candidate_id", "") for row in evidence_rows}),
+        "relation_rows": len(relation_rows),
+        "policy_table_available_rows": policy_available,
+        "token_available_rows": token_available,
+        "feature_availability_groups": len(avail_rows),
+    }
+    for key, expected_value in expected.items():
+        if observed[key] != expected_value:
+            failures.append(f"{key}: observed {observed[key]}, expected {expected_value}")
+    if failures:
+        detail = "\n".join(f"- {failure}" for failure in failures)
+        raise RuntimeError(
+            "Canonical Stage23-B tables failed derived-metadata invariants; no auxiliary output was changed.\n"
+            f"{detail}"
+        )
+
+    report = {
+        "schema_version": SCHEMA_VERSION,
+        "stage": STAGE,
+        "ready": True,
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "result_level": "EvidenceTableReadyNoPolicy",
+        "table_summary": {
+            "expected_candidate_bank_rows": 136596,
+            **observed,
+            "label_counts_for_training_only": dict(sorted(label_counts.items())),
+        },
+        "checks": {
+            "policy_changed": False,
+            "threshold_retuned": False,
+            "new_accepts": 0,
+            "stage10_main_table_unchanged": True,
+            "generated_new_extrinsics": False,
+            "downstream_rerun": False,
+            "labels_used_for_policy_execution": False,
+            "labels_used_for_training_dataset_materialization": True,
+            "old_policy_actions_in_execution_feature_columns": False,
+            "downstream_metrics_in_execution_feature_columns": False,
+            "execution_feature_columns": list(EXECUTION_FEATURE_COLUMNS),
+            "forbidden_execution_feature_keys": forbidden_execution_keys(),
+        },
+        "claim_boundary": {
+            "stage23b_is_evidence_table_materialization": True,
+            "stage23b_is_not_executable_policy": True,
+            "stage23b_accept_merged_into_stage10_main_table": False,
+            "moat_ranker_not_trained_yet": True,
+            "threshold_not_selected": True,
+            "labels_are_training_and_audit_targets_only": True,
+            "source_relation_category_is_audit_only": True,
+        },
+        "inputs": {
+            "canonical_evidence_table": rel(EVIDENCE_TABLE),
+            "canonical_relation_table": rel(RELATION_TABLE),
+        },
+        "input_hashes": {
+            "canonical_evidence_table": evidence_hash,
+            "canonical_relation_table": relation_hash,
+        },
+        "outputs": {
+            "evidence_table": rel(EVIDENCE_TABLE),
+            "relation_table": rel(RELATION_TABLE),
+            "feature_availability": rel(FEATURE_AVAILABILITY),
+            "report": rel(REPORT),
+            "audit_md": rel(AUDIT_MD),
+        },
+        "recovery": {
+            "mode": "derived_metadata_rebuilt_from_tracked_canonical_tables",
+            "canonical_tables_rewritten": False,
+            "historical_upstream_inputs_required": False,
+            "boundary": (
+                "This repair restores only the ignored summary/report artifacts after accidental clobbering. "
+                "It does not recreate missing Stage10 or Stage18I provenance."
+            ),
+        },
+        "failures": [],
+    }
+    write_csv(FEATURE_AVAILABILITY, avail_rows)
+    write_json(REPORT, report)
+    write_audit_md(report)
+    print(json.dumps({"ready": True, **report["table_summary"], "recovery": report["recovery"]}, ensure_ascii=False))
+
+
+def main() -> None:
+    args = parse_args()
+    if args.repair_derived_from_canonical:
+        repair_derived_from_canonical()
+    else:
+        materialize()
 
 
 if __name__ == "__main__":
