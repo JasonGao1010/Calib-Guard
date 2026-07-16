@@ -1,0 +1,7 @@
+risk_name,accepted_rows,beneficial,harmful,no_risk_change,strict_benefit_clean
+R0_nuscenes_match_uniform,332,332,0,0,True
+R1_nuscenes_nds_recall_quality_proxy,332,332,0,0,True
+R2_strict_localization,332,326,4,2,False
+R3_vru_safety,332,332,0,0,True
+R4_precision_pressure,332,331,0,1,False
+R5_confidence_quality,332,225,107,0,False
