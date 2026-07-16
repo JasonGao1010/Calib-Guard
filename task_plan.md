@@ -6,7 +6,7 @@
 - Active route: `risk–utility observability in pre-writeback decision making`。
 - Status: P0 路线与主张已于 2026-07-16 冻结；P1 已完成派生聚合恢复，但 primary trail 与历史开发/确认边界仍 blocked。
 - Active blocker: Stage10.19、Stage18I、Stage24-B2 不只是末端报告缺失，其原始缓存和若干上游表也不在当前机器；Stage9/10 规则开发 candidate/sample/scene 列表同样缺失。
-- Next step: 优先从外部备份或旧快照恢复 primary inputs；若无法恢复，按 contract 采用 retrospective full-pool wording，并继续执行不依赖 primary trail 的 P3 nested scene audit。
+- Next step: 定向恢复 primary inputs 与 P3 并行；P3 已冻结为 rank0 common-input 上的 scene-grouped nested retrospective audit，协议见 `paper/aaai2027/p3_observability_protocol.md`。
 
 ## Submission Constraints
 
@@ -78,6 +78,7 @@
 - Missing before final result freeze: Stage10.19 locked audit family, Stage18I transfer family, Stage24-B2 report family。
 - P1 recovery: `outputs/aaai_p1_evidence_recovery_report.json`、`outputs/aaai_p1_evidence_manifest.csv`、`outputs/aaai_p1_scene_split_report.csv`、`paper/aaai2027/p1_evidence_recovery_report.md`。
 - Derived recovery reproduces BEVCalib direct 5,229/4,334/58,735 and frozen accept 332/0/0 from the tracked Stage23B table. It does not recreate `T_base/T_prop`, original hashes, I2PNet 186/0/0, or historical development provenance。
+- P3 pre-run protocol: `paper/aaai2027/p3_observability_protocol.md`；只使用完整的 68,298-row rank0 common-input pool，不补写缺失的 I2PNet rank1 标签。
 
 ## Historical Compatibility Anchors
 

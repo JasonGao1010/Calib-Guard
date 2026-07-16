@@ -32,6 +32,7 @@
 - `paper/aaai2027/claim_evidence_map.md`：claim map v2；区分 supported、partial、blocked、diagnostic 和 oracle。
 - `paper/aaai2027/main.tex`、`paper/aaai2027/main.pdf`：当前工作稿；P1-P3 前数字和结果段不视为冻结稿。
 - `paper/aaai2027/rewrite_blueprint.md`：早期七页结构草案；与 P0 文件冲突时，以 research contract 和 sprint plan 为准。
+- `paper/aaai2027/p3_observability_protocol.md`：P3 运行前冻结的 rank0 common-input、scene-grouped nested evaluation、模型族、统计量和判定门。
 
 当前阻塞：Stage10.19、Stage18I、Stage24-B2 的机器产物族缺失；development-visible / scene-overlap / scene-disjoint provenance 未重建。两项完成前，332/0/0、186/0/0 和 B2 不得升级为 final confirmatory wording。
 
@@ -45,6 +46,12 @@ P1 recovery family:
 - `paper/aaai2027/p1_evidence_recovery_report.md`：human-readable paper boundary。
 
 当前结果为 `DerivedAggregateRecoveryReadyPrimaryTrailBlocked`：BEVCalib direct 5,229/4,334/58,735、frozen accept 332/0/0 和 I2PNet rank0 direct 2,521/3,848/27,780 可重建；I2PNet frozen 186/0/0、Stage24-B2 和原始 Stage10 lock/hash 不可由现存派生表恢复。
+
+P3 observability family（pre-run frozen）：
+
+- 主池固定为两个候选源共享且证据完整的 rank0 common-input pool：68,298 行、34,149 个 sample、850 个 scene。
+- 完整 top-m 池缺少 I2PNet rank1 的标签和合法特征，不进入主诊断，也不使用 oracle 选择补写。
+- 预定输出由 `scripts/audit_aaai_p3_scene_observability.py` 生成；运行前只以 `paper/aaai2027/p3_observability_protocol.md` 为准，旧 Stage24 fixed-split 数字只作 legacy reference。
 
 `paper/cvpr2027/` 是当前 bounded-controller baseline 稿，不是深度学习新稿。
 

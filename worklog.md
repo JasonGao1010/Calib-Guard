@@ -2,6 +2,13 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-16 12:47 /03 P3 pre-run protocol freeze
+
+- P3 主池固定为 BEVCalib/I2PNet 共享且完整的 rank0 common-input pool：68,298 行、34,149 个 sample、850 个 scene；完整 top-m 池因 I2PNet rank1 标签和合法特征缺失而排除。
+- 运行前冻结 scene-grouped outer audit、inner scene validation、四个 learned model families、五个 seeds、10,000 scene bootstrap、LOSO influence、coverage 和分层统计。
+- Stage24 fixed-split 数字降为 legacy reference；旧 split 已被多次查看，不能承担最终 headline claim。P3 不改 controller、不选执行 threshold、不新增 accept，也不授权 RUDA。
+- Evidence: `paper/aaai2027/p3_observability_protocol.md`；下一步实现并运行 `scripts/audit_aaai_p3_scene_observability.py`。
+
 ## 2026-07-16 AAAI-P1 derived evidence recovery
 
 - 三组缺失产物不能直接靠末端脚本恢复：Stage10.19 缺 7 个 primary inputs，Stage18I 缺候选缓存和 Stage18H/I 上游，Stage24-B2 缺 5 个关键输入。强行运行只会写出失败或改变证据覆盖的产物。
