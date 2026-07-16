@@ -267,10 +267,14 @@ def rel(path: Path) -> str:
 
 
 def read_json(path: Path) -> Any:
+    if not path.exists() or path.stat().st_size == 0:
+        return {}
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def read_csv_rows(path: Path) -> list[dict[str, str]]:
+    if not path.exists() or path.stat().st_size == 0:
+        return []
     with path.open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
 

@@ -1,0 +1,161 @@
+{
+  "schema_version": "calibguard.aaai27.p1_evidence_recovery.v1",
+  "phase": "P1_evidence_recovery",
+  "generated_at_utc": "2026-07-16T04:34:56.776594+00:00",
+  "ready": false,
+  "result_level": "DerivedAggregateRecoveryReadyPrimaryTrailBlocked",
+  "primary_recovery_complete": false,
+  "derived_aggregate_recovery_complete": true,
+  "historical_development_provenance_available": false,
+  "scene_disjoint_confirmation_established": false,
+  "current_paper_boundary": "retrospective aggregate only until primary trail and historical development provenance are restored",
+  "primary_family_status": {
+    "stage10_19_primary_lock": {
+      "ready": false,
+      "missing_inputs": [
+        "outputs/stage10_8_final_policy_table_freeze_report.json",
+        "outputs/stage10_12_full_68298_frozen_policy_table.json",
+        "outputs/stage10_12_full_68298_frozen_transfer_report.json",
+        "outputs/stage10_17_paper_ablation_and_baseline_report.json",
+        "outputs/stage10_18_paper_table_consolidation_report.json",
+        "outputs/stage5_risk_optimal_effect_labels.jsonl",
+        "/home/jasongao/Data/CalibGuard/cache/candidates/bevcalib_candidates_nuscenes_trainval.jsonl"
+      ],
+      "missing_outputs": [
+        "outputs/stage10_19_final_locked_full_audit_report.json",
+        "outputs/stage10_19_final_locked_method_table.csv",
+        "outputs/stage10_19_final_locked_candidate_audit.jsonl",
+        "outputs/stage10_19_final_locked_full_audit.md"
+      ]
+    },
+    "stage18i_primary_transfer": {
+      "ready": false,
+      "missing_inputs": [
+        "outputs/stage18h_i2pnet_natural_effect_label_report.json",
+        "outputs/stage18h_i2pnet_natural_effect_labels.csv",
+        "outputs/stage18f_i2pnet_natural_compatible_subset_manifest.csv",
+        "/home/jasongao/Data/CalibGuard/cache/candidates/i2pnet_natural_candidates_nuscenes_trainval.jsonl"
+      ],
+      "missing_outputs": [
+        "outputs/stage18i_i2pnet_natural_frozen_policy_table.json",
+        "outputs/stage18i_i2pnet_natural_frozen_policy_audit.csv",
+        "outputs/stage18i_i2pnet_natural_bucket_composition.csv",
+        "outputs/stage18i_i2pnet_natural_transfer_report.json",
+        "outputs/stage18i_i2pnet_natural_transfer_audit.md"
+      ]
+    },
+    "stage24b2_diagnostic": {
+      "ready": false,
+      "missing_inputs": [
+        "outputs/stage22a_candidate_bank_contract.csv",
+        "outputs/stage22c_i2pnet_topm_effect_labels.csv",
+        "outputs/stage23c2_heldout_no_risk_autopsy.csv",
+        "outputs/stage10_12_full_68298_v5_3_dense_token_set_dataset.jsonl",
+        "outputs/stage18i_i2pnet_natural_v5_3_dense_token_set_dataset.jsonl"
+      ],
+      "missing_outputs": [
+        "outputs/stage24b2_source_rank_contrast_repair_report.json",
+        "outputs/stage24b2_counterfactual_support_delta.csv",
+        "outputs/stage24b2_temporal_neighbor_persistence.csv",
+        "outputs/stage24b2_noop_mimic_density_audit.csv",
+        "outputs/stage24b2_safety_filtered_utility_topk.csv",
+        "outputs/stage24b2_go_nogo_report.json"
+      ]
+    }
+  },
+  "derived_reconstruction": {
+    "total_rows": 136596,
+    "source_rows": {
+      "BEVCalib-natural": 68298,
+      "I2PNet-natural": 68298
+    },
+    "source_unique_samples": {
+      "BEVCalib-natural": 34149,
+      "I2PNet-natural": 34149
+    },
+    "bevcalib_direct_reconstruction": {
+      "rows": 68298,
+      "beneficial": 5229,
+      "harmful": 4334,
+      "no_risk_change": 58735,
+      "missing": 0
+    },
+    "bevcalib_frozen_accept_reconstruction": {
+      "rows": 332,
+      "beneficial": 332,
+      "harmful": 0,
+      "no_risk_change": 0,
+      "missing": 0
+    },
+    "bevcalib_accept_unique_samples": 308,
+    "bevcalib_accept_unique_scenes": 193,
+    "bevcalib_accept_max_scene": "scene-0635",
+    "bevcalib_accept_max_scene_rows": 10,
+    "bevcalib_accept_max_scene_fraction": 0.030120481927710843,
+    "bevcalib_accept_top10_scene_counts": {
+      "scene-0635": 10,
+      "scene-0884": 7,
+      "scene-0806": 7,
+      "scene-0873": 7,
+      "scene-0784": 5,
+      "scene-0706": 5,
+      "scene-0329": 4,
+      "scene-0237": 4,
+      "scene-0546": 4,
+      "scene-0900": 4
+    },
+    "i2pnet_rank0_direct_reconstruction": {
+      "rows": 34149,
+      "beneficial": 2521,
+      "harmful": 3848,
+      "no_risk_change": 27780,
+      "missing": 0
+    },
+    "i2pnet_frozen_accept_reconstructable": false,
+    "i2pnet_frozen_accept_blocker": "Stage23B preserves direct-writeback labels but not the Stage18I R0_safe_accept policy bucket",
+    "accepted_pose_summary": {
+      "rows_with_pose_summary": 332,
+      "rotation_deg_min": 0.055378,
+      "rotation_deg_median": 0.605232,
+      "translation_m_min": 0.012704,
+      "translation_m_median": 0.08153,
+      "all_pose_summaries_nonzero": true,
+      "boundary": "derived pose magnitudes do not replace the missing T_base/T_prop matrices"
+    },
+    "clustered_statistics": {
+      "accepted_rows": 332,
+      "accepted_scenes": 193,
+      "zero_observed_contamination_scenes": 193,
+      "candidate_level_one_sided_95pct_upper_bound": 0.008982702269516696,
+      "scene_event_one_sided_95pct_upper_bound": 0.015402084613079015,
+      "scene_bootstrap_replicates": 10000,
+      "scene_bootstrap_accepted_rows_p2_5": 300,
+      "scene_bootstrap_accepted_rows_median": 331,
+      "scene_bootstrap_accepted_rows_p97_5": 367,
+      "scene_bootstrap_contaminated_replicates": 0,
+      "leave_one_scene_out_rows": 193,
+      "leave_one_scene_out_min_remaining_accepts": 322,
+      "leave_one_scene_out_max_remaining_accepts": 331,
+      "leave_one_scene_out_all_clean": true,
+      "boundary": "Both bounds assume independent candidate or scene events. Bootstrap and LOSO only resample observed clean scenes and cannot reveal unseen contamination."
+    },
+    "checks": {
+      "total_candidate_bank_rows_136596": true,
+      "bevcalib_rows_68298": true,
+      "bevcalib_samples_34149": true,
+      "bevcalib_direct_counts_match": true,
+      "bevcalib_accept_counts_match": true,
+      "i2pnet_rank0_rows_34149": true,
+      "i2pnet_rank0_direct_counts_match": true
+    },
+    "derived_aggregate_recovery_ready": true
+  },
+  "outputs": {
+    "report": "outputs/aaai_p1_evidence_recovery_report.json",
+    "manifest": "outputs/aaai_p1_evidence_manifest.csv",
+    "scene_split_report": "outputs/aaai_p1_scene_split_report.csv",
+    "scene_bootstrap": "outputs/aaai_p1_scene_bootstrap.csv",
+    "leave_one_scene_out": "outputs/aaai_p1_leave_one_scene_out.csv",
+    "human_report": "paper/aaai2027/p1_evidence_recovery_report.md"
+  }
+}

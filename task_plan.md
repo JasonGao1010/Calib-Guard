@@ -1,0 +1,86 @@
+# Task Plan
+
+## Current State
+
+- Goal: 以 AAAI-27 Main Technical Track 为目标，把 CalibGuard 收束成一篇 critical empirical paper。
+- Active route: `risk–utility observability in pre-writeback decision making`。
+- Status: P0 路线与主张已于 2026-07-16 冻结；P1 已完成派生聚合恢复，但 primary trail 与历史开发/确认边界仍 blocked。
+- Active blocker: Stage10.19、Stage18I、Stage24-B2 不只是末端报告缺失，其原始缓存和若干上游表也不在当前机器；Stage9/10 规则开发 candidate/sample/scene 列表同样缺失。
+- Next step: 优先从外部备份或旧快照恢复 primary inputs；若无法恢复，按 contract 采用 retrospective full-pool wording，并继续执行不依赖 primary trail 的 P3 nested scene audit。
+
+## Submission Constraints
+
+- Abstract deadline: 2026-07-21 23:59 UTC-12。
+- Full paper deadline: 2026-07-28 23:59 UTC-12。
+- Supplement/code deadline: 2026-07-31 23:59 UTC-12。
+- Format: AAAI-27 official author kit；正文 7 页，总页数最多 9 页，7 页之后只能放参考文献。
+- Official source: <https://aaai.org/conference/aaai/aaai-27/main-technical-track-call/>。
+
+## Frozen Paper Contract
+
+- Working title: **When Should an Online Calibration Update Be Applied? Risk–Utility Observability in Pre-Writeback Decision Making**。
+- Paper type: critical empirical paper；不以新 selector 或 RUDA 为投稿前提。
+- Core question: 在不能访问写回后下游结果时，系统能否判断候选更新会不会造成伤害，以及是否真正带来收益？
+- Frozen contribution set:
+  1. action-dependent update selection 的问题定义与合法信息边界；
+  2. harmful-risk 与 strict utility 的经验可观测性差异；
+  3. BEVCalib 与 I2PNet 上有限 observed-clean 接受子集；
+  4. candidate headroom 与 executable utility identification 之间的差距。
+- Full contract: `paper/aaai2027/research_contract.md`。
+- Claim map: `paper/aaai2027/claim_evidence_map.md`。
+
+## 12-Day Schedule
+
+| Phase | Date | Deliverable | Exit condition |
+|---|---|---|---|
+| P0 route freeze | 07-16 | research contract, claim map v2, sprint plan | RQ、贡献、非主张和止损门固定 |
+| P1 evidence recovery | 07-17 | evidence manifest, scene split report | 每个主数字有唯一来源 |
+| P2 confirmation/statistics | 07-17 to 07-19 | main result table, clustered statistics | 按预定门得出 pass/weak/fail |
+| P3 observability audit | 07-18 to 07-20 | multi-model report, final figure data | gap 对模型选择和 scene resampling 稳定 |
+| P4 literature/structure | 07-17 to 07-20 | literature matrix, paper blueprint | novelty 与最近工作可精确区分 |
+| P5 result freeze/abstract | 07-20 to 07-21 | results manifest, abstract | 摘要只引用冻结结果 |
+| P6 full rewrite | 07-21 to 07-24 | AAAI draft v2 | official template 内完整 7 页 |
+| P7 integrity/review | 07-25 to 07-26 | integrity report, two review rounds | 无 fatal 问题；严重问题均关闭或降级 |
+| P8 final revision | 07-26 to 07-27 | final candidate PDF | 所有主张有证据，图表和数字一致 |
+| P9 submission | 07-28 | submission-ready package | PDF、源文件和系统信息一致 |
+| Supplement | 07-29 to 07-31 | supplement/code package | 主结论不依赖补充材料 |
+
+## Hard Guardrails
+
+- RUDA、新 selector、新特征路线和无期限 Stage 扩展暂停。
+- Stage24 已被多次查看；不能再把旧 held-out 称为 untouched final audit。
+- final audit 不用于继续改特征、标签、阈值或模型族。
+- offline label、旧 policy action、oracle source choice 和下游结果不得进入 execution features。
+- 6,280/0/0 只能叫 label-aware oracle headroom。
+- no-risk 不能写成 beneficial。
+- 0 observed contamination 不能写成 true zero risk。
+- 不写全局最优、信息论不可识别、所有学习模型失败、跨检测器泛化成立或 RUDA 已可执行。
+- 2026-07-20 结果冻结后，不再设计新特征、训练 RUDA、调 final-audit 阈值、换主标签或新增大型数据/检测器工程。
+
+## Decision Rules
+
+- Controller strong pass: scene-disjoint confirmation accepts at least 100 rows，且 0 harmful / 0 no-risk。
+- Controller weak pass: accepts fewer than 100 rows but remains composition-clean；降低统计强度。
+- Controller fail: confirmation 中出现 contamination；保留结果，但 controller 降为有限案例。
+- Observability gap pass: harmful-vs-safe scene-level CI lower bound > 0.90；best legal beneficial-vs-no-risk CI upper bound < 0.80；至少三个模型族方向一致；strict-benefit clean prefix 仍短；no-risk 是主要污染。
+- Method-route review only before 2026-07-19: legal model AUC >= 0.75，benefit rate >= 2x Stage23-C，clean prefix > 36，并在最终 audit 同时成立。否则保持 empirical route。
+- If provenance cannot be recovered: 332/0/0 只能写 retrospective full-pool audit，不得写确认性结果。
+- If the observability gap disappears: 停止当前主张，重新判断是否投稿 AAAI-27。
+
+## Evidence Pointers
+
+- Master narrative: `README.md`。
+- Current facts: `state.md`。
+- Artifact lookup: `artifact_index.md`。
+- Compressed history: `worklog.md`。
+- AAAI package: `paper/aaai2027/`。
+- Current machine-verifiable diagnostic anchors: Stage22-C, Stage24-A, Stage24-B outputs。
+- Missing before final result freeze: Stage10.19 locked audit family, Stage18I transfer family, Stage24-B2 report family。
+- P1 recovery: `outputs/aaai_p1_evidence_recovery_report.json`、`outputs/aaai_p1_evidence_manifest.csv`、`outputs/aaai_p1_scene_split_report.csv`、`paper/aaai2027/p1_evidence_recovery_report.md`。
+- Derived recovery reproduces BEVCalib direct 5,229/4,334/58,735 and frozen accept 332/0/0 from the tracked Stage23B table. It does not recreate `T_base/T_prop`, original hashes, I2PNet 186/0/0, or historical development provenance。
+
+## Historical Compatibility Anchors
+
+- Stage 9 v2 / Gain_v2 是冻结失败诊断基线。
+- Stage 9 v6 记录非前视语义证据。
+- 这些短语只用于旧 gate 兼容，不进入论文正文。

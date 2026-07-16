@@ -1,19 +1,41 @@
-# AAAI 2027 claim–evidence map
+# AAAI-27 Claim–Evidence Map v2
 
-This map records what the AAAI working draft may claim from the artifacts currently present in the repository. Missing source artifacts are treated as an evidence limitation even when several narrative files agree.
+Frozen on 2026-07-16. `research_contract.md` defines the allowed scientific route. This map records current support and the work required before result freeze.
 
-| Claim | Current evidence | Submission status | Forbidden extension |
-|---|---|---|---|
-| Direct writeback contains 5,229 beneficial, 4,334 harmful, and 58,735 neutral candidates among 68,298 rows. | `outputs/stage22c_topm_oracle_method_table.csv`; arithmetic cross-check. | Independently recomputable. | Different detector, candidate generator, dataset, or deployment population. |
-| CalibGuard-Rule accepts 332 beneficial, 0 harmful, and 0 neutral candidates. | Consistent in `README.md`, `state.md`, `artifact_index.md`, `worklog.md`, and the CVPR manuscript. The Stage10 per-candidate and locked method-table artifacts referenced by those documents are currently missing. | Narrative-consistent; retain in manuscript with explicit artifact limitation. Restore source artifact before reproducibility or artifact claims. | True zero risk, deployment safety, global optimality, or independently reproduced result from the current checkout. |
-| Beneficial coverage is 6.3492%; all-candidate acceptance is 0.4861%. | Recomputed as 332/5,229 and 332/68,298. | Independently recomputable conditional on the aggregate 332 count. | High recall. |
-| One-sided 95% contamination upper bound is 0.008983; rule-of-three is 0.009036. | Direct binomial calculation for 0 contaminations among 332 accepts. | Independently recomputable conditional on the aggregate 332 count. | True contamination is zero. |
-| Held-out harmful-vs-safe AUC/AP is 0.9804/0.9180; beneficial-vs-neutral is 0.6861/0.1457. | `outputs/stage24a_pairwise_separability_table.csv`. | Independently machine-verifiable. | Execution-policy performance or deployment guarantee. |
-| Targeted utility evidence reaches AUC/AP 0.6882/0.1496 and held-out rank0 top-500 85/10/405. | `outputs/stage24b_targeted_utility_evidence_report.json`, `outputs/stage24b_false_moat_suppression_diagnostic.csv`. | Independently machine-verifiable as diagnostic evidence. | A trained or approved selector, new accepts, or RUDA readiness. |
-| The multi-source top-m bank has 6,280 beneficial oracle headroom. | `outputs/stage22c_topm_oracle_method_table.csv`, `outputs/stage22c_best_source_rank_oracle.csv`. | Independently machine-verifiable; oracle-only. | Executable selector or writeback performance. |
-| I2PNet frozen-policy supplement is 186/0/0. | Narrative agreement across root documents and CVPR draft; Stage18I machine artifacts are currently missing. | Excluded from the AAAI main quantitative argument until source artifacts are restored. | Main-table result, complete transfer, multi-upstream generalization, or cross-detector evidence. |
-| Stage24-B2 reaches 0.7157/0.1674 and remains NO-GO. | Narrative records only; Stage24-B2 report and CSVs are currently missing. | Excluded from the AAAI draft. | Machine-verified improvement or method result. |
+Status meanings: **supported** is directly usable within the stated boundary; **partial** requires narrower wording or confirmation; **blocked** is excluded until its named evidence is restored; **oracle** is offline upper-bound evidence only.
+
+| ID | RQ | Paper claim | Current evidence | Status at P0 | Required before P5 | Forbidden extension |
+|---|---|---|---|---|---|---|
+| Q1 | RQ1 | Pre-writeback evidence carries strong information about harmful updates. | Stage24-A harmful-vs-safe held-out AUC/AP 0.9804/0.9180; Stage24-B safety diagnostics. | Partial: machine-verifiable but adaptively viewed. | Common multi-model scene protocol, clustered CI, seeds, bootstrap, LOSO. | Deployment guarantee, execution performance, universal detectability. |
+| Q2 | RQ2 | Strict benefit is less observable than harmful risk under the audited legal evidence. | Stage24-A beneficial-vs-no-risk AUC/AP 0.6861/0.1457; Stage24-B 0.6882/0.1496 with top-500 85/10/405. | Partial: central retrospective evidence. | Same final protocol as Q1; confirm CI upper bound, clean prefix, and no-risk contamination. | Information-theoretic impossibility or failure of all learning methods. |
+| Q3a | RQ3 | The frozen BEVCalib controller identifies a finite observed-clean subset. | `aaai_p1_evidence_recovery_report.json` independently reconstructs direct 5,229/4,334/58,735 and frozen accept 332/0/0 from the tracked Stage23B table; 332 rows span 193 scenes and the largest scene contributes 3.01%. Stage10 locked artifacts and historical development provenance remain absent. | Partial: aggregate is machine-corroborated; confirmatory wording remains blocked. | Restore Stage10.19 family and historical development lists, or use retrospective full-pool wording; retain clustered dependence caveat. | True zero risk, high recall, global optimality, original lock/hash reconstruction, or scene-disjoint confirmation. |
+| Q3b | RQ3/RQ4 | The unchanged controller identifies an I2PNet supplement subset of 186/0/0. | Narrative agreement only; Stage18I machine family is absent. | Blocked. | Restore Stage18I family; verify no retuning; scene breakdown and paired source comparison. | Main-table merge, complete multi-upstream generalization, cross-detector evidence. |
+| Q4 | RQ4 | The safety filter and observability direction can be compared across candidate sources under a common downstream protocol. | Common-input candidate bank and Stage22-C labels exist; BEVCalib/I2PNet oracle and diagnostic tables exist. | Partial. | Source-stratified final audit with common split and legal features. | Safety generalization implies effectiveness generalization. |
+| H1 | RQ4 | Candidate headroom exists beyond the executable controller. | Stage22-C top-m bank oracle is 6,280/0/0. | Oracle. | Keep oracle/executable separation in every table and caption. | Method performance, selector output, or deployable acceptance. |
+| D1 | RQ1/RQ2 | Safety-first utility ordering removes top-500 harmful but does not produce a strict-benefit clean prefix. | Narratives record Stage24-B2 105/0/395, AUC/AP 0.7157/0.1674, clean prefix 0. Machine family absent. | Blocked. | Restore Stage24-B2 family and rerun its audit without changing features or thresholds. | RUDA readiness, executable selector, or confirmation evidence. |
+
+## Directly recomputable quantities
+
+These quantities may be recomputed after Q3a is restored:
+
+- beneficial coverage: `332 / 5,229 = 6.3492%`;
+- all-candidate acceptance: `332 / 68,298 = 0.4861%`;
+- candidate-level one-sided 95% upper bound for 0/332 contamination: `0.008983`;
+- rule-of-three approximation: `3 / 332 = 0.009036`.
+
+The binomial bound treats candidate outcomes as independent. The paper must pair it with scene-clustered analysis and state that dependence can make the candidate-level interval optimistic.
+
+The P1 derived audit also reports 0 observed contaminated scenes among 193 scenes containing accepts, a scene-event one-sided 95% bound of 1.5402%, 10,000 observed-scene bootstrap replicates, and leave-one-scene-out clean composition. These are retrospective resampling results over observed clean scenes; they cannot reveal unseen contamination or repair the missing historical split.
+
+## Evidence-level wording
+
+| Evidence level | Allowed wording |
+|---|---|
+| Executable controller | Uses legal pre-writeback features and a frozen decision rule; report accepted composition only after provenance audit. |
+| Diagnostic model | Measures separability or ranking under an audit split; does not add accepted updates. |
+| Label-aware oracle | Measures candidate-bank headroom using offline outcomes; never described as a policy. |
+| Supplement evidence | Supports bounded cross-source discussion; does not replace the primary BEVCalib result. |
 
 ## Active paper boundary
 
-The paper presents a finite observed-clean subset under one nuScenes–BEVCalib–BEVFusion evaluation protocol. It separates safety generalization from effectiveness generalization and makes neither a deployment guarantee nor a broad cross-system claim.
+The intended paper studies a finite nuScenes-based pre-writeback decision problem. The final strength depends on P1–P3. It will separate observed composition from population risk, safety generalization from effectiveness generalization, and executable decisions from diagnostic and oracle evidence.

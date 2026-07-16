@@ -30,9 +30,6 @@ SCAN_ROOTS = [
     ROOT / "state.md",
     ROOT / "artifact_index.md",
     ROOT / "worklog.md",
-    ROOT / "paper",
-    ROOT / "scripts",
-    ROOT / "outputs",
 ]
 
 SKIP_PARTS = {
@@ -143,7 +140,12 @@ def main() -> int:
     hits, file_hit_count, errors = scan_with_rg()
 
     result = {
-        "schema_version": "calibguard.state_only_language.v1",
+        "schema_version": "calibguard.state_only_language.v2",
+        "scan_scope": [rel(path) for path in SCAN_ROOTS],
+        "excluded_by_design": [
+            "task_plan.md and paper planning/manuscript files may contain explicit future actions",
+            "scripts and outputs are checked by syntax/schema/consistency audits instead",
+        ],
         "ready": not hits and not errors,
         "files_with_hits": file_hit_count,
         "hit_count": len(hits),

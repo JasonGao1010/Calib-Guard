@@ -2,6 +2,22 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-16 AAAI-P1 derived evidence recovery
+
+- 三组缺失产物不能直接靠末端脚本恢复：Stage10.19 缺 7 个 primary inputs，Stage18I 缺候选缓存和 Stage18H/I 上游，Stage24-B2 缺 5 个关键输入。强行运行只会写出失败或改变证据覆盖的产物。
+- 新增 P1 recovery audit，从仍在 Git 中的 136,596 行 Stage23B 派生表独立重算：BEVCalib direct 5,229/4,334/58,735、frozen accept 332/0/0、I2PNet rank0 direct 2,521/3,848/27,780，七项聚合检查全部通过。
+- 332 个 accept 覆盖 308 个 sample、193 个 scene；最大单 scene 10 行，占 3.01%。candidate-level 0/332 单侧 95% 上界为 0.8983%，scene-event 0/193 上界为 1.5402%；10,000 次 observed-scene bootstrap 和 193 次 leave-one-scene-out 都保持 observed-clean，但不能发现未观测污染。
+- P1 当前是 partial：派生聚合已恢复，primary lock/hash、`T_base/T_prop`、历史 development-visible scenes、I2PNet 186/0/0 和 Stage24-B2 仍 blocked。论文只能先用 retrospective wording。
+- 修复同步工具缺口：补回 `scripts/git_sync_all_stable.sh`，恢复 AGENTS 中 `git sync-all` alias 的实际入口。
+
+## 2026-07-16 AAAI-27 P0 route and claim freeze
+
+- 按 12 天冲刺方案把投稿类型固定为 critical empirical paper，暂停 RUDA、新 selector 和继续扩 Stage。研究问题收束为：写回后结果不可见时，写回前证据能否识别 harmful update，并区分 beneficial 与 no-risk。
+- 冻结四项贡献：action-dependent update selection、risk–utility observability asymmetry、finite observed-clean subsets、candidate headroom 与 executable utility identification 的差距。
+- 新增 `task_plan.md`、AAAI research contract、12 天 sprint plan 和 claim map v2；同步 README、state、artifact index、paper README、旧 blueprint 以及工作稿标题。
+- P0 判定为通过。P1 的首要阻塞是当前 checkout 缺 Stage10.19、Stage18I、Stage24-B2 机器产物，以及 Stage9/10 development-visible 与 scene-disjoint confirmation provenance 尚未恢复。
+- Git 同步前发现 `calibguard-auto-sync.service` 被误指向已不存在的 CalibNeed-v2；已恢复到 CalibGuard。WSL 当前 DNS 无上游，但本机 127.0.0.1:7897 HTTP CONNECT 代理可用，仓库 SSH 已切到该路径，原先超前的 3 个提交已推送到 `origin/main`。
+
 ## 2026-07-03 Stage24-B2 utility realization redesign audit
 
 - 新增 Stage24-B2 utility realization redesign audit。它没有写 RUDA training 脚本，而是围绕 utility realization evidence 做只读诊断：source/rank contrast row-count repair audit、counterfactual support delta、temporal neighbor persistence、no-op mimic density 和 safety-filtered utility top-k。

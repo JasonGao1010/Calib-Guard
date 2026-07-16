@@ -1,26 +1,28 @@
 # CalibGuard AAAI 2027 full-rewrite blueprint
 
+> Status note (2026-07-16): this is an earlier architecture draft. `research_contract.md`, `claim_evidence_map.md`, and `aaai27_sprint_plan.md` are authoritative for the active P0-frozen critical empirical route. Any conflict below is resolved in favor of those files.
+
 ## Phase 0 — Paper Configuration Record
 
 | Field | Frozen configuration |
 |---|---|
-| Paper type | AAAI main-track empirical/methodological conference paper |
+| Paper type | AAAI main-track critical empirical paper |
 | Field | AI for autonomous perception; selective decision-making; sensor calibration |
 | Target | AAAI 2027 Main Technical Track |
 | Language | English main manuscript |
 | Output | LaTeX and compiled PDF |
 | Main-content budget | Seven pages, with references after the main-content limit |
-| Evidence policy | Use only repository-resident results and conclusions; no experiment reruns |
+| Evidence policy | Restore source artifacts, reconstruct provenance, and run the predeclared confirmation/statistical audits before result freeze |
 | Main result | BEVCalib–BEVFusion finite audit: 68,298 candidates; direct writeback 5,229/4,334/58,735; frozen controller 332/0/0 |
 | Statistical boundary | Observed-clean finite sample; one-sided 95% contamination upper bound 0.008983; no zero-risk guarantee |
-| Diagnostic evidence | Stage22C candidate-bank headroom; Stage23 held-out failure; Stage24A/B risk–utility observability gap |
-| Excluded quantitative claims | I2PNet 186/0/0 and Stage24-B2 until their referenced machine artifacts are restored |
+| Diagnostic evidence | Existing Stage22–24 artifacts are retrospective starting points; P3 supplies the final common-protocol multi-model audit |
+| Excluded quantitative claims | I2PNet 186/0/0, Stage24-B2, and confirmatory wording for 332/0/0 until their source/provenance requirements are restored |
 | Citation basis | Verified references already in the repository; any new citation must be checked against a primary source |
 | Anonymity | Anonymous review draft |
 
 ## New research question
 
-> Can an online calibration system decide whether to write back a proposed LiDAR–camera extrinsic update using only pre-writeback evidence, and what information boundary limits safe expansion beyond a conservative accepted subset?
+> Without observing post-writeback downstream outcomes, can an online system tell whether a candidate update will cause harm and whether it will deliver strict benefit?
 
 This question makes the paper about a decision problem rather than another calibration estimator. It also gives the negative results a clear role: they identify the boundary between risk observability and strict utility observability.
 
@@ -30,10 +32,10 @@ Pre-writeback evidence supports a useful but asymmetric decision capability. It 
 
 ## Contribution hierarchy
 
-1. **Problem formulation:** separate calibration estimation from calibration writeback and define a legal pre-writeback information boundary.
-2. **Selective controller:** give a fixed defer-first decision rule combining positive support, evidence completeness, temporal/multi-camera agreement, and risk vetoes.
-3. **Finite-sample evidence:** show a 332-candidate observed-clean subset against a heavily contaminated direct-writeback population, with an explicit confidence bound.
-4. **Information-boundary diagnosis:** show that harmful-vs-safe separation is strong while beneficial-vs-neutral separation remains weak, explaining why current evidence cannot support broad acceptance.
+1. **Problem formulation:** define action-dependent update selection and its legal pre-writeback information boundary.
+2. **Observability asymmetry:** test whether harmful-risk remains more observable than strict utility across predeclared model families and scene-level uncertainty estimates.
+3. **Finite observed-clean subsets:** audit bounded BEVCalib and I2PNet acceptance regions without turning zero observations into zero-risk guarantees.
+4. **Headroom versus identification:** separate the 6,280-candidate label-aware oracle from the failure of current executable evidence to identify comparable utility.
 
 The fourth contribution is the main AAAI-facing distinction. It turns low recall and failed recovery routes into a coherent scientific result instead of presenting them as a list of engineering audits.
 

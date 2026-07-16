@@ -2,6 +2,19 @@
 
 这个文件只记录当前工作区事实、证据边界和已完成审计状态；不记录行动指令、待执行事项或未验证结论。
 
+## AAAI-27 paper route
+
+- P0 route freeze completed on 2026-07-16.
+- The active paper type is a critical empirical paper about risk–utility observability in pre-writeback decision making.
+- The frozen contribution set is: action-dependent update selection; empirical harmful-risk versus strict-utility observability; finite observed-clean subsets; candidate headroom versus executable utility identification.
+- RUDA, new selector design, and open-ended Stage expansion are not part of the active submission route.
+- The previously viewed Stage23–24 held-out split is retrospective audit evidence, not an untouched final test set.
+- Stage10.19, Stage18I, and Stage24-B2 machine families are absent from the current checkout. Their narrative results remain blocked from final confirmatory wording until restored.
+- Final controller wording depends on a development-visible / scene-overlapping / scene-disjoint / unresolved-provenance audit.
+- The P1 derived recovery independently reproduces BEVCalib direct 5,229 / 4,334 / 58,735 and frozen accept 332 / 0 / 0 from the tracked Stage23B table. It is secondary corroboration, not a reconstruction of the missing primary lock.
+- The 332 accepted rows span 193 observed scenes; the largest scene contributes 10 rows (3.01%). Candidate-level and scene-event one-sided 95% zero-contamination upper bounds are 0.8983% and 1.5402%, with explicit independence and retrospective-resampling caveats.
+- `paper/aaai2027/research_contract.md` and `paper/aaai2027/claim_evidence_map.md` define the current paper boundary.
+
 ## 主结果
 
 - 当前主结果是 BEVCalib-natural 上的 frozen CalibGuard-Rule。
@@ -174,7 +187,7 @@
 - Stage24-B 只把现有写回前证据整理成 support realization delta、no-op proxy、temporal utility persistence、multi-camera causal agreement、risk-utility spatial coupling 和 source/rank contrast 六类 targeted utility evidence；不训练 RUDA、不选择 execution threshold、不新增 accept、不改 Stage10 主表、不改 Stage18I supplement。
 - Stage24-B 当前关键读数是：beneficial-vs-no-risk held-out AUC/AP 从 Stage24-A 的 0.6861 / 0.1457 小幅到 0.6882 / 0.1496；Stage23-C2 的 423 个 no-risk false moat 在 held-out rank0 top-500 中压下 310 个，suppression rate 为 0.7329；但 held-out rank0 top-500 仍为 85 beneficial / 10 harmful / 405 no-risk，beneficial clean prefix 仍为 0。
 - Stage24-B 的当前解释是：targeted utility evidence 有一点诊断信号，也能压下一部分旧 false moat，但没有形成 zero-harmful、strict-benefit clean prefix；`recommended_next_stage=redesign utility realization evidence before RUDA training`，仍不能启动 RUDA selector。
-- Stage24-B2 utility realization redesign audit 已完成，stage 为 `stage24b2_utility_realization_redesign_audit`，当前 `ready=true`、`result_level=UtilityRealizationRedesignNoGoRUDABlocked`、`go_nogo=NO_GO_RUDA`。
+- Stage24-B2 historical audit is recorded as `UtilityRealizationRedesignNoGoRUDABlocked / NO_GO_RUDA`, but its machine family is absent from the current checkout and is excluded from final quantitative claims until restored.
 - Stage24-B2 先审计 Stage24-B source/rank contrast 产物，当前文件存在且非空，行数为 34,149，`repair_needed=false`；B2 的合法 source/rank margin 不使用 oracle source/rank，也不使用 offline labels 执行 policy。
 - Stage24-B2 当前关键读数是：counterfactual support delta 覆盖 136,596 个候选，其中 dense-summary rows 为 97,280，aggregate-proxy rows 为 39,316；temporal neighbor persistence 覆盖 136,596 行。beneficial-vs-no-risk held-out AUC/AP 为 0.7157 / 0.1674，harmful-vs-safe held-out AUC/AP 为 0.9808 / 0.9201。
 - Stage24-B2 safety-filtered held-out rank0 top-500 为 105 beneficial / 0 harmful / 395 no-risk，benefit rate 为 0.210，是 Stage23-C 0.154 的 1.36 倍；beneficial clean prefix 仍为 0，Stage23-C2 false moat 仍有 72 个留在 top-500。
@@ -202,7 +215,7 @@
 - 可写事实：Stage21-C attempted positive-island plus local-veto grammar induction from pre-update primitives; current result is Fail, with calibration-clean union 6/0/0 but BEVCalib full 6/1/11 and I2PNet-natural 3/4/17, and `full_pool_used_for_threshold_selection=false`。
 - 可写事实：Stage21-D materializes a diagnostic evidence-utilization inventory: Stage10 main table remains 332/0/0, token coverage gaps are quantified, CAM_FRONT dense tokens are separated from five non-front camera cache rows, and the priority table stays non-executing。
 - 可写事实：Stage21-E materializes a bounded full-res/full-point diagnostic pilot on 2786 near-boundary rows; current result is `NegativeOrMixedDiagnosticSignal`, with local held-out top-k gains but no stable I2PNet supplement pollution delay。
-- 可写事实：Stage22-A/B materialize the data-to-downstream contract and candidate-bank headroom oracle without policy mutation. The BEVCalib+I2PNet rank0 bank has an offline-label oracle upper bound of 4,586 / 0 / 0, while I2PNet rank1/top-m labels remain missing and require Stage22-C。
+- 可写事实：Stage22-A/B materialize the data-to-downstream contract and rank0 candidate-bank headroom oracle without policy mutation; Stage22-C has since completed all 34,149 I2PNet rank1/top-m labels and reports the 6,280 / 0 / 0 top-m oracle upper bound。
 - 可写事实：Stage23-C audits a rank0 Tri-safe Moat Ranker score: full top-500 is 500/0/0, but held-out top-500 is 77/0/423, so the score is diagnostic-only and not threshold-ready。
 - 可写事实：Stage23-C2 localizes the Stage23-C held-out no-risk false-moat contamination. It reports 423/423 held-out top-500 no-risk rows with low hazard penalties relative to calibration unsafe rows, split-local score shift, and evidence-complete but weakly discriminative positive support; it does not define an executable selector。
 - 可写事实：Stage23-C3 trains diagnostic no-gain / evidence-informativeness heads, but the primary held-out top-500 remains contaminated at 80 / 1 / 419 and does not improve the held-out clean prefix, so Stage23-D is still not ready。
@@ -212,7 +225,7 @@
 - 可写事实：Stage24_0 audits the workspace substrate before RUDA work. It confirms candidate alignment, final top-m labels, split integrity, feature-leakage boundary, remote sync and Stage22/23 critical count reproduction, with `result_level=SubstrateReadyForStage24A`。
 - 可写事实：Stage24-A audits the observability gap in pre-writeback evidence. It finds held-out harmful-vs-safe AUC 0.9804 versus beneficial-vs-no-risk AUC 0.6861, with safe prefix 7,583 but beneficial clean prefix 0, supporting a risk-utility observability gap rather than an executable selector。
 - 可写事实：Stage24-B audits targeted utility-realization evidence. It slightly improves beneficial-vs-no-risk held-out AUC/AP to 0.6882 / 0.1496 and suppresses 310 / 423 Stage23-C2 false-moat no-risk rows from held-out rank0 top-500, but the diagnostic top-500 still has 85 beneficial / 10 harmful / 405 no-risk and clean prefix 0, so RUDA remains blocked。
-- 可写事实：Stage24-B2 audits redesigned utility-realization evidence. It confirms Stage24-B source/rank contrast is a non-empty 34,149-row artifact, improves beneficial-vs-no-risk held-out AUC/AP to 0.7157 / 0.1674, and gives a safety-filtered held-out rank0 top-500 of 105 beneficial / 0 harmful / 395 no-risk. Because benefit rate is 0.210 and clean prefix remains 0, the Go/No-go verdict is `NO_GO_RUDA`。
+- 待恢复事实：历史记录把 Stage24-B2 写成 `NO_GO_RUDA`，读数为 0.7157 / 0.1674、105 / 0 / 395 和 clean prefix 0；当前 machine family 缺失，因此不能作为 AAAI 最终量化证据。
 - 无证据支撑：部署级高召回在线更新。
 - 无证据支撑：完整跨候选源或跨检测器泛化已成立。
 - 无证据支撑：替代第二下游 detection output sensitivity 已建立。
@@ -237,10 +250,10 @@
 
 ## 已验证状态
 
-- `outputs/workspace_consistency_audit.json` 当前为 ready。
+- `outputs/workspace_consistency_audit.json` 当前为 `ready=false`；它准确记录了 Stage10.19、Stage18I 和 Stage24-B2 canonical families 在当前 checkout 中缺失。恢复并重跑前不能沿用旧 pass。
 - `outputs/mathematical_claim_contract_audit.json` 当前为 ready。
 - `outputs/reproduction_gate_readiness.json` 当前为 ready。
-- `outputs/stage10_19_final_locked_full_audit_report.json` 当前为 ready，主结果为 332 beneficial / 0 harmful / 0 no-risk。
+- `outputs/stage10_19_final_locked_full_audit_report.json` 当前缺失；332 beneficial / 0 harmful / 0 no-risk 仍是历史冻结主结果，但当前 checkout 尚不能从 primary locked family 独立复验。
 - `outputs/stage10_23_defer_boundary_report.json` 当前为 ready，主结论为 `defer_boundary_supported_by_observable_ambiguity`，且 `policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`。
 - `outputs/stage10_24_qualitative_case_manifest.json` 当前为 ready，包含 12 个 case units、18 个展示候选，且 `policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`。
 - `outputs/stage10_25_paper_facing_closure_report.json` 当前为 ready，且 `main_result_consistent=true`、`forbidden_claims_found=0`、`stage10_24_qualitative_only=true`、`stage18_not_merged_into_main_table=true`、`latex_compile_passed=true`。
@@ -248,7 +261,7 @@
 - `outputs/stage18f_i2pnet_natural_transfer_report.json` 当前为 ready，且 `generalization_level=G1_adapter_compatible`。
 - `outputs/stage18g_universal_common_input_protocol_report.json` 当前为 ready，且 `target_common_input_pool=34149`、`full_common_input_comparison_ready=true`。
 - `outputs/stage18h_i2pnet_natural_effect_label_report.json` 当前为 `audit_ready=true`、`ready=true`，已物化 34,149 / 34,149 行 direct-writeback labels。
-- `outputs/stage18i_i2pnet_natural_transfer_report.json` 当前为 `ready=true`、`transfer_status=clean_transfer_with_supplement_level_coverage`，已在 34,149 行 I2PNet-natural rank0 full common-input pool 上得到 186 beneficial / 0 harmful / 0 no-risk accepted rows。
+- `outputs/stage18i_i2pnet_natural_transfer_report.json` 当前缺失；186 beneficial / 0 harmful / 0 no-risk 只保留为历史叙事一致的 supplement result，恢复机器 family 前不进入 AAAI 最终量化论证。
 - `outputs/stage20b_second_downstream_screening_report.json` 当前为 `schema_version=calibguard.stage20b_second_downstream_screening.v2`、`ready=false`、`best_level=B1_contract_only`、`best_downstream_ladder_level=D1_geometry_compatible_runtime_output_blocker`、`d2_ready=false`。
 - `outputs/stage20c0_pointpainting_detector_consumer_report.json` 当前为 `ready=false`、`downstream_ladder_level=D1_plus_consumer_blocker`、`stop_reason=real_detector_consumer_not_materialized`，未建立替代第二下游 detection output sensitivity。
 - `outputs/stage21a_certificate_compiler_report.json` 当前为 `ready=true`、`result_level=Fail`、`stage10_main_table_unchanged=true`、`labels_used_for_policy_execution=false`、`full_pool_used_for_compilation=false`、`forbidden_leakage_fields_used=[]`。
@@ -269,4 +282,4 @@
 - `outputs/stage24_0_workspace_substrate_review_report.json` 当前为 `ready=true`、`result_level=SubstrateReadyForStage24A`，blocking issue 为 0；candidate bank 为 136,596 rows / 34,149 samples，final label missing 为 0，split overlap 为 0，execution feature leakage 为 0，remote sync gap 为 0，且 `ruda_training_started=false`、`stage24a_entered=false`、`new_accepts=0`。
 - `outputs/stage24a_observability_gap_report.json` 当前为 `ready=true`、`result_level=ObservabilityGapConfirmedProceedStage24B`；critical reproduction failed 为 false，held-out harmful-vs-safe AUC 为 0.9804，beneficial-vs-no-risk AUC 为 0.6861，safe prefix 为 7,583，beneficial clean prefix 为 0，且 `policy_changed=false`、`threshold_retuned=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`、`heldout_used_for_training=false`。
 - `outputs/stage24b_targeted_utility_evidence_report.json` 当前为 `ready=true`、`result_level=TargetedUtilityEvidenceMixedStillBlocked`；beneficial-vs-no-risk held-out AUC/AP 为 0.6882 / 0.1496，held-out rank0 top-500 为 85 beneficial / 10 harmful / 405 no-risk，Stage23-C2 false moat suppression 为 310 / 423，beneficial clean prefix 为 0，且 `policy_changed=false`、`threshold_selected_for_policy=false`、`ruda_training_started=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`、`heldout_used_for_training=false`。
-- `outputs/stage24b2_go_nogo_report.json` 当前为 `ready=true`、`result_level=UtilityRealizationRedesignNoGoRUDABlocked`、`go_nogo=NO_GO_RUDA`；beneficial-vs-no-risk held-out AUC/AP 为 0.7157 / 0.1674，harmful-vs-safe held-out AUC/AP 为 0.9808 / 0.9201，safety-filtered held-out rank0 top-500 为 105 beneficial / 0 harmful / 395 no-risk，benefit rate 为 0.210，beneficial clean prefix 为 0，且 `policy_changed=false`、`threshold_selected_for_policy=false`、`ruda_training_started=false`、`new_accepts=0`、`labels_used_for_policy_execution=false`、`heldout_used_for_training=false`。
+- `outputs/stage24b2_go_nogo_report.json` 当前缺失；0.7157 / 0.1674、105 / 0 / 395、clean prefix 0 和 `NO_GO_RUDA` 目前只有历史叙事记录，恢复机器 family 前不进入 AAAI 最终量化论证。

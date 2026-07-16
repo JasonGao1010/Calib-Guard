@@ -1,0 +1,14 @@
+source,scope,scene_split,rows,unique_scenes,beneficial,harmful,no_risk_change,missing,provenance_role
+BEVCalib-natural,rank0,calibration,20523,510,1598,1351,17574,0,posthoc_scene_split_not_historical_confirmation
+BEVCalib-natural,rank0,heldout,6810,170,513,419,5878,0,posthoc_scene_split_not_historical_confirmation
+BEVCalib-natural,rank0,validation,6816,170,498,397,5921,0,posthoc_scene_split_not_historical_confirmation
+BEVCalib-natural,rank1_topm,calibration,20523,510,1617,1332,17574,0,posthoc_scene_split_not_historical_confirmation
+BEVCalib-natural,rank1_topm,heldout,6810,170,501,423,5886,0,posthoc_scene_split_not_historical_confirmation
+BEVCalib-natural,rank1_topm,validation,6816,170,502,412,5902,0,posthoc_scene_split_not_historical_confirmation
+I2PNet-natural,rank0,calibration,20523,510,1517,2347,16659,0,posthoc_scene_split_not_historical_confirmation
+I2PNet-natural,rank0,heldout,6810,170,527,716,5567,0,posthoc_scene_split_not_historical_confirmation
+I2PNet-natural,rank0,validation,6816,170,477,785,5554,0,posthoc_scene_split_not_historical_confirmation
+I2PNet-natural,rank1_topm,missing,34149,0,0,0,0,34149,posthoc_scene_split_not_historical_confirmation
+BEVCalib-natural,reconstructed_frozen_accept,calibration,198,110,198,0,0,0,posthoc_scene_split_not_historical_confirmation
+BEVCalib-natural,reconstructed_frozen_accept,heldout,64,39,64,0,0,0,posthoc_scene_split_not_historical_confirmation
+BEVCalib-natural,reconstructed_frozen_accept,validation,70,44,70,0,0,0,posthoc_scene_split_not_historical_confirmation

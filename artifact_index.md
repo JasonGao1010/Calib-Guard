@@ -5,6 +5,7 @@
 ## 1. 核心文档
 
 - `README.md`：课题总入口。先讲问题、当前证据、Stage10.19 final locked audit、Stage10.20 accepted update 非平凡性审计、Stage18B 风险压缩证据、Stage18C 泛化 blocker、Stage18D controlled simulated update selection、Stage18E 真实多上游接入 scaffold、Stage18H/I I2PNet-natural supplement evidence、Stage20-B/C0 第二下游 D0-D5 ladder、consumer blocker 边界、Stage21-D/E 证据利用与 full-res/full-point 边界、Stage22-A/B/C 契约审计、candidate-bank oracle 上限和 I2PNet top-m label materialization，Stage23-A/B/C/C2/C3/QA/C4/L hard-boundary dataset、unified evidence table、rank0 Moat Ranker diagnostic、held-out no-risk autopsy、split-stable no-gain head diagnostic、substrate integrity audit、legal-feature separability audit 和 label-objective sensitivity audit，以及 Stage24_0 RUDA 前 workspace substrate review、Stage24-A observability gap audit、Stage24-B targeted utility evidence audit 和 Stage24-B2 utility realization redesign No-go audit。
+- `task_plan.md`：AAAI-27 当前阶段、阻塞、12 天日程、冻结门和下一动作。
 - `state.md`：当前事实、证据边界和已完成审计状态。
 - `artifact_index.md`：当前文件。
 - `worklog.md`：压缩后的关键历史。
@@ -24,6 +25,27 @@
 
 ## 3. 论文包
 
+`paper/aaai2027/` 是当前投稿主线。P0 已冻结为 critical empirical route。
+
+- `paper/aaai2027/research_contract.md`：标题、RQ、四项贡献、信息边界、确认门、禁用 claim 和止损条件。
+- `paper/aaai2027/aaai27_sprint_plan.md`：2026-07-16 至 2026-07-31 的阶段日程、WP 和完成定义。
+- `paper/aaai2027/claim_evidence_map.md`：claim map v2；区分 supported、partial、blocked、diagnostic 和 oracle。
+- `paper/aaai2027/main.tex`、`paper/aaai2027/main.pdf`：当前工作稿；P1-P3 前数字和结果段不视为冻结稿。
+- `paper/aaai2027/rewrite_blueprint.md`：早期七页结构草案；与 P0 文件冲突时，以 research contract 和 sprint plan 为准。
+
+当前阻塞：Stage10.19、Stage18I、Stage24-B2 的机器产物族缺失；development-visible / scene-overlap / scene-disjoint provenance 未重建。两项完成前，332/0/0、186/0/0 和 B2 不得升级为 final confirmatory wording。
+
+P1 recovery family:
+
+- `scripts/audit_aaai_p1_evidence_recovery.py`：只从仍在 Git 中的派生表恢复可验证聚合，不冒充缺失 primary trail。
+- `outputs/aaai_p1_evidence_recovery_report.json`：恢复判定、missing inputs/outputs、332/0/0 二次重建、scene concentration 和统计边界。
+- `outputs/aaai_p1_evidence_manifest.csv`：primary/derived/diagnostic artifact existence、hash 和允许用途。
+- `outputs/aaai_p1_scene_split_report.csv`：later-stage post-hoc scene split；不能当 Stage9/10 historical confirmation split。
+- `outputs/aaai_p1_scene_bootstrap.csv`、`outputs/aaai_p1_leave_one_scene_out.csv`：10,000 scene bootstrap 与 193 个 leave-one-scene-out 记录；只描述 observed scenes。
+- `paper/aaai2027/p1_evidence_recovery_report.md`：human-readable paper boundary。
+
+当前结果为 `DerivedAggregateRecoveryReadyPrimaryTrailBlocked`：BEVCalib direct 5,229/4,334/58,735、frozen accept 332/0/0 和 I2PNet rank0 direct 2,521/3,848/27,780 可重建；I2PNet frozen 186/0/0、Stage24-B2 和原始 Stage10 lock/hash 不可由现存派生表恢复。
+
 `paper/cvpr2027/` 是当前 bounded-controller baseline 稿，不是深度学习新稿。
 
 - `paper/cvpr2027/main.tex`、`paper/cvpr2027/main.pdf`：当前英文作者稿。
@@ -35,7 +57,7 @@
 - `paper/cvpr2027/supplementary_inventory.md`：补充材料清单。
 - 论文图生成脚本：位于 `paper/cvpr2027/scripts/`，文件名为 `make_cvpr_figures.py`。
 
-当前定位：论文是 bounded-controller paper，并已加入 Stage18A/18B reviewer-risk evidence。Stage18C 的证据级别是泛化接口 blocker；Stage18D 的证据级别是 controlled simulated switch extension 或 limitation；Stage18E/F/G 的证据级别是真实多上游接入门、I2PNet-natural G1 adapter-compatible / U3 pool-ready 状态和 UniCalib blocker；Stage18H/I 的证据级别是 I2PNet-natural direct-label risk baseline 和 frozen-policy supplement audit；Stage20-B/C0 的证据级别是第二下游 D0-D5 readiness ladder、PointPainting consumer blocker 和 claim-boundary localization。深度学习分支当前没有达到主方法替换门槛。
+`paper/cvpr2027/` 的定位是 bounded-controller evidence package，并已加入 Stage18A/18B reviewer-risk evidence。Stage18C 的证据级别是泛化接口 blocker；Stage18D 的证据级别是 controlled simulated switch extension 或 limitation；Stage18E/F/G 的证据级别是真实多上游接入门、I2PNet-natural G1 adapter-compatible / U3 pool-ready 状态和 UniCalib blocker；Stage18H/I 的证据级别是 I2PNet-natural direct-label risk baseline 和 frozen-policy supplement audit；Stage20-B/C0 的证据级别是第二下游 D0-D5 readiness ladder、PointPainting consumer blocker 和 claim-boundary localization。深度学习分支当前没有达到主方法替换门槛。
 
 ## 4. 导师/组会汇报包
 
@@ -581,7 +603,7 @@
 - `outputs/stage24b2_safety_filtered_utility_topk.csv`
 - `outputs/stage24b2_go_nogo_report.json`
 
-读法：Stage24-B2 是 utility-realization redesign diagnostic，不是 RUDA training，也不是 execution selector。当前 `ready=true`、`result_level=UtilityRealizationRedesignNoGoRUDABlocked`、`go_nogo=NO_GO_RUDA`：Stage24-B source/rank contrast 文件已审计为非空 34,149 行，B2 的 source/rank margin 不用 oracle source/rank；counterfactual support delta 覆盖 136,596 个候选，其中 97,280 行来自 dense summaries，39,316 行来自 aggregate proxy；temporal neighbor persistence 覆盖 136,596 行。beneficial-vs-no-risk held-out AUC/AP 为 0.7157 / 0.1674，harmful-vs-safe held-out AUC/AP 为 0.9808 / 0.9201；safety-filtered held-out rank0 top-500 为 105 / 0 / 395，benefit rate 为 0.210，beneficial clean prefix 为 0。B2 支持 safety-first utility ordering 的诊断价值，但仍不能进入 RUDA training。
+读法：Stage24-B2 是历史 utility-realization redesign diagnostic，不是 RUDA training，也不是 execution selector。当前 machine family 缺失；`NO_GO_RUDA`、0.7157 / 0.1674、105 / 0 / 395 和 clean prefix 0 只作为待恢复读数登记，不能写成当前 checkout 已机验结论。
 
 ## 7. 关键脚本索引
 
@@ -668,10 +690,10 @@
 ## 9. 当前审计状态
 
 - opening、local-pair、reproduction、mathematical claim contract、workspace consistency、data governance 和 workspace hygiene 均有对应 canonical audit output。
-- Stage10.19 final locked full audit 当前为 ready，主结果保持 332 beneficial / 0 harmful / 0 no-risk。
+- Stage10.19 final locked full audit family 当前缺失；332/0/0 是历史冻结主结果，恢复前不能宣称当前 checkout 可独立复验。
 - Stage10.20 accepted update non-triviality audit 当前为 ready；它只证明 accepted update 不是 no-op，不改 policy、不新增 accept。
 - Stage10.24 qualitative case panel 当前为 ready；它只说明 Stage10.23 defer-boundary 的真实案例形态，不改 policy、不新增 accept。
-- Stage18A、Stage18B、Stage18C、Stage18D、Stage18E、Stage18F、Stage18G、Stage18H 和 Stage18I 均有对应 audit/report output；Stage18I 当前 frozen-policy supplement audit output 已完成。
+- Stage18A-H 的主要审计入口仍可检索；Stage18I machine family 当前缺失，186/0/0 仅保留为待恢复的历史 supplement result。
 - Stage21-A safety certificate compiler 当前为 ready，但 `result_level=Fail`；它是 methodization boundary evidence，不改 Stage10 主表。
 - Stage21-B token evidence head 当前为 ready，但 `result_level=Fail`；formal certificate 为 0/0/0，诊断小岛为 3/0/0 且不用于决策；它是 learning-boundary evidence，不改 Stage10 主表。
 - Stage21-C clause/veto grammar induction 当前为 ready，但 `result_level=Fail`；calibration union 为 6/0/0，BEVCalib full 为 6/1/11，I2PNet 为 3/4/17；它是 structure-boundary evidence，不改 Stage10 主表。
@@ -691,5 +713,5 @@
 - Stage24_0 workspace substrate review 当前为 ready，`result_level=SubstrateReadyForStage24A`；candidate bank、final labels、split、feature leakage、remote sync 和 Stage22/23 critical count reproduction 都无 blocking issue。`recommended_next_stage` 字段为 Stage24-A observability gap audit；RUDA 训练和新增 accept 均未开始。
 - Stage24-A observability gap audit 当前为 ready，`result_level=ObservabilityGapConfirmedProceedStage24B`；held-out harmful-vs-safe AUC 为 0.9804，beneficial-vs-no-risk AUC 为 0.6861，safe prefix 为 7,583，beneficial clean prefix 为 0。它确认当前写回前证据的 harmful-risk 可观测性强于 strict utility 可观测性；不训练 RUDA、不选 threshold、不新增 accept。`recommended_next_stage=Stage24-B targeted utility evidence`。
 - Stage24-B targeted utility evidence audit 当前为 ready，`result_level=TargetedUtilityEvidenceMixedStillBlocked`；beneficial-vs-no-risk held-out AUC/AP 为 0.6882 / 0.1496，held-out rank0 top-500 为 85 / 10 / 405，Stage23-C2 false moat suppression 为 310 / 423，beneficial clean prefix 为 0。它说明 targeted utility evidence 仍不足以进入 RUDA training。
-- Stage24-B2 utility realization redesign audit 当前为 ready，`result_level=UtilityRealizationRedesignNoGoRUDABlocked`、`go_nogo=NO_GO_RUDA`；beneficial-vs-no-risk held-out AUC/AP 为 0.7157 / 0.1674，safety-filtered held-out rank0 top-500 为 105 / 0 / 395，benefit rate 为 0.210，beneficial clean prefix 为 0。它说明 safety-first utility ordering 可消掉 top-500 harmful，但 strict-benefit selector 仍未达到 RUDA 门槛。
+- Stage24-B2 machine family 当前缺失；历史叙事记录为 `NO_GO_RUDA`、0.7157 / 0.1674、105 / 0 / 395 和 beneficial clean prefix 0，恢复前不得当作当前可机验结果。
 - `paper/cvpr2027/main.pdf` 是当前已编译作者稿。

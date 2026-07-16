@@ -1,5 +1,15 @@
 {
-  "schema_version": "calibguard.state_only_language.v1",
+  "schema_version": "calibguard.state_only_language.v2",
+  "scan_scope": [
+    "README.md",
+    "state.md",
+    "artifact_index.md",
+    "worklog.md"
+  ],
+  "excluded_by_design": [
+    "task_plan.md and paper planning/manuscript files may contain explicit future actions",
+    "scripts and outputs are checked by syntax/schema/consistency audits instead"
+  ],
   "ready": true,
   "files_with_hits": 0,
   "hit_count": 0,
