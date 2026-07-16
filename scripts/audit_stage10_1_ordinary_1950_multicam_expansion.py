@@ -383,7 +383,6 @@ def build_decision_audit(table: dict[str, Any]) -> dict[str, Any]:
 
 def build_coverage_decomposition(rows: list[dict[str, Any]], decision_rows: list[dict[str, Any]]) -> dict[str, Any]:
     decision_by_id = {str(row.get("candidate_id") or ""): row for row in decision_rows}
-    categories = Counter(coverage_category(row) for row in rows)
     category_rows: dict[str, list[dict[str, Any]]] = {}
     for row in rows:
         category_rows.setdefault(coverage_category(row), []).append(row)

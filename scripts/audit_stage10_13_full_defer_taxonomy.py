@@ -209,10 +209,6 @@ def hard_risk_flags(row: dict[str, Any]) -> dict[str, bool]:
     front_warning = front_repeated_warning(row)
     front_damage = front_damage_tail(row)
     nonfront_risk = max_nonfront_risk(row)
-    nonfront_warning = max(
-        max_nonfront_tail(row, "free_space_crossing_tail"),
-        max_nonfront_tail(row, "boundary_damage_tail"),
-    )
     strong_front = front_tail >= 0.95 or front_warning >= 1.00 or front_damage >= 0.75
     structured_front = front_tail >= 0.90 and (front_warning >= 0.90 or front_damage >= 0.50)
     strong_nonfront = nonfront_risk >= 0.95

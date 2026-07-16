@@ -7,8 +7,8 @@
     "worklog.md",
     "artifact_index.md"
   ],
-  "script_reference_count": 83,
-  "output_json_reference_count": 170,
+  "script_reference_count": 85,
+  "output_json_reference_count": 172,
   "hygiene_audit": "outputs/workspace_hygiene_audit.json",
   "visualization_integrity_audit": "outputs/readme_visualization_integrity_audit.json",
   "stage0_2_freeze_audit": "outputs/stage0_2_freeze_audit.json",
@@ -589,7 +589,6 @@
     "artifact_index.md references missing output: outputs/stage22c_i2pnet_topm_metric_harm_audit.json",
     "artifact_index.md references missing output: outputs/stage22c_topm_oracle_decisions.jsonl",
     "artifact_index.md references missing output: outputs/stage23a_hard_boundary_dataset_report.json",
-    "artifact_index.md references missing output: outputs/stage23b_unified_prewriteback_evidence_report.json",
     "artifact_index.md references missing output: outputs/stage23c2_no_risk_contamination_report.json",
     "artifact_index.md references missing output: outputs/stage23c3_split_stability_report.json",
     "artifact_index.md references missing output: outputs/stage23c4_representation_bottleneck_report.json",

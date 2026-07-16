@@ -57,12 +57,22 @@ FORBIDDEN_UPSTREAM_SCORE_KEYS = {
     "upstream_score_bin",
 }
 
+# These neutral-looking fields are known to read offline effect labels in
+# their historical definitions. They are audit metadata, never legal
+# pre-writeback evidence.
+FORBIDDEN_LABEL_DERIVED_KEYS = {
+    "coverage_category",
+    "coverage_category_for_audit_only",
+    "stage10_9_policy_bucket",
+}
+
 FORBIDDEN_PREWRITEBACK_KEYS = (
     FORBIDDEN_EFFECT_KEYS
     | FORBIDDEN_DETECTION_KEYS
     | FORBIDDEN_GT_FEATURE_KEYS
     | FORBIDDEN_EVALUATION_KEYS
     | FORBIDDEN_UPSTREAM_SCORE_KEYS
+    | FORBIDDEN_LABEL_DERIVED_KEYS
 )
 
 

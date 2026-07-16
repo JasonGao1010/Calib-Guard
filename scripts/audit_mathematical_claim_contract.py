@@ -13,14 +13,25 @@ import csv
 import json
 import math
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
-
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from calibguard.historical_invalidation import (  # noqa: E402
+    classify_label_leakage_incident,
+    is_invalidated_artifact_reference,
+    is_invalidated_obligation,
+)
+
+
 OUTPUTS = ROOT / "outputs"
 REPORT = OUTPUTS / "mathematical_claim_contract_audit.json"
+LABEL_LEAKAGE_INCIDENT = OUTPUTS / "aaai_p3_label_leakage_incident.json"
 
 ACTIVE_DOCS = [
     ROOT / "README.md",
@@ -304,8 +315,13 @@ def add(
     )
 
 
-def require_files(obligations: list[dict[str, Any]]) -> None:
+def require_files(
+    obligations: list[dict[str, Any]],
+    *,
+    invalidation_active: bool,
+) -> None:
     required = [
+        LABEL_LEAKAGE_INCIDENT,
         OPENING_READINESS,
         LOCAL_PAIR_READINESS,
         REPRODUCTION_READINESS,
@@ -488,6 +504,10 @@ def require_files(obligations: list[dict[str, Any]]) -> None:
         STAGE17_ABLATION,
         *ACTIVE_DOCS,
     ]
+    if invalidation_active:
+        required = [
+            path for path in required if not is_invalidated_artifact_reference(rel(path))
+        ]
     missing = [rel(path) for path in required if not path.exists() or path.stat().st_size == 0]
     add(
         obligations,
@@ -495,6 +515,36 @@ def require_files(obligations: list[dict[str, Any]]) -> None:
         not missing,
         {"missing": missing, "checked": [rel(path) for path in required]},
     )
+
+
+def invalidate_legacy_obligations(
+    obligations: list[dict[str, Any]],
+    incident_state: dict[str, Any],
+) -> list[str]:
+    """Mark contaminated historical checks as non-current obligations."""
+
+    if not incident_state.get("recognized"):
+        return []
+    invalidated_names: list[str] = []
+    for obligation in obligations:
+        name = str(obligation.get("name") or "")
+        if not is_invalidated_obligation(name):
+            continue
+        invalidated_names.append(name)
+        obligation.update(
+            {
+                "passed": None,
+                "status": "historical-invalidated",
+                "counts_toward_ready": False,
+                "severity_if_failed": None,
+                "evidence": {
+                    "incident": rel(LABEL_LEAKAGE_INCIDENT),
+                    "invalidating_feature": "coverage_category",
+                    "old_numeric_evaluation_discarded": True,
+                },
+            }
+        )
+    return invalidated_names
 
 
 def check_route_state(obligations: list[dict[str, Any]], data: dict[str, Any]) -> None:
@@ -2247,6 +2297,7 @@ def check_active_docs(obligations: list[dict[str, Any]]) -> None:
 
 def load_data() -> dict[str, Any]:
     return {
+        "label_leakage_incident": read_json(LABEL_LEAKAGE_INCIDENT),
         "opening": read_json(OPENING_READINESS),
         "local_pair": (read_json(LOCAL_PAIR_READINESS).get("state") or read_json(LOCAL_PAIR_READINESS)),
         "reproduction": read_json(REPRODUCTION_READINESS),
@@ -2311,17 +2362,39 @@ def load_data() -> dict[str, Any]:
 
 def main() -> None:
     obligations: list[dict[str, Any]] = []
-    require_files(obligations)
     data = load_data()
+    incident_state = classify_label_leakage_incident(data["label_leakage_incident"])
+    add(
+        obligations,
+        "coverage_category leakage incident is classified fail-closed",
+        incident_state["recognized"],
+        {
+            "incident": rel(LABEL_LEAKAGE_INCIDENT),
+            "status": incident_state["status"],
+            "required_facts": incident_state["required_facts"],
+        },
+    )
+    require_files(
+        obligations,
+        invalidation_active=bool(incident_state["recognized"]),
+    )
     check_route_state(obligations, data)
     derived_counts = check_main_policy(obligations, data)
     check_boundaries(obligations, data)
     check_auxiliary_tables(obligations, data)
     check_active_docs(obligations)
 
-    failures = [item for item in obligations if not item["passed"]]
+    invalidated_obligations = invalidate_legacy_obligations(
+        obligations,
+        incident_state,
+    )
+    failures = [
+        item
+        for item in obligations
+        if item.get("counts_toward_ready", True) and not item["passed"]
+    ]
     report = {
-        "schema_version": "calibguard.mathematical_claim_contract.stage24b2.v1",
+        "schema_version": "calibguard.mathematical_claim_contract.leakage_repair.v2",
         "ready": not failures,
         "mathematical_scope": (
             "This is a bounded proof over current local finite artifacts. It does "
@@ -2329,6 +2402,7 @@ def main() -> None:
             "dataset corruption, or true-world risk being mathematically zero."
         ),
         "checked_artifacts": {
+            "label_leakage_incident": rel(LABEL_LEAKAGE_INCIDENT),
             "opening_readiness": rel(OPENING_READINESS),
             "local_pair_readiness": rel(LOCAL_PAIR_READINESS),
             "reproduction_readiness": rel(REPRODUCTION_READINESS),
@@ -2513,6 +2587,11 @@ def main() -> None:
             "active_docs": [rel(path) for path in ACTIVE_DOCS],
         },
         "derived_counts": derived_counts,
+        "label_leakage_incident": incident_state,
+        "historical_invalidated_obligations": invalidated_obligations,
+        "current_support_excludes_historical_invalidated_results": bool(
+            incident_state["recognized"]
+        ),
         "proof_obligation_count": len(obligations),
         "failures": failures,
         "proof_obligations": obligations,

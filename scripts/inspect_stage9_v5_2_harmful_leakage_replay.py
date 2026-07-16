@@ -15,7 +15,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import audit_stage9_rwise_evidence_alignment as rwise  # noqa: E402
-import audit_stage9_v5_2_dense_correspondence_alignment as dense_audit  # noqa: E402
 import audit_stage9_v5_full_sensor_pairwise_evidence as v5_audit  # noqa: E402
 
 

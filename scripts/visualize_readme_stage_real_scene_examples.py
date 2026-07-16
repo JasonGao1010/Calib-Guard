@@ -1046,7 +1046,7 @@ def main() -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
     target_rows = load_rows(args.target_evidence)
-    ordinary_rows = load_rows(args.ordinary_evidence)
+    load_rows(args.ordinary_evidence)
     labels = load_labels(args.labels)
     label_cases = pick_label_cases(labels)
     rich_row = pick_rich_row(target_rows)

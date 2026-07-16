@@ -32,7 +32,15 @@
     "*.toc"
   ],
   "missing_gitignore_entries": [],
-  "unexpected_root_entries": [],
+  "unexpected_root_entries": [
+    ".mypy_cache",
+    ".venv-aaai-analysis",
+    "requirements-aaai-analysis.txt",
+    "configs",
+    ".ruff_cache",
+    "environment-aaai-analysis.yml",
+    "requirements-aaai-analysis-lock.txt"
+  ],
   "canonical_outputs": {
     "outputs/opening_readiness.json": {
       "exists": true,
@@ -1456,26 +1464,26 @@
     {
       "path": "outputs",
       "exists": true,
-      "file_count": 88,
-      "size_bytes": 198780656
+      "file_count": 102,
+      "size_bytes": 204616434
     },
     {
       "path": "external",
       "exists": true,
-      "file_count": 1219,
-      "size_bytes": 1499842221
+      "file_count": 1221,
+      "size_bytes": 1499843094
     },
     {
       "path": "scripts/__pycache__",
       "exists": true,
-      "file_count": 185,
-      "size_bytes": 6468970
+      "file_count": 189,
+      "size_bytes": 6598606
     },
     {
       "path": "calibguard/__pycache__",
       "exists": true,
       "file_count": 5,
-      "size_bytes": 18911
+      "size_bytes": 22877
     },
     {
       "path": "calibguard/prewriteback/__pycache__",
@@ -1484,7 +1492,7 @@
       "size_bytes": 192
     }
   ],
-  "output_root_file_count": 88,
+  "output_root_file_count": 96,
   "output_chunk_dirs": [],
   "output_backup_or_log_files": [],
   "retired_output_files": [],
@@ -1497,6 +1505,13 @@
   ],
   "cleanup_policy": "generated caches are ignored by git and can be removed later, but they are not evidence blockers",
   "failures": [
+    "unexpected root entry: .mypy_cache",
+    "unexpected root entry: .venv-aaai-analysis",
+    "unexpected root entry: requirements-aaai-analysis.txt",
+    "unexpected root entry: configs",
+    "unexpected root entry: .ruff_cache",
+    "unexpected root entry: environment-aaai-analysis.yml",
+    "unexpected root entry: requirements-aaai-analysis-lock.txt",
     "missing canonical current-route output: outputs/stage5_risk_optimal_effect_labels.jsonl",
     "missing canonical current-route output: outputs/stage9_paired_semantic_temporal_fusion_smoke.jsonl",
     "missing canonical current-route output: outputs/stage9_paired_semantic_temporal_fusion_smoke_report.json",

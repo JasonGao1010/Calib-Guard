@@ -205,10 +205,14 @@ def audit_secondary(records: list[dict[str, Any]]) -> tuple[list[dict[str, Any]]
     names.append("combined_secondary_risk_proxy_score_ge_4")
     for name in names:
         if name == "combined_secondary_risk_proxy_score_ge_4":
-            predicate = lambda record: record["secondary_risk_evidence_score"] >= 4
+            def predicate(record: dict[str, Any]) -> bool:
+                return record["secondary_risk_evidence_score"] >= 4
+
             condition = "secondary_risk_evidence_score >= 4"
         else:
-            predicate = lambda record, key=name: bool(record["secondary_risk_flags"][key])
+            def predicate(record: dict[str, Any], key: str = name) -> bool:
+                return bool(record["secondary_risk_flags"][key])
+
             condition = name
         flagged = [record for record in records if predicate(record)]
         counts = r0_counts(flagged)
@@ -253,10 +257,14 @@ def audit_front_tail(records: list[dict[str, Any]]) -> tuple[list[dict[str, Any]
     names.append("combined_front_tail_override_score_ge_2")
     for name in names:
         if name == "combined_front_tail_override_score_ge_2":
-            predicate = lambda record: record["front_tail_override_score"] >= 2
+            def predicate(record: dict[str, Any]) -> bool:
+                return record["front_tail_override_score"] >= 2
+
             condition = "front_tail_override_score >= 2"
         else:
-            predicate = lambda record, key=name: bool(record["front_tail_flags"][key])
+            def predicate(record: dict[str, Any], key: str = name) -> bool:
+                return bool(record["front_tail_flags"][key])
+
             condition = name
         flagged = [record for record in records if predicate(record)]
         counts = r0_counts(flagged)
@@ -295,10 +303,14 @@ def audit_beneficial(records: list[dict[str, Any]]) -> tuple[list[dict[str, Any]
     names.append("combined_beneficial_preservation_score_ge_3")
     for name in names:
         if name == "combined_beneficial_preservation_score_ge_3":
-            predicate = lambda record: record["beneficial_preservation_score"] >= 3
+            def predicate(record: dict[str, Any]) -> bool:
+                return record["beneficial_preservation_score"] >= 3
+
             condition = "beneficial_preservation_score >= 3"
         else:
-            predicate = lambda record, key=name: bool(record["beneficial_preservation_flags"][key])
+            def predicate(record: dict[str, Any], key: str = name) -> bool:
+                return bool(record["beneficial_preservation_flags"][key])
+
             condition = name
         flagged = [record for record in records if predicate(record)]
         counts = r0_counts(flagged)

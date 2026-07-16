@@ -258,7 +258,6 @@ def separability(rows: list[dict[str, Any]]) -> dict[str, Any]:
 def ablation_table(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     def ablated_score(row: dict[str, Any], mode: str) -> float:
         paired = row.get("paired_projection_evidence") or {}
-        semantic = row.get("semantic_risk_weighting") or {}
         temporal = row.get("temporal_evidence") or {}
         obs = row.get("observability") or {}
         uncertainty = row.get("uncertainty_decomposition") or {}

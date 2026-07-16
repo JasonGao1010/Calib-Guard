@@ -14,7 +14,11 @@ import csv
 import hashlib
 import json
 import math
+import os
+import platform
+import subprocess
 import sys
+import tempfile
 import warnings
 from collections import Counter
 from datetime import datetime, timezone
@@ -23,6 +27,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from joblib import Parallel, delayed
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.exceptions import ConvergenceWarning
@@ -33,6 +38,7 @@ from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.utils.class_weight import compute_sample_weight
+from threadpoolctl import threadpool_limits
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,7 +56,7 @@ PAPER = ROOT / "paper" / "aaai2027"
 INPUT = OUTPUTS / "stage23b_prewriteback_evidence_table.csv"
 LEGACY_RANKER = OUTPUTS / "stage23c_rank0_source_arbitration.csv"
 SCENE_META = Path("/home/jasongao/Data/Nuscenes/v1.0-trainval/scene.json")
-PROTOCOL = PAPER / "p3_observability_protocol.md"
+PROTOCOL = PAPER / "p3_leakage_repair_protocol.md"
 
 REPORT = OUTPUTS / "aaai_p3_observability_report.json"
 FEATURE_MANIFEST = OUTPUTS / "aaai_p3_feature_manifest.csv"
@@ -70,6 +76,67 @@ REPORT_MD = PAPER / "p3_observability_report.md"
 
 INPUT_SHA256 = "1da140a660fcad30c0a1a9e0b28b90b55f08ab628742b5710ca86bf87e559a8c"
 SCENE_META_SHA256 = "bdc3211bfbfda652d5e9dab73c45c7132925ca84f869bf45e8e14edeafb1d20b"
+FROZEN_FEATURES = (
+    "source",
+    "protocol",
+    "native_candidate_count_for_sample",
+    "pose_delta_rot_deg",
+    "pose_delta_trans_m",
+    "dense_token_available",
+    "semantic_cache_available",
+    "token_available",
+    "gate_e_pass",
+    "gate_f_pass",
+    "risk_tail_status",
+    "positive_status",
+    "low_confidence_status",
+    "max_nonfront_risk",
+    "front_top1_risk",
+    "front_top10_risk_mass",
+    "front_risk_token_fraction",
+    "front_risk_sweep_repeat_fraction",
+    "front_free_space_crossing_tail",
+    "front_boundary_damage_tail",
+    "front_semantic_damage_tail",
+    "positive_camera_entropy",
+    "best_camera_positive_share",
+    "max_support_gain",
+    "max_target_gain",
+    "max_free_space_gain",
+    "support_camera_count_ge_0_20",
+    "primary_v6_safe_score",
+    "primary_multicam_positive_v6_1",
+    "primary_safe_transition_support",
+    "primary_num_positive_cameras",
+    "primary_front_risk_tail",
+    "primary_max_camera_risk_tail",
+    "primary_low_confidence_semantic_ratio",
+    "primary_best_projected_points",
+    "primary_target_structure_support",
+    "counterpart_source_available",
+    "counterpart_rank0_pose_delta_rot_deg",
+    "counterpart_rank0_pose_delta_trans_m",
+    "rank0_pose_delta_rot_absdiff",
+    "rank0_pose_delta_trans_absdiff",
+    "rank0_both_dense_token_available",
+    "rank0_both_semantic_cache_available",
+)
+FROZEN_CATEGORICAL_FEATURES = (
+    "source",
+    "protocol",
+    "dense_token_available",
+    "semantic_cache_available",
+    "token_available",
+    "gate_e_pass",
+    "gate_f_pass",
+    "risk_tail_status",
+    "positive_status",
+    "low_confidence_status",
+    "counterpart_source_available",
+    "rank0_both_dense_token_available",
+    "rank0_both_semantic_cache_available",
+)
+FROZEN_FEATURE_SCHEMA_SHA256 = "626d324b3001bfe5f306dca076709409b8aebf283de5feee0253882761ec5034"
 OUTER_SALT = "aaai_p3_outer_v1"
 SEEDS = (20260716, 20260717, 20260718, 20260719, 20260720)
 OUTER_FOLDS = 5
@@ -99,14 +166,56 @@ LEARNED_MODELS = {
     "small_mlp": ({"hidden_units": 32}, {"hidden_units": 64}),
 }
 
-FIXED_MODELS = ("rule_projection_fixed", "geometry_fixed", "stage23c_ranker_legacy")
+FIXED_MODELS = ("rule_projection_fixed", "geometry_fixed")
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser("AAAI-P3 scene-grouped observability audit")
     parser.add_argument("--smoke", action="store_true", help="Run a reduced non-canonical smoke check")
-    parser.add_argument("--output-dir", type=Path, default=None, help="Override output directory, mainly for smoke checks")
-    return parser.parse_args()
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help="Write a staged run outside the canonical output locations",
+    )
+    parser.add_argument(
+        "--publish-canonical",
+        action="store_true",
+        help="Explicitly authorize a full run to replace the canonical P3 artifacts",
+    )
+    parser.add_argument(
+        "--checkpoint-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Optional task/model checkpoint directory. Exact-fingerprint "
+            "checkpoints are reused after an interrupted full run."
+        ),
+    )
+    parser.add_argument(
+        "--fit-jobs",
+        type=int,
+        default=1,
+        help=(
+            "Parallel model fits within an outer fold. Values above one are "
+            "used for the gradient-boosted and small-MLP families and limit "
+            "each worker to one native thread."
+        ),
+    )
+    args = parser.parse_args()
+    if args.fit_jobs < 1:
+        parser.error("--fit-jobs must be at least one")
+    if args.smoke and args.output_dir is None:
+        parser.error("--smoke requires an explicit non-canonical --output-dir")
+    if args.smoke and args.publish_canonical:
+        parser.error("--smoke can never be published to canonical P3 artifacts")
+    if args.publish_canonical and args.output_dir is not None:
+        parser.error("--publish-canonical and --output-dir are mutually exclusive")
+    if not args.publish_canonical and args.output_dir is None:
+        parser.error("choose a staged --output-dir or explicitly pass --publish-canonical")
+    if args.output_dir is not None and args.output_dir.resolve() == OUTPUTS.resolve():
+        parser.error("--output-dir may not resolve to the canonical outputs/ directory")
+    return args
 
 
 def sha256_file(path: Path) -> str:
@@ -131,29 +240,121 @@ def json_safe(value: Any) -> Any:
     return value
 
 
-def write_json(path: Path, payload: dict[str, Any]) -> None:
+def atomic_replace(path: Path, writer: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(json_safe(payload), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{path.name}.",
+        suffix=".tmp",
+        dir=path.parent,
+    )
+    os.close(descriptor)
+    temporary = Path(temporary_name)
+    try:
+        writer(temporary)
+        temporary.replace(path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
+
+
+def write_json(path: Path, payload: dict[str, Any]) -> None:
+    text = json.dumps(json_safe(payload), ensure_ascii=False, indent=2) + "\n"
+    atomic_replace(path, lambda temporary: temporary.write_text(text, encoding="utf-8"))
 
 
 def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
     fields: list[str] = []
     for row in rows:
         for key in row:
             if key not in fields:
                 fields.append(key)
-    with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
-        writer.writeheader()
-        for row in rows:
-            serialized = {}
-            for key in fields:
-                value = json_safe(row.get(key, ""))
-                if isinstance(value, (dict, list)):
-                    value = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-                serialized[key] = value
-            writer.writerow(serialized)
+
+    def _write(temporary: Path) -> None:
+        with temporary.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
+            writer.writeheader()
+            for row in rows:
+                serialized = {}
+                for key in fields:
+                    value = json_safe(row.get(key, ""))
+                    if isinstance(value, (dict, list)):
+                        value = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+                    serialized[key] = value
+                writer.writerow(serialized)
+
+    atomic_replace(path, _write)
+
+
+def write_text(path: Path, text: str) -> None:
+    atomic_replace(path, lambda temporary: temporary.write_text(text, encoding="utf-8"))
+
+
+def publish_staged_family(
+    staged_paths: dict[str, Path],
+    canonical_paths: dict[str, Path],
+    *,
+    report_key: str = "report",
+) -> None:
+    """Publish a complete staged artifact family, with the report replaced last."""
+
+    if set(staged_paths) != set(canonical_paths):
+        raise RuntimeError("staged/canonical artifact families have different keys")
+    missing = [name for name, path in staged_paths.items() if not path.is_file()]
+    if missing:
+        raise RuntimeError(f"staged artifact family is incomplete: {missing}")
+    publish_order = [name for name in staged_paths if name != report_key]
+    if report_key in staged_paths:
+        publish_order.append(report_key)
+    for name in publish_order:
+        canonical_paths[name].parent.mkdir(parents=True, exist_ok=True)
+        staged_paths[name].replace(canonical_paths[name])
+
+
+def git_value(*args: str) -> str | None:
+    try:
+        return subprocess.run(
+            ["git", *args],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def runtime_provenance() -> dict[str, Any]:
+    return {
+        "python": sys.version.split()[0],
+        "python_implementation": platform.python_implementation(),
+        "platform": platform.platform(),
+        "numpy": np.__version__,
+        "pandas": pd.__version__,
+        "scikit_learn": __import__("sklearn").__version__,
+        "command": [sys.executable, *sys.argv],
+        "git_commit": git_value("rev-parse", "HEAD"),
+        "git_worktree_clean": not bool(git_value("status", "--porcelain")),
+    }
+
+
+def feature_schema_sha256(features: list[str], numeric: list[str], categorical: list[str]) -> str:
+    numeric_set = set(numeric)
+    categorical_set = set(categorical)
+    payload = [
+        {
+            "feature": feature,
+            "feature_type": (
+                "numeric"
+                if feature in numeric_set
+                else "categorical"
+                if feature in categorical_set
+                else "unclassified"
+            ),
+        }
+        for feature in features
+    ]
+    encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
 
 
 def rel(path: Path) -> str:
@@ -207,7 +408,7 @@ def expected_calibration_error(y: np.ndarray, scores: np.ndarray, bins: int = 10
 def binary_metrics(y: np.ndarray, scores: np.ndarray) -> dict[str, Any]:
     valid = np.isfinite(scores)
     yv = y[valid].astype(int)
-    sv = np.clip(scores[valid].astype(float), 0.0, 1.0)
+    sv = scores[valid].astype(float)
     positives = int(yv.sum())
     negatives = int(len(yv) - positives)
     if positives == 0 or negatives == 0:
@@ -220,14 +421,15 @@ def binary_metrics(y: np.ndarray, scores: np.ndarray) -> dict[str, Any]:
             "brier": None,
             "ece10": None,
         }
+    probability_like = bool(np.all((sv >= 0.0) & (sv <= 1.0)))
     return {
         "rows": int(len(yv)),
         "positive": positives,
         "negative": negatives,
         "roc_auc": float(roc_auc_score(yv, sv)),
         "pr_auc": float(average_precision_score(yv, sv)),
-        "brier": float(brier_score_loss(yv, sv)),
-        "ece10": expected_calibration_error(yv, sv, 10),
+        "brier": float(brier_score_loss(yv, sv)) if probability_like else None,
+        "ece10": expected_calibration_error(yv, sv, 10) if probability_like else None,
     }
 
 
@@ -324,9 +526,7 @@ def make_pipeline(
             batch_size=512,
             learning_rate_init=1e-3,
             max_iter=80,
-            early_stopping=True,
-            validation_fraction=0.1,
-            n_iter_no_change=6,
+            early_stopping=False,
             random_state=seed,
         )
     else:
@@ -344,9 +544,44 @@ def fit_pipeline(pipeline: Pipeline, model_name: str, x: pd.DataFrame, y: np.nda
             pipeline.fit(x, y)
 
 
-def predict_score(pipeline: Pipeline, x: pd.DataFrame) -> np.ndarray:
-    scores = pipeline.predict_proba(x)[:, 1]
-    return np.clip(np.asarray(scores, dtype=float), 0.0, 1.0)
+def predict_score(
+    pipeline: Pipeline,
+    model_name: str,
+    x: pd.DataFrame,
+) -> np.ndarray:
+    if model_name == "linear_margin":
+        scores = pipeline.decision_function(x)
+    else:
+        scores = pipeline.predict_proba(x)[:, 1]
+    return np.asarray(scores, dtype=float)
+
+
+def fit_predict_once(
+    model_name: str,
+    params: dict[str, Any],
+    seed: int,
+    numeric: list[str],
+    categorical: list[str],
+    x_fit: pd.DataFrame,
+    y_fit: np.ndarray,
+    x_score: pd.DataFrame,
+    *,
+    limit_native_threads: bool,
+) -> np.ndarray:
+    if limit_native_threads:
+        with threadpool_limits(limits=1):
+            pipeline = make_pipeline(
+                model_name,
+                params,
+                seed,
+                numeric,
+                categorical,
+            )
+            fit_pipeline(pipeline, model_name, x_fit, y_fit)
+            return predict_score(pipeline, model_name, x_score)
+    pipeline = make_pipeline(model_name, params, seed, numeric, categorical)
+    fit_pipeline(pipeline, model_name, x_fit, y_fit)
+    return predict_score(pipeline, model_name, x_score)
 
 
 def load_frame(smoke: bool) -> tuple[pd.DataFrame, list[str], list[str], list[str], list[dict[str, Any]]]:
@@ -387,13 +622,25 @@ def load_frame(smoke: bool) -> tuple[pd.DataFrame, list[str], list[str], list[st
     if leakage:
         raise RuntimeError(f"forbidden pre-writeback feature keys: {leakage}")
     numeric, categorical = split_features(frame, features)
+    schema_hash = feature_schema_sha256(features, numeric, categorical)
+    if (
+        tuple(features) != FROZEN_FEATURES
+        or tuple(categorical) != FROZEN_CATEGORICAL_FEATURES
+        or schema_hash != FROZEN_FEATURE_SCHEMA_SHA256
+    ):
+        raise RuntimeError(
+            "frozen feature schema changed: "
+            f"schema_sha256={schema_hash}, expected={FROZEN_FEATURE_SCHEMA_SHA256}"
+        )
     manifest_rows = []
-    for column in features:
+    for index, column in enumerate(features):
         missing = int(frame[column].astype(str).str.len().eq(0).sum())
         manifest_rows.append(
             {
+                "feature_index": index,
                 "feature": column,
                 "feature_type": "numeric" if column in numeric else "categorical",
+                "feature_schema_sha256": schema_hash,
                 "rows": len(frame),
                 "missing_rows": missing,
                 "unique_values": int(frame[column].nunique(dropna=False)),
@@ -401,7 +648,7 @@ def load_frame(smoke: bool) -> tuple[pd.DataFrame, list[str], list[str], list[st
                 "used_by_all_learned_models": True,
             }
         )
-    if not smoke and (len(features) != 44 or len(numeric) != 30 or len(categorical) != 14):
+    if not smoke and (len(features) != 43 or len(numeric) != 30 or len(categorical) != 13):
         raise RuntimeError(
             f"frozen feature schema changed: features={len(features)}, numeric={len(numeric)}, categorical={len(categorical)}"
         )
@@ -500,6 +747,7 @@ def select_hyperparameter(
     numeric: list[str],
     categorical: list[str],
     output_rows: list[dict[str, Any]],
+    fit_jobs: int = 1,
 ) -> dict[str, Any]:
     outer_train_scenes = sorted(frame.loc[frame["outer_fold"].ne(outer_fold), "scene_name"].unique())
     inner_map = stable_scene_folds(
@@ -515,11 +763,47 @@ def select_hyperparameter(
     if len(np.unique(y_all[inner_fit])) != 2 or len(np.unique(y_all[inner_valid])) != 2:
         raise RuntimeError(f"one-class inner split for {task_name}/{model_name}/outer{outer_fold}")
 
+    parameter_menu = list(enumerate(LEARNED_MODELS[model_name]))
+    if model_name in {"gradient_boosted", "small_mlp"} and fit_jobs > 1:
+        score_results = Parallel(
+            n_jobs=min(fit_jobs, len(parameter_menu)),
+            backend="loky",
+        )(
+            delayed(fit_predict_once)(
+                model_name,
+                params,
+                SEEDS[0],
+                numeric,
+                categorical,
+                x.loc[inner_fit],
+                y_all[inner_fit],
+                x.loc[inner_valid],
+                limit_native_threads=True,
+            )
+            for _, params in parameter_menu
+        )
+    else:
+        score_results = [
+            fit_predict_once(
+                model_name,
+                params,
+                SEEDS[0],
+                numeric,
+                categorical,
+                x.loc[inner_fit],
+                y_all[inner_fit],
+                x.loc[inner_valid],
+                limit_native_threads=False,
+            )
+            for _, params in parameter_menu
+        ]
+
     candidates: list[tuple[float, int, dict[str, Any]]] = []
-    for index, params in enumerate(LEARNED_MODELS[model_name]):
-        pipeline = make_pipeline(model_name, params, SEEDS[0], numeric, categorical)
-        fit_pipeline(pipeline, model_name, x.loc[inner_fit], y_all[inner_fit])
-        scores = predict_score(pipeline, x.loc[inner_valid])
+    for (index, params), scores in zip(
+        parameter_menu,
+        score_results,
+        strict=True,
+    ):
         metrics = binary_metrics(y_all[inner_valid], scores)
         auc = float(metrics["roc_auc"])
         candidates.append((auc, -index, params))
@@ -556,15 +840,83 @@ def run_learned_models(
     models: list[str],
     seeds: tuple[int, ...],
     outer_folds: int,
+    checkpoint_dir: Path | None = None,
+    checkpoint_context: dict[str, Any] | None = None,
+    fit_jobs: int = 1,
 ) -> tuple[dict[tuple[str, str, int], np.ndarray], list[dict[str, Any]], list[dict[str, Any]]]:
     oof: dict[tuple[str, str, int], np.ndarray] = {}
     hyper_rows: list[dict[str, Any]] = []
     fold_rows: list[dict[str, Any]] = []
     y_by_task = {task: task_target(frame["final_label"], task) for task in TASKS}
     eligible_by_task = {task: task_mask(frame["final_label"], task) for task in TASKS}
+    if checkpoint_dir is not None:
+        checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
     for task_name in TASKS:
         for model_name in models:
+            fingerprint_payload: dict[str, Any] = {
+                "input_sha256": sha256_file(INPUT),
+                "protocol_sha256": sha256_file(PROTOCOL),
+                "feature_schema_sha256": feature_schema_sha256(
+                    list(FROZEN_FEATURES),
+                    numeric,
+                    categorical,
+                ),
+                "task": task_name,
+                "model": model_name,
+                "seeds": list(seeds),
+                "outer_folds": outer_folds,
+                "rows": len(frame),
+                "outer_salt": OUTER_SALT,
+                "linear_margin_score": "raw_decision_function",
+                "mlp_internal_early_stopping": False,
+            }
+            if checkpoint_context is not None:
+                fingerprint_payload["checkpoint_context"] = json_safe(
+                    checkpoint_context
+                )
+            if model_name == "small_mlp":
+                fingerprint_payload["parallel_fit_jobs"] = fit_jobs
+                fingerprint_payload["native_threads_per_parallel_fit"] = (
+                    1 if fit_jobs > 1 else None
+                )
+            fingerprint = hashlib.sha256(
+                json.dumps(
+                    fingerprint_payload,
+                    sort_keys=True,
+                    separators=(",", ":"),
+                ).encode("utf-8")
+            ).hexdigest()
+            checkpoint = (
+                checkpoint_dir / f"{task_name}__{model_name}.npz"
+                if checkpoint_dir is not None
+                else None
+            )
+            if checkpoint is not None and checkpoint.is_file():
+                with np.load(checkpoint, allow_pickle=False) as saved:
+                    observed_fingerprint = str(saved["fingerprint"].item())
+                    if observed_fingerprint != fingerprint:
+                        raise RuntimeError(
+                            f"checkpoint fingerprint changed for {task_name}/{model_name}"
+                        )
+                    for seed in seeds:
+                        oof[(task_name, model_name, seed)] = saved[
+                            f"seed_{seed}"
+                        ].astype(np.float32)
+                    hyper_rows.extend(
+                        json.loads(str(saved["hyper_rows_json"].item()))
+                    )
+                    fold_rows.extend(
+                        json.loads(str(saved["fold_rows_json"].item()))
+                    )
+                print(
+                    f"[P3] reused checkpoint {task_name} / {model_name}",
+                    flush=True,
+                )
+                continue
+
+            local_hyper_rows: list[dict[str, Any]] = []
+            local_fold_rows: list[dict[str, Any]] = []
             for seed in seeds:
                 oof[(task_name, model_name, seed)] = np.full(len(frame), np.nan, dtype=np.float32)
             for outer_fold in range(outer_folds):
@@ -577,7 +929,8 @@ def run_learned_models(
                     outer_fold,
                     numeric,
                     categorical,
-                    hyper_rows,
+                    local_hyper_rows,
+                    fit_jobs,
                 )
                 train = frame["outer_fold"].ne(outer_fold).to_numpy() & eligible_by_task[task_name]
                 test_all = frame["outer_fold"].eq(outer_fold).to_numpy()
@@ -585,16 +938,54 @@ def run_learned_models(
                 if len(np.unique(y_by_task[task_name][train])) != 2 or len(np.unique(y_by_task[task_name][test_eval])) != 2:
                     raise RuntimeError(f"one-class outer split for {task_name}/{model_name}/outer{outer_fold}")
                 for seed in seeds:
-                    print(f"[P3] fit {task_name} / {model_name} / outer {outer_fold} / seed {seed}", flush=True)
-                    pipeline = make_pipeline(model_name, selected, seed, numeric, categorical)
-                    fit_pipeline(pipeline, model_name, x.loc[train], y_by_task[task_name][train])
-                    scores_all = predict_score(pipeline, x.loc[test_all])
+                    print(
+                        f"[P3] fit {task_name} / {model_name} / "
+                        f"outer {outer_fold} / seed {seed}",
+                        flush=True,
+                    )
+                if (
+                    model_name in {"gradient_boosted", "small_mlp"}
+                    and fit_jobs > 1
+                ):
+                    score_results = Parallel(
+                        n_jobs=min(fit_jobs, len(seeds)),
+                        backend="loky",
+                    )(
+                        delayed(fit_predict_once)(
+                            model_name,
+                            selected,
+                            seed,
+                            numeric,
+                            categorical,
+                            x.loc[train],
+                            y_by_task[task_name][train],
+                            x.loc[test_all],
+                            limit_native_threads=True,
+                        )
+                        for seed in seeds
+                    )
+                else:
+                    score_results = [
+                        fit_predict_once(
+                            model_name,
+                            selected,
+                            seed,
+                            numeric,
+                            categorical,
+                            x.loc[train],
+                            y_by_task[task_name][train],
+                            x.loc[test_all],
+                            limit_native_threads=False,
+                        )
+                        for seed in seeds
+                    ]
+                for seed, scores_all in zip(seeds, score_results, strict=True):
                     oof[(task_name, model_name, seed)][test_all] = scores_all.astype(np.float32)
                     metrics = binary_metrics(
                         y_by_task[task_name][test_eval],
                         oof[(task_name, model_name, seed)][test_eval],
                     )
-                    fold_rows.append(
+                    local_fold_rows.append(
                         {
                             "task": task_name,
                             "model": model_name,
@@ -608,6 +999,38 @@ def run_learned_models(
                             **metrics,
                         }
                     )
+            hyper_rows.extend(local_hyper_rows)
+            fold_rows.extend(local_fold_rows)
+            if checkpoint is not None:
+                payload: dict[str, Any] = {
+                    "fingerprint": np.asarray(fingerprint),
+                    "hyper_rows_json": np.asarray(
+                        json.dumps(
+                            json_safe(local_hyper_rows),
+                            ensure_ascii=False,
+                            separators=(",", ":"),
+                        )
+                    ),
+                    "fold_rows_json": np.asarray(
+                        json.dumps(
+                            json_safe(local_fold_rows),
+                            ensure_ascii=False,
+                            separators=(",", ":"),
+                        )
+                    ),
+                }
+                for seed in seeds:
+                    payload[f"seed_{seed}"] = oof[(task_name, model_name, seed)]
+
+                def _write_checkpoint(temporary: Path) -> None:
+                    with temporary.open("wb") as handle:
+                        np.savez_compressed(handle, **payload)
+
+                atomic_replace(checkpoint, _write_checkpoint)
+                print(
+                    f"[P3] wrote checkpoint {task_name} / {model_name}",
+                    flush=True,
+                )
     for key, scores in oof.items():
         if np.isnan(scores).any():
             raise RuntimeError(f"incomplete OOF predictions for {key}: {int(np.isnan(scores).sum())}")
@@ -623,24 +1046,11 @@ def fixed_scores(frame: pd.DataFrame) -> dict[tuple[str, str], np.ndarray]:
     safe_rank = percentile_score(safe)
     magnitude = frame["normalized_update_magnitude"].to_numpy(float)
     geometry = magnitude / (1.0 + magnitude)
-
-    legacy_map: dict[str, float] = {}
-    if LEGACY_RANKER.exists():
-        legacy = pd.read_csv(LEGACY_RANKER, dtype=str, keep_default_na=False, low_memory=False)
-        for row in legacy.to_dict(orient="records"):
-            legacy_map[str(row.get("chosen_candidate_id") or "")] = float(row.get("chosen_moat_score") or "nan")
-            legacy_map[str(row.get("other_candidate_id") or "")] = float(row.get("other_moat_score") or "nan")
-    legacy_values = frame["candidate_id"].map(legacy_map).to_numpy(float)
-    if np.isnan(legacy_values).any():
-        raise RuntimeError(f"legacy ranker candidate-score coverage missing {int(np.isnan(legacy_values).sum())} rows")
-    legacy_rank = percentile_score(legacy_values)
     return {
         ("harmful_vs_safe", "rule_projection_fixed"): 1.0 - safe_rank,
         ("beneficial_vs_no_risk", "rule_projection_fixed"): safe_rank,
         ("harmful_vs_safe", "geometry_fixed"): geometry,
         ("beneficial_vs_no_risk", "geometry_fixed"): geometry,
-        ("harmful_vs_safe", "stage23c_ranker_legacy"): 1.0 - legacy_rank,
-        ("beneficial_vs_no_risk", "stage23c_ranker_legacy"): legacy_rank,
     }
 
 
@@ -1099,8 +1509,15 @@ def write_oof_scores(
             output[f"{task}__{model}__std"] = stack.std(axis=0)
         for model in fixed_models:
             output[f"{task}__{model}"] = mean_scores[(task, model)]
-    path.parent.mkdir(parents=True, exist_ok=True)
-    output.to_csv(path, index=False, lineterminator="\n", float_format="%.8g")
+    atomic_replace(
+        path,
+        lambda temporary: output.to_csv(
+            temporary,
+            index=False,
+            lineterminator="\n",
+            float_format="%.8g",
+        ),
+    )
 
 
 def build_markdown(report: dict[str, Any], model_rows: list[dict[str, Any]], topk_rows: list[dict[str, Any]]) -> str:
@@ -1127,8 +1544,15 @@ def build_markdown(report: dict[str, Any], model_rows: list[dict[str, Any]], top
                 f"{int(row['cutoff_tie_harmful'])}/{int(row['cutoff_tie_no_risk_change'])} B/H/N); "
                 "the reported top-500 uses candidate-ID ascending as the frozen secondary key."
             )
+    boundary_result = (
+        "The leakage-repaired result supports a bounded empirical "
+        "observability asymmetry"
+        if report["decision"]["observability_gap_pass"]
+        else "The leakage-repaired result does not support the previously "
+        "reported observability-gap claim"
+    )
     lines = [
-        "# AAAI-P3 Scene-Grouped Observability Report",
+        "# AAAI-P3 Leakage-Repaired Scene-Grouped Observability Report",
         "",
         f"Generated: {report['generated_at_utc']}.",
         "",
@@ -1164,14 +1588,19 @@ def build_markdown(report: dict[str, Any], model_rows: list[dict[str, Any]], top
             f"- Best risk familywise scene-bootstrap lower bound: {report['decision']['best_risk_familywise_ci95_low']:.4f}.",
             f"- Strongest utility familywise scene-bootstrap upper bound: {report['decision']['strongest_utility_familywise_ci95_high']:.4f}.",
             f"- Best utility beneficial-only prefix: {report['decision']['best_utility_beneficial_only_prefix']}.",
-            f"- No-risk is the main utility top-500 contaminant: {report['decision']['no_risk_is_main_utility_contaminant']}.",
+            "- No-risk is the main utility top-500 contaminant: "
+            f"{str(report['decision']['no_risk_is_main_utility_contaminant']).lower()}.",
             f"- Learned model/stratum comparisons preserving the risk-over-utility direction: {report['strata_summary']['learned_model_level_positive_direction_checks']} / {report['strata_summary']['learned_model_level_direction_checks']}.",
-            f"- Description-derived night/dark harmful-vs-safe AUC range: {night_range}. This stratum is weaker and is not measured illumination ground truth.",
+            f"- Description-derived night/dark harmful-vs-safe AUC range: {night_range}. This is not measured illumination ground truth.",
             *tie_lines,
             "",
             "## Boundary",
             "",
-            "The result supports only an empirical observability asymmetry on the observed nuScenes scenes, the frozen rank0 common-input pool, and the predeclared legal feature/model menu. It does not support information-theoretic impossibility, failure of all learning methods, deployment safety, or cross-dataset generalization.",
+            f"{boundary_result} on the observed nuScenes scenes, the frozen "
+            "rank0 common-input pool, and the corrected 43-feature model menu. "
+            "It does not support information-theoretic impossibility, failure "
+            "of all learning methods, deployment safety, or external "
+            "generalization.",
             "",
         ]
     )
@@ -1199,6 +1628,9 @@ def main() -> None:
         learned_models,
         seeds,
         outer_folds,
+        args.checkpoint_dir.resolve() if args.checkpoint_dir is not None else None,
+        None,
+        args.fit_jobs,
     )
     mean_scores = aggregate_scores(oof, learned_models, seeds)
     fixed = fixed_scores(frame)
@@ -1258,30 +1690,20 @@ def main() -> None:
         positive_direction >= (2 if smoke else 3)
         and float(familywise_risk["ci95_low"]) > 0.90
         and float(familywise_utility["ci95_high"]) < 0.80
-        and best_prefix <= 36
+        and best_prefix == 0
         and no_risk_main
         and completed
     )
 
-    strongest_utility = max(utility_rows, key=lambda row: float(row["roc_auc"]))
-    strongest_top500 = utility_top500[strongest_utility["model"]]
     method_route = {
-        "model": strongest_utility["model"],
-        "pooled_oof_auc": strongest_utility["roc_auc"],
-        "top500_benefit_rate": strongest_top500["benefit_rate"],
-        "beneficial_only_prefix": strongest_utility["beneficial_only_prefix"],
-        "auc_at_least_0_75": strongest_utility["roc_auc"] >= 0.75,
-        "benefit_rate_at_least_2x_stage23c_0_154": strongest_top500["benefit_rate"] >= 0.308,
-        "clean_prefix_above_36": strongest_utility["beneficial_only_prefix"] > 36,
+        "evaluated": False,
+        "all_conditions_pass": False,
+        "reason": (
+            "The historical Stage23-C comparison consumed coverage_category, "
+            "which is label-derived. Its benefit-rate and clean-prefix anchors "
+            "are invalid and cannot define a corrective method-route gate."
+        ),
     }
-    method_route["all_conditions_pass"] = all(
-        method_route[key]
-        for key in (
-            "auc_at_least_0_75",
-            "benefit_rate_at_least_2x_stage23c_0_154",
-            "clean_prefix_above_36",
-        )
-    )
 
     learned_strata = [row for row in strata_rows if row["model"] in learned_models]
     direction_checks: list[bool] = []
@@ -1329,15 +1751,40 @@ def main() -> None:
         "night_utility_auc_min": min((float(row["roc_auc"]) for row in night_utility_rows), default=None),
         "night_utility_auc_max": max((float(row["roc_auc"]) for row in night_utility_rows), default=None),
         "caveat": (
-            "All learned model/stratum comparisons preserve the risk-over-utility direction, but "
-            "harmful-risk AUC is attenuated in descriptions mentioning night or dark conditions. "
-            "The stratum is description-derived rather than measured illumination ground truth."
+            (
+                "All reported learned model/stratum comparisons preserve the "
+                "risk-over-utility direction. "
+            )
+            if all(direction_checks)
+            else (
+                f"{sum(direction_checks)} of {len(direction_checks)} reported "
+                "learned model/stratum comparisons preserve the "
+                "risk-over-utility direction, so the direction is not "
+                "condition-invariant. "
+            )
+        )
+        + (
+            "The night/dark stratum is description-derived rather than measured "
+            "illumination ground truth."
         ),
     }
 
+    learned_risk_scene = [
+        float(primary_by_key[("harmful_vs_safe", model)]["scene_macro_auc"])
+        for model in learned_models
+    ]
+    learned_utility_scene = [
+        float(primary_by_key[("beneficial_vs_no_risk", model)]["scene_macro_auc"])
+        for model in learned_models
+    ]
+    learned_gap = [
+        float(gap_summary["paired_gap"][model]["point_estimate"])
+        for model in learned_models
+    ]
+
     report = {
-        "schema_version": "calibguard.aaai27.p3_scene_observability.v2",
-        "phase": "P3_scene_grouped_observability",
+        "schema_version": "calibguard.aaai27.p3_scene_observability.v3",
+        "phase": "P3_scene_grouped_observability_leakage_repaired",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "ready": True,
         "smoke": smoke,
@@ -1347,13 +1794,23 @@ def main() -> None:
             else (
                 "RetrospectiveObservabilityGapSupportedWithNightStratumCaveat"
                 if claim_pass
-                else "RetrospectiveObservabilityGapMixed"
+                else "RetrospectiveWeakTaskDifferencePredeclaredGateFailed"
             )
         ),
         "main_conclusion": (
             "Across the predeclared learned families, scene-grouped out-of-fold evidence supports a retrospective risk-utility observability asymmetry; harmful-risk identification is weaker in descriptions mentioning night or dark conditions."
             if claim_pass
-            else "The scene-grouped multi-model audit does not pass every predeclared observability-gap condition; the paper claim must remain mixed or be weakened."
+            else (
+                "After excluding the target-derived feature, all four learned "
+                "families retain only a modest task-specific scene-macro AUC "
+                f"difference ({min(learned_gap):.3f}--{max(learned_gap):.3f}); "
+                f"risk AUC is {min(learned_risk_scene):.3f}--"
+                f"{max(learned_risk_scene):.3f} and utility AUC is "
+                f"{min(learned_utility_scene):.3f}--"
+                f"{max(learned_utility_scene):.3f}. The predeclared "
+                "observability gate fails, so the previous large-gap claim is "
+                "not supported."
+            )
         ),
         "scope": {
             "rows": len(frame),
@@ -1366,10 +1823,12 @@ def main() -> None:
             "feature_count": len(features),
             "numeric_feature_count": len(numeric),
             "categorical_feature_count": len(categorical),
+            "feature_schema_sha256": feature_schema_sha256(features, numeric, categorical),
             "outer_folds": outer_folds,
             "inner_groups": INNER_GROUPS,
             "seeds": list(seeds),
             "bootstrap_replicates": bootstrap_replicates,
+            "fit_jobs": args.fit_jobs,
         },
         "scene_metadata": scene_metadata,
         "magnitude_strata": magnitude,
@@ -1406,9 +1865,37 @@ def main() -> None:
             "scene_identity_used_as_feature": False,
             "legacy_ranker_used_for_primary_gate": False,
             "untouched_confirmation_claimed": False,
-            "feature_leakage_keys": [],
+            "feature_leakage_keys": find_forbidden_prewriteback_keys(
+                {column: "" for column in features}
+            ),
+            "known_label_derived_columns_excluded": ["coverage_category"],
+            "linear_margin_score": "raw_decision_function",
+            "mlp_internal_row_validation": False,
+            "mlp_parallel_fit_jobs": args.fit_jobs,
+            "mlp_native_threads_per_parallel_fit": (
+                1 if args.fit_jobs > 1 else None
+            ),
+            "parallelized_model_families": (
+                ["gradient_boosted", "small_mlp"]
+                if args.fit_jobs > 1
+                else []
+            ),
             "ranking_tie_break": "score_then_candidate_id_ascending",
             "prefix_definition": "complete_score_blocks_only",
+        },
+        "provenance": {
+            **runtime_provenance(),
+            "publish_mode": "canonical_explicit" if args.publish_canonical else "staged",
+            "checkpoint_dir": (
+                rel(args.checkpoint_dir)
+                if args.checkpoint_dir is not None
+                else None
+            ),
+            "inputs": {
+                rel(INPUT): sha256_file(INPUT),
+                rel(PROTOCOL): sha256_file(PROTOCOL),
+                rel(SCENE_META): sha256_file(SCENE_META) if SCENE_META.exists() else None,
+            },
         },
         "boundary": (
             "systematic retrospective scene-grouped OOF audit on observed nuScenes scenes; "
@@ -1416,9 +1903,26 @@ def main() -> None:
         ),
     }
 
+    canonical_paths = {
+        "report": REPORT,
+        "features": FEATURE_MANIFEST,
+        "folds": FOLD_MANIFEST,
+        "hyper": HYPERPARAMETERS,
+        "fold_metrics": FOLD_METRICS,
+        "model_metrics": MODEL_METRICS,
+        "scene_metrics": SCENE_METRICS,
+        "bootstrap_raw": BOOTSTRAP_RAW,
+        "bootstrap_summary": BOOTSTRAP_SUMMARY,
+        "loso": LOSO,
+        "topk": TOPK,
+        "coverage": COVERAGE,
+        "strata": STRATA,
+        "oof": OOF_SCORES,
+        "markdown": REPORT_MD,
+    }
     if args.output_dir is not None:
         output_dir = args.output_dir.resolve()
-        paths = {
+        public_paths = {
             "report": output_dir / "aaai_p3_observability_report.json",
             "features": output_dir / "aaai_p3_feature_manifest.csv",
             "folds": output_dir / "aaai_p3_fold_manifest.csv",
@@ -1435,28 +1939,17 @@ def main() -> None:
             "oof": output_dir / "aaai_p3_oof_scores.csv",
             "markdown": output_dir / "aaai_p3_observability_report.md",
         }
+        paths = public_paths
     else:
+        public_paths = canonical_paths
+        staging_dir = Path(tempfile.mkdtemp(prefix=".aaai_p3_publish.", dir=OUTPUTS))
         paths = {
-            "report": REPORT,
-            "features": FEATURE_MANIFEST,
-            "folds": FOLD_MANIFEST,
-            "hyper": HYPERPARAMETERS,
-            "fold_metrics": FOLD_METRICS,
-            "model_metrics": MODEL_METRICS,
-            "scene_metrics": SCENE_METRICS,
-            "bootstrap_raw": BOOTSTRAP_RAW,
-            "bootstrap_summary": BOOTSTRAP_SUMMARY,
-            "loso": LOSO,
-            "topk": TOPK,
-            "coverage": COVERAGE,
-            "strata": STRATA,
-            "oof": OOF_SCORES,
-            "markdown": REPORT_MD,
+            name: staging_dir / f"{name}__{path.name}"
+            for name, path in canonical_paths.items()
         }
     for path in paths.values():
         path.parent.mkdir(parents=True, exist_ok=True)
-    report["outputs"] = {name: rel(path) for name, path in paths.items()}
-    write_json(paths["report"], report)
+    report["outputs"] = {name: rel(path) for name, path in public_paths.items()}
     write_csv(paths["features"], feature_rows)
     write_csv(paths["folds"], fold_rows)
     write_csv(paths["hyper"], hyper_rows)
@@ -1470,7 +1963,16 @@ def main() -> None:
     write_csv(paths["coverage"], coverage_rows)
     write_csv(paths["strata"], strata_rows)
     write_oof_scores(paths["oof"], frame, oof, mean_scores, learned_models, fixed_models, seeds)
-    paths["markdown"].write_text(build_markdown(report, model_rows, topk_rows), encoding="utf-8")
+    write_text(paths["markdown"], build_markdown(report, model_rows, topk_rows))
+    report["provenance"]["output_sha256"] = {
+        name: sha256_file(path)
+        for name, path in paths.items()
+        if name != "report"
+    }
+    write_json(paths["report"], report)
+    if args.publish_canonical:
+        publish_staged_family(paths, canonical_paths)
+        staging_dir.rmdir()
     print(
         json.dumps(
             {
@@ -1479,7 +1981,7 @@ def main() -> None:
                 "result_level": report["result_level"],
                 "decision": report["decision"],
                 "method_route_exception": report["method_route_exception"],
-                "report": rel(paths["report"]),
+                "report": rel(public_paths["report"]),
             },
             ensure_ascii=False,
             indent=2,

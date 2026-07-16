@@ -14,7 +14,7 @@ import hashlib
 import json
 import math
 import warnings
-from collections import Counter, defaultdict
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -1363,7 +1363,7 @@ def main() -> None:
     stage23c3 = read_json(STAGE23C3_REPORT)
     if stage23qa.get("ready") is not True or stage23qa.get("result_level") != "MinorIssuesProceedWithCaveats":
         failures.append("Stage23-QA is not ready with caveated proceed status")
-    if not ((stage23qa.get("checks") or {}).get("stage23c3_validation_metrics_are_development_diagnostic") is True):
+    if (stage23qa.get("checks") or {}).get("stage23c3_validation_metrics_are_development_diagnostic") is not True:
         failures.append("Stage23-QA caveat about C3 validation/development is missing")
     for name, report in (("Stage23-B", stage23b), ("Stage23-C", stage23c), ("Stage23-C2", stage23c2), ("Stage23-C3", stage23c3)):
         if report.get("ready") is not True:

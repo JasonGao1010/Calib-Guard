@@ -937,7 +937,7 @@ def main() -> None:
     }
     write_csv(ARBITRATION_TABLE, arbitrations[PRIMARY_VARIANT].to_dict(orient="records"))
     clean_rows = build_clean_prefix_rows(arbitrations)
-    suppression_rows = build_norisk_suppression_rows(clean_rows)
+    build_norisk_suppression_rows(clean_rows)
 
     hard_ids = hard_audit_candidate_ids()
     label_ready = merged[

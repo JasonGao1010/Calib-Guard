@@ -60,3 +60,7 @@
 
 - 当前 `main.pdf` 已存在。
 - 当前作者稿仍使用本目录内的 `main.tex`、`references.bib`、`figures/` 和 `scripts/make_cvpr_figures.py`。
+# Retired route notice
+
+This package belongs to the invalidated pre-restart research route. It is kept
+only for forensic review and is not an active submission package.

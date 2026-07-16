@@ -21,3 +21,17 @@ def test_leakage_detection_recurses_nested_payload():
     assert "nested[1].effect_label" in find_forbidden_prewriteback_keys(payload)
     with pytest.raises(ValueError, match="forbidden pre-writeback fields"):
         assert_no_prewriteback_leakage(payload, context="unit-test")
+
+
+def test_leakage_detection_blocks_neutral_named_label_derived_metadata():
+    payload = {
+        "coverage_category": "true_harmful_like",
+        "stage10_9_policy_bucket": "R0_safe_accept",
+    }
+
+    assert find_forbidden_prewriteback_keys(payload) == [
+        "coverage_category",
+        "stage10_9_policy_bucket",
+    ]
+    with pytest.raises(ValueError, match="coverage_category"):
+        assert_no_prewriteback_leakage(payload, context="unit-test")

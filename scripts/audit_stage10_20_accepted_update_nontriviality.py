@@ -597,7 +597,6 @@ def build_markdown(report: dict[str, Any]) -> str:
         return "-" if value is None else value
 
     accepted = report["accepted_nontriviality"]
-    delta_stats = accepted["DeltaH_distribution"]
     pose = accepted["pose_magnitude_distribution"]
     reproj = accepted["reprojection_distribution"]
     lines = [

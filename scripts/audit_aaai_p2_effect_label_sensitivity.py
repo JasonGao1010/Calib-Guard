@@ -32,6 +32,7 @@ STAGE23B = OUTPUTS / "stage23b_prewriteback_evidence_table.csv"
 REPORT = OUTPUTS / "aaai_p2_effect_label_sensitivity_report.json"
 THRESHOLD_COUNTS = OUTPUTS / "aaai_p2_effect_margin_counts.csv"
 RISK_AGREEMENT = OUTPUTS / "aaai_p2_risk_function_agreement.csv"
+RISK_VIEW_COUNTS = OUTPUTS / "aaai_p2_risk_view_counts.csv"
 ACCEPTED_SENSITIVITY = OUTPUTS / "aaai_p2_accepted_set_sensitivity.csv"
 REPORT_MD = PAPER / "p2_effect_label_sensitivity_report.md"
 
@@ -276,6 +277,29 @@ def risk_agreement_rows(recovered_rows: list[dict[str, Any]]) -> list[dict[str, 
     return output
 
 
+def risk_view_count_rows(
+    recovered_rows: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    output: list[dict[str, Any]] = []
+    for risk_name in RISK_NAMES:
+        counts = count_labels(
+            str(row["risk_optimal_labels"][risk_name]["label"])
+            for row in recovered_rows
+        )
+        output.append(
+            {
+                "population": "bevcalib_full",
+                "risk_name": risk_name,
+                "rows": len(recovered_rows),
+                **counts,
+                "beneficial_rate": counts["beneficial"] / len(recovered_rows),
+                "harmful_rate": counts["harmful"] / len(recovered_rows),
+                "no_risk_rate": counts["no_risk_change"] / len(recovered_rows),
+            }
+        )
+    return output
+
+
 def accepted_risk_rows(
     recovered_by_id: dict[str, dict[str, Any]],
     stage23b_rows: list[dict[str, str]],
@@ -321,11 +345,11 @@ def render_markdown(report: dict[str, Any]) -> str:
         (
             "The primary R0 label is not a floating-point sign artifact: every non-zero R0 change "
             "corresponds to an integer change in the matched-GT count proxy. However, the magnitude "
-            "and risk-definition audits show that the retrospective 332-row controller composition "
-            "is specific to the chosen R0 task proxy and cannot be presented as metric-independent utility."
+            "and risk-definition audits show that effect semantics depend on the chosen task proxy. "
+            "The historical 332 rows are outcome-selected and are retained only as an incident artifact."
         ),
         "",
-        "## Minimum-effect sensitivity of the 332 accepted rows",
+            "## Minimum-effect sensitivity of the outcome-selected 332-row artifact",
         "",
         "| minimum normalized improvement | beneficial | harmful | neutral |",
         "|---:|---:|---:|---:|",
@@ -359,7 +383,7 @@ def render_markdown(report: dict[str, Any]) -> str:
             "- R0 is a detector-specific missed-GT proxy, not official nuScenes mAP or NDS.",
             "- R1--R5 are sensitivity views, not alternative ground truths.",
             "- No repeated-inference noise floor is available, so positive margins are robustness analyses rather than calibrated significance thresholds.",
-            "- The 332 rows remain a retrospective R0 case composition; they are not a general calibration-utility guarantee.",
+            "- The 332 rows were selected through a historical label-reading bucket path. They are not controller performance or a calibration-utility guarantee.",
             "",
         ]
     )
@@ -421,6 +445,7 @@ def main() -> None:
 
     margin_rows = threshold_rows(recovered_rows, stage23b_rows)
     agreement_rows = risk_agreement_rows(recovered_rows)
+    risk_count_rows = risk_view_count_rows(recovered_rows)
     accepted_rows = accepted_risk_rows(recovered_by_id, stage23b_rows)
     accepted_count = accepted_rows[0]["accepted_rows"]
     if accepted_count != 332:
@@ -434,7 +459,7 @@ def main() -> None:
         "ready": not failures,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "result_level": (
-            "PrimaryR0EffectDiscreteControllerUtilityMetricDependent"
+            "PrimaryR0EffectDiscreteRiskAndMarginSensitive"
             if not failures
             else "Blocked"
         ),
@@ -485,6 +510,7 @@ def main() -> None:
         ),
         "margin_sensitivity": margin_rows,
         "risk_function_agreement": agreement_rows,
+        "risk_view_counts": risk_count_rows,
         "accepted_set_risk_sensitivity": accepted_rows,
         "primary_findings": {
             "accepted_r0": next(row for row in accepted_rows if row["risk_name"] == RISK_NAMES[0]),
@@ -507,13 +533,16 @@ def main() -> None:
             "margin_grid_is_sensitivity_not_noise_calibration": True,
             "repeated_inference_noise_floor_available": False,
             "accepted_set_is_metric_independent_utility": False,
-            "accepted_set_is_retrospective_r0_case_only": True,
+            "accepted_set_is_retrospective_r0_case_only": False,
+            "accepted_set_is_outcome_selected_historical_artifact": True,
+            "accepted_set_is_controller_performance": False,
             "labels_are_execution_features": False,
         },
         "outputs": {
             "report": rel(REPORT),
             "margin_counts": rel(THRESHOLD_COUNTS),
             "risk_agreement": rel(RISK_AGREEMENT),
+            "risk_view_counts": rel(RISK_VIEW_COUNTS),
             "accepted_sensitivity": rel(ACCEPTED_SENSITIVITY),
             "paper_report": rel(REPORT_MD),
         },
@@ -524,13 +553,20 @@ def main() -> None:
 
     atomic_write_csv(THRESHOLD_COUNTS, margin_rows)
     atomic_write_csv(RISK_AGREEMENT, agreement_rows)
+    atomic_write_csv(RISK_VIEW_COUNTS, risk_count_rows)
     atomic_write_csv(ACCEPTED_SENSITIVITY, accepted_rows)
     atomic_write_text(REPORT_MD, render_markdown(report))
     atomic_write_text(REPORT, json.dumps(report, indent=2, ensure_ascii=False) + "\n")
 
     output_hashes = {
         rel(path): sha256_file(path)
-        for path in (THRESHOLD_COUNTS, RISK_AGREEMENT, ACCEPTED_SENSITIVITY, REPORT_MD)
+        for path in (
+            THRESHOLD_COUNTS,
+            RISK_AGREEMENT,
+            RISK_VIEW_COUNTS,
+            ACCEPTED_SENSITIVITY,
+            REPORT_MD,
+        )
     }
     report["output_hashes_excluding_self"] = output_hashes
     atomic_write_text(REPORT, json.dumps(report, indent=2, ensure_ascii=False) + "\n")

@@ -494,3 +494,22 @@
 - Stage 12：形成 bounded-controller CVPR baseline package。
 - Stage 13：泛化轴 blocked。
 - Stage 14-17：学习旁路和 deep branch 均未达到替代主线门槛。
+## 2026-07-16 18:20 /00 Full research restart
+
+- Trigger: two independent audits found direct label leakage in the predictive
+  features and direct label use in the historical controller bucket; the user
+  requested a complete restart from topic selection.
+- Outcome: stopped all CalibGuard reruns and paper repair; retired the old
+  controller/observability route and cleared every positive claim from the
+  active state.
+- Evidence:
+  `outputs/aaai_p3_label_leakage_incident.json`,
+  `outputs/aaai_historical_controller_label_circularity_incident.json`,
+  `outputs/aaai_p3_source_and_context_confounding_audit.json`.
+- Changed: rewrote the root entry/state/plan/index and added a restart charter
+  plus failure register. Historical artifacts remain in place as Tier-2
+  forensic evidence.
+- Verification: no CalibGuard experiment process remains; the unrelated
+  `/home/jasongao/Study/AAAI` run was not touched.
+- Next: finish topic selection, live asset feasibility, and the clean
+  intervention protocol before creating any new experiment.

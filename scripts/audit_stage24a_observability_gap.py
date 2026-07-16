@@ -967,7 +967,7 @@ def main() -> None:
         stage22c_report = read_json(STAGE22C_REPORT)
         stage23b_report = read_json(STAGE23B_REPORT)
         stage23c_report = read_json(STAGE23C_REPORT)
-        stage23c3_report = read_json(STAGE23C3_REPORT)
+        read_json(STAGE23C3_REPORT)
         stage23c4_report = read_json(STAGE23C4_REPORT)
         stage23l_report = read_json(STAGE23L_REPORT)
         stage24_0_report = read_json(STAGE24_0_REPORT)

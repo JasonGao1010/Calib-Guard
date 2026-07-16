@@ -12,6 +12,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,6 +29,12 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from calibguard.leakage import assert_no_prewriteback_leakage  # noqa: E402
+
+
 OUTPUTS = ROOT / "outputs"
 
 STAGE22A_CANDIDATES = OUTPUTS / "stage22a_candidate_bank_contract.csv"
@@ -129,11 +136,24 @@ MODEL_NUMERIC_FEATURES = ENGINEERED_FEATURES + [
 MODEL_CATEGORICAL_FEATURES = [
     "source",
     "rank",
-    "coverage_category",
     "risk_tail_status",
     "positive_status",
     "low_confidence_status",
 ]
+
+
+def assert_model_feature_schema_clean(
+    numeric_features: list[str] | tuple[str, ...] | None = None,
+    categorical_features: list[str] | tuple[str, ...] | None = None,
+    *,
+    context: str = "Stage 24B targeted utility probe",
+) -> None:
+    numeric = MODEL_NUMERIC_FEATURES if numeric_features is None else numeric_features
+    categorical = MODEL_CATEGORICAL_FEATURES if categorical_features is None else categorical_features
+    assert_no_prewriteback_leakage(
+        {field: None for field in (*numeric, *categorical)},
+        context=context,
+    )
 
 
 def rel(path: Path) -> str:
@@ -418,6 +438,7 @@ def make_pipeline() -> Pipeline:
 
 def train_targeted_probe(bank: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
     scored = bank.copy()
+    assert_model_feature_schema_clean()
     forbidden_model_features = [
         feature
         for feature in MODEL_NUMERIC_FEATURES + MODEL_CATEGORICAL_FEATURES

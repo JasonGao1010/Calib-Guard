@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build AAAI-27 figures from the frozen P2 and P3-v2 audit tables.
+"""Generate the leakage-corrected AAAI-27 figure family.
 
-The PDF backend uses LaTeX/NewTX so that every embedded figure font is Type 1.
-This is intentional: the AAAI-27 author kit rejects Type 3 and CID/Identity-H
-fonts, including fonts embedded inside figures.
+PDF is the publication master.  The script records exact source/output hashes
+and uses LaTeX/NewTX so the figure PDFs embed Type 1 fonts accepted by the AAAI
+author kit.
 """
 
 from __future__ import annotations
@@ -28,27 +28,30 @@ PAPER = Path(__file__).resolve().parent
 OUT = PAPER / "figures"
 OUT.mkdir(parents=True, exist_ok=True)
 
-P3_METRICS = ROOT / "outputs/aaai_p3_v2_stats/aaai_p3_v2_clustered_metrics.csv"
-P3_TOPK = ROOT / "outputs/aaai_p3_v2_stats/aaai_p3_v2_tie_aware_topk.csv"
-P2_RISK = ROOT / "outputs/aaai_p2_accepted_set_sensitivity.csv"
+LINEAGE = PAPER / "feature_lineage_manifest.json"
+INCIDENT = ROOT / "outputs/aaai_p3_label_leakage_incident.json"
+P2_RISK = ROOT / "outputs/aaai_p2_risk_view_counts.csv"
 P2_MARGIN = ROOT / "outputs/aaai_p2_effect_margin_counts.csv"
+P3_METRICS = ROOT / "outputs/aaai_p3_v2_stats/aaai_p3_v2_clustered_metrics.csv"
+P3_TOPK = ROOT / "outputs/aaai_p3_topk_composition.csv"
 
 MODEL_ORDER = ["logistic", "linear_margin", "gradient_boosted", "small_mlp"]
 MODEL_LABELS = ["Logistic", "Linear margin", "Gradient boosted", "Small MLP"]
-RISK_TASK = "harmful_vs_safe"
-UTILITY_TASK = "beneficial_vs_no_risk"
+TASK_ORDER = ["harmful_vs_safe", "beneficial_vs_no_risk"]
+TASK_LABELS = ["Harm vs. safe", "Benefit vs. no-risk"]
 
 COLORS = {
     "ink": "#24313A",
     "risk": "#355F8A",
-    "risk_light": "#8EB1D0",
+    "risk_light": "#9CBBD4",
     "utility": "#C47A3A",
-    "utility_light": "#E5B98F",
+    "utility_light": "#E7BE98",
     "benefit": "#4E8A67",
     "harm": "#B85450",
     "neutral": "#B9BEC5",
     "legal": "#DCEBE5",
-    "offline": "#F4DED9",
+    "tuned": "#F3E2B9",
+    "leak": "#F2D0CB",
     "paper": "#F5F6F7",
     "grid": "#D9DDE1",
 }
@@ -60,10 +63,10 @@ mpl.rcParams.update(
         "font.family": "serif",
         "font.serif": ["TeX Gyre Termes", "Times"],
         "font.size": 7.1,
-        "axes.titlesize": 8.2,
+        "axes.titlesize": 8.0,
         "axes.labelsize": 7.2,
-        "xtick.labelsize": 6.6,
-        "ytick.labelsize": 6.6,
+        "xtick.labelsize": 6.5,
+        "ytick.labelsize": 6.5,
         "axes.linewidth": 0.65,
         "axes.spines.top": False,
         "axes.spines.right": False,
@@ -73,12 +76,13 @@ mpl.rcParams.update(
         "ytick.color": COLORS["ink"],
         "text.color": COLORS["ink"],
         "legend.frameon": False,
-        "legend.fontsize": 6.5,
+        "legend.fontsize": 6.3,
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
         "svg.fonttype": "path",
         "savefig.facecolor": "white",
         "savefig.bbox": "tight",
+        "savefig.pad_inches": 0.03,
     }
 )
 
@@ -91,15 +95,78 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def rel(path: Path) -> str:
+    return str(path.resolve().relative_to(ROOT.resolve()))
+
+
 def panel_label(ax: plt.Axes, label: str) -> None:
     ax.text(
         -0.09,
-        1.045,
+        1.05,
         rf"\textbf{{{label}}}",
         transform=ax.transAxes,
         ha="left",
         va="top",
-        fontsize=9.2,
+        fontsize=9.0,
+    )
+
+
+def rounded_box(
+    ax: plt.Axes,
+    x: float,
+    y: float,
+    width: float,
+    height: float,
+    text: str,
+    facecolor: str,
+    edgecolor: str,
+    *,
+    fontsize: float = 6.6,
+    linewidth: float = 0.9,
+) -> None:
+    ax.add_patch(
+        FancyBboxPatch(
+            (x, y),
+            width,
+            height,
+            boxstyle="round,pad=0.012,rounding_size=0.018",
+            linewidth=linewidth,
+            facecolor=facecolor,
+            edgecolor=edgecolor,
+        )
+    )
+    ax.text(
+        x + width / 2,
+        y + height / 2,
+        text,
+        ha="center",
+        va="center",
+        fontsize=fontsize,
+        linespacing=1.08,
+    )
+
+
+def arrow(
+    ax: plt.Axes,
+    start: tuple[float, float],
+    end: tuple[float, float],
+    *,
+    color: str | None = None,
+    linestyle: str = "-",
+    connectionstyle: str = "arc3",
+    linewidth: float = 0.95,
+) -> None:
+    ax.add_patch(
+        FancyArrowPatch(
+            start,
+            end,
+            arrowstyle="-|>",
+            mutation_scale=8.5,
+            linewidth=linewidth,
+            linestyle=linestyle,
+            connectionstyle=connectionstyle,
+            color=color or COLORS["ink"],
+        )
     )
 
 
@@ -108,7 +175,6 @@ def save_figure(fig: plt.Figure, stem: str) -> list[Path]:
     fig.savefig(pdf)
     plt.close(fig)
     outputs = [pdf]
-
     conversions = [
         (
             ["pdftocairo", "-q", "-svg", str(pdf), str(OUT / f"{stem}.svg")],
@@ -149,294 +215,307 @@ def save_figure(fig: plt.Figure, stem: str) -> list[Path]:
     return outputs
 
 
-def rounded_box(
-    ax: plt.Axes,
-    x: float,
-    y: float,
-    width: float,
-    height: float,
-    text: str,
-    facecolor: str,
-    edgecolor: str,
-    fontsize: float = 7.0,
-) -> None:
-    ax.add_patch(
-        FancyBboxPatch(
-            (x, y),
-            width,
-            height,
-            boxstyle="round,pad=0.014,rounding_size=0.018",
-            linewidth=0.9,
-            facecolor=facecolor,
-            edgecolor=edgecolor,
+def make_lineage_figure() -> list[Path]:
+    lineage = json.loads(LINEAGE.read_text(encoding="utf-8"))
+    incident = json.loads(INCIDENT.read_text(encoding="utf-8"))
+    counts = {
+        classification: sum(
+            feature["classification"] == classification
+            for feature in lineage["features"]
         )
-    )
-    ax.text(
-        x + width / 2,
-        y + height / 2,
-        text,
-        ha="center",
-        va="center",
-        fontsize=fontsize,
-        linespacing=1.1,
-    )
+        for classification in lineage["classifications"]
+    }
 
-
-def arrow(
-    ax: plt.Axes,
-    start: tuple[float, float],
-    end: tuple[float, float],
-    color: str | None = None,
-    linestyle: str = "-",
-) -> None:
-    ax.add_patch(
-        FancyArrowPatch(
-            start,
-            end,
-            arrowstyle="-|>",
-            mutation_scale=8.5,
-            linewidth=0.9,
-            linestyle=linestyle,
-            color=color or COLORS["ink"],
-        )
-    )
-
-
-def make_problem_figure() -> list[Path]:
-    """Candidate-specific decision and audit boundary."""
-    fig, axes = plt.subplots(
-        1,
-        2,
-        figsize=(7.15, 2.72),
-        gridspec_kw={"width_ratios": [1.42, 1.0]},
-    )
-    ax, boundary = axes
-    for current in axes:
-        current.set_axis_off()
-
-    panel_label(ax, "a")
-    ax.text(
-        0.48,
-        0.95,
-        r"\textbf{Candidate-specific pre-writeback question}",
-        ha="center",
-        va="top",
-        fontsize=8.3,
-    )
-    rounded_box(
-        ax,
-        0.02,
-        0.59,
-        0.19,
-        0.20,
-        "Current extrinsic\n$T_{\\mathrm{base}}$",
-        COLORS["paper"],
-        COLORS["ink"],
-        6.5,
-    )
-    rounded_box(
-        ax,
-        0.27,
-        0.59,
-        0.19,
-        0.20,
-        "Proposed extrinsic\n$T_{\\mathrm{prop}}$",
-        "#F7ECDF",
-        COLORS["utility"],
-        6.5,
-    )
-    rounded_box(
-        ax,
-        0.53,
-        0.55,
-        0.25,
-        0.28,
-        "Frozen pre-writeback\nrepresentation\n44 historical features",
-        COLORS["legal"],
-        COLORS["benefit"],
-        6.25,
-    )
-    arrow(ax, (0.21, 0.69), (0.27, 0.69))
-    arrow(ax, (0.46, 0.69), (0.53, 0.69))
-
-    rounded_box(
-        ax,
-        0.83,
-        0.65,
-        0.15,
-        0.17,
-        "Harmful-risk\nranking",
-        "#E5EEF6",
-        COLORS["risk"],
-        6.7,
-    )
-    rounded_box(
-        ax,
-        0.83,
-        0.39,
-        0.15,
-        0.17,
-        "Strict-benefit\nranking",
-        "#F7E9DB",
-        COLORS["utility"],
-        6.7,
-    )
-    arrow(ax, (0.78, 0.70), (0.83, 0.73), COLORS["risk"])
-    arrow(ax, (0.78, 0.62), (0.83, 0.48), COLORS["utility"])
-
-    rounded_box(
-        ax,
-        0.12,
-        0.10,
-        0.28,
-        0.18,
-        "Keep current\ncalibration",
-        COLORS["paper"],
-        COLORS["neutral"],
-        6.8,
-    )
-    rounded_box(
-        ax,
-        0.57,
-        0.10,
-        0.28,
-        0.18,
-        "Write candidate\ncalibration",
-        COLORS["paper"],
-        COLORS["neutral"],
-        6.8,
-    )
-    ax.text(
-        0.48,
-        0.34,
-        r"\textit{Decision precedes the detector effect}",
-        ha="center",
-        va="center",
-        fontsize=7.1,
-    )
-    arrow(ax, (0.45, 0.31), (0.29, 0.28), COLORS["ink"])
-    arrow(ax, (0.51, 0.31), (0.68, 0.28), COLORS["ink"])
+    fig, ax = plt.subplots(figsize=(7.15, 2.58))
+    ax.set_axis_off()
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
 
-    panel_label(boundary, "b")
-    boundary.text(
-        0.5,
-        0.95,
-        r"\textbf{Execution/evaluation boundary}",
+    ax.text(
+        0.50,
+        0.975,
+        r"\textbf{Legal information follows value lineage, not field naming}",
         ha="center",
         va="top",
-        fontsize=8.3,
+        fontsize=8.5,
+    )
+
+    rounded_box(
+        ax,
+        0.015,
+        0.55,
+        0.15,
+        0.22,
+        "Current extrinsic\n$T_{\\mathrm{base}}$\n+\nproposal $T_{\\mathrm{prop}}$",
+        COLORS["paper"],
+        COLORS["ink"],
     )
     rounded_box(
-        boundary,
-        0.03,
-        0.49,
-        0.42,
-        0.34,
-        r"\textbf{Available before writeback}"
-        "\nSensor observations"
-        "\nCurrent/proposed pose"
-        "\nProjection/semantic support"
-        "\nMulti-camera/temporal cues",
+        ax,
+        0.215,
+        0.55,
+        0.18,
+        0.22,
+        "Pre-writeback evidence\ngeometry, support,\ntemporal and source cues",
         COLORS["legal"],
         COLORS["benefit"],
-        5.65,
     )
     rounded_box(
-        boundary,
+        ax,
+        0.45,
         0.55,
-        0.49,
-        0.42,
-        0.34,
-        r"\textbf{Offline audit only}"
-        "\nGround-truth boxes"
-        "\nPost-writeback scores"
-        "\nEffect labels"
-        "\nLabel-aware oracle",
-        COLORS["offline"],
+        0.17,
+        0.22,
+        "Leakage-repaired\n43-feature diagnostic\n(no policy threshold)",
+        "#E8EEF4",
+        COLORS["risk"],
+    )
+    rounded_box(
+        ax,
+        0.685,
+        0.55,
+        0.14,
+        0.22,
+        "Offline replay\nkeep vs. write",
+        COLORS["paper"],
+        COLORS["ink"],
+    )
+    rounded_box(
+        ax,
+        0.865,
+        0.55,
+        0.12,
+        0.22,
+        "Effect labels\nR0--R5",
+        "#F7E9E7",
         COLORS["harm"],
-        5.65,
     )
-    boundary.plot(
-        [0.50, 0.50],
-        [0.43, 0.87],
-        color=COLORS["ink"],
-        linewidth=0.9,
-        linestyle=(0, (3, 2)),
+    for start, end in [
+        ((0.165, 0.66), (0.215, 0.66)),
+        ((0.395, 0.66), (0.45, 0.66)),
+        ((0.62, 0.66), (0.685, 0.66)),
+        ((0.825, 0.66), (0.865, 0.66)),
+    ]:
+        arrow(ax, start, end)
+
+    rounded_box(
+        ax,
+        0.40,
+        0.23,
+        0.22,
+        0.16,
+        "Historical input:\n\\texttt{coverage\\_category}",
+        COLORS["leak"],
+        COLORS["harm"],
+        fontsize=6.8,
+        linewidth=1.1,
     )
-    boundary.text(
-        0.5,
-        0.36,
-        r"\textbf{No post-writeback evidence enters the score}",
+    arrow(
+        ax,
+        (0.93, 0.55),
+        (0.62, 0.31),
+        color=COLORS["harm"],
+        linestyle="--",
+        connectionstyle="arc3,rad=-0.18",
+        linewidth=1.2,
+    )
+    arrow(
+        ax,
+        (0.50, 0.39),
+        (0.53, 0.55),
+        color=COLORS["harm"],
+        linestyle="--",
+        linewidth=1.2,
+    )
+    probe = incident["label_invariance_probe"]
+    ax.text(
+        0.765,
+        0.31,
+        "Same non-label inputs:\n"
+        f"harmful $\\rightarrow$ {probe['harmful_label_output'].replace('_', r'\_')}\n"
+        f"no-risk $\\rightarrow$ {probe['no_risk_label_output'].replace('_', r'\_')}",
+        ha="center",
+        va="center",
+        fontsize=6.1,
+        color=COLORS["harm"],
+    )
+    ax.text(
+        0.51,
+        0.18,
+        r"\textbf{removed}",
         ha="center",
         va="center",
         fontsize=7.0,
         color=COLORS["harm"],
     )
-    boundary.text(
-        0.5,
-        0.18,
-        r"Offline counterfactual: "
-        r"$\Delta R=R(T_{\mathrm{prop}})-R(T_{\mathrm{base}})$",
-        ha="center",
+    ax.plot([0.425, 0.595], [0.25, 0.375], color=COLORS["harm"], lw=1.5)
+
+    category_specs = [
+        (
+            0.02,
+            0.04,
+            0.23,
+            COLORS["legal"],
+            COLORS["benefit"],
+            f"{counts['row_computation_label_free']} row-computation\nlabel-free fields",
+        ),
+        (
+            0.275,
+            0.04,
+            0.23,
+            COLORS["tuned"],
+            "#A47720",
+            f"{counts['label_tuned_execution_computable']} historically label-tuned\nbut runtime-computable fields",
+        ),
+        (
+            0.53,
+            0.04,
+            0.23,
+            COLORS["leak"],
+            COLORS["harm"],
+            f"{counts['direct_label_derived_audit_only']} direct label-derived\nfield (audit-only)",
+        ),
+    ]
+    for x, y, width, face, edge, text in category_specs:
+        rounded_box(ax, x, y, width, 0.10, text, face, edge, fontsize=6.2)
+    ax.text(
+        0.80,
+        0.09,
+        "Scene grouping and bootstrap\ncannot repair row-level target input.",
+        ha="left",
         va="center",
-        fontsize=7.1,
+        fontsize=6.4,
     )
-    boundary.text(
-        0.5,
-        0.08,
-        r"$\Delta R>0$: harmful \quad "
-        r"$\Delta R<0$: beneficial \quad "
-        r"$\Delta R=0$: no-risk change",
-        ha="center",
-        va="center",
-        fontsize=6.3,
-    )
-    boundary.set_xlim(0, 1)
-    boundary.set_ylim(0, 1)
-    fig.subplots_adjust(wspace=0.08)
-    return save_figure(fig, "fig1_problem_and_boundary")
+    return save_figure(fig, "fig1_lineage_boundary")
 
 
-def metric_errorbar(
+def stacked_composition(
     ax: plt.Axes,
-    frame: pd.DataFrame,
+    labels: list[str],
+    beneficial: np.ndarray,
+    harmful: np.ndarray,
+    neutral: np.ndarray,
+    title: str,
+) -> None:
+    totals = beneficial + harmful + neutral
+    b = beneficial / totals
+    h = harmful / totals
+    n = neutral / totals
+    x = np.arange(len(labels))
+    ax.bar(x, b, color=COLORS["benefit"], width=0.68, label="Beneficial")
+    ax.bar(x, h, bottom=b, color=COLORS["harm"], width=0.68, label="Harmful")
+    ax.bar(
+        x,
+        n,
+        bottom=b + h,
+        color=COLORS["neutral"],
+        width=0.68,
+        label="No-risk",
+    )
+    ax.set_xticks(x, labels)
+    ax.set_ylim(0, 1.02)
+    ax.set_yticks([0, 0.25, 0.50, 0.75, 1.0], ["0", "25", "50", "75", "100"])
+    ax.set_ylabel("Composition (\\%)")
+    ax.set_title(title, pad=4)
+    ax.grid(axis="y", color=COLORS["grid"], linewidth=0.5, zorder=0)
+    for index, (bv, hv, nv) in enumerate(
+        zip(beneficial, harmful, neutral, strict=True)
+    ):
+        ax.text(
+            index,
+            1.005,
+            f"{int(bv)}/{int(hv)}/{int(nv)}",
+            ha="center",
+            va="bottom",
+            fontsize=5.45,
+        )
+
+
+def make_effect_semantics_figure() -> list[Path]:
+    risk = pd.read_csv(P2_RISK).set_index("risk_name").loc[
+        [
+            "R0_nuscenes_match_uniform",
+            "R1_nuscenes_nds_recall_quality_proxy",
+            "R2_strict_localization",
+            "R3_vru_safety",
+            "R4_precision_pressure",
+            "R5_confidence_quality",
+        ]
+    ]
+    margin = pd.read_csv(P2_MARGIN)
+    margin = margin[
+        margin["population"].eq("p3_rank0_common_pool")
+        & margin["source"].eq("all")
+        & margin["margin"].isin([0.0, 0.0025, 0.005, 0.01, 0.02])
+    ].sort_values("margin")
+
+    fig, axes = plt.subplots(1, 2, figsize=(7.15, 2.55))
+    stacked_composition(
+        axes[0],
+        ["R0", "R1", "R2", "R3", "R4", "R5"],
+        risk["beneficial"].to_numpy(float),
+        risk["harmful"].to_numpy(float),
+        risk["no_risk_change"].to_numpy(float),
+        "Full BEVCalib population under six risk views",
+    )
+    panel_label(axes[0], "a")
+    stacked_composition(
+        axes[1],
+        ["0", ".0025", ".005", ".01", ".02"],
+        margin["beneficial"].to_numpy(float),
+        margin["harmful"].to_numpy(float),
+        margin["no_risk_change"].to_numpy(float),
+        "Full two-source rank-0 pool under R0 margins",
+    )
+    panel_label(axes[1], "b")
+    axes[1].set_xlabel("Absolute effect margin")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(
+        handles,
+        labels,
+        loc="lower center",
+        bbox_to_anchor=(0.5, -0.01),
+        ncol=3,
+        columnspacing=1.2,
+        handlelength=1.4,
+    )
+    fig.subplots_adjust(left=0.07, right=0.99, top=0.84, bottom=0.23, wspace=0.26)
+    return save_figure(fig, "fig2_effect_semantics")
+
+
+def task_color(task: str) -> str:
+    return COLORS["risk"] if task == "harmful_vs_safe" else COLORS["utility"]
+
+
+def metric_panel(
+    ax: plt.Axes,
+    metrics: pd.DataFrame,
     value: str,
     low: str,
     high: str,
     ylabel: str,
     baseline: float | None = None,
 ) -> None:
-    x = np.arange(len(MODEL_ORDER))
-    offsets = {RISK_TASK: -0.12, UTILITY_TASK: 0.12}
-    styles = {
-        RISK_TASK: (COLORS["risk"], "Harmful vs. safe"),
-        UTILITY_TASK: (COLORS["utility"], "Beneficial vs. no-risk"),
-    }
-    for task in [RISK_TASK, UTILITY_TASK]:
-        sub = (
-            frame[frame["task"].eq(task)]
+    x = np.arange(len(MODEL_ORDER), dtype=float)
+    offsets = {"harmful_vs_safe": -0.10, "beneficial_vs_no_risk": 0.10}
+    for task, label in zip(TASK_ORDER, TASK_LABELS, strict=True):
+        task_rows = (
+            metrics[metrics["task"].eq(task)]
             .set_index("model")
             .loc[MODEL_ORDER]
-            .reset_index()
         )
-        values = sub[value].to_numpy(float)
-        lower = values - sub[low].to_numpy(float)
-        upper = sub[high].to_numpy(float) - values
-        color, label = styles[task]
+        values = task_rows[value].to_numpy(float)
+        lows = task_rows[low].to_numpy(float)
+        highs = task_rows[high].to_numpy(float)
         ax.errorbar(
             x + offsets[task],
             values,
-            yerr=np.vstack([lower, upper]),
+            yerr=np.vstack([values - lows, highs - values]),
             fmt="o",
-            markersize=4.0,
-            markeredgewidth=0.7,
-            markeredgecolor="white",
-            color=color,
-            ecolor=color,
-            elinewidth=1.0,
-            capsize=2.0,
+            ms=4.0,
+            capsize=2.2,
+            elinewidth=0.9,
+            color=task_color(task),
             label=label,
             zorder=3,
         )
@@ -444,301 +523,183 @@ def metric_errorbar(
         ax.axhline(
             baseline,
             color=COLORS["neutral"],
+            linestyle="--",
             linewidth=0.8,
-            linestyle=(0, (3, 2)),
             zorder=1,
         )
-    ax.set_xticks(x, MODEL_LABELS, rotation=18, ha="right")
+    ax.set_xticks(x, MODEL_LABELS, rotation=24, ha="right")
     ax.set_ylabel(ylabel)
     ax.grid(axis="y", color=COLORS["grid"], linewidth=0.5, zorder=0)
 
 
-def make_observability_figure() -> list[Path]:
-    """Primary clustered statistics and the source/night boundary."""
+def make_corrective_reanalysis_figure() -> list[Path]:
     metrics = pd.read_csv(P3_METRICS)
-    overall = metrics[
-        metrics["stratum"].eq("all") & metrics["level"].eq("all")
-    ].copy()
-
-    fig = plt.figure(figsize=(7.15, 2.78))
-    grid = fig.add_gridspec(1, 3, width_ratios=[1.1, 1.1, 1.18], wspace=0.40)
-    auc_ax = fig.add_subplot(grid[0, 0])
-    ap_ax = fig.add_subplot(grid[0, 1])
-    strata_ax = fig.add_subplot(grid[0, 2])
-
-    panel_label(auc_ax, "a")
-    metric_errorbar(
-        auc_ax,
-        overall,
-        "roc_auc",
-        "roc_auc_ci95_low",
-        "roc_auc_ci95_high",
-        "Clustered pooled ROC--AUC",
-        baseline=0.5,
-    )
-    auc_ax.set_ylim(0.56, 1.015)
-    auc_ax.set_title(r"\textbf{Risk--utility separation}", loc="left")
-    auc_ax.legend(loc="lower left", bbox_to_anchor=(0.0, 0.02))
-
-    panel_label(ap_ax, "b")
-    metric_errorbar(
-        ap_ax,
-        overall,
-        "ap_lift_over_prevalence",
-        "ap_lift_over_prevalence_ci95_low",
-        "ap_lift_over_prevalence_ci95_high",
-        "AP lift over class prevalence",
-        baseline=1.0,
-    )
-    ap_ax.set_yscale("log")
-    ap_ax.set_ylim(1.0, 13.2)
-    ap_ax.set_yticks([1, 2, 4, 8, 12], ["1", "2", "4", "8", "12"])
-    ap_ax.set_title(r"\textbf{Imbalance-aware ranking}", loc="left")
-
-    panel_label(strata_ax, "c")
-    strata_specs = [
-        ("all", "all", "All scenes"),
-        ("source", "BEVCalib-natural", "BEVCalib"),
-        ("source", "I2PNet-natural", "I2PNet"),
-        ("lighting_description", "night_or_dark_mentioned", "Night/dark"),
+    if "stratum" in metrics:
+        metrics = metrics[metrics["stratum"].eq("all")]
+    metrics = metrics[
+        metrics["task"].isin(TASK_ORDER) & metrics["model"].isin(MODEL_ORDER)
     ]
-    y = np.arange(len(strata_specs))[::-1]
-    for task, color, marker, offset in [
-        (RISK_TASK, COLORS["risk"], "o", 0.08),
-        (UTILITY_TASK, COLORS["utility"], "s", -0.08),
-    ]:
-        means: list[float] = []
-        lows: list[float] = []
-        highs: list[float] = []
-        for stratum, level, _ in strata_specs:
-            sub = metrics[
-                metrics["stratum"].eq(stratum)
-                & metrics["level"].eq(level)
-                & metrics["task"].eq(task)
-            ]
-            values = sub["roc_auc"].to_numpy(float)
-            means.append(float(values.mean()))
-            lows.append(float(values.min()))
-            highs.append(float(values.max()))
-        means_array = np.asarray(means)
-        strata_ax.errorbar(
-            means_array,
-            y + offset,
-            xerr=np.vstack(
-                [means_array - np.asarray(lows), np.asarray(highs) - means_array]
-            ),
-            fmt=marker,
-            markersize=3.8,
-            color=color,
-            ecolor=color,
-            elinewidth=1.4,
-            capsize=2,
-            label="Harmful vs. safe" if task == RISK_TASK else "Beneficial vs. no-risk",
-        )
-    strata_ax.axvline(
-        0.5,
-        color=COLORS["neutral"],
-        linewidth=0.8,
-        linestyle=(0, (3, 2)),
-    )
-    strata_ax.set_xlim(0.52, 1.01)
-    strata_ax.set_yticks(y, [label for _, _, label in strata_specs])
-    strata_ax.set_xlabel("ROC--AUC range across models")
-    strata_ax.grid(axis="x", color=COLORS["grid"], linewidth=0.5)
-    strata_ax.set_title(r"\textbf{Source and lighting boundary}", loc="left")
-    strata_ax.text(
-        0.846,
-        y[-1] + 0.34,
-        "risk degrades",
-        ha="center",
-        va="bottom",
-        fontsize=6.2,
-        color=COLORS["risk"],
-    )
-    return save_figure(fig, "fig2_observability_statistics")
+    if len(metrics) != 8:
+        raise RuntimeError(f"expected eight all-scene learned rows, found {len(metrics)}")
 
-
-def make_sensitivity_figure() -> list[Path]:
-    """Sample-constrained ranking and effect-definition sensitivity."""
     topk = pd.read_csv(P3_TOPK)
-    utility = topk[
-        topk["pool"].eq("one_candidate_per_sample")
-        & topk["task"].eq(UTILITY_TASK)
+    topk = topk[
+        topk["task"].eq("beneficial_vs_no_risk")
+        & topk["model"].isin(MODEL_ORDER)
         & topk["top_k"].eq(500)
     ].set_index("model").loc[MODEL_ORDER]
 
-    risk_sensitivity = pd.read_csv(P2_RISK).set_index("risk_name")
-    margin_sensitivity = pd.read_csv(P2_MARGIN)
-    accepted_margin = margin_sensitivity[
-        margin_sensitivity["population"].eq("retrospective_controller_accept")
-    ].set_index("margin")
-
-    labels = [
-        r"$R_0$ sign",
-        r"$R_2$ localization",
-        r"$R_5$ confidence",
-        r"$R_0$, margin .005",
-        r"$R_0$, margin .010",
-    ]
-    sensitivity = np.asarray(
-        [
-            risk_sensitivity.loc[
-                "R0_nuscenes_match_uniform",
-                ["beneficial", "harmful", "no_risk_change"],
-            ].to_numpy(int),
-            risk_sensitivity.loc[
-                "R2_strict_localization",
-                ["beneficial", "harmful", "no_risk_change"],
-            ].to_numpy(int),
-            risk_sensitivity.loc[
-                "R5_confidence_quality",
-                ["beneficial", "harmful", "no_risk_change"],
-            ].to_numpy(int),
-            accepted_margin.loc[
-                0.005, ["beneficial", "harmful", "no_risk_change"]
-            ].to_numpy(int),
-            accepted_margin.loc[
-                0.010, ["beneficial", "harmful", "no_risk_change"]
-            ].to_numpy(int),
-        ]
-    )
-
     fig, axes = plt.subplots(
         1,
-        2,
-        figsize=(7.15, 2.72),
-        gridspec_kw={"width_ratios": [1.06, 1.0]},
+        3,
+        figsize=(7.15, 2.55),
+        gridspec_kw={"width_ratios": [1.0, 1.0, 1.05]},
     )
-    topk_ax, sensitivity_ax = axes
+    metric_panel(
+        axes[0],
+        metrics,
+        "roc_auc",
+        "roc_auc_ci95_low",
+        "roc_auc_ci95_high",
+        "Pooled OOF ROC--AUC",
+        baseline=0.5,
+    )
+    axes[0].set_ylim(0.49, 0.68)
+    axes[0].set_title("Weak separation after leak removal", pad=4)
+    panel_label(axes[0], "a")
 
-    panel_label(topk_ax, "a")
+    metric_panel(
+        axes[1],
+        metrics,
+        "ap_lift_over_prevalence",
+        "ap_lift_over_prevalence_ci95_low",
+        "ap_lift_over_prevalence_ci95_high",
+        "AP / class prevalence",
+        baseline=1.0,
+    )
+    axes[1].set_ylim(0.95, 1.95)
+    axes[1].set_title("Limited imbalance-adjusted lift", pad=4)
+    panel_label(axes[1], "b")
+
     x = np.arange(len(MODEL_ORDER))
-    bottoms = np.zeros(len(MODEL_ORDER))
-    for column, label, color in [
-        ("beneficial", "Beneficial", COLORS["benefit"]),
-        ("harmful", "Harmful", COLORS["harm"]),
-        ("no_risk_change", "No-risk change", COLORS["neutral"]),
-    ]:
-        values = utility[column].to_numpy(int)
-        topk_ax.bar(
-            x,
-            values,
-            bottom=bottoms,
-            width=0.66,
-            color=color,
-            label=label,
-            linewidth=0,
-        )
-        bottoms += values
-    topk_ax.set_ylim(0, 545)
-    topk_ax.set_ylabel("Top-500 candidates")
-    topk_labels = MODEL_LABELS.copy()
-    topk_labels[1] = r"Linear margin$^\dagger$"
-    topk_ax.set_xticks(x, topk_labels, rotation=18, ha="right")
-    topk_ax.set_title(
-        r"\textbf{One candidate per sample: utility ranking}",
-        loc="left",
+    b = topk["beneficial"].to_numpy(float)
+    h = topk["harmful"].to_numpy(float)
+    n = topk["no_risk_change"].to_numpy(float)
+    axes[2].bar(x, b, color=COLORS["benefit"], width=0.68, label="Beneficial")
+    axes[2].bar(x, h, bottom=b, color=COLORS["harm"], width=0.68, label="Harmful")
+    axes[2].bar(
+        x,
+        n,
+        bottom=b + h,
+        color=COLORS["neutral"],
+        width=0.68,
+        label="No-risk",
     )
-    topk_ax.legend(loc="upper center", ncol=3, bbox_to_anchor=(0.50, 1.02))
-    for index, row in enumerate(utility.itertuples()):
-        topk_ax.text(
+    axes[2].set_xticks(x, MODEL_LABELS, rotation=24, ha="right")
+    axes[2].set_ylim(0, 520)
+    axes[2].set_ylabel("Rows in utility top-500")
+    axes[2].set_title("No-risk dominates every top-500", pad=4)
+    axes[2].grid(axis="y", color=COLORS["grid"], linewidth=0.5, zorder=0)
+    panel_label(axes[2], "c")
+    for index, (bv, hv, nv) in enumerate(zip(b, h, n, strict=True)):
+        axes[2].text(
             index,
-            row.beneficial / 2,
-            str(row.beneficial),
+            505,
+            f"{int(bv)}/{int(hv)}/{int(nv)}",
             ha="center",
-            va="center",
-            fontsize=6.2,
-            color="white",
+            va="bottom",
+            fontsize=5.25,
         )
-        topk_ax.text(
-            index,
-            row.beneficial + row.harmful + row.no_risk_change / 2,
-            str(row.no_risk_change),
-            ha="center",
-            va="center",
-            fontsize=6.2,
-        )
-    panel_label(sensitivity_ax, "b")
-    y = np.arange(len(labels))[::-1]
-    left = np.zeros(len(labels))
-    for column_index, label, color in [
-        (0, "Beneficial", COLORS["benefit"]),
-        (1, "Harmful", COLORS["harm"]),
-        (2, "No-risk change", COLORS["neutral"]),
-    ]:
-        values = sensitivity[:, column_index]
-        sensitivity_ax.barh(
-            y,
-            values,
-            left=left,
-            height=0.62,
-            color=color,
-            label=label,
-            linewidth=0,
-        )
-        left += values
-    sensitivity_ax.set_xlim(0, 342)
-    sensitivity_ax.set_xlabel("Rows in the retrospective 332-set")
-    sensitivity_ax.set_yticks(y, labels)
-    sensitivity_ax.set_title(
-        r"\textbf{Composition depends on effect definition}",
-        loc="left",
+
+    handles, labels = axes[0].get_legend_handles_labels()
+    figure_handles = handles + [
+        plt.Rectangle((0, 0), 1, 1, color=COLORS["benefit"]),
+        plt.Rectangle((0, 0), 1, 1, color=COLORS["harm"]),
+        plt.Rectangle((0, 0), 1, 1, color=COLORS["neutral"]),
+    ]
+    figure_labels = labels + ["Beneficial", "Harmful", "No-risk"]
+    fig.legend(
+        figure_handles,
+        figure_labels,
+        loc="lower center",
+        bbox_to_anchor=(0.5, -0.015),
+        ncol=5,
+        columnspacing=0.8,
+        handlelength=1.2,
     )
-    sensitivity_ax.grid(axis="x", color=COLORS["grid"], linewidth=0.5)
-    for row_index, (beneficial, harmful, neutral) in enumerate(sensitivity):
-        sensitivity_ax.text(
-            beneficial + 4,
-            y[row_index],
-            f"{beneficial}/{harmful}/{neutral}",
-            va="center",
-            ha="left",
-            fontsize=6.1,
-        )
-    return save_figure(fig, "fig3_ranking_and_label_sensitivity")
+    fig.subplots_adjust(left=0.065, right=0.995, top=0.83, bottom=0.28, wspace=0.33)
+    return save_figure(fig, "fig3_corrective_reanalysis")
+
+
+def pdf_font_audit(path: Path) -> dict[str, object]:
+    process = subprocess.run(
+        ["pdffonts", str(path)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    rows = [line for line in process.stdout.splitlines()[2:] if line.strip()]
+    forbidden = [
+        row
+        for row in rows
+        if "Type 3" in row or "CID" in row or "Identity-H" in row
+    ]
+    return {
+        "font_rows": rows,
+        "forbidden_font_rows": forbidden,
+        "passed": not forbidden and bool(rows),
+    }
 
 
 def main() -> None:
-    required = [P3_METRICS, P3_TOPK, P2_RISK, P2_MARGIN]
-    missing = [str(path) for path in required if not path.is_file()]
+    required = [LINEAGE, INCIDENT, P2_RISK, P2_MARGIN, P3_METRICS, P3_TOPK]
+    missing = [rel(path) for path in required if not path.exists()]
     if missing:
-        raise FileNotFoundError(f"Missing frozen figure inputs: {missing}")
+        raise RuntimeError(f"missing figure inputs: {missing}")
 
     outputs: list[Path] = []
-    outputs.extend(make_problem_figure())
-    outputs.extend(make_observability_figure())
-    outputs.extend(make_sensitivity_figure())
+    outputs.extend(make_lineage_figure())
+    outputs.extend(make_effect_semantics_figure())
+    outputs.extend(make_corrective_reanalysis_figure())
+
+    pdf_audits = {
+        rel(path): pdf_font_audit(path)
+        for path in outputs
+        if path.suffix.lower() == ".pdf"
+    }
+    if not all(audit["passed"] for audit in pdf_audits.values()):
+        raise RuntimeError(f"figure font audit failed: {pdf_audits}")
 
     manifest = {
-        "schema_version": "calibguard.aaai27.figures.v2",
-        "generator": str(Path(__file__).relative_to(ROOT)),
+        "schema_version": "calibguard.aaai27.figures.v3",
+        "generator": rel(Path(__file__)),
+        "scientific_conclusions": {
+            "fig1_lineage_boundary": (
+                "the historical target-derived coverage_category violated the "
+                "pre-writeback information boundary"
+            ),
+            "fig2_effect_semantics": (
+                "the fixed 332-row interpretation changes with risk view and "
+                "minimum-effect margin"
+            ),
+            "fig3_corrective_reanalysis": (
+                "after leak removal both tasks are weak and the predeclared "
+                "observability gate fails"
+            ),
+        },
         "font_policy": (
-            "LaTeX NewTX Type 1 fonts; final PDFs must pass pdffonts with "
-            "no Type 3 and no CID/Identity-H fonts"
+            "LaTeX NewTX Type 1 fonts; no Type 3, CID, or Identity-H entries"
         ),
-        "inputs": {
-            str(path.relative_to(ROOT)): sha256(path)
-            for path in required
-        },
-        "outputs": {
-            str(path.relative_to(ROOT)): sha256(path)
-            for path in outputs
-        },
+        "inputs": {rel(path): sha256(path) for path in required},
+        "outputs": {rel(path): sha256(path) for path in outputs},
+        "pdf_font_audit": pdf_audits,
     }
     manifest_path = PAPER / "figure_manifest.json"
     manifest_path.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    print(
-        json.dumps(
-            {
-                "figures": len(outputs) // 4,
-                "files": len(outputs),
-                "manifest": str(manifest_path),
-            },
-            ensure_ascii=False,
-        )
-    )
+    print(json.dumps(manifest, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

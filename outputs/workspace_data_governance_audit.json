@@ -6,40 +6,40 @@
     "git": {
       "git_dir_exists": true,
       "valid_git_repository": true,
-      "status_or_error": " M outputs/workspace_consistency_audit.json\n"
+      "status_or_error": " M outputs/mathematical_claim_contract_audit.json\n M outputs/workspace_consistency_audit.json\nD  paper/aaai2027/figures/fig1_system_overview.pdf\nD  paper/aaai2027/figures/fig1_system_overview.png\nD  paper/aaai2027/figures/fig1_system_overview.svg\nD  paper/aaai2027/figures/fig2_observability_gap.pdf\nD  paper/aaai2027/figures/fig2_observability_gap.png\nD  paper/aaai2027/figures/fig2_observability_gap.svg\nD  paper/aaai2027/figures/fig3_candidate_headroom.pdf\nD  paper/aaai2027/figures/fig3_candidate_headroom.png\nD  paper/aaai2027/figures/fig3_candidate_headroom.svg\n M paper/aaai2027/main.pdf\n M paper/aaai2027/main.tex\n M paper/aaai2027/references.bib\n M scripts/audit_aaai_p3_scene_observability.py\n M tests/test_aaai_p3_helpers.py\n?? paper/aaai2027/aaai2027.bst\n?? paper/aaai2027/aaai2027.sty\n?? scripts/audit_aaai_p3_v2_statistics.py\n?? scripts/run_aaai_p3_v2_retraining.py\n?? tests/test_aaai_p3_v2_statistics.py\n"
     },
     "core_docs": {
       "README.md": {
         "exists": true,
-        "size_bytes": 131046
+        "size_bytes": 127600
       },
       "state.md": {
         "exists": true,
-        "size_bytes": 52187
+        "size_bytes": 47797
       },
       "worklog.md": {
         "exists": true,
-        "size_bytes": 67249
+        "size_bytes": 76725
       },
       "artifact_index.md": {
         "exists": true,
-        "size_bytes": 58844
+        "size_bytes": 59997
       }
     }
   },
   "storage": {
     "data_root": "/home/jasongao/Data/CalibGuard",
-    "data_root_gib": null,
-    "nuscenes_root_gib": null,
-    "e_wsl_available_gib": 92.979,
-    "root_available_gib": 659.573
+    "data_root_gib": 0.0,
+    "nuscenes_root_gib": 0.0,
+    "e_wsl_available_gib": 55.57,
+    "root_available_gib": 617.837
   },
   "nuscenes_data": {
     "train_info_rows": 0,
     "val_info_rows": 0,
     "trainval_ready": true,
-    "samples_lidar_top": 0,
-    "sweeps_lidar_top": 0,
+    "samples_lidar_top": 34149,
+    "sweeps_lidar_top": 297737,
     "official_10sweep_ready": true,
     "missing_lidar_sweep_refs": 0
   },

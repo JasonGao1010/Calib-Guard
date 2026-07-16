@@ -2,9 +2,9 @@
 
 ## Verdict
 
-The primary R0 label is not a floating-point sign artifact: every non-zero R0 change corresponds to an integer change in the matched-GT count proxy. However, the magnitude and risk-definition audits show that the retrospective 332-row controller composition is specific to the chosen R0 task proxy and cannot be presented as metric-independent utility.
+The primary R0 label is not a floating-point sign artifact: every non-zero R0 change corresponds to an integer change in the matched-GT count proxy. However, the magnitude and risk-definition audits show that effect semantics depend on the chosen task proxy. The historical 332 rows are outcome-selected and are retained only as an incident artifact.
 
-## Minimum-effect sensitivity of the 332 accepted rows
+## Minimum-effect sensitivity of the outcome-selected 332-row artifact
 
 | minimum normalized improvement | beneficial | harmful | neutral |
 |---:|---:|---:|---:|
@@ -32,4 +32,4 @@ Effects exactly equal to a positive threshold count as meeting that threshold.
 - R0 is a detector-specific missed-GT proxy, not official nuScenes mAP or NDS.
 - R1--R5 are sensitivity views, not alternative ground truths.
 - No repeated-inference noise floor is available, so positive margins are robustness analyses rather than calibrated significance thresholds.
-- The 332 rows remain a retrospective R0 case composition; they are not a general calibration-utility guarantee.
+- The 332 rows were selected through a historical label-reading bucket path. They are not controller performance or a calibration-utility guarantee.

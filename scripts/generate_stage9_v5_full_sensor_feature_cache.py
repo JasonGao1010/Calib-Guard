@@ -27,7 +27,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import generate_stage9_v4_multisweep_3d_occupancy_evidence as v4_gen  # noqa: E402
 from calibguard.io import write_json, write_jsonl  # noqa: E402
 from calibguard.leakage import assert_no_prewriteback_leakage  # noqa: E402
 

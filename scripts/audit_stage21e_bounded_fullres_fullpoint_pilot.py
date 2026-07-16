@@ -14,7 +14,6 @@ import csv
 import hashlib
 import json
 import math
-import pickle
 import random
 import sys
 from collections import Counter, OrderedDict, defaultdict
@@ -1307,7 +1306,6 @@ def diagnostic_verdict(curves: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def extract_all_features(args: argparse.Namespace, subset: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    candidate_ids = {str(row["candidate_id"]) for row in subset}
     samples = {str(row.get("sample_token") or "") for row in subset if row.get("sample_token")}
     bev_ids = {row["candidate_id"] for row in subset if row.get("source") == "BEVCalib-natural"}
     i2p_ids = {row["candidate_id"] for row in subset if row.get("source") == "I2PNet-natural"}

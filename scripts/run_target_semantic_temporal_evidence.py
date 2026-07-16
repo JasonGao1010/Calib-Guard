@@ -819,11 +819,9 @@ def frame_region_evidence(
                 + 0.06 * confidence_quality,
             ),
         )
-        count_denominator = max(1, current_count)
         transition_count = stay_count + exit_count + enter_count
         crossing_denominator = max(1, shared_support_count)
         transition_denominator = max(1, transition_count)
-        count_delta_ratio = (candidate_count - current_count) / count_denominator
         enter_magnitude = enter_count / crossing_denominator
         exit_magnitude = exit_count / crossing_denominator
         enter_ratio = enter_count / transition_denominator
@@ -1729,8 +1727,6 @@ def build_temporal_evidence(
         + 0.18 * min(1.0, temporal_disagreement)
         + missing_penalty
     )
-    accept_score = gain_score - hazard_score - 0.20 * uncertainty_score
-    reject_score = hazard_score + 0.40 * uncertainty_score
     decision, reason = decide(gain_score, hazard_score, uncertainty_score, sum(int(row["token_count"]) for row in frame_summaries))
     token_summary = {
         "token_count": sum(int(row["token_count"]) for row in frame_summaries),

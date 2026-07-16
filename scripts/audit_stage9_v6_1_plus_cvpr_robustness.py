@@ -9,7 +9,6 @@ import math
 import random
 from collections import Counter
 from pathlib import Path
-from statistics import mean
 from typing import Any, Callable
 
 

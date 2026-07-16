@@ -255,7 +255,6 @@ def split_scenes(scene_names: list[str], seed: int = SEED) -> dict[str, str]:
     n_val = int(round(n_total * 0.20))
     cal = set(names[:n_cal])
     val = set(names[n_cal : n_cal + n_val])
-    heldout = set(names[n_cal + n_val :])
     return {
         name: "calibration" if name in cal else "validation" if name in val else "heldout"
         for name in names

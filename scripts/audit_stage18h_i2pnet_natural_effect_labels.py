@@ -23,7 +23,7 @@ SCRIPTS = ROOT / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
-import build_stage5_risk_optimal_effect_labels as stage5
+import build_stage5_risk_optimal_effect_labels as stage5  # noqa: E402
 
 
 DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")

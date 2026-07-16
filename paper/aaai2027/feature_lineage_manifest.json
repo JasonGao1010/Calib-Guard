@@ -1,0 +1,374 @@
+{
+  "schema_version": "calibguard.aaai27.feature_lineage_manifest.v1",
+  "scope": "legacy_44_feature_p3_schema",
+  "feature_count": 44,
+  "clean_execution_schema": {
+    "feature_count": 43,
+    "numeric_count": 30,
+    "categorical_count": 13,
+    "feature_schema_sha256": "626d324b3001bfe5f306dca076709409b8aebf283de5feee0253882761ec5034"
+  },
+  "classifications": [
+    "direct_label_derived_audit_only",
+    "label_tuned_execution_computable",
+    "row_computation_label_free"
+  ],
+  "stage23b_non_model_metadata": [
+    "rank",
+    "scene_split"
+  ],
+  "features": [
+    {
+      "name": "source",
+      "data_kind": "categorical",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage22-A candidate source identity."
+    },
+    {
+      "name": "protocol",
+      "data_kind": "categorical",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage22-A candidate protocol identity."
+    },
+    {
+      "name": "native_candidate_count_for_sample",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage22-A native candidate count for the sample."
+    },
+    {
+      "name": "pose_delta_rot_deg",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage22-A SE(3) proposal rotation magnitude."
+    },
+    {
+      "name": "pose_delta_trans_m",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage22-A SE(3) proposal translation magnitude."
+    },
+    {
+      "name": "dense_token_available",
+      "data_kind": "categorical",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Dense-token cache membership flag."
+    },
+    {
+      "name": "semantic_cache_available",
+      "data_kind": "categorical",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Semantic-cache membership flag."
+    },
+    {
+      "name": "token_available",
+      "data_kind": "categorical",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage21-B token-manifest availability flag."
+    },
+    {
+      "name": "gate_e_pass",
+      "data_kind": "categorical",
+      "classification": "label_tuned_execution_computable",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage9/Stage10 Gate E output; thresholds were selected on earlier labeled audits."
+    },
+    {
+      "name": "gate_f_pass",
+      "data_kind": "categorical",
+      "classification": "label_tuned_execution_computable",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage9/Stage10 Gate F output; rules were designed from earlier labeled audits."
+    },
+    {
+      "name": "coverage_category",
+      "data_kind": "categorical",
+      "classification": "direct_label_derived_audit_only",
+      "uses_effect_label": true,
+      "allowed_in_execution_model": false,
+      "source": "Stage10.1 coverage_category reads R0 and R1/R5 audit labels."
+    },
+    {
+      "name": "risk_tail_status",
+      "data_kind": "categorical",
+      "classification": "label_tuned_execution_computable",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage10 risk-tail status using historically label-tuned gate thresholds."
+    },
+    {
+      "name": "positive_status",
+      "data_kind": "categorical",
+      "classification": "label_tuned_execution_computable",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage10 positive-status recoding of historically label-tuned gate outputs."
+    },
+    {
+      "name": "low_confidence_status",
+      "data_kind": "categorical",
+      "classification": "label_tuned_execution_computable",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage10 low-confidence status using historically label-tuned thresholds."
+    },
+    {
+      "name": "max_nonfront_risk",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage9/Stage10 dense-token non-front risk proxy."
+    },
+    {
+      "name": "front_top1_risk",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage9/Stage10 front-view top-1 risk proxy."
+    },
+    {
+      "name": "front_top10_risk_mass",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage9/Stage10 front-view top-10 risk mass."
+    },
+    {
+      "name": "front_risk_token_fraction",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage9/Stage10 fraction of front risk tokens."
+    },
+    {
+      "name": "front_risk_sweep_repeat_fraction",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage9/Stage10 repeated front-risk sweep fraction."
+    },
+    {
+      "name": "front_free_space_crossing_tail",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Projected semantic free-space crossing tail."
+    },
+    {
+      "name": "front_boundary_damage_tail",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Projected semantic boundary-damage tail."
+    },
+    {
+      "name": "front_semantic_damage_tail",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Projected semantic damage tail."
+    },
+    {
+      "name": "positive_camera_entropy",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Camera-wise entropy of projected positive evidence."
+    },
+    {
+      "name": "best_camera_positive_share",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Largest camera share of projected positive evidence."
+    },
+    {
+      "name": "max_support_gain",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Maximum camera-wise projected support gain."
+    },
+    {
+      "name": "max_target_gain",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Maximum camera-wise projected target gain."
+    },
+    {
+      "name": "max_free_space_gain",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Maximum camera-wise projected free-space gain."
+    },
+    {
+      "name": "support_camera_count_ge_0_20",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Count of cameras whose projected support gain is at least 0.20."
+    },
+    {
+      "name": "primary_v6_safe_score",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage10 primary_evidence v6_safe_score snapshot."
+    },
+    {
+      "name": "primary_multicam_positive_v6_1",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage10 primary_evidence multicam_positive_v6_1 snapshot."
+    },
+    {
+      "name": "primary_safe_transition_support",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage10 primary_evidence safe_transition_support snapshot."
+    },
+    {
+      "name": "primary_num_positive_cameras",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage10 primary_evidence positive-camera count."
+    },
+    {
+      "name": "primary_front_risk_tail",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage10 primary_evidence front risk tail."
+    },
+    {
+      "name": "primary_max_camera_risk_tail",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage10 primary_evidence maximum camera risk tail."
+    },
+    {
+      "name": "primary_low_confidence_semantic_ratio",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage10 primary_evidence low-confidence semantic ratio."
+    },
+    {
+      "name": "primary_best_projected_points",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage10 primary_evidence best projected-point count."
+    },
+    {
+      "name": "primary_target_structure_support",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage10 primary_evidence target-structure support."
+    },
+    {
+      "name": "counterpart_source_available",
+      "data_kind": "categorical",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage23-B same-sample rank-0 counterpart availability."
+    },
+    {
+      "name": "counterpart_rank0_pose_delta_rot_deg",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage23-B counterpart rank-0 rotation magnitude."
+    },
+    {
+      "name": "counterpart_rank0_pose_delta_trans_m",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage23-B counterpart rank-0 translation magnitude."
+    },
+    {
+      "name": "rank0_pose_delta_rot_absdiff",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage23-B absolute rank-0 rotation-magnitude difference."
+    },
+    {
+      "name": "rank0_pose_delta_trans_absdiff",
+      "data_kind": "numeric",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage23-B absolute rank-0 translation-magnitude difference."
+    },
+    {
+      "name": "rank0_both_dense_token_available",
+      "data_kind": "categorical",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage23-B conjunction of paired dense-token availability."
+    },
+    {
+      "name": "rank0_both_semantic_cache_available",
+      "data_kind": "categorical",
+      "classification": "row_computation_label_free",
+      "uses_effect_label": false,
+      "allowed_in_execution_model": true,
+      "source": "Stage23-B conjunction of paired semantic-cache availability."
+    }
+  ]
+}

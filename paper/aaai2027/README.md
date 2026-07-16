@@ -1,30 +1,91 @@
-# CalibGuard AAAI 2027 working package
+# CalibGuard AAAI-27 Submission Package
 
-This directory contains the evidence-bounded AAAI rewrite. It does not overwrite the longer CVPR working package.
+This directory is the current paper authority. The older
+`paper/cvpr2027/` directory is historical and does not define the AAAI claims.
 
-## Current status
+## Scientific verdict
 
-- P0 was frozen on 2026-07-16. The active route is a critical empirical paper about risk–utility observability, not a RUDA or new-selector paper.
-- `research_contract.md` is the authority for the title, RQs, contribution set, non-claims, evaluation decisions, and stop rules.
-- `aaai27_sprint_plan.md` records the 12-day execution schedule and work packages.
-- `main.tex` now uses the P3 common-protocol scene-grouped OOF result and removes the old incomparable Figure 2/3 comparisons. It still uses a temporary generic two-column preamble and must be moved to the official AAAI-27 author kit.
-- `claim_evidence_map.md` is the P0 claim map v2 and distinguishes supported, partial, blocked, diagnostic, and oracle evidence.
-- `rewrite_blueprint.md` is an earlier seven-page architecture. Where it differs from the P0 contract or sprint plan, the newer files govern.
-- `internal_review_round1.md` records the first post-rewrite peer-review assessment and mandatory revision risks.
-- `make_figures.py` regenerates the three manuscript figures from existing repository evidence using Python only.
-- `figures/` contains editable PDF/SVG, review PNG, and local 600 dpi TIFF exports. TIFF files are intentionally not tracked because of their size.
-- `p3_observability_protocol.md` is the pre-run freeze and `p3_observability_report.md` is the completed human-readable result. The canonical decision is `RetrospectiveObservabilityGapSupportedWithNightStratumCaveat`.
-- P3 covers 68,298 rank-0 common-input rows, 34,149 samples, 850 scenes, four learned families, five outer scene folds, five seeds, 10,000 scene-bootstrap replicates, LOSO influence, top-k/coverage, and source/description/magnitude strata. It does not define an executable selector.
-- Stage10.19, Stage18I, and Stage24-B2 machine families are currently missing from the checkout. Their narrative counts are not treated as final paper evidence until restored and audited.
-- P1 must also reconstruct development-visible, scene-overlapping, scene-disjoint, and unresolved-provenance subsets before the 332/0/0 result receives confirmatory wording.
-- `p1_evidence_recovery_report.md` records the recovery boundary. A recovered primary Stage5 trail reconstructs direct-writeback labels; the surviving Stage23B table reconstructs aggregate 332/0/0 composition. Policy lock/hash, I2PNet 186/0/0, Stage24-B2, and historical development provenance remain blocked.
+The paper is a critical empirical study of candidate-specific calibration
+writeback. Its supported result is representation-specific: harmful proposals
+are much easier to rank than proposals that deliver strict detector benefit.
+The paper does not claim an online controller, calibrated deployment risk,
+cross-detector generalization, or metric-independent calibration utility.
+
+The historical 332-row set is retained only as a retrospective R0-specific
+composition. Its original policy lock and development provenance are missing,
+and P2 shows that its composition changes with the risk definition and minimum
+effect margin.
+
+## Current paper-facing evidence
+
+- Main observability pool: 68,298 rows, 34,149 paired samples, 850 scenes, and
+  two rank-0 candidate sources.
+- Four model families under five scene-disjoint outer folds.
+- P3-v2 pooled scene-clustered risk ROC-AUC: 0.9727--0.9886.
+- P3-v2 pooled scene-clustered utility ROC-AUC: 0.6673--0.6839.
+- Risk AP lift over prevalence: 10.28--10.68; utility: 1.64--1.85.
+- Every paired all-scene AUC-gap interval has a positive lower bound.
+- The night/dark description subgroup preserves the direction but has weaker
+  harmful-risk AUC, 0.8415--0.9052.
+- One-candidate-per-sample utility top-500 sets remain no-risk dominated.
+- The primary label signs are discrete matched-count changes, while alternative
+  risk views and minimum-effect margins change the utility conclusion.
+
+## Key files
+
+- `main.tex`, `main.pdf`: official AAAI-27 anonymous manuscript.
+- `references.bib`: verified paper bibliography.
+- `aaai2027.sty`, `aaai2027.bst`: byte-identical copies from the official kit.
+- `author-kit/`: downloaded official kit, source URL, and SHA-256 manifest.
+- `ReproducibilityChecklist.tex`, `ReproducibilityChecklist.pdf`: separately
+  compiled checklist.
+- `reproducibility.md`: exact reproducibility levels, commands, dependencies,
+  and blockers.
+- `research_contract.md`: frozen RQs, contributions, and forbidden claims.
+- `claim_evidence_map.md`: claim-to-evidence boundary.
+- `paper_outline_v3.md`, `argument_blueprint_v3.md`: final paper structure and
+  logic.
+- `literature_matrix.md`: targeted 35-paper positioning audit.
+- `make_figures.py`, `figure_contract.md`, `figure_manifest.json`: figure
+  generation, argument contract, and source/output hashes.
+- `reviews/`: simulated reviewer reports and revision records.
 
 ## Build
 
 From this directory:
 
 ```bash
+latexmk -C main.tex
 latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-The bibliography and selected figures are reused from `paper/cvpr2027` to avoid duplicating tracked assets.
+Regenerate figures from the repository root:
+
+```bash
+.venv-aaai-analysis/bin/python paper/aaai2027/make_figures.py
+```
+
+Compile the independent checklist:
+
+```bash
+latexmk -pdf -interaction=nonstopmode -halt-on-error \
+  ReproducibilityChecklist.tex
+```
+
+Final QA must confirm US Letter, anonymous metadata, no visible page numbers,
+no unresolved references, and no Type 3 or CID/Identity-H fonts in either the
+paper or embedded figures.
+
+## Reproduction boundary
+
+Derived statistical reproduction is ready on the audited machine. Exact
+end-to-end perception reproduction is not ready because primary candidate
+caches, the historical Stage10 policy family, and a portable archive of all
+external-code patches are absent. The manuscript and checklist state this
+directly; no public-release promise is made.
+# Retired route notice
+
+This package belongs to the invalidated pre-restart research route. It is kept
+only for forensic review and must not be submitted or cited as current
+evidence. The active project state starts at the repository root and under
+`docs/restart_20260716/`.

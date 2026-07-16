@@ -14,7 +14,6 @@ from typing import Any, Callable
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import audit_stage10_1_ordinary_1950_multicam_expansion as stage10_1  # noqa: E402
 import audit_stage10_2_failure_type_diagnosis as stage10_2  # noqa: E402
 import audit_stage10_3_r_aware_secondary_risk_defer_gate as stage10_3  # noqa: E402
 

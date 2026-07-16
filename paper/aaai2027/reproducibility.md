@@ -51,6 +51,12 @@ CUDA perception stacks.
   - PyArrow 24.0.0
   - joblib 1.5.3
 
+Paper generation additionally requires a TeX Live installation with
+`latexmk`, `pdflatex`, BibTeX, NewTX fonts, and Poppler utilities
+(`pdfinfo`, `pdffonts`, and `pdftocairo`). Figure PDFs are generated with
+embedded Type 1 NewTX fonts; raster and SVG previews are converted from those
+PDFs with `pdftocairo`.
+
 One way to construct the environment is:
 
 ```bash
@@ -168,7 +174,8 @@ effect-definition sensitivity; it does not restore controller confirmation.
 ### P3: retrospective scene-grouped OOF audit
 
 ```bash
-python scripts/audit_aaai_p3_scene_observability.py
+python scripts/audit_aaai_p3_scene_observability.py \
+  --output-dir /tmp/calibguard-aaai-p3-reproduction
 ```
 
 The canonical full run uses:
@@ -188,6 +195,11 @@ Primary outputs include:
 - `outputs/aaai_p3_fold_manifest.csv`
 - `outputs/aaai_p3_model_metrics.csv`
 - `outputs/aaai_p3_oof_scores.csv`
+
+The paths above name the frozen canonical artifacts. A normal reproduction run
+must use an explicit staging directory, as shown in the command. Replacing the
+canonical artifacts requires the separate `--publish-canonical` authorization
+flag and should be reserved for an intentional result-freeze operation.
 
 The expected result is
 `RetrospectiveObservabilityGapSupportedWithNightStratumCaveat`. It is a

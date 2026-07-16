@@ -2,8 +2,8 @@
   "schema_version": "calibguard.aaai_p2_effect_label_sensitivity.v1",
   "stage": "aaai_p2_effect_label_sensitivity",
   "ready": true,
-  "generated_at_utc": "2026-07-16T07:53:21.415360+00:00",
-  "result_level": "PrimaryR0EffectDiscreteControllerUtilityMetricDependent",
+  "generated_at_utc": "2026-07-16T10:13:31.790179+00:00",
+  "result_level": "PrimaryR0EffectDiscreteRiskAndMarginSensitive",
   "inputs": {
     "recovered_stage5_labels": "recovery/p1_stage5_raw/stage5_risk_optimal_effect_labels.rebuilt.jsonl",
     "stage23b_evidence": "outputs/stage23b_prewriteback_evidence_table.csv"
@@ -13,8 +13,8 @@
     "stage23b_evidence": "1da140a660fcad30c0a1a9e0b28b90b55f08ab628742b5710ca86bf87e559a8c"
   },
   "reproduction": {
-    "command": "/home/jasongao/miniforge3/bin/python scripts/audit_aaai_p2_effect_label_sensitivity.py",
-    "git_commit_before_output": "326ccadce8943b697215dd4f3325b792e7dcc27b",
+    "command": "/home/jasongao/Study/CalibGuard/.venv-aaai-analysis/bin/python scripts/audit_aaai_p2_effect_label_sensitivity.py",
+    "git_commit_before_output": "860699794b7027cbb9ad33c5a1581e570261a6bd",
     "python": "3.13.12",
     "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39"
   },
@@ -832,6 +832,74 @@
       "left_neutral_right_harmful": 0
     }
   ],
+  "risk_view_counts": [
+    {
+      "population": "bevcalib_full",
+      "risk_name": "R0_nuscenes_match_uniform",
+      "rows": 68298,
+      "beneficial": 5229,
+      "harmful": 4334,
+      "no_risk_change": 58735,
+      "beneficial_rate": 0.07656153913731002,
+      "harmful_rate": 0.06345720226068113,
+      "no_risk_rate": 0.8599812586020088
+    },
+    {
+      "population": "bevcalib_full",
+      "risk_name": "R1_nuscenes_nds_recall_quality_proxy",
+      "rows": 68298,
+      "beneficial": 36571,
+      "harmful": 31457,
+      "no_risk_change": 270,
+      "beneficial_rate": 0.5354622390113912,
+      "harmful_rate": 0.4605844973498492,
+      "no_risk_rate": 0.003953263638759553
+    },
+    {
+      "population": "bevcalib_full",
+      "risk_name": "R2_strict_localization",
+      "rows": 68298,
+      "beneficial": 5343,
+      "harmful": 4431,
+      "no_risk_change": 58524,
+      "beneficial_rate": 0.07823069489589739,
+      "harmful_rate": 0.06487744882719845,
+      "no_risk_rate": 0.8568918562769041
+    },
+    {
+      "population": "bevcalib_full",
+      "risk_name": "R3_vru_safety",
+      "rows": 68298,
+      "beneficial": 5247,
+      "harmful": 4357,
+      "no_risk_change": 58694,
+      "beneficial_rate": 0.07682509004656066,
+      "harmful_rate": 0.06379396175583472,
+      "no_risk_rate": 0.8593809481976046
+    },
+    {
+      "population": "bevcalib_full",
+      "risk_name": "R4_precision_pressure",
+      "rows": 68298,
+      "beneficial": 5268,
+      "harmful": 4354,
+      "no_risk_change": 58676,
+      "beneficial_rate": 0.07713256610735307,
+      "harmful_rate": 0.06375003660429295,
+      "no_risk_rate": 0.859117397288354
+    },
+    {
+      "population": "bevcalib_full",
+      "risk_name": "R5_confidence_quality",
+      "rows": 68298,
+      "beneficial": 36841,
+      "harmful": 31187,
+      "no_risk_change": 270,
+      "beneficial_rate": 0.5394155026501508,
+      "harmful_rate": 0.45663123371108966,
+      "no_risk_rate": 0.003953263638759553
+    }
+  ],
   "accepted_set_risk_sensitivity": [
     {
       "risk_name": "R0_nuscenes_match_uniform",
@@ -940,13 +1008,16 @@
     "margin_grid_is_sensitivity_not_noise_calibration": true,
     "repeated_inference_noise_floor_available": false,
     "accepted_set_is_metric_independent_utility": false,
-    "accepted_set_is_retrospective_r0_case_only": true,
+    "accepted_set_is_retrospective_r0_case_only": false,
+    "accepted_set_is_outcome_selected_historical_artifact": true,
+    "accepted_set_is_controller_performance": false,
     "labels_are_execution_features": false
   },
   "outputs": {
     "report": "outputs/aaai_p2_effect_label_sensitivity_report.json",
     "margin_counts": "outputs/aaai_p2_effect_margin_counts.csv",
     "risk_agreement": "outputs/aaai_p2_risk_function_agreement.csv",
+    "risk_view_counts": "outputs/aaai_p2_risk_view_counts.csv",
     "accepted_sensitivity": "outputs/aaai_p2_accepted_set_sensitivity.csv",
     "paper_report": "paper/aaai2027/p2_effect_label_sensitivity_report.md"
   },
@@ -954,7 +1025,8 @@
   "output_hashes_excluding_self": {
     "outputs/aaai_p2_effect_margin_counts.csv": "320e1af8ae550ef3cc6b13b907effecbd72ef5f0171fbaf9ddcb8542b3b8b2f0",
     "outputs/aaai_p2_risk_function_agreement.csv": "6beff801a520a8897696bb9be9338875ac9f28042dbed04064141bd98db44f76",
+    "outputs/aaai_p2_risk_view_counts.csv": "107e4b54286378d4e7ba171d6587f2497b138f55158401c1d1f530d92cf1c9b1",
     "outputs/aaai_p2_accepted_set_sensitivity.csv": "7513038d72fbc3467423b59b9ebe670fe2a285de1075213b6af18d398513b6f1",
-    "paper/aaai2027/p2_effect_label_sensitivity_report.md": "22ebd883ee36da6a5daad2adf2f0d5406162d4d7b5b4188b0e9ba02461e0f7bf"
+    "paper/aaai2027/p2_effect_label_sensitivity_report.md": "f798b48e7ae73dd98ecc52df4ed3df505a638ee6d2c2a2d1934a1ae5a97b18b0"
   }
 }

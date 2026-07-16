@@ -1,0 +1,87 @@
+{
+  "schema_version": "calibguard.aaai27.p3_statistics.v2",
+  "generated_at_utc": "2026-07-16T08:20:30.265089+00:00",
+  "ready": true,
+  "evidence_level": "paper_statistical_audit",
+  "scope": {
+    "rows": 68298,
+    "samples": 34149,
+    "scenes": 850,
+    "sources": [
+      "BEVCalib-natural",
+      "I2PNet-natural"
+    ],
+    "bootstrap_replicates": 2000,
+    "stratum_bootstrap_replicates": 1000,
+    "cluster_unit": "scene_name"
+  },
+  "main_result": {
+    "all_learned_models_paired_auc_gap_ci_low_positive": true,
+    "risk_auc_range": [
+      0.9726785331,
+      0.9885500459
+    ],
+    "utility_auc_range": [
+      0.6673009956,
+      0.6838795263
+    ],
+    "risk_ap_lift_range": [
+      10.27700555,
+      10.67702684
+    ],
+    "utility_ap_lift_range": [
+      1.635182892,
+      1.847053606
+    ]
+  },
+  "interpretation": "The frozen five-seed score ensembles retain a positive risk-minus-utility pooled-AUC gap when all 850 scenes are resampled as clusters. Average precision is reported against task prevalence; this avoids treating raw AP from differently imbalanced tasks as directly comparable.",
+  "boundaries": [
+    "post-hoc reanalysis of frozen OOF predictions, not a new untouched experiment",
+    "model seeds are fit seeds contributing to a score ensemble, not independent dataset replications",
+    "source and lighting results are subgroup audits; lighting is description-derived",
+    "exact top-k inside a score tie is not threshold-realizable unless the full tie block is included"
+  ],
+  "provenance": {
+    "python": "3.13.12",
+    "python_implementation": "CPython",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "scikit_learn": "1.8.0",
+    "command": [
+      "/home/jasongao/miniforge3/bin/python",
+      "scripts/audit_aaai_p3_v2_statistics.py",
+      "--output-dir",
+      "outputs/aaai_p3_v2_stats",
+      "--bootstrap-replicates",
+      "2000",
+      "--stratum-bootstrap-replicates",
+      "1000",
+      "--reuse-existing-bootstrap"
+    ],
+    "git_commit": "2294fbd324e874a80485b22daa1fac7dc32cc667",
+    "git_worktree_clean": false,
+    "input_sha256": {
+      "/home/jasongao/Study/CalibGuard/outputs/aaai_p3_oof_scores.csv": "a88a17bb302edaa227d23032f06ea539c86c1c8b809616db5e731ff1e313aa02",
+      "/home/jasongao/Study/CalibGuard/outputs/aaai_p3_feature_manifest.csv": "35d31643d27652eecc620606aecca448f853c154dd396f79989c12c661040b9b",
+      "/home/jasongao/Study/CalibGuard/outputs/aaai_p3_fold_manifest.csv": "5f4675b01ee8d9bb4552faead22b58fe7b18960faf9ba55a80ffe9607473fed4",
+      "/home/jasongao/Study/CalibGuard/outputs/aaai_p3_observability_report.json": "c772130bcd618509802130a83a674f92b06210968ddac90f67ec8e0ea63db780",
+      "/home/jasongao/Study/CalibGuard/outputs/aaai_p3_model_metrics.csv": "dd2969985a17963b28dd11530e07fd18c2d2a683ad31e8da1e512f74bc2cef98"
+    },
+    "output_sha256": {
+      "metrics": "b833f71cb713296e3a0a874168e73a4067cbdeaefd90403b2f6139b2ca259622",
+      "paired_gaps": "dbef79a56255735922d322cf1348ef0e45dba4ee07f0dda8ad655e7aaccb99b5",
+      "bootstrap_raw": "202e459c282b6aabbd5ba8d702087422583d70743259a4dca4bc216a2dcc8013",
+      "topk": "fe40f3f1e86647b3c24ab3fdddcc3832b22b4b08270249503774280d6ff9cd95",
+      "seed_behavior": "a55aa68688bd1885dd30136b72e44602e88ae1f31fba9b6188fba9629f6c4934"
+    }
+  },
+  "outputs": {
+    "metrics": "/home/jasongao/Study/CalibGuard/outputs/aaai_p3_v2_stats/aaai_p3_v2_clustered_metrics.csv",
+    "paired_gaps": "/home/jasongao/Study/CalibGuard/outputs/aaai_p3_v2_stats/aaai_p3_v2_paired_gaps.csv",
+    "bootstrap_raw": "/home/jasongao/Study/CalibGuard/outputs/aaai_p3_v2_stats/aaai_p3_v2_clustered_bootstrap.csv",
+    "topk": "/home/jasongao/Study/CalibGuard/outputs/aaai_p3_v2_stats/aaai_p3_v2_tie_aware_topk.csv",
+    "seed_behavior": "/home/jasongao/Study/CalibGuard/outputs/aaai_p3_v2_stats/aaai_p3_v2_seed_behavior.csv",
+    "report": "/home/jasongao/Study/CalibGuard/outputs/aaai_p3_v2_stats/aaai_p3_v2_statistics_report.json"
+  }
+}

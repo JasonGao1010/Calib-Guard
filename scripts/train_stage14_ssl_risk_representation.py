@@ -205,7 +205,7 @@ class SSLTokenSetEncoder(nn.Module):
         h = self.encode_tokens(x)
         emb = self.pool(h, mask)
         recon = self.decoder(h)
-        order = self.order_head(emb).squeeze(-1)
+        self.order_head(emb).squeeze(-1)
         return emb, recon, h
 
 

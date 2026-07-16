@@ -13,6 +13,7 @@ import hashlib
 import json
 import math
 import re
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -26,6 +27,12 @@ from sklearn.preprocessing import StandardScaler
 
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from calibguard.leakage import assert_no_prewriteback_leakage  # noqa: E402
+
+
 OUTPUTS = ROOT / "outputs"
 DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
 NUSCENES_META = DATA_ROOT / "nuscenes" / "v1.0-trainval"
@@ -90,7 +97,6 @@ SNAPSHOT_FEATURES = (
     "max_nonfront_boundary_damage_tail",
 )
 CATEGORICAL_FEATURES = (
-    "coverage_category",
     "risk_tail_status",
     "positive_status",
     "low_confidence_status",
@@ -103,6 +109,7 @@ MISSING_REASON_FEATURES = (
 FORBIDDEN_FEATURE_FIELDS = {
     "R0_label_for_audit",
     "R1_R5_labels_for_audit",
+    "coverage_category",
     "decision",
     "decision_reason",
     "stage10_4_decision",
@@ -114,6 +121,20 @@ FORBIDDEN_FEATURE_FIELDS = {
     "labels_used_for_stage10_9_rule_execution",
     "labels_used_only_for_stage10_9_sampling_and_audit",
 }
+
+
+def assert_model_feature_schema_clean() -> None:
+    feature_fields = (
+        *NUMERIC_FEATURES,
+        *PRIMARY_EVIDENCE_FEATURES,
+        *SNAPSHOT_FEATURES,
+        *CATEGORICAL_FEATURES,
+        *MISSING_REASON_FEATURES,
+    )
+    assert_no_prewriteback_leakage(
+        {field: None for field in feature_fields},
+        context="Stage 11.1 policy-distillation model features",
+    )
 
 
 def rel(path: Path) -> str:
@@ -653,6 +674,7 @@ def build_audit_markdown(report: dict[str, Any]) -> str:
 
 
 def build_report() -> dict[str, Any]:
+    assert_model_feature_schema_clean()
     failures: list[str] = []
     policy = read_json(FULL_POLICY_TABLE)
     full_summary = read_json(FULL_AUDIT_SUMMARY)

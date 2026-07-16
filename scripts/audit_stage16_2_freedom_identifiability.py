@@ -423,17 +423,25 @@ def choose_donor(
     if not candidates:
         return None
     if transform == "geometry_residual_swap":
-        key = lambda item: vector_l1(row["geometry_vector"], item["geometry_vector"])
+        def key(item: dict[str, Any]) -> float:
+            return vector_l1(row["geometry_vector"], item["geometry_vector"])
+
     elif transform == "camera_assignment_swap":
-        key = lambda item: (
-            1.0 if item.get("dominant_camera") != row.get("dominant_camera") else 0.0
-        ) + vector_l1(row["camera_gain_vector"], item["camera_gain_vector"])
+        def key(item: dict[str, Any]) -> float:
+            return (
+                1.0 if item.get("dominant_camera") != row.get("dominant_camera") else 0.0
+            ) + vector_l1(row["camera_gain_vector"], item["camera_gain_vector"])
+
     elif transform == "temporal_order_swap":
-        key = lambda item: (
-            1.0 if item.get("temporal_order_key") != row.get("temporal_order_key") else 0.0
-        ) + vector_l1(row["temporal_gain_vector"], item["temporal_gain_vector"])
+        def key(item: dict[str, Any]) -> float:
+            return (
+                1.0 if item.get("temporal_order_key") != row.get("temporal_order_key") else 0.0
+            ) + vector_l1(row["temporal_gain_vector"], item["temporal_gain_vector"])
+
     else:
-        key = lambda item: abs(float(item["residual_score"]) - float(row["residual_score"]))
+        def key(item: dict[str, Any]) -> float:
+            return abs(float(item["residual_score"]) - float(row["residual_score"]))
+
     donor = max(candidates, key=key)
     if key(donor) <= 1e-12:
         return None

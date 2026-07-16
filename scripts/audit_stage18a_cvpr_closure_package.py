@@ -13,7 +13,7 @@ import csv
 import hashlib
 import json
 import math
-import random
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -27,6 +27,12 @@ from sklearn.preprocessing import StandardScaler
 
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from calibguard.leakage import assert_no_prewriteback_leakage  # noqa: E402
+
+
 OUTPUTS = ROOT / "outputs"
 DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
 NUSCENES_META = DATA_ROOT / "nuscenes" / "v1.0-trainval"
@@ -91,7 +97,6 @@ MISSING_FLAGS = (
     "semantic_missing_or_weak",
 )
 CATEGORICAL_FEATURES = (
-    "coverage_category",
     "risk_tail_status",
     "positive_status",
     "low_confidence_status",
@@ -112,6 +117,20 @@ PROXY_FEATURES = (
     "max_nonfront_boundary_damage_tail",
     "low_confidence_semantic_ratio",
 )
+
+
+def assert_model_feature_schema_clean() -> None:
+    feature_fields = (
+        *TOP_LEVEL_FEATURES,
+        *PRIMARY_FEATURES,
+        *SNAPSHOT_FEATURES,
+        *MISSING_FLAGS,
+        *CATEGORICAL_FEATURES,
+    )
+    assert_no_prewriteback_leakage(
+        {field: None for field in feature_fields},
+        context="Stage 18A same-feature learning inputs",
+    )
 
 
 def rel(path: Path) -> str:
@@ -523,6 +542,7 @@ def build_safety_basin(rows: list[dict[str, Any]], rule_ids: set[str]) -> dict[s
 
 
 def build_feature_matrix(rows: list[dict[str, Any]]) -> tuple[np.ndarray, list[str]]:
+    assert_model_feature_schema_clean()
     vocab = {
         key: sorted({str(row.get(key) or "missing") for row in rows})
         for key in CATEGORICAL_FEATURES

@@ -50,7 +50,7 @@
       "intended_evidence_kind": "oracle_and_ranking_comparison",
       "planned_refs": [
         "geifman2019selectivenet",
-        "wilder2019melding"
+        "wilder2019decision"
       ],
       "negative_constraints": [
         {

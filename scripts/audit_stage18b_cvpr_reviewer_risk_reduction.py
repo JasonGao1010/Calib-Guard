@@ -15,6 +15,7 @@ import json
 import math
 import pickle
 import random
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -23,12 +24,17 @@ import numpy as np
 from sklearn.decomposition import PCA
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import pairwise_distances
 from sklearn.neighbors import NearestNeighbors
 from sklearn.preprocessing import StandardScaler
 
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from calibguard.leakage import assert_no_prewriteback_leakage  # noqa: E402
+
+
 OUTPUTS = ROOT / "outputs"
 DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
 NUSCENES_META = DATA_ROOT / "nuscenes" / "v1.0-trainval"
@@ -107,13 +113,36 @@ MISSING_FLAGS = (
     "dense_missing_or_unusable",
 )
 CATEGORICAL_FEATURES = (
-    "coverage_category",
     "risk_tail_status",
     "positive_status",
     "low_confidence_status",
-    "stage10_9_policy_bucket",
 )
 NUMERIC_FEATURES = tuple(dict.fromkeys(TOP_LEVEL_FEATURES + PRIMARY_FEATURES + SNAPSHOT_FEATURES))
+HISTORICALLY_DERIVED_MODEL_FIELDS = {
+    # The full-transfer materialization used coverage_category to derive
+    # semantic-missing defers, so this policy field cannot be reused as a
+    # learned-model input even though it remains valid audit metadata.
+    "stage10_9_policy_bucket",
+}
+
+
+def assert_model_feature_schema_clean() -> None:
+    feature_fields = (
+        *NUMERIC_FEATURES,
+        *MISSING_FLAGS,
+        *BOOLEAN_FEATURES,
+        *CATEGORICAL_FEATURES,
+    )
+    assert_no_prewriteback_leakage(
+        {field: None for field in feature_fields},
+        context="Stage 18B learned reviewer-risk controls",
+    )
+    derived = sorted(set(feature_fields) & HISTORICALLY_DERIVED_MODEL_FIELDS)
+    if derived:
+        raise ValueError(
+            "Stage 18B learned reviewer-risk controls contain historically "
+            f"label-derived fields: {', '.join(derived)}"
+        )
 
 COMPONENT_FEATURES = {
     "semantic term": (
@@ -495,6 +524,7 @@ def select_top_k(rows: list[dict[str, Any]], scores: np.ndarray, k: int = 332) -
 
 
 def build_design_matrix(rows: list[dict[str, Any]]) -> tuple[np.ndarray, list[str]]:
+    assert_model_feature_schema_clean()
     numeric_names = list(dict.fromkeys(NUMERIC_FEATURES + MISSING_FLAGS + BOOLEAN_FEATURES))
     matrix: list[list[float]] = []
     categorical_values: dict[str, list[str]] = {}

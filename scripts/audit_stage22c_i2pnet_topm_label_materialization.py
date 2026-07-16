@@ -23,7 +23,7 @@ SCRIPTS = ROOT / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
-import build_stage5_risk_optimal_effect_labels as stage5
+import build_stage5_risk_optimal_effect_labels as stage5  # noqa: E402
 
 
 DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
@@ -705,7 +705,6 @@ def disagreement_rows(best_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def method_rows_and_decisions(combined_rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     rank0 = [row for row in combined_rows if to_int(row.get("rank")) == 0]
     bev_all = [row for row in combined_rows if row.get("source") == "BEVCalib-natural"]
-    bev_rank0 = [row for row in rank0 if row.get("source") == "BEVCalib-natural"]
     i2p_all = [row for row in combined_rows if row.get("source") == "I2PNet-natural"]
     i2p_rank0 = [row for row in rank0 if row.get("source") == "I2PNet-natural"]
     method_rows: list[dict[str, Any]] = [

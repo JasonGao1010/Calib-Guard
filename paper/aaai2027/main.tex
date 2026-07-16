@@ -1,537 +1,534 @@
-\documentclass[10pt,twocolumn,letterpaper]{article}
-
-% Working layout. Replace with the official AAAI-27 author kit before submission.
-\usepackage[margin=0.75in]{geometry}
-\usepackage{amsmath,amssymb}
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+% Leakage-corrected manuscript rebuilt from the audited evidence chain.
+% RETIRED ROUTE: forensic draft only; not an active submission manuscript.
+\usepackage[submission]{aaai2027} % DO NOT CHANGE THIS
+\usepackage[hyphens]{url} % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm} % DO NOT CHANGE THIS
+\usepackage{natbib} % DO NOT CHANGE THIS
+\usepackage{caption} % DO NOT CHANGE THIS
+\frenchspacing % DO NOT CHANGE THIS
+\usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{booktabs}
-\usepackage{graphicx}
-\usepackage{tabularx}
-\usepackage{array}
-\usepackage{xcolor}
-\usepackage{url}
-\usepackage{hyperref}
 
-\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\newcommand{\method}{CalibGuard}
-\newcommand{\rulemethod}{CalibGuard-Rule}
-\newcommand{\beneficial}{beneficial}
-\newcommand{\harmful}{harmful}
-\newcommand{\neutral}{neutral}
-\hypersetup{pdftitle={When Should an Online Calibration Update Be Applied? Risk--Utility Observability in Pre-Writeback Decision Making}}
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
 
-\title{When Should an Online Calibration Update Be Applied?\\Risk--Utility Observability in Pre-Writeback Decision Making}
-\author{Anonymous AAAI Submission}
-\date{}
+\setcounter{secnumdepth}{0}
+
+\newcommand{\draftfigure}[2]{%
+  \IfFileExists{#1}{\includegraphics[width=\textwidth]{#1}}{%
+    \fbox{\parbox[c][1.15in][c]{0.94\textwidth}{\centering
+    Draft figure placeholder: #2}}}}
+
+\title{Auditing LiDAR--Camera Calibration Writeback: Feature Lineage, Effect
+Semantics, and a Corrective nuScenes Reanalysis}
+\author{Anonymous Submission}
+\affiliations{}
 
 \begin{document}
+
 \maketitle
 
 \begin{abstract}
-Online LiDAR--camera calibration methods estimate candidate extrinsic updates,
-but estimation does not answer whether a candidate should be written back to a
-live perception system. The decision must be made before the candidate's
-downstream effect is observed. We formulate this missing step as selective
-pre-writeback risk control and study its information boundary: what can be
-decided from current sensor observations, projection geometry, semantic support,
-multi-camera agreement, and temporal consistency, without using annotations or
-post-writeback detector outcomes? CalibGuard implements a conservative
-accept--defer--flag controller over this legal evidence. In a finite audit of
-68,298 BEVCalib proposals evaluated with a BEVFusion downstream protocol on
-nuScenes, unconditional writeback contains 5,229 beneficial, 4,334 harmful, and
-58,735 neutral proposals. A recovered effect trail and a surviving later action
-table retrospectively reconstruct 332 accepted proposals, all beneficial under
-the offline labels. Zero observed contamination gives a one-sided 95\%
-candidate-level upper bound of 0.90\%, not a zero-risk guarantee. We then audit
-68,298 rank-0 rows from two candidate sources with four predeclared model
-families and scene-grouped out-of-fold evaluation. Harmful-versus-safe scene AUC
-is 0.952--0.970, compared with 0.588--0.605 for beneficial-versus-neutral
-utility; every paired scene-AUC gap has a 95\% lower bound above 0.355. All
-utility rankings have a zero beneficial-only prefix and neutral outcomes
-dominate their top 500. The direction holds for both sources, although
-harmful-risk AUC falls to 0.841--0.905 in description-derived night/dark strata.
-The evidence supports a retrospective risk--utility observability gap, not
-high-recall benefit selection or a deployment guarantee.
+Estimating an extrinsic correction does not determine whether applying that
+correction will improve a downstream perception system. We formulate
+LiDAR--camera calibration writeback as a candidate-specific action-effect
+problem and audit its evidence before proposing any selector. On a recovered
+nuScenes trail, nonzero effects under a fixed BEVFusion-based proxy are
+discrete matched-object count changes, yet the interpretation of a historical
+332-candidate set changes with the risk view and minimum-effect margin. A
+feature-lineage audit then finds that one field in an earlier analysis was
+computed from the same offline effect labels used as targets, invalidating that
+result family despite scene-grouped evaluation. After removing the field and
+rerunning four model families on 68,298 candidates from 850 scenes,
+scene-macro ROC--AUC is only 0.591--0.610 for harmful-versus-safe ranking and
+0.536--0.548 for beneficial-versus-no-risk ranking; the predeclared gate
+fails. This corrective study supports auditing effect semantics and value
+lineage before interpreting writeback scores. It does not establish an online
+controller, deployment safety, or source- and detector-independent
+generalization.
 \end{abstract}
 
 \section{Introduction}
 
-An online sensor-calibration system has two responsibilities. It must estimate a
-plausible transformation between sensors, and it must decide whether that
-transformation is suitable for use. Most calibration research concentrates on
-the first responsibility. Learned targetless systems infer LiDAR--camera
-extrinsics from geometric, photometric, or BEV representations
-\cite{iyer2018calibnet,lv2021lccnet,yuan2025bevcalib}. Their output is a
-candidate pose. A live perception stack still needs an answer to a different
-question: should this pose replace the current calibration now?
+LiDAR--camera calibration is commonly posed as state estimation: recover an
+extrinsic transform, monitor whether the sensors have drifted, or decide
+whether recalibration is needed. This framing underlies continuous geometric
+alignment, learned pose correction, and real-time miscalibration detection
+\citep{levinson2013automatic,iyer2018calibnet,lv2021lccnet,tahiraj2025calornocal}.
+An operational system eventually faces a different question. Given a concrete
+proposal \(T_{\mathrm{prop}}\) and the transform currently in use
+\(T_{\mathrm{base}}\), should it keep the current state or write the proposal?
+A proposal can appear geometrically plausible while leaving a fixed detector
+unchanged or making its output worse. Calibration accuracy, proposal
+confidence, and downstream action value are therefore related but distinct.
 
-The distinction is consequential. A candidate can look geometrically plausible
-yet degrade projected geometry, cross-sensor association, or 3D detection. It
-can also change the extrinsic without producing a measurable downstream benefit.
-Both cases matter when writeback is treated as an intervention rather than a
-passive prediction. More importantly, the system must decide before observing
-the intervention's outcome. Ground-truth boxes, post-writeback detection
-metrics, and labels that say whether the candidate helped are unavailable at
-decision time.
+We study writeback as an offline action-effect audit. For each candidate, the
+effect is the difference between replaying a fixed detector after writing the
+proposal and replaying it while keeping the current transform. This definition
+forces three questions that an estimator benchmark alone does not answer.
+First, which downstream objective defines improvement? Second, what evidence is
+available before the effect is observed? Third, can that evidence support a
+decision rather than merely describe a post-writeback outcome?
 
-This paper asks: \emph{Can an online calibration system decide whether to write
-back a proposed LiDAR--camera extrinsic using only pre-writeback evidence, and
-what information boundary limits safe expansion beyond a conservative accepted
-subset?} We study this question through \method{}, a decision layer between a
-calibration estimator and the perception stack. The controller may accept a
-candidate, defer it while retaining the current extrinsic, or flag a recognizable
-risk pattern (Figure~\ref{fig:problem}). Deferral is a valid selective action,
-not a prediction error.
+These questions connect calibration with selective prediction and
+decision-focused learning \citep{geifman2019selectivenet,mozannar2020defer,
+wilder2019decision}, but the action here is not ordinary abstention. Keeping
+the current transform preserves the sensor geometry, whereas writing a
+proposal changes the geometry used by future fusion. The value of that action
+depends on the detector, the effect metric, and the magnitude considered
+meaningful. A high-confidence calibration estimate need not imply a beneficial
+writeback, and a low predicted harm score need not imply strict benefit.
 
-The empirical answer is asymmetric. Under a fixed offline effect protocol, a
-surviving action/effect table retrospectively attributes 332 beneficial and no
-observed harmful or neutral proposals to \rulemethod{}. Its coverage is low.
-Across four learned families, scene-grouped out-of-fold diagnostics built from
-the same legal evidence separate harmful from safe outcomes much more reliably
-than beneficial from neutral outcomes. A label-aware oracle finds far more
-useful candidates in the candidate bank, so proposal scarcity alone is not the
-only bottleneck. The missing capability is legal, generalizable evidence that a
-plausible update will be strictly useful rather than merely non-harmful.
+The same setting also makes data lineage a scientific issue. A model feature
+can have an innocuous name and still encode the target through its generating
+path. Grouped cross-validation prevents training rows from sharing scenes with
+test rows, but it cannot repair a feature computed from each held-out row's own
+label. This failure mode is part of the broader problem of data leakage and
+outcome-informed analysis design
+\citep{kaufman2012leakage,kapoor2023leakage,kapoor2024reforms}. It is
+especially easy to miss in long research pipelines where audit metadata,
+policy summaries, and execution features are repeatedly materialized.
 
-The paper makes four contributions:
+We report a corrective retrospective study on nuScenes
+\citep{caesar2020nuscenes} using a fixed BEVFusion-based downstream evaluator
+\citep{liu2023bevfusion}. The audit distinguishes two evidence populations.
+Pool A recovers a 68,298-candidate BEVCalib effect trail and supports
+effect-definition sensitivity and retrospective reconstruction
+\citep{yuan2025bevcalib}. Pool B contains one rank-0 BEVCalib proposal and one
+rank-0 I2PNet-derived proposal for each of 34,149 samples, yielding 68,298
+candidates over 850 scenes \citep{wang2025i2pnet}. Pool B supports a
+scene-grouped ranking audit, not an untouched confirmation experiment.
+
+An earlier Pool B representation contained 44 fields. A lineage audit found
+that \texttt{coverage\_category} directly read the offline effect labels later
+used as targets. We invalidate the complete result family that consumed this
+field rather than treating its removal as an ordinary ablation. The corrective
+protocol retains 43 fields and reruns logistic regression, a linear margin
+model, gradient-boosted trees, and a small multilayer perceptron across five
+scene-disjoint outer folds and five fixed fit seeds. The corrected result is
+weak: all four learned families rank harm above strict benefit, but both tasks
+remain poorly separated and the predeclared observability gate fails.
+
+This paper makes four bounded contributions:
 \begin{itemize}
-    \item We separate calibration estimation from calibration writeback and
-    formalize the latter as selective decision-making under a strict temporal
-    and informational boundary.
-    \item We present a defer-first controller that combines positive alignment
-    support with evidence-completeness, multi-camera, temporal, and localized
-    risk checks.
-    \item We quantify a finite observed-clean accept subset, its low coverage,
-    and its binomial uncertainty against an unconditional-writeback baseline.
-    \item We identify a risk--utility observability gap that explains why
-    current evidence supports conservative safety decisions more strongly than
-    high-recall benefit selection.
+    \item We formalize calibration writeback as a candidate-specific keep/write
+    action effect, separating state estimation from downstream intervention.
+    \item We audit effect semantics and show that a historically clean-looking
+    set changes interpretation across detector-risk views and minimum-effect
+    margins.
+    \item We document a target-derived feature failure, introduce a
+    value-lineage classification and invariance check, and explain why
+    scene-grouped evaluation did not protect the analysis.
+    \item We provide a leakage-repaired negative reanalysis. The corrected
+    evidence does not recover the earlier large separation and does not justify
+    a writeback policy.
 \end{itemize}
-
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=\textwidth]{figures/fig1_system_overview.pdf}
-    \caption{System setting and information boundary. (a) Calibration
-    estimation produces a candidate extrinsic; \method{} controls writeback
-    before downstream effects are visible. (b) Raw observations and geometric,
-    semantic, multi-camera, and temporal evidence are legal for execution.
-    Ground truth, post-writeback metrics, effect labels, and label-aware oracles
-    are restricted to offline evaluation.}
-    \label{fig:problem}
-\end{figure*}
 
 \section{Related Work}
 
-\textbf{Extrinsic calibration.}
-CalibNet learns targetless LiDAR--camera calibration through geometric and
-photometric consistency \cite{iyer2018calibnet}. LCCNet uses cost-volume
-reasoning and iterative refinement for online self-calibration
-\cite{lv2021lccnet}. BEVCalib estimates calibration with geometry-guided BEV
-representations and evaluates on multiple driving benchmarks
-\cite{yuan2025bevcalib}. These systems address how to construct a candidate
-transformation. Our problem begins after that candidate exists and asks whether
-the evidence available before deployment supports writeback.
+\paragraph{Calibration, monitoring, and robust fusion.}
+Classical and learned methods estimate extrinsics from cross-modal geometry or
+learned alignment \citep{levinson2013automatic,iyer2018calibnet,lv2021lccnet}.
+Other systems detect miscalibration or couple monitoring with recalibration
+\citep{cramariuc2020miscalibration,chen2021crossmodal,peng2024motion,
+wei2024selfchecking,pan2025robust}. Robust fusion methods instead reduce the
+perception cost of imperfect alignment. TransFusion uses soft association,
+BEVFusion unifies sensor features in bird's-eye view, and GraphBEV explicitly
+aligns BEV features under calibration error
+\citep{bai2022transfusion,liu2023bevfusion,song2024graphbev}. Robustness
+benchmarks also inject calibration and synchronization perturbations
+\citep{yu2023benchmarking}. We freeze the downstream detector and compare two
+actions for an already-proposed update. This makes every label
+detector-specific and prevents an effect measured here from being interpreted
+as a general calibration-quality label.
 
-\textbf{Selective prediction and abstention.}
-Selective classification trades coverage for risk by allowing a predictor to
-abstain \cite{geifman2017selective}. SelectiveNet jointly learns predictions and
-a selection function \cite{geifman2019selectivenet}. This perspective motivates
-deferral in \method{}, but calibration writeback is an intervention: the label
-of interest is the downstream change caused by replacing the current extrinsic.
-It cannot be observed before the action.
+\paragraph{Selective decisions and action value.}
+Selective prediction and learning to defer study when a predictor should
+abstain or hand a case to another decision maker
+\citep{geifman2019selectivenet,mozannar2020defer}. Decision-focused learning
+shows that predictive fit and downstream objective value can diverge
+\citep{wilder2019decision}. These ideas motivate our separation of harmful
+screening from strict-benefit identification. We do not claim conformal risk
+control \citep{angelopoulos2024conformal}, because the historical set was
+post-selected and no exchangeability-based calibration protocol was frozen.
+The class-weighted scores are ranking scores rather than calibrated
+probabilities \citep{guo2017calibration,ovadia2019uncertainty}.
 
-\textbf{Risk control and reliability monitoring.}
-Conformal risk control calibrates procedures to user-specified risks under
-formal assumptions \cite{angelopoulos2024conformal}, while confidence and
-out-of-distribution methods detect unreliable neural predictions
-\cite{hendrycks2017baseline}. We do not claim a distribution-free guarantee.
-Our result is a finite audit with an explicit confidence bound. The diagnostic
-goal is also different: we compare the observability of harmful degradation with
-the observability of strict beneficial utility.
+\paragraph{Leakage and reproducible empirical claims.}
+Target leakage occurs when information unavailable at decision time, or a
+transformation of the outcome, enters model development or evaluation
+\citep{kaufman2012leakage}. Later work has shown how leakage and other
+reproducibility failures can survive apparently standard machine-learning
+evaluation \citep{kapoor2023leakage,kapoor2024reforms}. Our case isolates a
+specific mechanism: an audit category derived from candidate-level effect
+labels was later promoted into an execution feature. The correction therefore
+requires invalidating downstream statistics, tracing every feature by value
+origin, and rerunning the full scene-grouped procedure.
 
-\section{Problem Formulation}
+\section{Problem and Corrective Audit Design}
 
-For sample $i$, let $T_i^c$ be the current LiDAR-to-camera extrinsic and $T_i^p$
-an estimator's proposal. Let $X_i^{\mathrm{pre}}$ contain all evidence available
-before replacing $T_i^c$. A controller returns
+\subsection{Candidate-Specific Action Effect}
+
+For sample \(i\), let \(T_i^0\) be the current LiDAR-to-camera transform and
+\(T_{ij}^1\) a proposal from source \(j\). The action and applied transform are
 \begin{equation}
-g(T_i^c,T_i^p,X_i^{\mathrm{pre}})\in
-\{\text{accept},\text{defer},\text{flag}\}.
+a_{ij}\in\{\mathrm{keep},\mathrm{write}\},\qquad
+T(a_{ij})=
+\begin{cases}
+T_i^0,&a_{ij}=\mathrm{keep},\\
+T_{ij}^1,&a_{ij}=\mathrm{write}.
+\end{cases}
 \end{equation}
-Acceptance makes a proposal eligible for writeback. Deferral retains the current
-extrinsic. Flagging records an interpretable risk pattern for monitoring; it is
-not a claim that the proposal should be permanently rejected.
-
-\subsection{Information Boundary}
-
-Figure~\ref{fig:problem}b defines the decision boundary. Legal evidence must
-exist before the intervention and be computable without annotations. Offline
-effect evidence is used only after the controller is fixed. This distinction is
-the central validity condition of the study.
-
-\subsection{Offline Effect Labels}
-
-The offline protocol compares downstream risk after writing the proposal with
-risk under the current extrinsic:
+Let \(R_i(T)\) be an offline detector risk under transform \(T\). The
+candidate-specific action effect is
 \begin{equation}
-\Delta R_0(i)=R_0(T_i^p)-R_0(T_i^c).
+\Delta R_{ij}=R_i(T_{ij}^1)-R_i(T_i^0).
 \end{equation}
-The primary $R_0$ averages missed-ground-truth risk over the ten nuScenes
-detection classes and center-distance thresholds of 0.5, 1, 2, and 4 meters. A
-proposal is \beneficial{} if $\Delta R_0<0$, \harmful{} if $\Delta R_0>0$, and
-\neutral{} within numerical tolerance.
+At zero margin, \(\Delta R>0\) is harmful, \(\Delta R<0\) is beneficial, and
+\(\Delta R=0\) is no-risk change. At minimum effect \(m>0\), benefit requires
+\(\Delta R\leq-m\), harm requires \(\Delta R\geq m\), and intermediate values
+are neutral. The label compares two detector actions. It does not assert that
+\(T_{ij}^1\) is closer to physical calibration ground truth.
 
-Neutral proposals are included in contamination because the strict writeback
-objective requires evidence of improvement, not only absence of measured
-degradation. This choice distinguishes \emph{safety} (avoid harmful writes) from
-\emph{effectiveness} (write only when benefit is supported).
+The primary risk \(R_0\) averages a missed-ground-truth proxy over the ten
+nuScenes detection classes and center-distance thresholds of 0.5, 1, 2, and
+4 meters. Its nonzero changes arise from integer matched-object count
+differences before normalization. \(R_0\) is not official nuScenes mAP or NDS.
+Five additional risk views alter recall quality, localization strictness,
+vulnerable-road-user emphasis, precision pressure, or matched confidence.
+They are sensitivity views, not interchangeable ground truths.
 
-Let $B,H,N$ be the three outcome sets and $A_g$ the proposals accepted by $g$.
-The finite audited objective is
-\begin{equation}
-\max_g |A_g\cap B| \quad \text{s.t.}\quad
-A_g\cap(H\cup N)=\varnothing.
-\end{equation}
-The constraint is evaluated on a finite candidate pool. Satisfying it does not
-imply zero population risk.
+\begin{figure*}[t]
+\centering
+\draftfigure{figures/fig1_lineage_boundary.pdf}{fig1\_lineage\_boundary.pdf}
+\caption{Action-effect boundary and corrective feature lineage. Pre-writeback
+evidence may enter the ranking model; ground truth, detector replay, and effect
+labels remain evaluation-only. The historical
+\texttt{coverage\_category} path crossed this boundary because its value read
+\(R_0\) and additional audit labels. The corrective schema removes that field,
+retaining 38 row-computation label-free fields and five historically
+label-tuned but execution-computable summaries.}
+\label{fig:lineage}
+\end{figure*}
 
-\section{CalibGuard}
+\subsection{Evidence Populations and Reproduction Boundary}
 
-\rulemethod{} is a fixed, defer-first controller. It does not predict the
-offline label directly. Instead, it constructs a pre-writeback certificate from
-three evidence groups and accepts only their intersection.
+Pool A contains 68,298 BEVCalib proposals. The recovered effect trail matches
+the surviving downstream table on every candidate and every \(R_0\) label:
+5,229 beneficial, 4,334 harmful, and 58,735 no-risk. A later table records 332
+historically accepted rows, but the original policy lock, per-candidate
+transform record, and development-visible scene list are missing. Pool A can
+therefore support label provenance and retrospective composition, not
+confirmation of the historical policy.
 
-\textbf{Positive support.}
-The controller measures whether the proposed extrinsic increases projected
-support in semantically plausible target and structure regions. It aggregates
-evidence across cameras so that one favorable view cannot dominate a conflicting
-multi-view pattern.
+Pool B contains 68,298 rank-0 proposals: one candidate from each of two
+generators for 34,149 samples in 850 scenes. Its zero-margin labels are 5,130
+beneficial, 6,015 harmful, and 57,153 no-risk. Pool A and Pool B have the same
+row count by coincidence; their source composition and scientific roles
+differ. The harmful-versus-safe task uses all Pool B rows. The
+beneficial-versus-no-risk task excludes harmful rows during fitting and
+discrimination measurement, leaving 62,283 rows. Their AUCs are thus
+task-specific ranking summaries over different comparison populations, not
+two estimates of one common binary estimand.
 
-\textbf{Observability and persistence.}
-The controller verifies that the semantic, projection, multi-camera, and
-same-scene temporal evidence required for a decision is present. Temporal support
-tests whether a favorable pattern persists beyond a single frame. Missing or
-unstable evidence causes deferral.
-
-\textbf{Localized risk.}
-Risk checks search for free-space crossings, boundary damage, weak structural
-support, camera-wise risk tails, and conflicts between positive evidence and
-localized degradation. A triggered hard or secondary-risk condition vetoes
-acceptance.
-
-The decision procedure is
-\begin{enumerate}
-    \item defer if required evidence is incomplete;
-    \item compute positive, multi-camera, and temporal support;
-    \item flag or defer if a localized risk or instability condition fires;
-    \item accept only when support is sufficient and every veto is inactive.
-\end{enumerate}
-Project records describe these conditions as fixed before the full-pool audit,
-and the surviving execution features exclude labels and downstream changes.
-The original policy lock and historical development split are absent from the
-current package, so the freeze chronology is not independently reconstructed.
-The controller is deliberately asymmetric: weak positive evidence cannot
-override a risk veto, while uncertainty defaults to retaining the current
-calibration.
-
-\section{Experimental Protocol}
-
-\subsection{Candidate and Effect Evaluation}
-
-Experiments use nuScenes trainval \cite{caesar2020nuscenes}. BEVCalib supplies
-candidate extrinsics, and their downstream effects are evaluated with a
-BEVFusion perception pipeline \cite{liu2022bevfusion} implemented through
-OpenPCDet \cite{openpcdet2020}. The controller-composition audit contains
-68,298 BEVCalib candidate rows. No update retains the current extrinsic; direct
-writeback accepts every proposal and reveals the unfiltered outcome composition.
-
-The direct-writeback outcome trail is recovered at row level. Controller
-composition is reconstructed from a later surviving action/effect table. The
-release-grade policy and transform lock referenced by project records is absent
-from the current package; consequently, the 332/0/0 composition is retrospective
-and does not establish a historically untouched or scene-disjoint confirmation.
-
-\subsection{Scene-Grouped Observability Audit}
-
-The observability audit uses a separate common-input population: one rank-0
-BEVCalib row and one rank-0 I2PNet row for each of 34,149 samples. This again
-totals 68,298 rows, but it is not the controller-composition population. It
-spans 850 scenes and contains 5,130 beneficial, 6,015 harmful, and 57,153 neutral
-outcomes. Forty-four legal pre-writeback features are shared across both
-sources; scene identity, offline labels, downstream outcomes, and historical
-policy actions are excluded.
-
-We ask whether these features distinguish harmful proposals from safe proposals
-(beneficial or neutral), and whether they distinguish beneficial proposals from
-neutral ones. Four predeclared learned families---logistic regression, a linear
-margin model, gradient-boosted trees, and a small multilayer perceptron---use
-five scene-disjoint outer folds. Hyperparameters are selected only within each
-outer training partition by scene-grouped inner validation. Five seeds produce
-complete out-of-fold scores. No diagnostic score selects an execution threshold
-or adds accepted proposals.
-
-We report pooled AUC and average precision (AP), scene-macro AUC, 10,000-replicate
-scene bootstrap intervals, paired scene-AUC gaps, leave-one-scene-out influence,
-top-$k$ composition, coverage, and source and description-derived strata. The
-old repeatedly viewed fixed split is retained only as a legacy reference and is
-excluded from the primary gate.
-
-\subsection{Finite-Sample Uncertainty}
-
-If a finite accepted set of size $n$ contains zero observed contaminations, the
-one-sided 95\% Clopper--Pearson upper bound is
-\begin{equation}
-p_{\mathrm{upper}}=1-0.05^{1/n}.
-\end{equation}
-This quantity is an uncertainty statement under a binomial model. It prevents a
-zero count from being reported as proof of zero underlying risk.
-
-\section{Results}
-
-\subsection{Selective Writeback Finds a Small Observed-Clean Subset}
-
-Direct writeback contains 5,229 beneficial, 4,334 harmful, and 58,735 neutral
-proposals (Table~\ref{tab:main}). Only 7.66\% of unfiltered proposals are
-beneficial. The writeback decision is therefore substantive: automatically
-accepting a geometrically plausible candidate usually produces no measured
-benefit and sometimes degrades the downstream outcome.
-
-The later action/effect table marks 332 proposals as accepted, all beneficial
-under the recorded offline labels, with no observed harmful or neutral accept.
-This is 0.4861\% of all proposals and 6.3492\% of beneficial proposals. The
-recorded controller composition trades most potential benefit for precision
-under the strict utility objective.
+Table~\ref{tab:evidence} records the claim boundary for each evidence family.
+The saved, hash-locked tables support derived statistical reproduction on the
+audited machine. They do not support exact end-to-end reproduction from raw
+public inputs: the primary candidate caches, the exact historical perception
+checkpoint route, and a clean archived state for all external repositories are
+not available. We therefore begin the reproducible chain at the recovered
+effect trail and the surviving candidate-level materialization.
 
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{lrrrr}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.15\columnwidth}p{0.26\columnwidth}p{0.43\columnwidth}}
 \toprule
-Decision & Accepted & Ben. & Harm. & Neutral \\
+Evidence & Supported use & Boundary \\
 \midrule
-No update & 0 & 0 & 0 & 0 \\
-Direct writeback & 68,298 & 5,229 & 4,334 & 58,735 \\
-\rulemethod{} & 332 & 332 & 0 & 0 \\
+Pool A trail & \(R_0\) label recovery and effect sensitivity &
+Zero label mismatch; historical policy provenance incomplete \\
+332 rows & Fixed-set composition under risk views and margins &
+Post-selected retrospective case, not a safety guarantee \\
+Pool B clean P3 & Scene-grouped ranking diagnosis &
+Post-development, single detector, two task populations \\
+38-field audit & Remove five label-tuned summaries &
+Post-hoc representation sensitivity; source identity retained \\
+Saved artifacts & Derived statistics and paper figures &
+No exact candidate-generation or perception-chain replay \\
 \bottomrule
 \end{tabular}
-\caption{Finite full-pool outcome audit. Direct-writeback labels are recovered
-from a primary row-level trail; the last row is a retrospective controller
-composition from a later table, not a reconstructed confirmation split or a
-population-risk guarantee.}
-\label{tab:main}
+\caption{Claim--evidence ledger. ``Supported'' always refers to the stated
+finite retrospective population.}
+\label{tab:evidence}
 \end{table}
 
-For $n=332$, the one-sided 95\% upper bound on accepted-set contamination is
-0.008983. This candidate-level binomial calculation treats rows as independent
-and may be optimistic. The accepts span 193 observed scenes; treating each
-accepted scene as one event gives a retrospective scene-event bound of 0.015402.
-Neither calculation establishes zero real-world contamination or repairs the
-missing historical development split.
+\subsection{Feature Lineage and Invalidated Analysis}
 
-\subsection{Risk Is More Observable Than Strict Utility}
+The historical Pool B schema contained 30 numeric and 14 categorical fields.
+The lineage audit classifies each field by how its \emph{value} was generated:
+(i) row-computation label-free, (ii) label-tuned but execution-computable, or
+(iii) directly label-derived and audit-only. Thirty-eight fields fall in the
+first class. Five gate and status summaries can be computed at execution time,
+but their thresholds or recodings were designed during earlier labeled
+audits. One field, \texttt{coverage\_category}, falls in the third class.
 
-All four learned families show the same asymmetry (Table~\ref{tab:p3}). Their
-scene-macro harmful-versus-safe AUCs range from 0.9522 to 0.9698, whereas
-beneficial-versus-neutral AUCs range from 0.5880 to 0.6050. The 95\% lower
-bound on each paired scene-AUC gap exceeds 0.355. A familywise scene bootstrap
-places the lower bound for the best risk model at 0.9643 and the upper bound for
-the strongest utility model at 0.6171.
+\texttt{coverage\_category} directly reads \(R_0\) and additional effect
+labels. In Pool B, its \texttt{true\_harmful\_like} value contains 5,043
+harmful rows and no beneficial or no-risk rows. A binary indicator for this
+value alone obtains ROC--AUC 0.919 and AP 0.853 for harmful-versus-safe
+classification. These numbers diagnose the strength of the leak; they are not
+model results. An invariance probe makes the violation direct: holding all
+non-label inputs fixed while changing the row's \(R_0\) label changes the
+category value.
+
+Five-fold scene grouping cannot repair this defect because a held-out row
+still carries a transformation of its own target. Multiple model families,
+additional fit seeds, and bootstrap resampling would only estimate the same
+contaminated procedure more precisely. We consequently invalidate every model,
+statistic, figure, and claim generated from the 44-field schema. The corrective
+schema removes \texttt{coverage\_category}, contains 30 numeric and 13
+categorical fields, and is checked by both a forbidden-key registry and the
+label-invariance test shown in Figure~\ref{fig:lineage}.
+
+\subsection{Corrective Learning and Evaluation Protocol}
+
+The corrective run freezes the Pool B rows, labels, five outer scene folds,
+four inner scene groups, four model families, hyperparameter menus, and fit
+seeds. All rows from one scene, including both source candidates for one
+sample, stay in the same outer fold. Hyperparameters are selected on one
+deterministic scene-held-out group inside each outer-training partition, after
+which the selected configuration is refit on the complete outer-training
+partition. The primary score averages five fixed-seed out-of-fold predictions;
+the seeds are optimization repeats within one dataset, not independent
+replications.
+
+Two implementation details are corrected together with the feature leak. The
+linear margin model uses its raw decision function for ranking rather than a
+clipped probability transformation. The small MLP disables row-level internal
+early stopping, leaving model selection scene-grouped. We report pooled AUC
+and AP, scene-macro AUC with 10,000 scene-bootstrap replicates, and
+sample-constrained top-\(k\) composition. The predeclared gate requires, among
+other conditions, a strong lower confidence bound for harm ranking and a short
+strict-benefit clean prefix. Passing an integrity audit does not imply passing
+this scientific gate.
+
+\section{Corrective Results}
+
+\subsection{Effect Signs Are Discrete, but Effect Meaning Changes}
+
+Every nonzero recovered Pool A \(R_0\) change corresponds to an integer
+matched-object count change; 6,828 of 9,563 nonzero rows have absolute raw
+change one. The minimum nonzero normalized change is 0.001923. Thus, the
+zero-margin signs are not floating-point jitter. No repeated-inference noise
+floor is available, so this numerical result does not make every one-count
+change operationally meaningful.
+
+The fixed 332-row historical set is 332 beneficial, zero harmful, and zero
+neutral under zero-margin \(R_0\). At margins 0.0025, 0.005, 0.01, and 0.02,
+its beneficial/harmful/neutral compositions are respectively 332/0/0,
+296/0/36, 138/0/194, and 36/0/296. Changing the risk view also changes the same
+rows: strict-localization \(R_2\) gives 326/4/2, while confidence-quality
+\(R_5\) gives 225/107/0. Figure~\ref{fig:semantics} summarizes these fixed-set
+comparisons. \(R_1\)--\(R_5\) are sensitivity views, so disagreement identifies
+objective dependence rather than selecting a new ground truth after the fact.
+
+\begin{figure*}[t]
+\centering
+\draftfigure{figures/fig2_effect_semantics.pdf}{fig2\_effect\_semantics.pdf}
+\caption{Effect semantics for the same 332 retrospectively selected rows.
+\textbf{(a)} Composition under the primary \(R_0\) proxy and five sensitivity
+views. \textbf{(b)} Composition under increasing minimum absolute \(R_0\)
+effect. The zero-margin set looks clean only under a specified downstream
+objective and effect threshold.}
+\label{fig:semantics}
+\end{figure*}
+
+This sensitivity changes the paper's object of study. The 332 rows cannot be
+called generally beneficial calibration updates. They are observed-clean
+under one detector-specific proxy at one margin, with unresolved development
+provenance. One-sided finite-sample bounds over their observed zero
+contamination describe that fixed set only and do not create a deployment
+guarantee.
+
+\subsection{The Leakage-Repaired Ranking Signal Is Weak}
+
+Table~\ref{tab:clean} reports the canonical 43-field corrective run.
+Harmful-versus-safe pooled AUC is 0.642--0.653, and scene-macro AUC is
+0.591--0.610. Beneficial-versus-no-risk pooled AUC is 0.602--0.624, and
+scene-macro AUC is 0.536--0.548. The scene-macro difference is positive for
+all four learned families, ranging from 0.048 to 0.077, but the predeclared
+strong-harm criterion fails. The corrected result therefore does not restore
+the invalidated large-separation claim.
 
 \begin{table*}[t]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lccccc}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
 \toprule
-Model & Risk AUC/AP & Risk scene AUC [95\% CI] &
-Utility AUC/AP & Utility scene AUC [95\% CI] & Utility top-500 B/H/N \\
+Model & Harm pooled & Harm scene [95\% CI] &
+Benefit pooled & Benefit scene [95\% CI] &
+Scene gap & Top-500 B/H/N \\
 \midrule
-Logistic & .9813/.9246 & .9625 [.9549, .9695] &
-.6715/.1397 & .5881 [.5760, .6002] & 101/14/385 \\
-Linear margin & .9727/.9051 & .9522 [.9437, .9601] &
-.6673/.1347 & .5880 [.5759, .6004] & 80/18/402 \\
-Gradient boosted & .9886/.9403 & .9698 [.9638, .9752] &
-.6810/.1495 & .6024 [.5910, .6138] & 113/85/302 \\
-Small MLP & .9851/.9336 & .9684 [.9625, .9739] &
-.6839/.1521 & .6050 [.5930, .6169] & 133/24/343 \\
+Logistic & .648 & .607 [.597,.618] & .615 & .537 [.525,.549] & .072 & 60/145/295 \\
+Linear margin & .644 & .610 [.600,.620] & .602 & .536 [.524,.548] & .077 & 62/85/353 \\
+Gradient boosted & .653 & .604 [.593,.615] & .624 & .548 [.537,.560] & .056 & 70/90/340 \\
+Small MLP & .642 & .591 [.580,.602] & .619 & .546 [.534,.558] & .048 & 61/97/342 \\
 \bottomrule
 \end{tabular}
-\caption{Scene-grouped out-of-fold observability audit on the common rank-0
-pool. AUC/AP are pooled over OOF rows; scene AUC intervals use 10,000
-scene-bootstrap replicates. Scores are retrospective diagnostics, not execution
-policies. B/H/N denotes beneficial/harmful/neutral composition. The linear
-margin cutoff lies inside a 1,497-row equal-score block (257/46/1,194 B/H/N);
-its displayed top 500 uses candidate ID as a fixed secondary key.}
-\label{tab:p3}
+\caption{Leakage-repaired 43-field out-of-fold results. Scene intervals use
+scene bootstrap over the observed nuScenes scenes. The harm and benefit tasks
+use different comparison populations, so the descriptive scene gap is not a
+common-estimand treatment effect. B/H/N denotes beneficial/harmful/no-risk
+composition after applying utility scores to the full candidate pool.}
+\label{tab:clean}
 \end{table*}
 
-Ranking behavior makes the limitation concrete. Neutral outcomes are the
-largest component of every utility top 500. The small MLP retrieves the most
-beneficial rows (133), but also 24 harmful and 343 neutral rows. Every learned
-utility ranking has a beneficial-only prefix of zero. The predeclared exception
-for reopening a learned-method route therefore fails: the best pooled utility
-AUC is 0.6839, its benefit rate is 0.266, and its clean prefix does not exceed
-36.
+The operational composition is equally limiting. At utility top-500, only
+60--70 candidates are beneficial, 85--145 are harmful, and 295--353 cause no
+measured \(R_0\) change, depending on model family. The best
+beneficial-only complete-score prefix has length one. These rankings are not a
+legal accept policy: the utility model is trained to separate benefit from
+neutrality, then evaluated on the full pool to expose harmful infiltration.
+No threshold is selected, no joint harm constraint is calibrated, and no
+sequence of writes is executed.
 
-The direction is reproduced within both rank-0 sources. Across learned models,
-BEVCalib risk AUC is 0.963--0.986 versus utility AUC 0.681--0.695; I2PNet risk
-AUC is 0.978--0.990 versus utility AUC 0.653--0.672. All 36 reported
-model-by-stratum comparisons preserve risk AUC above utility AUC. The main
-caveat is the description-derived night/dark subset, where harmful-risk AUC
-falls to 0.841--0.905. These descriptions are not measured illumination labels,
-and the attenuation prevents an unconditional strong-risk claim.
-
-\subsection{Useful Candidates Exist Beyond the Accepted Set}
-
-Low controller coverage could reflect either a poor candidate bank or weak
-selection evidence. The existing top-$m$ candidate bank helps distinguish these
-explanations. Direct writeback over 136,596 BEVCalib and second-source rows
-contains 10,252 beneficial, 12,024 harmful, and 114,320 neutral outcomes. A
-label-aware oracle accepts only the 6,280 samples for which offline outcomes
-identify a beneficial existing source/rank candidate, with no harmful or neutral
-oracle selection.
-
-The oracle is intentionally non-executable: it uses offline effect labels. It
-does not demonstrate a better controller. It shows that useful candidates exist
-and that proposal availability is not the only bottleneck. Table~\ref{tab:roles}
-keeps the three populations and evidence roles separate. Their counts are not a
-head-to-head performance comparison.
-
-\begin{table*}[t]
+\begin{figure*}[t]
 \centering
-\small
-\begin{tabularx}{\textwidth}{@{}Y Y l l Y@{}}
-\toprule
-Evidence & Population & Reported selection & B/H/N & Role \\
-\midrule
-\rulemethod{} composition & 68,298 BEVCalib candidate rows &
-332 accepted & 332/0/0 & Retrospective controller \\
-Small-MLP utility ranking & 68,298 two-source rank-0 rows &
-Top 500 & 133/24/343 & OOF diagnostic \\
-Label-aware oracle & 136,596 two-source top-$m$ rows &
-6,280 accepted & 6,280/0/0 & Offline headroom \\
-\bottomrule
-\end{tabularx}
-\caption{Evidence roles and distinct audited populations. The diagnostic and
-oracle rows neither modify the controller nor add executable accepts. The
-controller row lacks the original policy-lock provenance.}
-\label{tab:roles}
-\end{table*}
+\draftfigure{figures/fig3_corrective_reanalysis.pdf}{fig3\_corrective\_reanalysis.pdf}
+\caption{Corrective reanalysis. \textbf{(a)} Scene-macro AUC and 95\%
+scene-bootstrap intervals for the two task-specific ranking problems.
+\textbf{(b)} Beneficial, harmful, and no-risk composition of each utility
+top-500. The corrected models retain only weak discrimination, and their
+highest utility scores do not form a clean writeback prefix.}
+\label{fig:corrective}
+\end{figure*}
 
-The gap between oracle headroom and legal OOF rankings supports an empirical
-identification problem: the audited pre-writeback representation does not
-reliably reveal which safe-looking candidate will be strictly beneficial. It
-does not establish information-theoretic impossibility.
+% PENDING_P3V2_POOLED_CI_AND_AP
+\noindent\textbf{PENDING\_P3V2\_POOLED\_CI\_AND\_AP.}
+Replace this sentence with the final leakage-repaired scene-clustered pooled
+AUC/AP intervals and prevalence-normalized AP values after the P3-v2 artifact
+family is frozen. These values may refine uncertainty reporting but may not be
+used to overturn the failed predeclared scene-macro gate.
+
+\subsection{Representation and Source Sensitivity}
+
+The 43-field schema still contains five summaries whose values are available
+before writeback but whose thresholds or categories were tuned during earlier
+labeled work. A post-hoc raw-lineage sensitivity removes all five, leaving 38
+row-computation label-free fields. Its pooled harmful-versus-safe AUC remains
+0.648--0.653 and beneficial-versus-no-risk AUC remains 0.599--0.624; paired
+pooled differences are 0.026--0.049. This ablation shows that the remaining
+weak difference is not created solely by those five summaries. It does not
+create an untouched representation-level confirmation, because the broader
+feature families and scientific questions were still developed after viewing
+the same historical evidence.
+
+Source identity is a separate alternative explanation. The two generators
+have different harmful prevalence in Pool B, while the 43-field schema
+includes explicit source and protocol indicators and paired-source summaries.
+A pooled model may therefore exploit generator identity or source-specific
+availability patterns. Within-source evaluation of a model trained on both
+sources cannot establish source-independent learning. We reserve any such
+claim for two stricter audits: a source-blind refit that removes direct source
+and protocol identifiers, and scene-disjoint train-one-source/test-the-other
+evaluation.
+
+% PENDING_SOURCE_BLIND_RESULTS
+\noindent\textbf{PENDING\_SOURCE\_BLIND\_RESULTS.}
+Insert the frozen source-blind feature count, task-wise AUC/AP with clustered
+intervals, and whether the weak direction changes after direct source identity
+is removed. State that paired-source availability fields can still act as
+indirect source proxies unless separately audited.
+
+% PENDING_CROSS_SOURCE_RESULTS
+\noindent\textbf{PENDING\_CROSS\_SOURCE\_RESULTS.}
+Insert both BEVCalib-to-I2PNet and I2PNet-to-BEVCalib scene-disjoint transfer
+directions for each task and model family. Report direction-specific failure
+rather than averaging away an asymmetric transfer result.
+
+% PENDING_MARGIN_0P005_RESULTS
+\noindent\textbf{PENDING\_MARGIN\_0P005\_RESULTS.}
+Insert the fully refitted \(m=0.005\) result only from its isolated checkpoint
+and artifact family. Do not apply zero-margin scores to relabeled outcomes.
 
 \section{Discussion}
 
-\subsection{What the Result Establishes}
+\paragraph{What remains scientifically useful.}
+The corrected evidence supports a workflow claim rather than a controller
+claim. A calibration proposal should be treated as an intervention whose value
+must name a downstream objective and minimum effect. Before training a
+writeback score, every input should be traced by its generating operations,
+not only checked against a blacklist of suspicious names. If a feature changes
+when evaluation labels change while raw pre-writeback evidence is held fixed,
+the analysis must stop before model fitting. This conclusion is consistent
+with general leakage guidance, but the sensor-writeback case shows why audit
+metadata and policy summaries deserve the same scrutiny as conventional
+features.
 
-The primary result is narrower than deployment safety and more informative than
-a favorable precision number. Under one finite
-nuScenes--BEVCalib--BEVFusion protocol, surviving records contain a small
-observed-clean controller subset whose execution representation excludes
-post-writeback outcomes. The missing original policy lock prevents a stronger
-confirmation claim. The scene-grouped audit more securely identifies why simple
-expansion is difficult: harmful degradation has a strong observable signature,
-but absence of risk does not imply downstream benefit.
+\paragraph{What the corrected models do not show.}
+All four learned families place harm above strict benefit in the retrospective
+scene-macro comparison, but the absolute discrimination is weak and the two
+tasks do not share the same negative population. The 0.048--0.077 differences
+should not be interpreted as an intrinsic observability law. They may reflect
+the chosen labels, source mixture, historical feature design, or finite
+nuScenes scene population. The gate failure blocks a safety-veto narrative as
+well as an autonomous-accept narrative. A model that ranks harmful rows
+slightly above chance has not established a deployable reject rule.
 
-This asymmetry suggests two distinct research targets. \emph{Safety
-generalization} asks whether a controller continues to defer harmful candidates
-under changes in scenes, candidate sources, and downstream systems.
-\emph{Effectiveness generalization} asks whether it can continue to identify
-beneficial candidates at useful coverage. Strong performance on the former does
-not establish the latter. The present evidence is stronger for risk-sensitive
-deferral than for benefit recovery.
+\paragraph{Detector, metric, and temporal limits.}
+All effect labels come from one fixed BEVFusion-based detector and a custom
+matched-object risk proxy. Other fusion designs can react differently to the
+same extrinsic perturbation \citep{bai2022transfusion,song2024graphbev}.
+The disagreement across \(R_0\)--\(R_5\) further shows that ``benefit'' is
+objective-dependent. The study is also one-step and offline. A real write
+changes future observations, temporal caches, estimator state, and later
+candidate proposals. Neither safety generalization nor effectiveness
+generalization follows from a candidate-level replay.
 
-\subsection{Why a Fixed Rule Is Scientifically Relevant}
+\paragraph{Development and reproduction limits.}
+The corrective protocol is frozen after discovering the leak. It is a
+post-discovery corrective analysis, not a successful execution of the
+original predeclared protocol. No scene set remained untouched by the broader
+representation-development history. The saved statistical environment,
+derived candidate table, recovered effect trail, out-of-fold scores, and
+figures can be rechecked by hash and recomputed on the audited machine.
+Candidate generation and the complete historical perception chain cannot be
+reproduced exactly from the current repository. This derived-only boundary
+must remain visible in any artifact statement.
 
-A fixed controller can appear less novel than a learned selector. Its role here
-is not to claim universal superiority. Its retrospective composition defines a
-finite reference region and exposes the structure a learned policy would need
-to recover. The predeclared diagnostic families then test whether current legal
-features support that recovery. All four obtain a zero beneficial-only OOF
-prefix despite high risk AUC and substantial oracle headroom. This locates the
-unresolved problem at utility observability within the audited representation
-and model menu, not at candidate scarcity alone.
-
-\subsection{Alternative Interpretations}
-
-The 332 accepted proposals might be viewed as threshold cherry-picking. Project
-records describe a rule frozen before the full-pool audit, and the surviving
-execution representation excludes diagnostic labels. Nevertheless, the absent
-policy lock and historical development split prevent the current package from
-independently demonstrating that freeze history. We therefore report 332/0/0 as
-retrospective composition and treat provenance restoration as a submission
-requirement.
-
-Neutral proposals could also be treated as safe rather than contaminated. Under
-that objective, risk-only discrimination is much easier, as the four-model OOF
-audit shows. Our strict objective counts neutral writebacks as failures because
-an intervention should have evidence of benefit. Reporting both views makes the
-design choice explicit: the strongest reproducible diagnostic evidence concerns
-risk observability, while the recorded controller subset additionally has strict
-finite utility composition.
-
-\section{Limitations}
-
-The study uses one dataset, two candidate sources for the rank-0 diagnostic, and
-one camera-sensitive downstream evaluation pipeline. The accepted subset has
-low recall, and its zero observed contamination count has finite-sample and
-within-scene dependence uncertainty. Offline labels depend on a particular
-downstream risk definition and numerical tolerance. The controller contains
-hand-designed predicates, and no result here establishes global optimality or
-universal non-learnability. Scene grouping addresses within-dataset scene
-reuse, not external dataset or detector generalization.
-
-Cross-source and cross-detector effectiveness remain unresolved. The present
-paper does not use the repository's narrative-only I2PNet supplement as a main
-quantitative result because its referenced machine artifacts are absent from the
-current checkout. The same restriction excludes later Stage24-B2 numbers.
-Finally, the missing release-grade Stage10 per-candidate audit blocks a strong
-artifact-reproducibility claim even though the aggregate 332/0/0 result is
-consistent across the manuscript and project records.
+\paragraph{A credible next test.}
+A confirmation study should predeclare one downstream utility and effect
+margin, generate candidates from archived code and checkpoints, freeze a
+label-agnostic representation before observing confirmation outcomes, and use
+independent scenes. It should include a detector with a different fusion
+strategy, remove both direct and proxy source identity, and evaluate sequential
+writes. Such a study could separately test whether a harm filter transfers and
+whether beneficial actions remain identifiable. The current evidence is not a
+substitute for that experiment.
 
 \section{Conclusion}
 
-Online calibration needs a decision layer between estimation and writeback.
-CalibGuard formulates this layer as selective risk control under a strict
-pre-writeback information boundary. In the recovered 68,298-candidate outcome
-trail, a later action table retrospectively marks 332 beneficial proposals with
-no observed harmful or neutral accept; the original policy lock remains missing.
-Across four scene-grouped OOF model families and two rank-0 candidate sources,
-harmful degradation is substantially more observable than strict beneficial
-utility, while utility top ranks remain neutral-dominated. This supports a
-bounded empirical case for risk-sensitive deferral and leaves high-recall
-selection, night/dark robustness, and cross-system effectiveness open.
+We audited LiDAR--camera calibration writeback as a downstream keep/write
+action rather than assuming that an estimated correction should be applied.
+The effect audit shows that historical conclusions depend on the detector-risk
+view and minimum meaningful effect. The lineage audit finds a target-derived
+field that invalidates an earlier result family despite scene-grouped
+evaluation. After removing it, four learned families provide only weak
+task-specific ranking and fail the predeclared gate; their utility top ranks
+remain dominated by harmful or unchanged outcomes. The defensible lesson is
+procedural and empirical: effect semantics and feature lineage must be audited
+before calibration writeback scores are interpreted. This nuScenes reanalysis
+does not establish an online controller, a deployment guarantee, or a general
+law of calibration utility.
 
-\section*{Data Availability}
-The study uses the public nuScenes dataset and public method implementations as
-cited. The current repository does not contain a release-grade per-candidate
-artifact supporting independent reconstruction of the main accepted set; no
-artifact-availability claim is made in this draft.
-
-\section*{Ethics Declaration}
-This study uses an existing autonomous-driving dataset and does not involve human
-participants. The controller is not presented as deployment-ready. The principal
-safety concern is overgeneralizing a finite offline result to real operation.
-
-\section*{Author Contributions}
-Anonymous author(s): conceptualization, methodology, software, validation,
-analysis, visualization, and writing.
-
-\section*{Conflict of Interest}
-The author(s) declare no competing interests.
-
-\section*{Funding}
-No external funding is reported in this working draft.
-
-\section*{AI Usage Disclosure}
-AI-assisted tools were used for manuscript structure, language revision, and
-formatting. The author(s) directed the research claims, checked numerical
-statements against repository evidence, and remain responsible for the accuracy
-and integrity of the manuscript.
-
-\bibliographystyle{plain}
-\bibliography{../cvpr2027/references}
+\bibliography{references}
 
 \end{document}

@@ -18,7 +18,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import audit_stage9_v5_4_safe_positive_token_scoring as v54  # noqa: E402
-import audit_stage9_v5_full_sensor_pairwise_evidence as v5_audit  # noqa: E402
 
 
 DEFAULT_DATASET = ROOT / "outputs" / "stage9_v5_3_dense_token_set_dataset_ordinary_2048.jsonl"
@@ -209,7 +208,10 @@ def bev_visibility(v5_row: dict[str, Any] | None) -> dict[str, Any]:
     row = v5_row or {}
     vector = row.get("frozen_feature_vector") or {}
     scores = row.get("v5_heuristic_scores") or {}
-    get = lambda key: float(vector.get(key) or scores.get(key) or 0.0)
+
+    def get(key: str) -> float:
+        return float(vector.get(key) or scores.get(key) or 0.0)
+
     candidate_target_points = get("v4.candidate_target_points")
     candidate_support_sweeps = get("v4.candidate_support_sweeps")
     pointcloud_support = float(scores.get("pointcloud_support_score") or vector.get("v5_2.inherited.v5_pointcloud_support_score") or 0.0)

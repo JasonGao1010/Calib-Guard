@@ -17,7 +17,6 @@ import hashlib
 import itertools
 import json
 import math
-from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -33,7 +32,6 @@ from audit_stage21a_certificate_compiler import (
     BOOLEAN_VETO_FEATURES,
     FORBIDDEN_COMPILER_FIELDS,
     LABEL_CODE,
-    LABELS,
     POSITIVE_FEATURES,
     RISK_FEATURES,
     STAGE10_LOCKED_REPORT,

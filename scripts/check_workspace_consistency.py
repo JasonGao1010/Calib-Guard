@@ -5,11 +5,21 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from calibguard.historical_invalidation import (  # noqa: E402
+    classify_label_leakage_incident,
+    partition_legacy_failures,
+)
+
+
 OUTPUT = ROOT / "outputs" / "workspace_consistency_audit.json"
+LABEL_LEAKAGE_INCIDENT = ROOT / "outputs" / "aaai_p3_label_leakage_incident.json"
 HYGIENE_SCRIPT = ROOT / "scripts" / "audit_workspace_hygiene.py"
 HYGIENE_OUTPUT = ROOT / "outputs" / "workspace_hygiene_audit.json"
 VISUALIZATION_AUDIT_SCRIPT = ROOT / "scripts" / "audit_readme_visualization_integrity.py"
@@ -891,6 +901,19 @@ def collect_references() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
 
 def main() -> None:
     failures: list[str] = []
+    try:
+        label_leakage_incident = (
+            json.loads(LABEL_LEAKAGE_INCIDENT.read_text(encoding="utf-8"))
+            if LABEL_LEAKAGE_INCIDENT.exists()
+            else {}
+        )
+    except (json.JSONDecodeError, OSError):
+        label_leakage_incident = {}
+    incident_state = classify_label_leakage_incident(label_leakage_incident)
+    if not incident_state["recognized"]:
+        failures.append(
+            "coverage_category leakage incident is missing or not safely classified"
+        )
     if not HYGIENE_SCRIPT.exists():
         failures.append(f"missing workspace hygiene audit script: {rel(HYGIENE_SCRIPT)}")
     if not VISUALIZATION_AUDIT_SCRIPT.exists():
@@ -2822,8 +2845,12 @@ def main() -> None:
     else:
         failures.append("Stage24-B2 utility realization Go/No-go report is missing")
 
+    failures, historical_invalidated_failures = partition_legacy_failures(
+        failures,
+        invalidation_active=bool(incident_state["recognized"]),
+    )
     result = {
-        "schema_version": "calibguard.workspace_consistency.stage24b2.v1",
+        "schema_version": "calibguard.workspace_consistency.leakage_repair.v2",
         "ready": not failures,
         "checked_files": [rel(path) for path in REFERENCE_FILES if path.exists()],
         "script_reference_count": len(script_refs),
@@ -3603,6 +3630,21 @@ def main() -> None:
         if MATHEMATICAL_CLAIM_CONTRACT_REPORT.exists()
         else None,
         "current_stage": opening_state.get("current_stage"),
+        "label_leakage_incident": {
+            **incident_state,
+            "incident": (
+                rel(LABEL_LEAKAGE_INCIDENT)
+                if LABEL_LEAKAGE_INCIDENT.exists()
+                else None
+            ),
+        },
+        "historical_invalidated_check_count": len(
+            historical_invalidated_failures
+        ),
+        "historical_invalidated_checks": historical_invalidated_failures,
+        "current_support_excludes_historical_invalidated_results": bool(
+            incident_state["recognized"]
+        ),
         "failures": failures,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

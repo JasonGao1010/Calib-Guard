@@ -1,144 +1,191 @@
-# AAAI-27 Research Contract
+# AAAI-27 Corrective Research Contract
 
-Version: P2 evidence amendment on 2026-07-16.
+Version: leakage-corrected contract, 2026-07-16.
 
-This contract is the paper-facing authority for the AAAI-27 sprint. It replaces the earlier CVPR-style method-expansion route and any plan that treats RUDA, a new selector, or another internal stage as the next requirement. P2 reopened only the controller contribution because the recovered labels falsified metric-independent utility wording.
+This document is the paper-facing authority for the current sprint. It
+withdraws the historical “risk is much more observable than utility” contract
+and all method/controller routes that depended on the contaminated 44-feature
+analysis.
 
 ## Paper identity
 
-- Working title: **Risk Is More Observable Than Utility in LiDAR–Camera Calibration Writeback**
-- Target: AAAI-27 Main Technical Track
-- Paper type: critical empirical paper
-- Scope: pre-writeback decision making for online LiDAR–camera calibration updates
-- Method name: CalibGuard may appear as the bounded controller or subtitle, but the scientific subject is the general decision problem.
+- Working title: **Auditing LiDAR--Camera Calibration Writeback: Feature
+  Lineage, Effect Semantics, and a Corrective nuScenes Reanalysis**.
+- Target under evaluation: AAAI-27 Main Technical Track.
+- Current paper type: critical empirical audit and corrective reanalysis.
+- Current scientific status: internally useful, but not yet recommended as an
+  AAAI Main submission.
+- Scope: one detector-specific, retrospective nuScenes candidate population;
+  no online controller, deployment guarantee, or cross-detector
+  generalization.
 
-## Core question and RQs
+## Core question
 
-> Without observing post-writeback downstream outcomes, can an online system tell whether a candidate update will cause harm and whether it will deliver strict benefit?
+> Given a concrete LiDAR--camera extrinsic proposal, what evidence available
+> before writeback can support a decision to keep the current transform or
+> apply the proposal, and how can that evidence be audited without allowing
+> downstream outcomes to flow back into the input representation?
 
-- RQ1: Can legal pre-writeback evidence identify harmful updates?
-- RQ2: Can the same evidence distinguish beneficial updates from no-risk updates?
-- RQ3: How sensitive are beneficial/harmful conclusions to the downstream risk definition and minimum meaningful effect?
-- RQ4: Do the safety filter and the observability asymmetry persist across candidate sources under the same downstream protocol?
+This question is distinct from estimating an extrinsic transform or detecting
+whether the current calibration is inaccurate. It concerns the downstream
+effect of an intervention.
+
+## Research questions
+
+- **RQ1 -- Effect validity.** Can each keep/write label be traced to a paired
+  downstream replay, and how does its interpretation change with the risk view
+  and minimum meaningful effect?
+- **RQ2 -- Information validity.** Do all model inputs remain invariant when
+  offline effect labels are changed while raw pre-writeback evidence is held
+  fixed?
+- **RQ3 -- Corrective predictability.** After removing direct target-derived
+  inputs, what retrospective discrimination remains under scene-grouped OOF,
+  raw-lineage, source-blind, and cross-source audits?
+- **RQ4 -- Reproducibility boundary.** Which results can be recomputed from
+  tracked/hash-locked derived artifacts, and which historical perception steps
+  are blocked by missing assets or provenance?
 
 ## Frozen contribution set
 
-| ID | Contribution | Required evidence | Current status at P0 |
-|---|---|---|---|
-| C1 | Define action-dependent update selection, including `T_base`, `T_prop`, legal execution evidence, actions, and offline effect labels. | Protocol, code path, leakage audit. | Supported; final wording still needs paper audit. |
-| C2 | Establish an empirical risk–utility observability asymmetry across predeclared model families and scene-level uncertainty estimates. | Common split, common legal features, multi-model metrics, clustered CI, coverage curves. | Preliminary Stage24 evidence exists; final claim pending P3. |
-| C3 | Audit how effect definition and minimum-effect margins change utility labels and retrospective controller composition. | Recovered row-level R0--R5 outcomes, exact label agreement, effect-size grid, accepted-set sensitivity. | Supported by P2; the result is metric dependence, not controller confirmation. |
-| C4 | Show that candidate headroom and an R0-specific retrospective clean composition do not imply executable strict-utility identification. | Label-aware oracle, diagnostic rankings, clean-prefix/coverage results, provenance boundary. | Supported in direction; final P3-v2 statistics pending. |
+1. **Candidate-specific action-effect formulation.** Separate calibration
+   state estimation, proposal generation, pre-writeback evidence, action, and
+   offline downstream effect.
+2. **Effect-semantics audit.** Recover the primary effect trail, establish that
+   nonzero R0 signs are discrete matched-GT-count changes, and show that the
+   same historical accepted set changes under alternative risk views and
+   positive margins.
+3. **Feature-lineage failure and repair.** Document that
+   `coverage_category` directly read R0/R1/R5 labels, demonstrate failure of a
+   label-invariance probe, classify the historical 44 fields by lineage, and
+   enforce a 43-feature clean schema.
+4. **Leakage-repaired negative reanalysis.** Report the weak residual
+   discrimination, failed predeclared gate, source/base-rate sensitivity, and
+   inability to derive an executable utility policy.
 
-No fifth contribution may be added during the sprint without explicitly reopening this contract and recording why one of the four above became invalid.
+The leakage incident is not claimed as a new general theory. Its value is the
+mechanically traceable corrective case study and the resulting scientific
+reversal.
 
 ## Information boundary
 
-Execution may use only evidence available before applying `T_prop`:
+Execution/model inputs may use only quantities computable before applying
+`T_prop`:
 
-- current sensor observations;
-- projection and geometric evidence;
-- semantic support computed without offline annotations at execution time;
-- multi-camera and same-scene temporal evidence;
-- candidate-source metadata that exists before writeback and is not label-derived.
+- current observations and candidate transform summaries;
+- projection, geometric, semantic, multi-camera, and temporal evidence;
+- candidate-source metadata, only when explicitly audited for shortcut risk;
+- historically label-tuned rules only as a disclosed sensitivity layer.
 
-Execution may not use:
+They may not use:
 
-- ground truth or `T_ref` as a policy input;
-- offline effect labels or post-writeback detector metrics;
-- old policy actions, buckets, probabilities, or labels as execution features;
-- oracle source/rank choice;
-- any representation selected after inspecting final-audit labels.
+- ground truth, `T_ref`, offline effect labels, or post-writeback detector
+  metrics;
+- deterministic or learned transformations of those labels;
+- historical policy actions, buckets, probabilities, or oracle choices;
+- scene identity or any final-audit-derived representation change.
 
-Offline outcomes may be used only for development targets, statistical audit, and paper evaluation. Every table must mark whether a result is executable, diagnostic, or oracle.
+The legality test is value lineage and label invariance, not a name blacklist.
 
-## Development and confirmation boundary
+## Evidence populations
 
-The earlier Stage23–24 held-out split has been inspected repeatedly and influenced later evidence design. It is not an untouched final test set.
+- **Pool A:** 68,298 BEVCalib rows used for raw effect recovery, R0--R5
+  sensitivity, and the retrospective 332-row composition.
+- **Pool B:** 68,298 rank-0 rows, 34,149 samples, 850 scenes, and two proposal
+  sources used for the corrective predictive audit.
+- Equal row counts do not make the pools interchangeable. Every table and
+  paragraph must identify its population.
 
-P1 must classify every headline row into one of four groups:
+## Evaluation contract
 
-1. development-visible;
-2. row-disjoint but scene-overlapping;
-3. scene-disjoint confirmation;
-4. provenance unresolved.
+- Four learned families: logistic regression, linear margin, gradient-boosted
+  trees, and a small MLP.
+- Five deterministic scene-disjoint outer folds and one scene-held inner
+  validation group per outer fold.
+- Five fit seeds contribute to one ensemble score; they are not independent
+  dataset replications.
+- Primary metrics: pooled OOF ROC--AUC, average precision, AP lift over
+  prevalence, and scene-clustered 95% intervals.
+- Ranking audit: top-50/100/200/500 composition, complete-score prefixes, and
+  score-tie accounting.
+- Required sensitivities:
+  - 43-feature leakage-repaired schema;
+  - 38-feature raw-lineage schema excluding five historically label-tuned
+    summaries;
+  - source/protocol-blind schema;
+  - train-one-source/test-the-other transfer;
+  - positive R0 margin 0.005.
 
-The main paper will prefer scene-disjoint confirmation. If historical provenance cannot be recovered, the full 68,298 result may only be described as a retrospective full-pool audit. Nested scene cross-validation is the fallback for the observability study when no truly untouched split exists.
+The harmful-vs-safe and beneficial-vs-no-risk tasks have different positives
+and comparison populations. Their AUC difference is descriptive, not a common
+estimand or treatment effect.
 
-## Frozen evaluation protocol
+## Decisions already fixed by evidence
 
-The same legal features, scene splits, missing-value policy, and preprocessing must be used across the predeclared model families:
+- The historical 44-feature P3/P3-v2 family is invalid.
+- Four model families, scene grouping, nested selection, multiple seeds, and
+  clustered bootstrap do not repair row-level target leakage.
+- The leakage-repaired 43-feature run has only weak discrimination and fails
+  the historical observability gate.
+- The raw-lineage 38-feature run also has weak discrimination; it does not
+  recover the old large gap.
+- The 332-row set is a retrospective R0-specific composition. It is not
+  metric-independent utility or a controller validation.
+- Label-aware oracle headroom is not method performance.
+- Derived statistical reproducibility does not imply end-to-end perception
+  reproducibility.
 
-- logistic regression;
-- linear or kernel margin method;
-- gradient-boosted trees;
-- small MLP;
-- existing pairwise/ranking model;
-- rule projection and simple geometric scores.
+## Pending decision gate
 
-Two diagnostic tasks are evaluated separately:
+Source identity and its duplicate protocol field encode different harmful
+base rates across the two proposal sources. Therefore:
 
-1. harmful vs safe, where safe combines beneficial and no-risk;
-2. beneficial vs no-risk.
+- pooled differences cannot be interpreted until the source-blind audit
+  completes;
+- within-source reversal on BEVCalib already blocks any claim that the
+  risk-over-utility direction is source-invariant;
+- cross-source results may diagnose transfer failure, but cannot create
+  external generalization from two internally developed proposal sources.
 
-Required reporting:
-
-- ROC-AUC and PR-AUC with scene-clustered 95% confidence intervals;
-- top-50/100/200/500 beneficial, harmful, and no-risk composition;
-- longest harmful-free and beneficial-only prefixes;
-- benefit, harm, and contamination versus coverage;
-- calibration error;
-- weather, day/night, update-magnitude, and candidate-source strata;
-- at least five random seeds;
-- 10,000 scene bootstrap resamples and leave-one-scene-out analysis.
-
-## Predeclared decisions
-
-Controller result:
-
-- The recorded 332-row set is a retrospective R0-specific case study, not a paper-level controller pass/fail claim.
-- At minimum effect margin 0.005, the same rows become 296 beneficial / 0 harmful / 36 neutral.
-- Under R2 strict localization they become 326 / 4 / 2; under R5 confidence quality they become 225 / 107 / 0.
-- Recovering policy provenance can improve chronology and reproducibility, but cannot make these outcomes metric-independent.
-
-Observability asymmetry:
-
-- harmful-vs-safe scene-level CI lower bound remains above 0.90;
-- strongest legal beneficial-vs-no-risk CI upper bound remains below 0.80;
-- at least three model families show the same direction;
-- strict-benefit clean prefix stays short;
-- no-risk remains the main contaminant.
-
-Method-route exception, valid only through 2026-07-19:
-
-- legal beneficial-vs-no-risk AUC at least 0.75;
-- benefit rate at least twice the Stage23-C reference;
-- clean prefix greater than 36;
-- all three conditions persist in the final audit.
-
-If this exception does not pass in time, the paper remains empirical-critical. Passing it authorizes a route review, not an automatic paper rewrite.
+If source-blind or cross-source audits remove the residual direction, the
+paper must report no stable observability asymmetry. If a small direction
+remains, it is still a retrospective detector/proxy-specific difference, not a
+general property of calibration writeback.
 
 ## Forbidden claims
 
-- true risk is zero;
-- global or population optimality;
-- utility is information-theoretically unidentifiable;
-- all learned models cannot solve the problem;
-- cross-detector generalization is established;
-- B2 or RUDA is an executable selector;
-- the 6,280 oracle is method performance;
-- no-risk is beneficial;
-- safety generalization implies effectiveness generalization.
-- R0-specific beneficial composition is metric-independent calibration utility.
+- risk is intrinsically or universally more observable than utility;
+- true risk is zero or writeback safety is guaranteed;
+- the 43-feature or 38-feature score is an executable controller;
+- the historical 332 rows are untouched confirmation;
+- R0-specific benefit is official nuScenes utility or metric-independent;
+- source subgroup evaluation establishes transfer;
+- safety generalization implies effectiveness generalization;
+- the current repository reproduces the complete perception chain;
+- a single leakage incident is itself a novel general leakage method.
 
-## Falsifiers and stop rules
+## Submission stop rule
 
-- If an alternative risk definition changes accepted rows from beneficial to harmful, the controller remains a metric-specific case study and cannot return to the main contribution set without a new, predeclared utility target.
-- If the multi-model observability gap disappears, the current central claim is withdrawn and AAAI submission value is reassessed.
-- If provenance cannot be reconstructed and headline numbers conflict, the paper does not proceed as an AAAI main-track submission until the scientific protocol is repaired.
-- A second downstream is attempted only if checkpoint, input path, and official inference interface are already runnable and output-sensitivity preflight can finish within 12 hours without delaying the 2026-07-20 result freeze.
-- After 2026-07-20, no new feature design, RUDA training, final-audit threshold tuning, primary-label replacement, or large detector/data engineering may enter the main paper.
+The current evidence is not sufficient for an AAAI Main recommendation. A
+stronger submission would normally require a predeclared combination of:
 
-## P2 amendment decision
+- an official or noise-aware downstream effect target;
+- a second detector with a different fusion mechanism;
+- an untouched scene split or new dataset;
+- comparison to the closest monitoring/selective-decision baselines;
+- a frozen, label-agnostic representation and complete end-to-end lineage.
 
-The critical empirical route remains active. P2 shows that R0 labels are discrete matched-GT proxy changes rather than floating-point jitter, but accepted-set utility is definition-dependent. The paper therefore promotes label validity and metric dependence into the empirical contribution and permanently demotes the 332-row controller to a retrospective R0 case study.
+The present sprint may still produce a complete, honest corrective manuscript
+and reproducibility package. “Complete package” must not be equated with
+“scientifically competitive AAAI Main result.”
+
+## Reproducibility layers
+
+1. **Tracked derived analysis:** P1 aggregates, P2 tables, clean P3 OOF family,
+   statistics, figures, tests, and paper compilation.
+2. **Current-host raw effect validation:** locally recovered P1 raw trail,
+   subject to data/redistribution constraints.
+3. **Historical perception chain:** blocked by missing candidate transforms,
+   exact checkpoints, policy locks, upstream inputs, external source patches,
+   and a portable perception environment.
+
+Every release/readiness statement must identify the layer it certifies.

@@ -415,7 +415,6 @@ def infer_downstream_ladder(row: dict[str, Any]) -> dict[str, str]:
     perturb_changed = text_bool(row.get("T_perturb_output_changed", "false"))
     shift_exceeds_noise = text_bool(row.get("output_shift_exceeds_repeat_noise", "false"))
     patch_reaches_forward = text_bool(row.get("patch_reaches_forward", "false"))
-    patchable_metadata = text_bool(row.get("patchable_metadata", "false"))
     failure_stage = str(row.get("failure_stage", ""))
     failure_reason = str(row.get("failure_reason", ""))
 

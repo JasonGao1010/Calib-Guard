@@ -494,7 +494,6 @@ def build_evidence(
     cur_support_mask = cur_target | cur_structure
     cand_support_mask = cand_target | cand_structure
     cand_only_target = cand_target & ~cur_target
-    cur_only_target = cur_target & ~cand_target
     cand_only_free = cand_free & ~cur_free
 
     cur_target_points = points[cur_target]

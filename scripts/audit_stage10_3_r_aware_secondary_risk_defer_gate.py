@@ -15,7 +15,6 @@ from typing import Any, Callable
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import audit_stage10_1_ordinary_1950_multicam_expansion as stage10_1  # noqa: E402
 import audit_stage10_2_failure_type_diagnosis as stage10_2  # noqa: E402
 
 
@@ -271,7 +270,6 @@ def build_risk_tail_veto_audit(
             "labels_used_for_veto": name.endswith("_audit_only"),
         }
 
-    wide = variants["captured_risk_tail_wide_label_free"]
     return {
         "schema_version": "calibguard.stage10_3_risk_tail_veto_rewrite_audit.v1",
         "ready": True,

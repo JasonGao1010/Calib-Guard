@@ -27,7 +27,7 @@ import generate_stage9_v4_multisweep_3d_occupancy_evidence as v4_gen  # noqa: E4
 import generate_stage9_v5_2_dense_correspondence_tokens as v52_gen  # noqa: E402
 import generate_stage9_v5_full_sensor_feature_cache as v5_gen  # noqa: E402
 import run_target_semantic_temporal_evidence as temporal  # noqa: E402
-from calibguard.io import write_json, write_jsonl  # noqa: E402
+from calibguard.io import write_json  # noqa: E402
 from calibguard.leakage import assert_no_prewriteback_leakage  # noqa: E402
 
 

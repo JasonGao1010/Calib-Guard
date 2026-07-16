@@ -56,7 +56,6 @@ EXECUTION_FEATURE_COLUMNS = (
     "scene_split",
     "gate_e_pass",
     "gate_f_pass",
-    "coverage_category",
     "risk_tail_status",
     "positive_status",
     "low_confidence_status",
@@ -90,6 +89,13 @@ EXECUTION_FEATURE_COLUMNS = (
     "rank0_pose_delta_trans_absdiff",
     "rank0_both_dense_token_available",
     "rank0_both_semantic_cache_available",
+)
+
+# Retained in the unified table for historical audit only. Its source
+# definition reads offline effect labels, so it must not enter a learned score
+# or an execution policy.
+AUDIT_ONLY_LABEL_DERIVED_COLUMNS = (
+    "coverage_category",
 )
 
 
@@ -728,6 +734,9 @@ def repair_derived_from_canonical() -> None:
             "old_policy_actions_in_execution_feature_columns": False,
             "downstream_metrics_in_execution_feature_columns": False,
             "execution_feature_columns": list(EXECUTION_FEATURE_COLUMNS),
+            "audit_only_label_derived_columns": list(
+                AUDIT_ONLY_LABEL_DERIVED_COLUMNS
+            ),
             "forbidden_execution_feature_keys": forbidden_execution_keys(),
         },
         "claim_boundary": {
@@ -738,6 +747,7 @@ def repair_derived_from_canonical() -> None:
             "threshold_not_selected": True,
             "labels_are_training_and_audit_targets_only": True,
             "source_relation_category_is_audit_only": True,
+            "coverage_category_is_audit_only": True,
         },
         "inputs": {
             "canonical_evidence_table": rel(EVIDENCE_TABLE),

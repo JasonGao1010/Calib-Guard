@@ -364,6 +364,11 @@ def train_binary_probe(
     output_column: str,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     out = table.copy()
+    stage24b.assert_model_feature_schema_clean(
+        numeric_features,
+        categorical_features,
+        context=f"Stage 24B2 diagnostic probe {output_column}",
+    )
     task_labels = {positive_label, *negative_labels}
     train_mask = (out["scene_split"] == "calibration") & out["final_label"].isin(task_labels)
     train = out[train_mask].copy()

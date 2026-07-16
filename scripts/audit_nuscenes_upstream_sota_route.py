@@ -184,7 +184,6 @@ def main() -> None:
     )
     if not bevcalib_official_eval_ready:
         blockers.append("BEVCalib full val ran, but local metrics do not reproduce the paper table at reported precision")
-    fallback_projection_rows = int(trainval_projection_audit.get("harm_rows", 0) or 0)
     result = {
         "schema_version": "calibguard.nuscenes_upstream_sota_reproduction.v1",
         "ready": bevcalib_official_eval_ready,

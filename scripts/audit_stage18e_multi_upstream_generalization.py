@@ -24,8 +24,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from calibguard.leakage import find_forbidden_prewriteback_keys
-from calibguard.schemas import UpstreamCandidateManifestRecord
+from calibguard.leakage import find_forbidden_prewriteback_keys  # noqa: E402
+from calibguard.schemas import UpstreamCandidateManifestRecord  # noqa: E402
 
 
 DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
