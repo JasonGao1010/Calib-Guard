@@ -9,6 +9,13 @@
 - 风险定义敏感性否掉了 metric-independent utility wording：accepted 332 在 R1 和 R3 仍为 332/0/0，在 R2 strict localization 为 326/4/2，在 R4 为 331/0/1，在 R5 confidence quality 为 225/107/0。
 - 研究路线据此修订：controller 永久降为 retrospective R0-specific case study；P2 的 effect-definition dependence 升为 critical empirical evidence。恢复 Stage10 policy chronology 仍有复现价值，但不能消除指标依赖。
 
+## 2026-07-16 16:02 /03 analysis environment and reproducibility split
+
+- 新增 pinned AAAI analysis requirements、full transitive lock、Conda spec、portable path example 和 machine-readable reproducibility checker；统计环境与 nuScenes/CUDA perception 环境正式拆开。
+- `.venv-aaai-analysis` 使用 Python 3.13.12，精确匹配 NumPy 2.4.6、pandas 3.0.3、scikit-learn 1.8.0、SciPy 1.17.1、matplotlib 3.10.9、pyarrow 24.0.0 等版本。`pip check` 无冲突，隔离环境内 25 个相关 tests 通过。
+- checker 当前给出：`derived_statistical_reproduction_ready=true`、`paper_analysis_ready=true`；nuScenes trainval 与 SHA256 为 `e68c6c...a9bb3ab` 的 BEVFusion checkpoint 可读。
+- perception 主链仍 blocked：三个 primary candidate cache 均缺；BEVCalib、MV2D、OpenPCDet 外部仓库分别有 2、16、4 个 dirty entries；69 个脚本仍有 74 处 legacy absolute data root。已建立 `/home/jasongao/Data/CalibGuard/nuscenes` 到 live nuScenes 的 compatibility symlink，但它不替代代码路径治理或缺失候选缓存。
+
 ## 2026-07-16 15:32 strict reproducibility audit and Stage23-B publication guard
 
 - 完整复现审计发现一个会破坏正式证据的高风险缺陷：Stage23-B builder 在关键上游缺失时仍会继续打开并覆盖 canonical CSV。审计实际触发了该路径，两张表被写空并由自动同步记录。

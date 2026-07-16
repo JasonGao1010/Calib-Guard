@@ -22,6 +22,8 @@
 - A strict reproducibility audit exposed that the legacy Stage23-B builder could overwrite canonical tables after failed preflight. The two tracked tables were restored byte-for-byte to the hashes frozen by P3, and the builder now fails before opening outputs and publishes individual files by atomic replacement. Regression tests verify preservation on missing inputs.
 - `UpstreamCandidateManifestRecord` now rejects empty identity fields and missing, non-finite, non-homogeneous, non-orthonormal, or reflected 4x4 transforms at runtime. The Stage18F audit records these as invalid rows instead of propagating a nominally typed record with `None` transforms.
 - The incident did not change the recovered Stage5 labels, Stage23-B canonical table hashes, or P3 recomputed metrics. It does invalidate any blanket claim that all historical build paths were already safe or end-to-end reproducible.
+- The isolated `.venv-aaai-analysis` environment matches the frozen NumPy/pandas/scikit-learn/SciPy/matplotlib/pyarrow versions, passes `pip check`, and passes the current analysis/schema/preservation test subset. P1/P2/P3 derived-statistics inputs match their frozen hashes in this environment.
+- The live nuScenes trainval tree and a 160 MiB BEVFusion checkpoint are present. End-to-end perception reproduction is still false because the primary BEVCalib/I2PNet candidate caches are absent, BEVCalib/MV2D/OpenPCDet contain uncommitted local changes, and 69 scripts still contain 74 references to the legacy absolute data root.
 - `paper/aaai2027/research_contract.md` and `paper/aaai2027/claim_evidence_map.md` define the current paper boundary.
 
 ## Controller composition boundary

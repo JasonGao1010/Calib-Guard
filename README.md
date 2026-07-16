@@ -1339,6 +1339,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 
 - AAAI-P3 scene-grouped observability audit：`ready=true`，`result_level=RetrospectiveObservabilityGapSupportedWithNightStratumCaveat`；输入哈希、850-scene metadata、五折 scene isolation、200 个 outer fits、排序并列规则和 Markdown 重建均已动态复核。
 - AAAI-P2 effect-label sensitivity：`ready=true`，`result_level=PrimaryR0EffectDiscreteControllerUtilityMetricDependent`；R0 raw deltas 为整数 count changes，但 accepted-set composition 对 risk definition 和 minimum-effect margin 敏感。
+- AAAI reproducibility checker：derived/statistical paper analysis 已在隔离 pinned 环境中通过；perception end-to-end 仍因 candidate caches、external repo patches 和 legacy absolute paths 未封存而 blocked。
 - State-only language audit：`ready=true`；其职责只是保证事实文档不混入行动指令。
 - Workspace consistency：`ready=false`，当前 canonical audit 报告 301 项失败，主体是旧 Stage12–24 文件族缺失；这不否定 P3 数值，但阻止把历史 package 写成当前完整可复验。
 - Mathematical claim contract：`ready=false`，42 项失败；旧 finite-policy、Stage12–24 证据族和 Stage10 locked table 缺失。

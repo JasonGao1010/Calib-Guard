@@ -22,6 +22,15 @@
 - `outputs/state_only_language_audit.json`：工作区事实口径审计状态。
 - `outputs/mathematical_claim_contract_audit.json`：有限证据上的 claim contract。它不证明真实世界风险为 0，只检查当前本地产物是否互相一致。
 - `outputs/stage18e_multi_upstream_generalization_report.json`：真实多上游接入 scaffold 的当前状态。它必须保持 `real_multi_upstream_generalization_ready=false`；Stage18F/H/I 后 I2PNet-natural 可以写成 trainval-pool ready plus supplement-level frozen-policy evidence，UniCalib-natural 仍写成 G0 blocker，不能写成完整真实多上游泛化结果。
+- `outputs/aaai_reproducibility_readiness.json`：区分 derived analysis、perception asset preflight、external code exactness 和 end-to-end reproduction。当前前两项中的 paper analysis 为 ready，perception/end-to-end 为 false。
+
+AAAI environment:
+
+- `requirements-aaai-analysis.txt`：直接分析依赖。
+- `requirements-aaai-analysis-lock.txt`：已验证 `.venv-aaai-analysis` 的完整 transitive lock。
+- `environment-aaai-analysis.yml`：Conda + pip lock 入口。
+- `configs/aaai27/reproduction_paths.example.toml`：不绑定用户名的路径配置示例。
+- `scripts/check_aaai_reproducibility.py`：只读 readiness checker；只有显式 `--output` 才写 JSON。
 
 ## 3. 论文包
 

@@ -7,6 +7,7 @@
 - Status: P0 路线已冻结；P1 已恢复完整 Stage5 downstream/effect-label trail；P2 已完成 effect-label/margin 审计；P3 scene-grouped OOF 已完成首版，正在补 clustered pooled ROC/AP、sample-constrained ranking 和跨来源审计。
 - Active blocker: Stage10.19 的 frozen policy、candidate transform cache 和历史开发列表仍缺；Stage18I、Stage24-B2 的原始缓存和若干上游表也不在当前机器。P2 又确认 332/0/0 只对主 R0 proxy 成立，不能升级为 metric-independent utility。
 - Next step: 完成 P3-v2 统计收口和 P4 文献定位，随后冻结结果。controller 永久降为 retrospective R0-specific case study，不再承担论文方法主贡献。
+- Reproduction boundary: isolated AAAI analysis environment 已建立并通过；nuScenes trainval 与一个 BEVFusion checkpoint 可读，但 primary candidate caches 缺失、外部仓库含未封存补丁、69 个脚本仍含 legacy absolute path，因此 perception end-to-end reproduction 仍 blocked。
 
 ## Submission Constraints
 
