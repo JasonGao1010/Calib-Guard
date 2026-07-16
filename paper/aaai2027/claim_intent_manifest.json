@@ -1,0 +1,73 @@
+{
+  "manifest_version": "1.0",
+  "manifest_id": "M-2026-07-16-aaai27-calibguard-v3",
+  "emitted_by": "codex-academic-paper-pipeline",
+  "emitted_at": "2026-07-16T16:10:00+08:00",
+  "claims": [
+    {
+      "claim_id": "C-001",
+      "claim_text": "Candidate-specific calibration writeback is distinct from calibration-state detection and pose estimation.",
+      "intended_evidence_kind": "problem_definition_and_literature",
+      "planned_refs": [
+        "levinson2013automatic",
+        "tahiraj2025calornocal",
+        "xia2025robust"
+      ],
+      "negative_constraints": [
+        {
+          "constraint_id": "NC-C001-1",
+          "rule": "Do not claim that online calibration monitoring or downstream-aware correction is new."
+        }
+      ]
+    },
+    {
+      "claim_id": "C-002",
+      "claim_text": "Harmful risk is more separable than strict utility within the frozen historical representation and model menu.",
+      "intended_evidence_kind": "retrospective_scene_grouped_empirical",
+      "planned_refs": [],
+      "negative_constraints": [
+        {
+          "constraint_id": "NC-C002-1",
+          "rule": "Do not generalize the result to all representations, detectors, or deployments."
+        }
+      ]
+    },
+    {
+      "claim_id": "C-003",
+      "claim_text": "R0 effects are discrete count changes, while utility conclusions remain sensitive to effect margin and risk definition.",
+      "intended_evidence_kind": "effect_label_sensitivity",
+      "planned_refs": [],
+      "negative_constraints": [
+        {
+          "constraint_id": "NC-C003-1",
+          "rule": "Do not equate R0 with official nuScenes mAP or NDS."
+        }
+      ]
+    },
+    {
+      "claim_id": "C-004",
+      "claim_text": "Offline candidate headroom does not imply an executable strict-utility selector.",
+      "intended_evidence_kind": "oracle_and_ranking_comparison",
+      "planned_refs": [
+        "geifman2019selectivenet",
+        "wilder2019melding"
+      ],
+      "negative_constraints": [
+        {
+          "constraint_id": "NC-C004-1",
+          "rule": "Do not report label-aware oracle selection as method performance."
+        }
+      ]
+    }
+  ],
+  "manifest_negative_constraints": [
+    {
+      "constraint_id": "MNC-1",
+      "rule": "No deployment, conformal, cross-detector, closed-loop, or true-zero-risk guarantee."
+    },
+    {
+      "constraint_id": "MNC-2",
+      "rule": "The 332-row accepted set remains a retrospective R0-specific case study."
+    }
+  ]
+}
