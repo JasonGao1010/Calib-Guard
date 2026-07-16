@@ -4,9 +4,9 @@
 
 - Goal: 以 AAAI-27 Main Technical Track 为目标，把 CalibGuard 收束成一篇 critical empirical paper。
 - Active route: `risk–utility observability in pre-writeback decision making`。
-- Status: P0 路线与主张已冻结；P1 已恢复完整 Stage5 downstream/effect-label trail；P3 scene-grouped OOF 审计已完成并通过 observability-gap 门，但带 night/dark 描述子集 caveat。
-- Active blocker: Stage10.19 的 frozen policy、candidate transform cache 和历史开发列表仍缺；Stage18I、Stage24-B2 的原始缓存和若干上游表也不在当前机器。332/0/0 仍只能写 retrospective controller composition。
-- Next step: 进入 P2/P5 结果冻结与统计收口；不再扩模型或特征。先固定 P3 产物和论文主表，再决定是恢复 controller provenance，还是永久降级为 retrospective wording。
+- Status: P0 路线已冻结；P1 已恢复完整 Stage5 downstream/effect-label trail；P2 已完成 effect-label/margin 审计；P3 scene-grouped OOF 已完成首版，正在补 clustered pooled ROC/AP、sample-constrained ranking 和跨来源审计。
+- Active blocker: Stage10.19 的 frozen policy、candidate transform cache 和历史开发列表仍缺；Stage18I、Stage24-B2 的原始缓存和若干上游表也不在当前机器。P2 又确认 332/0/0 只对主 R0 proxy 成立，不能升级为 metric-independent utility。
+- Next step: 完成 P3-v2 统计收口和 P4 文献定位，随后冻结结果。controller 永久降为 retrospective R0-specific case study，不再承担论文方法主贡献。
 
 ## Submission Constraints
 
@@ -18,14 +18,14 @@
 
 ## Frozen Paper Contract
 
-- Working title: **When Should an Online Calibration Update Be Applied? Risk–Utility Observability in Pre-Writeback Decision Making**。
+- Working title: **Risk Is More Observable Than Utility in LiDAR–Camera Calibration Writeback**。
 - Paper type: critical empirical paper；不以新 selector 或 RUDA 为投稿前提。
 - Core question: 在不能访问写回后下游结果时，系统能否判断候选更新会不会造成伤害，以及是否真正带来收益？
 - Frozen contribution set:
   1. action-dependent update selection 的问题定义与合法信息边界；
   2. harmful-risk 与 strict utility 的经验可观测性差异；
-  3. BEVCalib 与 I2PNet 上有限 observed-clean 接受子集；
-  4. candidate headroom 与 executable utility identification 之间的差距。
+  3. effect definition 与 minimum-effect margin 对“收益”结论的影响；
+  4. candidate headroom、retrospective clean composition 与 executable utility identification 之间的差距。
 - Full contract: `paper/aaai2027/research_contract.md`。
 - Claim map: `paper/aaai2027/claim_evidence_map.md`。
 
@@ -54,14 +54,14 @@
 - 6,280/0/0 只能叫 label-aware oracle headroom。
 - no-risk 不能写成 beneficial。
 - 0 observed contamination 不能写成 true zero risk。
+- 332/0/0 只能写成 R0-specific retrospective composition，不能写成 metric-independent utility。
 - 不写全局最优、信息论不可识别、所有学习模型失败、跨检测器泛化成立或 RUDA 已可执行。
 - 2026-07-20 结果冻结后，不再设计新特征、训练 RUDA、调 final-audit 阈值、换主标签或新增大型数据/检测器工程。
 
 ## Decision Rules
 
-- Controller strong pass: scene-disjoint confirmation accepts at least 100 rows，且 0 harmful / 0 no-risk。
-- Controller weak pass: accepts fewer than 100 rows but remains composition-clean；降低统计强度。
-- Controller fail: confirmation 中出现 contamination；保留结果，但 controller 降为有限案例。
+- Controller 不再设置投稿主贡献 pass gate；当前 332 rows 永久按 retrospective R0-specific case study 处理。
+- 即使历史 policy provenance 恢复，也必须分别报告 risk definition 与 effect margin，不能把 R0 composition 外推到其他 utility definitions。
 - Observability gap pass: harmful-vs-safe scene-level CI lower bound > 0.90；best legal beneficial-vs-no-risk CI upper bound < 0.80；至少三个模型族方向一致；strict-benefit clean prefix 仍短；no-risk 是主要污染。
 - Method-route review only before 2026-07-19: legal model AUC >= 0.75，benefit rate >= 2x Stage23-C，clean prefix > 36，并在最终 audit 同时成立。否则保持 empirical route。
 - If provenance cannot be recovered: 332/0/0 只能写 retrospective full-pool audit，不得写确认性结果。
@@ -79,6 +79,7 @@
 - P1 recovery: `outputs/aaai_p1_evidence_recovery_report.json`、`outputs/aaai_p1_evidence_manifest.csv`、`outputs/aaai_p1_scene_split_report.csv`、`paper/aaai2027/p1_evidence_recovery_report.md`。
 - Derived recovery reproduces BEVCalib direct 5,229/4,334/58,735 and frozen accept 332/0/0 from the tracked Stage23B table. It does not recreate `T_base/T_prop`, original hashes, I2PNet 186/0/0, or historical development provenance。
 - P1 raw recovery: `recovery/p1_stage5_raw/README.md`；68,298 行 Stage5 raw trail 重建标签后与 Stage23B BEVCalib candidate IDs 全重合且 0 label mismatch。它恢复 effect-label provenance，不恢复 frozen policy 或 historical confirmation。
+- P2 effect-label sensitivity: `outputs/aaai_p2_effect_label_sensitivity_report.json`、`outputs/aaai_p2_effect_margin_counts.csv`、`outputs/aaai_p2_risk_function_agreement.csv`、`outputs/aaai_p2_accepted_set_sensitivity.csv`。R0 非零变化均对应整数 matched-GT proxy count change；但 accepted 332 在 R2 为 326/4/2、R5 为 225/107/0，且 0.005 margin 下为 296/0/36。
 - P3 frozen protocol: `paper/aaai2027/p3_observability_protocol.md`；只使用完整的 68,298-row rank0 common-input pool，不补写缺失的 I2PNet rank1 标签。
 - P3 result: `outputs/aaai_p3_observability_report.json`、`paper/aaai2027/p3_observability_report.md`。四个 learned families 的 scene-macro risk AUC 为 0.9522–0.9698，utility AUC 为 0.5880–0.6050；四个 paired gap CI lower 均高于 0.355，utility clean prefix 均为 0。
 - P3 boundary: `RetrospectiveObservabilityGapSupportedWithNightStratumCaveat`；两个 rank0 source 均保持 risk > utility，但 description-derived night/dark harmful-risk AUC 降到 0.8415–0.9052。P3 不选 execution threshold、不新增 accept、不授权 RUDA。

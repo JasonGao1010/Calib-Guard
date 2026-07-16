@@ -54,6 +54,14 @@ P1 Stage5 raw-trail recovery:
 - `scripts/build_stage5_risk_optimal_effect_labels.py` 已修复相对 CLI 输出路径在写完文件后触发 `Path.relative_to` 崩溃的问题。
 - 当前 P1 machine result 为 `PrimaryEffectTrailRecoveredPolicyTrailBlocked`：effect-label provenance 已恢复；frozen policy、candidate transforms、Stage10.19 lock/hash 和历史开发 scene 仍缺。
 
+P2 effect-label sensitivity family:
+
+- `scripts/audit_aaai_p2_effect_label_sensitivity.py`：只读 recovered Stage5 R0--R5 labels 与 frozen Stage23-B table；验证输入哈希、R0 离散性、minimum-effect margin、risk-definition agreement 和 accepted-set sensitivity。
+- `outputs/aaai_p2_effect_label_sensitivity_report.json`：当前 `ready=true`、`result_level=PrimaryR0EffectDiscreteControllerUtilityMetricDependent`。
+- `outputs/aaai_p2_effect_margin_counts.csv`：BEVCalib full、P3 rank0 common pool、source strata 和 retrospective accepted set 的 margin grid。
+- `outputs/aaai_p2_risk_function_agreement.csv`、`outputs/aaai_p2_accepted_set_sensitivity.csv`：R0--R5 pairwise agreement 与 accepted 332 的风险定义敏感性。
+- `paper/aaai2027/p2_effect_label_sensitivity_report.md`：paper-facing verdict。R0 sign 不是浮点抖动，但 332/0/0 只能称 R0-specific retrospective composition。
+
 P3 observability family（completed）：
 
 - 主池固定为两个候选源共享且证据完整的 rank0 common-input pool：68,298 行、34,149 个 sample、850 个 scene。

@@ -2,6 +2,13 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-16 15:50 /03-/04 P2 effect-label and minimum-effect audit
+
+- 从恢复的 68,298-row Stage5 R0--R5 label trail 和 tracked Stage23-B table 独立审计效应定义。所有非零 R0 raw delta 都是整数 matched-GT proxy count change；最小绝对 raw change 为 1，说明 `EPS=1e-12` 没有把纯浮点抖动标成收益或伤害。
+- 这不等于每个非零变化都具有足够实际意义。按 minimum normalized R0 improvement 0.005，历史 accepted 332 变成 296 beneficial / 0 harmful / 36 no-risk；0.01 时为 138 / 0 / 194。
+- 风险定义敏感性否掉了 metric-independent utility wording：accepted 332 在 R1 和 R3 仍为 332/0/0，在 R2 strict localization 为 326/4/2，在 R4 为 331/0/1，在 R5 confidence quality 为 225/107/0。
+- 研究路线据此修订：controller 永久降为 retrospective R0-specific case study；P2 的 effect-definition dependence 升为 critical empirical evidence。恢复 Stage10 policy chronology 仍有复现价值，但不能消除指标依赖。
+
 ## 2026-07-16 15:32 strict reproducibility audit and Stage23-B publication guard
 
 - 完整复现审计发现一个会破坏正式证据的高风险缺陷：Stage23-B builder 在关键上游缺失时仍会继续打开并覆盖 canonical CSV。审计实际触发了该路径，两张表被写空并由自动同步记录。

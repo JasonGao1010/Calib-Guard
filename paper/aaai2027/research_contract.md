@@ -1,12 +1,12 @@
 # AAAI-27 Research Contract
 
-Version: P0 frozen on 2026-07-16.
+Version: P2 evidence amendment on 2026-07-16.
 
-This contract is the paper-facing authority for the AAAI-27 sprint. It replaces the earlier CVPR-style method-expansion route and any plan that treats RUDA, a new selector, or another internal stage as the next requirement.
+This contract is the paper-facing authority for the AAAI-27 sprint. It replaces the earlier CVPR-style method-expansion route and any plan that treats RUDA, a new selector, or another internal stage as the next requirement. P2 reopened only the controller contribution because the recovered labels falsified metric-independent utility wording.
 
 ## Paper identity
 
-- Working title: **When Should an Online Calibration Update Be Applied? Risk–Utility Observability in Pre-Writeback Decision Making**
+- Working title: **Risk Is More Observable Than Utility in LiDAR–Camera Calibration Writeback**
 - Target: AAAI-27 Main Technical Track
 - Paper type: critical empirical paper
 - Scope: pre-writeback decision making for online LiDAR–camera calibration updates
@@ -18,7 +18,7 @@ This contract is the paper-facing authority for the AAAI-27 sprint. It replaces 
 
 - RQ1: Can legal pre-writeback evidence identify harmful updates?
 - RQ2: Can the same evidence distinguish beneficial updates from no-risk updates?
-- RQ3: Can a conservative controller identify a non-trivial finite observed-clean acceptance region?
+- RQ3: How sensitive are beneficial/harmful conclusions to the downstream risk definition and minimum meaningful effect?
 - RQ4: Do the safety filter and the observability asymmetry persist across candidate sources under the same downstream protocol?
 
 ## Frozen contribution set
@@ -27,8 +27,8 @@ This contract is the paper-facing authority for the AAAI-27 sprint. It replaces 
 |---|---|---|---|
 | C1 | Define action-dependent update selection, including `T_base`, `T_prop`, legal execution evidence, actions, and offline effect labels. | Protocol, code path, leakage audit. | Supported; final wording still needs paper audit. |
 | C2 | Establish an empirical risk–utility observability asymmetry across predeclared model families and scene-level uncertainty estimates. | Common split, common legal features, multi-model metrics, clustered CI, coverage curves. | Preliminary Stage24 evidence exists; final claim pending P3. |
-| C3 | Report small finite observed-clean acceptance subsets for BEVCalib and I2PNet without treating zero observations as zero population risk. | Restored row-level artifacts, provenance split, clustered statistics, non-trivial update audit. | Aggregate counts exist in narratives; final claim pending P1/P2 restoration. |
-| C4 | Show that candidate headroom exists while executable strict-utility identification remains limited. | Label-aware oracle, executable and diagnostic baselines, clean-prefix/coverage results. | Oracle evidence exists; executable comparison pending final manifest. |
+| C3 | Audit how effect definition and minimum-effect margins change utility labels and retrospective controller composition. | Recovered row-level R0--R5 outcomes, exact label agreement, effect-size grid, accepted-set sensitivity. | Supported by P2; the result is metric dependence, not controller confirmation. |
+| C4 | Show that candidate headroom and an R0-specific retrospective clean composition do not imply executable strict-utility identification. | Label-aware oracle, diagnostic rankings, clean-prefix/coverage results, provenance boundary. | Supported in direction; final P3-v2 statistics pending. |
 
 No fifth contribution may be added during the sprint without explicitly reopening this contract and recording why one of the four above became invalid.
 
@@ -96,10 +96,10 @@ Required reporting:
 
 Controller result:
 
-- Strong: at least 100 scene-disjoint accepted rows and 0 harmful / 0 no-risk.
-- Weak: fewer than 100 accepted rows but composition-clean; use weaker statistical wording.
-- Failed confirmation: any contamination; retain the full result and demote the controller to a finite case study.
-- Unresolved: scene provenance cannot be recovered; use retrospective wording only.
+- The recorded 332-row set is a retrospective R0-specific case study, not a paper-level controller pass/fail claim.
+- At minimum effect margin 0.005, the same rows become 296 beneficial / 0 harmful / 36 neutral.
+- Under R2 strict localization they become 326 / 4 / 2; under R5 confidence quality they become 225 / 107 / 0.
+- Recovering policy provenance can improve chronology and reproducibility, but cannot make these outcomes metric-independent.
 
 Observability asymmetry:
 
@@ -129,15 +129,16 @@ If this exception does not pass in time, the paper remains empirical-critical. P
 - the 6,280 oracle is method performance;
 - no-risk is beneficial;
 - safety generalization implies effectiveness generalization.
+- R0-specific beneficial composition is metric-independent calibration utility.
 
 ## Falsifiers and stop rules
 
-- If confirmation contamination appears, the controller cannot remain a confirmatory reliable-subset contribution.
+- If an alternative risk definition changes accepted rows from beneficial to harmful, the controller remains a metric-specific case study and cannot return to the main contribution set without a new, predeclared utility target.
 - If the multi-model observability gap disappears, the current central claim is withdrawn and AAAI submission value is reassessed.
 - If provenance cannot be reconstructed and headline numbers conflict, the paper does not proceed as an AAAI main-track submission until the scientific protocol is repaired.
 - A second downstream is attempted only if checkpoint, input path, and official inference interface are already runnable and output-sensitivity preflight can finish within 12 hours without delaying the 2026-07-20 result freeze.
 - After 2026-07-20, no new feature design, RUDA training, final-audit threshold tuning, primary-label replacement, or large detector/data engineering may enter the main paper.
 
-## P0 decision
+## P2 amendment decision
 
-P0 passes. The research question, contribution set, non-claims, evaluation decisions, and route stop rules are frozen. P1 begins with evidence restoration and scene-level provenance reconstruction; no manuscript result is final until that work is complete.
+The critical empirical route remains active. P2 shows that R0 labels are discrete matched-GT proxy changes rather than floating-point jitter, but accepted-set utility is definition-dependent. The paper therefore promotes label validity and metric dependence into the empirical contribution and permanently demotes the 332-row controller to a retrospective R0 case study.

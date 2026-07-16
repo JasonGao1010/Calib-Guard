@@ -1296,6 +1296,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 - 可以写：Stage24_0 audits whether the workspace substrate is ready before RUDA work. It confirms 136,596 candidate-bank rows, 0 final top-m label missing, 0 split overlap, 0 execution feature leakage, 0 remote sync gaps for the review-critical files, and reproduces the Stage22/23 critical counts. It only authorizes Stage24-A observability-gap audit.
 - Legacy only：Stage24-A/B 的单 split AUC 和旧 top-500 数字用于历史判断回看，不进入 AAAI headline。
 - 可以写：AAAI-P3 scene-grouped OOF covers four predeclared learned families on the 68,298-row two-source rank0 pool. Risk scene AUC is 0.9522–0.9698, utility is 0.5880–0.6050, every paired gap CI lower exceeds 0.355, and every utility clean prefix is 0. The result is retrospective and carries a night/dark caveat。
+- 可以写：AAAI-P2 verifies that every non-zero primary R0 effect has an integer matched-GT proxy count change, so the sign is not a floating-point artifact. It also shows metric dependence: the retrospective accepted 332 are 326/4/2 under R2 strict localization, 225/107/0 under R5 confidence quality, and 296/0/36 at a 0.005 minimum R0 improvement。
 - 恢复后才可以写：Stage24-B2 historical records describe a `NO_GO_RUDA` diagnostic with 0.7157 / 0.1674 and 105 / 0 / 395; the current checkout does not contain the machine family needed to use those numbers in the final paper.
 - 不能写：部署级高召回在线更新。
 - 不能写：完整跨候选源或跨检测器泛化已成立。
@@ -1317,6 +1318,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 - 不能写：Stage24-B2 已经训练 RUDA、形成 executable selector、选择 execution threshold、新增 accept、证明 strict-benefit selector 可执行、把 no-risk 写成 beneficial，或允许进入 RUDA training。
 - 不能写：真实多上游泛化已成立。
 - 不能写：真实风险严格为 0。
+- 不能写：332/0/0 是 metric-independent calibration utility，或 R0 missed-GT proxy 等价于 official nuScenes mAP/NDS。
 
 ## 工作区文件怎么读
 
@@ -1336,6 +1338,7 @@ Stage20-C0 只检查 PointPainting-style 能不能接上真实 detector consumer
 ## 当前审计状态
 
 - AAAI-P3 scene-grouped observability audit：`ready=true`，`result_level=RetrospectiveObservabilityGapSupportedWithNightStratumCaveat`；输入哈希、850-scene metadata、五折 scene isolation、200 个 outer fits、排序并列规则和 Markdown 重建均已动态复核。
+- AAAI-P2 effect-label sensitivity：`ready=true`，`result_level=PrimaryR0EffectDiscreteControllerUtilityMetricDependent`；R0 raw deltas 为整数 count changes，但 accepted-set composition 对 risk definition 和 minimum-effect margin 敏感。
 - State-only language audit：`ready=true`；其职责只是保证事实文档不混入行动指令。
 - Workspace consistency：`ready=false`，当前 canonical audit 报告 301 项失败，主体是旧 Stage12–24 文件族缺失；这不否定 P3 数值，但阻止把历史 package 写成当前完整可复验。
 - Mathematical claim contract：`ready=false`，42 项失败；旧 finite-policy、Stage12–24 证据族和 Stage10 locked table 缺失。
