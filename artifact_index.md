@@ -45,7 +45,14 @@ P1 recovery family:
 - `outputs/aaai_p1_scene_bootstrap.csv`、`outputs/aaai_p1_leave_one_scene_out.csv`：10,000 scene bootstrap 与 193 个 leave-one-scene-out 记录；只描述 observed scenes。
 - `paper/aaai2027/p1_evidence_recovery_report.md`：human-readable paper boundary。
 
-当前结果为 `DerivedAggregateRecoveryReadyPrimaryTrailBlocked`：BEVCalib direct 5,229/4,334/58,735、frozen accept 332/0/0 和 I2PNet rank0 direct 2,521/3,848/27,780 可重建；I2PNet frozen 186/0/0、Stage24-B2 和原始 Stage10 lock/hash 不可由现存派生表恢复。
+初始派生恢复已经重建 BEVCalib direct 5,229/4,334/58,735、frozen accept 332/0/0 和 I2PNet rank0 direct 2,521/3,848/27,780；其后 raw-trail recovery 又补回 BEVCalib effect-label primary trail。I2PNet frozen 186/0/0、Stage24-B2 和原始 Stage10 policy lock 仍不可恢复。
+
+P1 Stage5 raw-trail recovery:
+
+- `recovery/p1_stage5_raw/README.md` 与 tracked rebuilt report：两份 Git unreachable blobs 的对象 ID、内容 hash、重建命令、外部压缩镜像和 claim boundary。
+- 本地大文件包括 68,298 行 legacy-complete downstream metrics、对应 manifest 和隔离重建 labels；按 `.gitignore` 不推入 Git。
+- `scripts/build_stage5_risk_optimal_effect_labels.py` 已修复相对 CLI 输出路径在写完文件后触发 `Path.relative_to` 崩溃的问题。
+- 当前 P1 machine result 为 `PrimaryEffectTrailRecoveredPolicyTrailBlocked`：effect-label provenance 已恢复；frozen policy、candidate transforms、Stage10.19 lock/hash 和历史开发 scene 仍缺。
 
 P3 observability family（pre-run frozen）：
 

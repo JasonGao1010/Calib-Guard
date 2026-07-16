@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Recover AAAI-P1 evidence from the surviving derived audit tables.
+"""Recover AAAI-P1 evidence from surviving derived and isolated raw trails.
 
 This script does not recreate the missing Stage10.19, Stage18I, or Stage24-B2
 primary artifacts. It verifies which aggregate results can be reconstructed
 from the tracked Stage23B table, records a post-hoc scene audit, and emits an
 explicit machine-readable boundary for claims that still need primary inputs.
+When the isolated Stage5 recovery exists, it also verifies that raw downstream
+metrics rebuild the surviving BEVCalib labels without upgrading the missing
+Stage10 policy/provenance trail.
 """
 
 from __future__ import annotations
@@ -38,6 +41,19 @@ SCENE_REPORT = OUTPUTS / "aaai_p1_scene_split_report.csv"
 SCENE_BOOTSTRAP = OUTPUTS / "aaai_p1_scene_bootstrap.csv"
 LEAVE_ONE_SCENE_OUT = OUTPUTS / "aaai_p1_leave_one_scene_out.csv"
 REPORT_MD = PAPER / "p1_evidence_recovery_report.md"
+
+RECOVERY_DIR = ROOT / "recovery" / "p1_stage5_raw"
+RECOVERED_STAGE5_RAW = RECOVERY_DIR / "nuscenes_bevfusion_metric_harm_10sweep.legacy_complete.jsonl"
+RECOVERED_STAGE5_MANIFEST = RECOVERY_DIR / "nuscenes_bevfusion_metric_harm_10sweep_manifest.jsonl"
+RECOVERED_STAGE5_LABELS = RECOVERY_DIR / "stage5_risk_optimal_effect_labels.rebuilt.jsonl"
+RECOVERED_STAGE5_REPORT = RECOVERY_DIR / "stage5_risk_optimal_effect_labels_report.rebuilt.json"
+
+RECOVERED_STAGE5_HASHES = {
+    RECOVERED_STAGE5_RAW: "b2beebeea8b2211333bf6aba18a63e97608fb18aeb4036c015e234e7b98c7152",
+    RECOVERED_STAGE5_MANIFEST: "d82f49ffaa543e2d8d0dbf9e807675fda4a9b88b4eedb33bafc8ef75b19af719",
+    RECOVERED_STAGE5_LABELS: "26579132bdb4db2fa996a5f40a8b4ebf6fe3df147f88e132f63c7dc0dfb6e310",
+    RECOVERED_STAGE5_REPORT: "ae1919d4876fefaed3fc3166a2b0bacd113e2d622c4050546a12913a7850c45f",
+}
 
 EXPECTED = {
     "bevcalib_rows": 68298,
@@ -98,6 +114,13 @@ SURVIVING_EVIDENCE = [
     (STAGE24B_REPORT, "retrospective targeted-utility diagnostic"),
 ]
 
+RECOVERED_PRIMARY_EVIDENCE = [
+    (RECOVERED_STAGE5_RAW, "legacy-complete downstream metric trail"),
+    (RECOVERED_STAGE5_MANIFEST, "candidate/sample/projection manifest"),
+    (RECOVERED_STAGE5_LABELS, "isolated rebuilt Stage5 effect labels"),
+    (RECOVERED_STAGE5_REPORT, "isolated Stage5 reconstruction report"),
+]
+
 LABELS = ("beneficial", "harmful", "no_risk_change")
 
 
@@ -146,7 +169,7 @@ def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
             if key not in fields:
                 fields.append(key)
     with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -192,7 +215,95 @@ def artifact_manifest() -> tuple[list[dict[str, Any]], dict[str, Any]]:
                 "allowed_use": "bounded reconstruction/audit" if exists else "unavailable",
             }
         )
+    for path, purpose in RECOVERED_PRIMARY_EVIDENCE:
+        exists = path.exists() and path.stat().st_size > 0
+        observed_hash = sha256_file(path) if exists else ""
+        rows.append(
+            {
+                "family": "recovered_stage5_primary_effect_trail",
+                "artifact": rel(path),
+                "role": purpose,
+                "tier": "recovered_primary_effect_trail",
+                "exists": str(exists).lower(),
+                "bytes": path.stat().st_size if exists else 0,
+                "sha256": observed_hash,
+                "allowed_use": (
+                    "effect-label provenance only"
+                    if exists and observed_hash == RECOVERED_STAGE5_HASHES[path]
+                    else "blocked: missing or hash mismatch"
+                ),
+            }
+        )
     return rows, family_summary
+
+
+def analyze_recovered_stage5() -> dict[str, Any]:
+    file_status = {}
+    for path, expected_hash in RECOVERED_STAGE5_HASHES.items():
+        exists = path.exists() and path.stat().st_size > 0
+        observed_hash = sha256_file(path) if exists else None
+        file_status[rel(path)] = {
+            "exists": exists,
+            "expected_sha256": expected_hash,
+            "observed_sha256": observed_hash,
+            "hash_match": observed_hash == expected_hash,
+        }
+
+    if not all(item["hash_match"] for item in file_status.values()):
+        return {
+            "ready": False,
+            "file_status": file_status,
+            "boundary": "recovered Stage5 trail is missing or has a hash mismatch",
+        }
+
+    rebuilt_labels: dict[str, str] = {}
+    rebuilt_counts: Counter[str] = Counter()
+    with RECOVERED_STAGE5_LABELS.open(encoding="utf-8") as handle:
+        for line in handle:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            candidate_id = str(row.get("candidate_id") or "")
+            label = normalize_label(row.get("stage5_primary_effect_label"))
+            rebuilt_labels[candidate_id] = label
+            rebuilt_counts[label] += 1
+
+    current_labels: dict[str, str] = {}
+    with STAGE23B.open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            if str(row.get("source") or "") != "BEVCalib-natural":
+                continue
+            current_labels[str(row.get("candidate_id") or "")] = normalize_label(
+                row.get("audit_label_for_training_only")
+            )
+
+    common = set(rebuilt_labels) & set(current_labels)
+    mismatch = sum(rebuilt_labels[candidate_id] != current_labels[candidate_id] for candidate_id in common)
+    expected_counts = EXPECTED["bevcalib_direct"]
+    count_match = all(rebuilt_counts.get(label, 0) == count for label, count in expected_counts.items())
+    ready = (
+        len(rebuilt_labels) == EXPECTED["bevcalib_rows"]
+        and len(current_labels) == EXPECTED["bevcalib_rows"]
+        and len(common) == EXPECTED["bevcalib_rows"]
+        and mismatch == 0
+        and count_match
+    )
+    return {
+        "ready": ready,
+        "file_status": file_status,
+        "rebuilt_rows": len(rebuilt_labels),
+        "current_bevcalib_rows": len(current_labels),
+        "candidate_id_overlap": len(common),
+        "candidate_ids_only_rebuilt": len(set(rebuilt_labels) - set(current_labels)),
+        "candidate_ids_only_current": len(set(current_labels) - set(rebuilt_labels)),
+        "label_mismatches": mismatch,
+        "rebuilt_primary_label_counts": dict(rebuilt_counts),
+        "expected_primary_label_counts": expected_counts,
+        "boundary": (
+            "restores downstream effect-label provenance, not T_base/T_prop, the frozen policy table, "
+            "Stage10.19 lock/hash, or historical development exposure"
+        ),
+    }
 
 
 def analyze_stage23b() -> dict[str, Any]:
@@ -411,6 +522,7 @@ def markdown_report(payload: dict[str, Any]) -> str:
     bev = rec["bevcalib_frozen_accept_reconstruction"]
     i2p = rec["i2pnet_rank0_direct_reconstruction"]
     stats = rec["clustered_statistics"]
+    recovered_stage5 = payload["recovered_stage5_effect_trail"]
     lines = [
         "# AAAI-P1 Evidence Recovery Report",
         "",
@@ -418,7 +530,7 @@ def markdown_report(payload: dict[str, Any]) -> str:
         "",
         "## Decision",
         "",
-        "The surviving Stage23B table independently reconstructs the aggregate BEVCalib direct-writeback and frozen-accept counts, but it does not recreate the missing primary lock, pose matrices, or original hashes. P1 is therefore partially recovered and still blocked for confirmatory wording.",
+        "An isolated legacy-complete Stage5 raw trail now rebuilds all 68,298 BEVCalib effect labels with zero mismatch against Stage23B. The frozen policy table, pose matrices, Stage10.19 lock/hash, and historical development exposure remain missing. P1 is therefore stronger at the effect-label layer but still blocked for confirmatory wording.",
         "",
         "## Reconstructed aggregates",
         "",
@@ -429,6 +541,7 @@ def markdown_report(payload: dict[str, Any]) -> str:
         f"- 10,000 observed-scene bootstrap replicates keep zero observed contamination; accepted-row 95% range is {stats['scene_bootstrap_accepted_rows_p2_5']}–{stats['scene_bootstrap_accepted_rows_p97_5']}. This does not estimate unseen contamination.",
         f"- I2PNet rank0 direct writeback: {i2p['beneficial']} beneficial / {i2p['harmful']} harmful / {i2p['no_risk_change']} no-risk.",
         "- I2PNet frozen 186/0/0 cannot be reconstructed from the surviving table because the Stage18I accepted bucket is absent.",
+        f"- Recovered Stage5 effect trail ready: {recovered_stage5['ready']}; candidate overlap {recovered_stage5.get('candidate_id_overlap', 0)}; label mismatches {recovered_stage5.get('label_mismatches', 0)}.",
         "",
         "## Primary evidence status",
         "",
@@ -447,7 +560,7 @@ def markdown_report(payload: dict[str, Any]) -> str:
             "",
             "## Paper use",
             "",
-            "The reconstructed 332/0/0 may be cited only as secondary corroboration of the historical aggregate. It is not a replacement for Stage10.19 and cannot support an untouched or scene-disjoint confirmation claim. Stage24-A/B remain retrospective diagnostic evidence; Stage24-B2 and I2PNet 186/0/0 remain excluded until primary artifacts are restored.",
+            "The recovered raw trail makes the BEVCalib downstream effect labels directly auditable, while 332/0/0 remains a retrospective controller composition reconstructed from the later Stage23B table. It is not a replacement for Stage10.19 and cannot support an untouched or scene-disjoint confirmation claim. Stage24-A/B remain retrospective diagnostic evidence; Stage24-B2 and I2PNet 186/0/0 remain excluded until their primary artifacts are restored.",
             "",
         ]
     )
@@ -457,6 +570,7 @@ def markdown_report(payload: dict[str, Any]) -> str:
 def main() -> None:
     manifest_rows, primary_status = artifact_manifest()
     recovered = analyze_stage23b()
+    recovered_stage5 = analyze_recovered_stage5()
     primary_ready = all(status["ready"] for status in primary_status.values())
     payload = {
         "schema_version": "calibguard.aaai27.p1_evidence_recovery.v1",
@@ -464,14 +578,22 @@ def main() -> None:
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "ready": primary_ready and recovered["derived_aggregate_recovery_ready"],
         "result_level": (
-            "PrimaryAndDerivedRecoveryReady" if primary_ready else "DerivedAggregateRecoveryReadyPrimaryTrailBlocked"
+            "PrimaryAndDerivedRecoveryReady"
+            if primary_ready
+            else (
+                "PrimaryEffectTrailRecoveredPolicyTrailBlocked"
+                if recovered_stage5["ready"]
+                else "DerivedAggregateRecoveryReadyPrimaryTrailBlocked"
+            )
         ),
         "primary_recovery_complete": primary_ready,
+        "primary_effect_trail_recovered": recovered_stage5["ready"],
         "derived_aggregate_recovery_complete": recovered["derived_aggregate_recovery_ready"],
         "historical_development_provenance_available": False,
         "scene_disjoint_confirmation_established": False,
         "current_paper_boundary": "retrospective aggregate only until primary trail and historical development provenance are restored",
         "primary_family_status": primary_status,
+        "recovered_stage5_effect_trail": recovered_stage5,
         "derived_reconstruction": {
             key: value
             for key, value in recovered.items()

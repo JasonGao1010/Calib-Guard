@@ -6,7 +6,7 @@
 
 AAAI-27 投稿类型已经冻结为 critical empirical paper，研究对象是“写回前能否同时判断风险与真实收益”，不再把 RUDA、新 selector 或继续扩 Stage 当作投稿前提。暂定标题为 **When Should an Online Calibration Update Be Applied? Risk–Utility Observability in Pre-Writeback Decision Making**。
 
-P0 已完成：研究问题、四项贡献、禁止结论、确认门和止损条件已写入 `paper/aaai2027/research_contract.md`；12 天进度见 `paper/aaai2027/aaai27_sprint_plan.md`；当前执行入口见 `task_plan.md`。P1 第一轮恢复已经用现存 Stage23B 派生表重新算出 BEVCalib direct 5,229/4,334/58,735 和 frozen accept 332/0/0；332 个 accept 分布在 193 个 scene，最大单 scene 占 3.01%。但这张派生表没有原始 `T_base/T_prop`、Stage10 lock/hash、I2PNet 的 186 accepted bucket，也不能说明 Stage9/10 开发时看过哪些 scene。因此 332/0/0 目前只能作为机器复核过的 retrospective aggregate；186/0/0 和 B2 仍不进入最终量化论证。
+P0 已完成：研究问题、四项贡献、禁止结论、确认门和止损条件已写入 `paper/aaai2027/research_contract.md`；12 天进度见 `paper/aaai2027/aaai27_sprint_plan.md`；当前执行入口见 `task_plan.md`。P1 已从 Git 不可达对象隔离恢复 68,298 行 Stage5 downstream raw trail，并重建出 BEVCalib direct 5,229/4,334/58,735；重建标签与 Stage23B 的 68,298 个 BEVCalib candidate IDs 全重合，label mismatch 为 0。Stage23B 仍可二次复核 frozen accept 332/0/0；332 个 accept 分布在 193 个 scene，最大单 scene 占 3.01%。但 frozen-policy table、原始 `T_base/T_prop`、Stage10 lock/hash、I2PNet 的 186 accepted bucket和 Stage9/10 开发 scene 列表仍缺。因此 332/0/0 只能作为 retrospective controller composition；186/0/0 和 B2 仍不进入最终量化论证。
 
 论文最终只保留四条主线：写回决策问题定义、risk–utility 经验可观测性差异、小型 finite observed-clean 接受区域，以及 candidate headroom 与 executable utility identification 的差距。旧阶段编号只用于内部检索，不进入正文。
 

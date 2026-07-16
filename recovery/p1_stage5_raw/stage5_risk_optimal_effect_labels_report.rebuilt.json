@@ -1,0 +1,773 @@
+{
+  "schema_version": "calibguard.stage5_risk_optimal_effect_labels_report.v1",
+  "ready": true,
+  "row_count": 68298,
+  "selected_primary_risk": "R0_nuscenes_match_uniform",
+  "primary_effect_label_counts": {
+    "harmful": 4334,
+    "beneficial": 5229,
+    "no_risk_change": 58735
+  },
+  "mathematical_optimality_definition": {
+    "decision_set": [
+      "keep_current",
+      "write_candidate"
+    ],
+    "delta_risk": "Delta R = R(write_candidate) - R(keep_current)",
+    "label_rule": {
+      "harmful": "Delta R > 0",
+      "beneficial": "Delta R < 0",
+      "no_risk_change": "Delta R = 0 within numerical tolerance"
+    },
+    "important_boundary": "There is no unique optimum without choosing R. The report therefore fixes several explicit R functions and gives the unique optimum under each one."
+  },
+  "risk_function_definitions": {
+    "R0_nuscenes_match_uniform": {
+      "definition": "average missed-GT risk over the 10 official nuScenes detection classes and the 0.5/1/2/4m center-distance thresholds",
+      "class_weights": {
+        "barrier": 1.0,
+        "bicycle": 1.0,
+        "bus": 1.0,
+        "car": 1.0,
+        "construction_vehicle": 1.0,
+        "motorcycle": 1.0,
+        "pedestrian": 1.0,
+        "traffic_cone": 1.0,
+        "trailer": 1.0,
+        "truck": 1.0,
+        "ignore": 0.0
+      },
+      "distance_weights": {
+        "0.5": 1.0,
+        "1.0": 1.0,
+        "2.0": 1.0,
+        "4.0": 1.0
+      },
+      "unmatched_prediction_weight": 0.0,
+      "basis": "closest available fixed-prediction proxy for official nuScenes class/threshold averaging"
+    },
+    "R1_nuscenes_nds_recall_quality_proxy": {
+      "definition": "5 parts missed-GT recall risk plus 1 part matched-score deficit, normalized by GT count",
+      "match_component_weight": 5.0,
+      "score_deficit_weight": 1.0,
+      "basis": "uses nuScenes mean_ap_weight=5 and detection_score as the available confidence proxy; not an exact NDS reproduction because box error terms are unavailable per candidate"
+    },
+    "R2_strict_localization": {
+      "definition": "missed-GT risk with stricter center-distance thresholds receiving higher weight",
+      "class_weights": {
+        "barrier": 1.0,
+        "bicycle": 1.0,
+        "bus": 1.0,
+        "car": 1.0,
+        "construction_vehicle": 1.0,
+        "motorcycle": 1.0,
+        "pedestrian": 1.0,
+        "traffic_cone": 1.0,
+        "trailer": 1.0,
+        "truck": 1.0,
+        "ignore": 0.0
+      },
+      "distance_weights": {
+        "0.5": 4.0,
+        "1.0": 3.0,
+        "2.0": 2.0,
+        "4.0": 1.0
+      },
+      "unmatched_prediction_weight": 0.0,
+      "basis": "safety-sensitive sensitivity view over the official nuScenes distance thresholds; stricter localization is weighted 4/3/2/1 from 0.5m to 4m"
+    },
+    "R3_vru_safety": {
+      "definition": "missed-GT risk with pedestrian, bicycle, and motorcycle weighted 3x",
+      "class_weights": {
+        "barrier": 1.0,
+        "bicycle": 3.0,
+        "bus": 1.0,
+        "car": 1.0,
+        "construction_vehicle": 1.0,
+        "motorcycle": 3.0,
+        "pedestrian": 3.0,
+        "traffic_cone": 1.0,
+        "trailer": 1.0,
+        "truck": 1.0,
+        "ignore": 0.0
+      },
+      "distance_weights": {
+        "0.5": 1.0,
+        "1.0": 1.0,
+        "2.0": 1.0,
+        "4.0": 1.0
+      },
+      "unmatched_prediction_weight": 0.0,
+      "basis": "VRU-focused safety sensitivity: literature supports separate higher concern for VRUs; 3x is an explicit analysis weight, not a universal road-safety constant"
+    },
+    "R4_precision_pressure": {
+      "definition": "uniform missed-GT risk plus equal-weight unmatched-prediction pressure",
+      "class_weights": {
+        "barrier": 1.0,
+        "bicycle": 1.0,
+        "bus": 1.0,
+        "car": 1.0,
+        "construction_vehicle": 1.0,
+        "motorcycle": 1.0,
+        "pedestrian": 1.0,
+        "traffic_cone": 1.0,
+        "trailer": 1.0,
+        "truck": 1.0,
+        "ignore": 0.0
+      },
+      "distance_weights": {
+        "0.5": 1.0,
+        "1.0": 1.0,
+        "2.0": 1.0,
+        "4.0": 1.0
+      },
+      "unmatched_prediction_weight": 1.0,
+      "basis": "AP is precision-recall based; unmatched predictions are retained as a fixed-output proxy for false-positive pressure"
+    },
+    "R5_confidence_quality": {
+      "definition": "matched-score deficit risk averaged over the official distance thresholds",
+      "distance_weights": {
+        "0.5": 1.0,
+        "1.0": 1.0,
+        "2.0": 1.0,
+        "4.0": 1.0
+      },
+      "basis": "diagnostic confidence view using nuScenes detection_score; it can change even when matched-GT counts are unchanged"
+    }
+  },
+  "risk_label_counts": {
+    "R0_nuscenes_match_uniform": {
+      "harmful": 4334,
+      "beneficial": 5229,
+      "no_risk_change": 58735
+    },
+    "R1_nuscenes_nds_recall_quality_proxy": {
+      "harmful": 31457,
+      "beneficial": 36571,
+      "no_risk_change": 270
+    },
+    "R2_strict_localization": {
+      "harmful": 4431,
+      "beneficial": 5343,
+      "no_risk_change": 58524
+    },
+    "R3_vru_safety": {
+      "harmful": 4357,
+      "beneficial": 5247,
+      "no_risk_change": 58694
+    },
+    "R4_precision_pressure": {
+      "harmful": 4354,
+      "beneficial": 5268,
+      "no_risk_change": 58676
+    },
+    "R5_confidence_quality": {
+      "harmful": 31187,
+      "beneficial": 36841,
+      "no_risk_change": 270
+    }
+  },
+  "split_risk_label_counts": {
+    "test": {
+      "R0_nuscenes_match_uniform": {
+        "harmful": 848,
+        "beneficial": 1021,
+        "no_risk_change": 11711
+      },
+      "R1_nuscenes_nds_recall_quality_proxy": {
+        "harmful": 6299,
+        "beneficial": 7229,
+        "no_risk_change": 52
+      },
+      "R2_strict_localization": {
+        "harmful": 871,
+        "beneficial": 1033,
+        "no_risk_change": 11676
+      },
+      "R3_vru_safety": {
+        "harmful": 852,
+        "beneficial": 1027,
+        "no_risk_change": 11701
+      },
+      "R4_precision_pressure": {
+        "harmful": 855,
+        "beneficial": 1027,
+        "no_risk_change": 11698
+      },
+      "R5_confidence_quality": {
+        "harmful": 6225,
+        "beneficial": 7303,
+        "no_risk_change": 52
+      }
+    },
+    "train": {
+      "R0_nuscenes_match_uniform": {
+        "no_risk_change": 35306,
+        "harmful": 2666,
+        "beneficial": 3144
+      },
+      "R1_nuscenes_nds_recall_quality_proxy": {
+        "harmful": 18907,
+        "beneficial": 22035,
+        "no_risk_change": 174
+      },
+      "R2_strict_localization": {
+        "no_risk_change": 35187,
+        "beneficial": 3214,
+        "harmful": 2715
+      },
+      "R3_vru_safety": {
+        "no_risk_change": 35283,
+        "harmful": 2678,
+        "beneficial": 3155
+      },
+      "R4_precision_pressure": {
+        "no_risk_change": 35273,
+        "harmful": 2674,
+        "beneficial": 3169
+      },
+      "R5_confidence_quality": {
+        "harmful": 18757,
+        "beneficial": 22185,
+        "no_risk_change": 174
+      }
+    },
+    "val": {
+      "R0_nuscenes_match_uniform": {
+        "no_risk_change": 11718,
+        "beneficial": 1064,
+        "harmful": 820
+      },
+      "R1_nuscenes_nds_recall_quality_proxy": {
+        "harmful": 6251,
+        "beneficial": 7307,
+        "no_risk_change": 44
+      },
+      "R2_strict_localization": {
+        "no_risk_change": 11661,
+        "beneficial": 1096,
+        "harmful": 845
+      },
+      "R3_vru_safety": {
+        "no_risk_change": 11710,
+        "beneficial": 1065,
+        "harmful": 827
+      },
+      "R4_precision_pressure": {
+        "no_risk_change": 11705,
+        "beneficial": 1072,
+        "harmful": 825
+      },
+      "R5_confidence_quality": {
+        "harmful": 6205,
+        "beneficial": 7353,
+        "no_risk_change": 44
+      }
+    }
+  },
+  "risk_delta_summary": {
+    "R0_nuscenes_match_uniform": {
+      "min": -0.5,
+      "p05": -0.007142857143,
+      "p50": 0.0,
+      "p95": 0.005813953488,
+      "max": 0.375,
+      "mean": -0.000203401325
+    },
+    "R1_nuscenes_nds_recall_quality_proxy": {
+      "min": -0.312680691316,
+      "p05": -0.006239960129,
+      "p50": -1.6903549e-05,
+      "p95": 0.004873711534,
+      "max": 0.239990229408,
+      "mean": -0.000229506397
+    },
+    "R2_strict_localization": {
+      "min": -0.5,
+      "p05": -0.009090909091,
+      "p50": 0.0,
+      "p95": 0.006451612903,
+      "max": 0.4,
+      "mean": -0.000300261712
+    },
+    "R3_vru_safety": {
+      "min": -0.5625,
+      "p05": -0.005952380952,
+      "p50": 0.0,
+      "p95": 0.004716981132,
+      "max": 0.375,
+      "mean": -0.000179849738
+    },
+    "R4_precision_pressure": {
+      "min": -0.021153846154,
+      "p05": -0.002136752137,
+      "p50": 0.0,
+      "p95": 0.002057613169,
+      "max": 0.016891891892,
+      "mean": -4.2649446e-05
+    },
+    "R5_confidence_quality": {
+      "min": -0.176088675857,
+      "p05": -0.00502113535,
+      "p50": -0.000103291984,
+      "p95": 0.003085075701,
+      "max": 0.189941376448,
+      "mean": -0.000444047248
+    }
+  },
+  "risk_consensus_counts": {
+    "all_non_neutral_harmful": 29857,
+    "all_non_neutral_beneficial": 35214,
+    "mixed_benefit_dominant": 1355,
+    "mixed_harm_dominant": 1594,
+    "all_neutral": 270,
+    "mixed_balanced": 8
+  },
+  "literature_basis": [
+    {
+      "source": "nuScenes detection devkit README",
+      "url": "https://github.com/nutonomy/nuscenes-devkit/blob/master/python-sdk/nuscenes/eval/detection/README.md",
+      "used_for": "official detection classes, center-distance matching, thresholds 0.5/1/2/4m, mean over classes, and NDS mAP weight 5"
+    },
+    {
+      "source": "nuScenes CVPR 2020 paper",
+      "url": "https://openaccess.thecvf.com/content_CVPR_2020/papers/Caesar_nuScenes_A_Multimodal_Dataset_for_Autonomous_Driving_CVPR_2020_paper.pdf",
+      "used_for": "mAP averages AP over classes and distance thresholds; NDS combines 5*mAP with five true-positive quality scores"
+    },
+    {
+      "source": "nuScenes detection CVPR 2019 config",
+      "url": "https://raw.githubusercontent.com/nutonomy/nuscenes-devkit/master/python-sdk/nuscenes/eval/detection/configs/detection_cvpr_2019.json",
+      "used_for": "class ranges, distance thresholds, 2m TP threshold, and mean_ap_weight=5"
+    },
+    {
+      "source": "NHTSA Traffic Safety Facts Research Note DOT HS 813 178",
+      "url": "https://crashstats.nhtsa.dot.gov/Api/Public/Publication/813178",
+      "used_for": "VRU safety weighting: pedestrians, pedalcyclists, motorcyclists, and other nonoccupants are reported as higher-fatality-risk road users"
+    },
+    {
+      "source": "A systematic review of safety-critical scenarios between automated vehicles and vulnerable road users",
+      "url": "https://arxiv.org/pdf/2305.11291",
+      "used_for": "VRU-focused sensitivity risk because AV-VRU interactions are explicitly safety-critical"
+    }
+  ],
+  "scientific_boundary": [
+    "R0 is the paper-facing primary risk because its weights are closest to the official nuScenes detection metric.",
+    "R1, R2, R3, R4, and R5 are sensitivity views, not separate ground truths.",
+    "R3 uses a literature-motivated VRU safety emphasis; the 3x weight is explicit and auditable, not universal.",
+    "Stage 5 replaces older safety-first and auxiliary label files; all current effect labels are evaluation-only.",
+    "All risk-optimal labels must remain outside pre-writeback CalibGuard decisions."
+  ],
+  "sample_rows": [
+    {
+      "schema_version": "calibguard.stage5_risk_optimal_effect_label.v1",
+      "candidate_id": "nuscenes_000681a060c04755a1537cf83b53ba57_camfront_bevcalib_seed11",
+      "sample_token": "000681a060c04755a1537cf83b53ba57",
+      "split": "test",
+      "stage5_primary_risk": "R0_nuscenes_match_uniform",
+      "stage5_primary_effect_label": "harmful",
+      "stage5_primary_optimal_action": "keep_current",
+      "semantic_effect_label": "harmful",
+      "effect_label_protocol": "stage5_risk_optimal_R0_primary_multi_R_sensitivity",
+      "risk_optimal_labels": {
+        "R0_nuscenes_match_uniform": {
+          "label": "harmful",
+          "optimal_action": "keep_current",
+          "current_risk": 0.078571428571,
+          "candidate_risk": 0.1,
+          "risk_delta": 0.021428571429,
+          "raw_current_risk": 11.0,
+          "raw_candidate_risk": 14.0,
+          "raw_risk_delta": 3.0,
+          "normalization_denominator": 140.0
+        },
+        "R1_nuscenes_nds_recall_quality_proxy": {
+          "label": "harmful",
+          "optimal_action": "keep_current",
+          "current_risk": 0.167372526087,
+          "candidate_risk": 0.185693851027,
+          "risk_delta": 0.01832132494,
+          "raw_current_risk": 140.59292191267,
+          "raw_candidate_risk": 155.982834862545,
+          "raw_risk_delta": 15.389912949875,
+          "normalization_denominator": 840.0
+        },
+        "R2_strict_localization": {
+          "label": "harmful",
+          "optimal_action": "keep_current",
+          "current_risk": 0.088571428571,
+          "candidate_risk": 0.12,
+          "risk_delta": 0.031428571429,
+          "raw_current_risk": 31.0,
+          "raw_candidate_risk": 42.0,
+          "raw_risk_delta": 11.0,
+          "normalization_denominator": 350.0
+        },
+        "R3_vru_safety": {
+          "label": "harmful",
+          "optimal_action": "keep_current",
+          "current_risk": 0.065789473684,
+          "candidate_risk": 0.078947368421,
+          "risk_delta": 0.013157894737,
+          "raw_current_risk": 15.0,
+          "raw_candidate_risk": 18.0,
+          "raw_risk_delta": 3.0,
+          "normalization_denominator": 228.0
+        },
+        "R4_precision_pressure": {
+          "label": "harmful",
+          "optimal_action": "keep_current",
+          "current_risk": 0.725531914894,
+          "candidate_risk": 0.731914893617,
+          "risk_delta": 0.006382978723,
+          "raw_current_risk": 682.0,
+          "raw_candidate_risk": 688.0,
+          "raw_risk_delta": 6.0,
+          "normalization_denominator": 940.0
+        },
+        "R5_confidence_quality": {
+          "label": "harmful",
+          "optimal_action": "keep_current",
+          "current_risk": 0.611378013662,
+          "candidate_risk": 0.614163106161,
+          "risk_delta": 0.002785092499,
+          "raw_current_risk": 85.59292191267,
+          "raw_candidate_risk": 85.982834862545,
+          "raw_risk_delta": 0.389912949875,
+          "normalization_denominator": 140.0
+        }
+      },
+      "risk_consensus_label": "all_non_neutral_harmful",
+      "mathematical_rule": "for each R, choose candidate iff R(candidate) < R(current); label is the sign of delta_R = R(candidate) - R(current)",
+      "claim_boundary": "Stage 5 risk-optimal labels are GT/downstream-derived evaluation labels and must not be used as pre-writeback CalibGuard inputs"
+    },
+    {
+      "schema_version": "calibguard.stage5_risk_optimal_effect_label.v1",
+      "candidate_id": "nuscenes_000681a060c04755a1537cf83b53ba57_camfront_bevcalib_seed7",
+      "sample_token": "000681a060c04755a1537cf83b53ba57",
+      "split": "test",
+      "stage5_primary_risk": "R0_nuscenes_match_uniform",
+      "stage5_primary_effect_label": "beneficial",
+      "stage5_primary_optimal_action": "write_candidate",
+      "semantic_effect_label": "beneficial",
+      "effect_label_protocol": "stage5_risk_optimal_R0_primary_multi_R_sensitivity",
+      "risk_optimal_labels": {
+        "R0_nuscenes_match_uniform": {
+          "label": "beneficial",
+          "optimal_action": "write_candidate",
+          "current_risk": 0.092857142857,
+          "candidate_risk": 0.078571428571,
+          "risk_delta": -0.014285714286,
+          "raw_current_risk": 13.0,
+          "raw_candidate_risk": 11.0,
+          "raw_risk_delta": -2.0,
+          "normalization_denominator": 140.0
+        },
+        "R1_nuscenes_nds_recall_quality_proxy": {
+          "label": "beneficial",
+          "optimal_action": "write_candidate",
+          "current_risk": 0.17954371187,
+          "candidate_risk": 0.166903982185,
+          "risk_delta": -0.012639729685,
+          "raw_current_risk": 150.816717971116,
+          "raw_candidate_risk": 140.199345035478,
+          "raw_risk_delta": -10.617372935638,
+          "normalization_denominator": 840.0
+        },
+        "R2_strict_localization": {
+          "label": "beneficial",
+          "optimal_action": "write_candidate",
+          "current_risk": 0.108571428571,
+          "candidate_risk": 0.088571428571,
+          "risk_delta": -0.02,
+          "raw_current_risk": 38.0,
+          "raw_candidate_risk": 31.0,
+          "raw_risk_delta": -7.0,
+          "normalization_denominator": 350.0
+        },
+        "R3_vru_safety": {
+          "label": "beneficial",
+          "optimal_action": "write_candidate",
+          "current_risk": 0.074561403509,
+          "candidate_risk": 0.065789473684,
+          "risk_delta": -0.008771929825,
+          "raw_current_risk": 17.0,
+          "raw_candidate_risk": 15.0,
+          "raw_risk_delta": -2.0,
+          "normalization_denominator": 228.0
+        },
+        "R4_precision_pressure": {
+          "label": "beneficial",
+          "optimal_action": "write_candidate",
+          "current_risk": 0.729787234043,
+          "candidate_risk": 0.725531914894,
+          "risk_delta": -0.004255319149,
+          "raw_current_risk": 686.0,
+          "raw_candidate_risk": 682.0,
+          "raw_risk_delta": -4.0,
+          "normalization_denominator": 940.0
+        },
+        "R5_confidence_quality": {
+          "label": "beneficial",
+          "optimal_action": "write_candidate",
+          "current_risk": 0.612976556937,
+          "candidate_risk": 0.608566750253,
+          "risk_delta": -0.004409806683,
+          "raw_current_risk": 85.816717971116,
+          "raw_candidate_risk": 85.199345035478,
+          "raw_risk_delta": -0.617372935638,
+          "normalization_denominator": 140.0
+        }
+      },
+      "risk_consensus_label": "all_non_neutral_beneficial",
+      "mathematical_rule": "for each R, choose candidate iff R(candidate) < R(current); label is the sign of delta_R = R(candidate) - R(current)",
+      "claim_boundary": "Stage 5 risk-optimal labels are GT/downstream-derived evaluation labels and must not be used as pre-writeback CalibGuard inputs"
+    },
+    {
+      "schema_version": "calibguard.stage5_risk_optimal_effect_label.v1",
+      "candidate_id": "nuscenes_000bc348ae6541abac85e51b266039b5_camfront_bevcalib_seed11",
+      "sample_token": "000bc348ae6541abac85e51b266039b5",
+      "split": "test",
+      "stage5_primary_risk": "R0_nuscenes_match_uniform",
+      "stage5_primary_effect_label": "no_risk_change",
+      "stage5_primary_optimal_action": "indifferent",
+      "semantic_effect_label": "no_risk_change",
+      "effect_label_protocol": "stage5_risk_optimal_R0_primary_multi_R_sensitivity",
+      "risk_optimal_labels": {
+        "R0_nuscenes_match_uniform": {
+          "label": "no_risk_change",
+          "optimal_action": "indifferent",
+          "current_risk": 0.125,
+          "candidate_risk": 0.125,
+          "risk_delta": 0.0,
+          "raw_current_risk": 14.0,
+          "raw_candidate_risk": 14.0,
+          "raw_risk_delta": 0.0,
+          "normalization_denominator": 112.0
+        },
+        "R1_nuscenes_nds_recall_quality_proxy": {
+          "label": "harmful",
+          "optimal_action": "keep_current",
+          "current_risk": 0.191418260336,
+          "candidate_risk": 0.191444544277,
+          "risk_delta": 2.6283941e-05,
+          "raw_current_risk": 128.63307094574,
+          "raw_candidate_risk": 128.650733754039,
+          "raw_risk_delta": 0.017662808299,
+          "normalization_denominator": 672.0
+        },
+        "R2_strict_localization": {
+          "label": "no_risk_change",
+          "optimal_action": "indifferent",
+          "current_risk": 0.135714285714,
+          "candidate_risk": 0.135714285714,
+          "risk_delta": 0.0,
+          "raw_current_risk": 38.0,
+          "raw_candidate_risk": 38.0,
+          "raw_risk_delta": 0.0,
+          "normalization_denominator": 280.0
+        },
+        "R3_vru_safety": {
+          "label": "no_risk_change",
+          "optimal_action": "indifferent",
+          "current_risk": 0.092105263158,
+          "candidate_risk": 0.092105263158,
+          "risk_delta": 0.0,
+          "raw_current_risk": 14.0,
+          "raw_candidate_risk": 14.0,
+          "raw_risk_delta": 0.0,
+          "normalization_denominator": 152.0
+        },
+        "R4_precision_pressure": {
+          "label": "no_risk_change",
+          "optimal_action": "indifferent",
+          "current_risk": 0.785087719298,
+          "candidate_risk": 0.785087719298,
+          "risk_delta": 0.0,
+          "raw_current_risk": 716.0,
+          "raw_candidate_risk": 716.0,
+          "raw_risk_delta": 0.0,
+          "normalization_denominator": 912.0
+        },
+        "R5_confidence_quality": {
+          "label": "harmful",
+          "optimal_action": "keep_current",
+          "current_risk": 0.523509562016,
+          "candidate_risk": 0.523667265661,
+          "risk_delta": 0.000157703646,
+          "raw_current_risk": 58.63307094574,
+          "raw_candidate_risk": 58.650733754039,
+          "raw_risk_delta": 0.017662808299,
+          "normalization_denominator": 112.0
+        }
+      },
+      "risk_consensus_label": "all_non_neutral_harmful",
+      "mathematical_rule": "for each R, choose candidate iff R(candidate) < R(current); label is the sign of delta_R = R(candidate) - R(current)",
+      "claim_boundary": "Stage 5 risk-optimal labels are GT/downstream-derived evaluation labels and must not be used as pre-writeback CalibGuard inputs"
+    },
+    {
+      "schema_version": "calibguard.stage5_risk_optimal_effect_label.v1",
+      "candidate_id": "nuscenes_000bc348ae6541abac85e51b266039b5_camfront_bevcalib_seed7",
+      "sample_token": "000bc348ae6541abac85e51b266039b5",
+      "split": "test",
+      "stage5_primary_risk": "R0_nuscenes_match_uniform",
+      "stage5_primary_effect_label": "no_risk_change",
+      "stage5_primary_optimal_action": "indifferent",
+      "semantic_effect_label": "no_risk_change",
+      "effect_label_protocol": "stage5_risk_optimal_R0_primary_multi_R_sensitivity",
+      "risk_optimal_labels": {
+        "R0_nuscenes_match_uniform": {
+          "label": "no_risk_change",
+          "optimal_action": "indifferent",
+          "current_risk": 0.125,
+          "candidate_risk": 0.125,
+          "risk_delta": 0.0,
+          "raw_current_risk": 14.0,
+          "raw_candidate_risk": 14.0,
+          "raw_risk_delta": 0.0,
+          "normalization_denominator": 112.0
+        },
+        "R1_nuscenes_nds_recall_quality_proxy": {
+          "label": "harmful",
+          "optimal_action": "keep_current",
+          "current_risk": 0.190576195539,
+          "candidate_risk": 0.191341697582,
+          "risk_delta": 0.000765502043,
+          "raw_current_risk": 128.067203402519,
+          "raw_candidate_risk": 128.581620775163,
+          "raw_risk_delta": 0.514417372644,
+          "normalization_denominator": 672.0
+        },
+        "R2_strict_localization": {
+          "label": "no_risk_change",
+          "optimal_action": "indifferent",
+          "current_risk": 0.135714285714,
+          "candidate_risk": 0.135714285714,
+          "risk_delta": 0.0,
+          "raw_current_risk": 38.0,
+          "raw_candidate_risk": 38.0,
+          "raw_risk_delta": 0.0,
+          "normalization_denominator": 280.0
+        },
+        "R3_vru_safety": {
+          "label": "no_risk_change",
+          "optimal_action": "indifferent",
+          "current_risk": 0.092105263158,
+          "candidate_risk": 0.092105263158,
+          "risk_delta": 0.0,
+          "raw_current_risk": 14.0,
+          "raw_candidate_risk": 14.0,
+          "raw_risk_delta": 0.0,
+          "normalization_denominator": 152.0
+        },
+        "R4_precision_pressure": {
+          "label": "no_risk_change",
+          "optimal_action": "indifferent",
+          "current_risk": 0.785087719298,
+          "candidate_risk": 0.785087719298,
+          "risk_delta": 0.0,
+          "raw_current_risk": 716.0,
+          "raw_candidate_risk": 716.0,
+          "raw_risk_delta": 0.0,
+          "normalization_denominator": 912.0
+        },
+        "R5_confidence_quality": {
+          "label": "harmful",
+          "optimal_action": "keep_current",
+          "current_risk": 0.518457173237,
+          "candidate_risk": 0.523050185493,
+          "risk_delta": 0.004593012256,
+          "raw_current_risk": 58.067203402519,
+          "raw_candidate_risk": 58.581620775163,
+          "raw_risk_delta": 0.514417372644,
+          "normalization_denominator": 112.0
+        }
+      },
+      "risk_consensus_label": "all_non_neutral_harmful",
+      "mathematical_rule": "for each R, choose candidate iff R(candidate) < R(current); label is the sign of delta_R = R(candidate) - R(current)",
+      "claim_boundary": "Stage 5 risk-optimal labels are GT/downstream-derived evaluation labels and must not be used as pre-writeback CalibGuard inputs"
+    },
+    {
+      "schema_version": "calibguard.stage5_risk_optimal_effect_label.v1",
+      "candidate_id": "nuscenes_00148dc67a2d4e4aa3a9ca9c9104bea9_camfront_bevcalib_seed11",
+      "sample_token": "00148dc67a2d4e4aa3a9ca9c9104bea9",
+      "split": "test",
+      "stage5_primary_risk": "R0_nuscenes_match_uniform",
+      "stage5_primary_effect_label": "no_risk_change",
+      "stage5_primary_optimal_action": "indifferent",
+      "semantic_effect_label": "no_risk_change",
+      "effect_label_protocol": "stage5_risk_optimal_R0_primary_multi_R_sensitivity",
+      "risk_optimal_labels": {
+        "R0_nuscenes_match_uniform": {
+          "label": "no_risk_change",
+          "optimal_action": "indifferent",
+          "current_risk": 0.261363636364,
+          "candidate_risk": 0.261363636364,
+          "risk_delta": 0.0,
+          "raw_current_risk": 23.0,
+          "raw_candidate_risk": 23.0,
+          "raw_risk_delta": 0.0,
+          "normalization_denominator": 88.0
+        },
+        "R1_nuscenes_nds_recall_quality_proxy": {
+          "label": "beneficial",
+          "optimal_action": "write_candidate",
+          "current_risk": 0.343022059773,
+          "candidate_risk": 0.342957900865,
+          "risk_delta": -6.4158907e-05,
+          "raw_current_risk": 181.115647559986,
+          "raw_candidate_risk": 181.081771656871,
+          "raw_risk_delta": -0.033875903115,
+          "normalization_denominator": 528.0
+        },
+        "R2_strict_localization": {
+          "label": "no_risk_change",
+          "optimal_action": "indifferent",
+          "current_risk": 0.277272727273,
+          "candidate_risk": 0.277272727273,
+          "risk_delta": 0.0,
+          "raw_current_risk": 61.0,
+          "raw_candidate_risk": 61.0,
+          "raw_risk_delta": 0.0,
+          "normalization_denominator": 220.0
+        },
+        "R3_vru_safety": {
+          "label": "no_risk_change",
+          "optimal_action": "indifferent",
+          "current_risk": 0.261363636364,
+          "candidate_risk": 0.261363636364,
+          "risk_delta": 0.0,
+          "raw_current_risk": 23.0,
+          "raw_candidate_risk": 23.0,
+          "raw_risk_delta": 0.0,
+          "normalization_denominator": 88.0
+        },
+        "R4_precision_pressure": {
+          "label": "no_risk_change",
+          "optimal_action": "indifferent",
+          "current_risk": 0.853603603604,
+          "candidate_risk": 0.853603603604,
+          "risk_delta": 0.0,
+          "raw_current_risk": 758.0,
+          "raw_candidate_risk": 758.0,
+          "raw_risk_delta": 0.0,
+          "normalization_denominator": 888.0
+        },
+        "R5_confidence_quality": {
+          "label": "beneficial",
+          "optimal_action": "write_candidate",
+          "current_risk": 0.751314176818,
+          "candidate_risk": 0.750929223374,
+          "risk_delta": -0.000384953444,
+          "raw_current_risk": 66.115647559986,
+          "raw_candidate_risk": 66.081771656871,
+          "raw_risk_delta": -0.033875903115,
+          "normalization_denominator": 88.0
+        }
+      },
+      "risk_consensus_label": "all_non_neutral_beneficial",
+      "mathematical_rule": "for each R, choose candidate iff R(candidate) < R(current); label is the sign of delta_R = R(candidate) - R(current)",
+      "claim_boundary": "Stage 5 risk-optimal labels are GT/downstream-derived evaluation labels and must not be used as pre-writeback CalibGuard inputs"
+    }
+  ],
+  "failures": []
+}

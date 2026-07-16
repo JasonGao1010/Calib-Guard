@@ -98,6 +98,21 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def display_path(path: Path) -> str:
+    """Return a stable repo-relative path when possible.
+
+    CLI overrides may be relative paths.  Calling ``relative_to`` on those
+    paths against the absolute repository root used to crash after the output
+    files had already been written.
+    """
+
+    resolved = path.resolve()
+    try:
+        return str(resolved.relative_to(ROOT))
+    except ValueError:
+        return str(resolved)
+
+
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     with path.open(encoding="utf-8") as handle:
@@ -516,8 +531,8 @@ def main() -> None:
                 "row_count": report["row_count"],
                 "selected_primary_risk": report["selected_primary_risk"],
                 "risk_label_counts": report["risk_label_counts"],
-                "output": str(args.output.relative_to(ROOT)),
-                "report": str(args.report.relative_to(ROOT)),
+                "output": display_path(args.output),
+                "report": display_path(args.report),
                 "failures": failures,
             },
             indent=2,

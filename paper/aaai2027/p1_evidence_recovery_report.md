@@ -1,10 +1,10 @@
 # AAAI-P1 Evidence Recovery Report
 
-Generated: 2026-07-16T04:34:56.776594+00:00.
+Generated: 2026-07-16T05:11:52.479621+00:00.
 
 ## Decision
 
-The surviving Stage23B table independently reconstructs the aggregate BEVCalib direct-writeback and frozen-accept counts, but it does not recreate the missing primary lock, pose matrices, or original hashes. P1 is therefore partially recovered and still blocked for confirmatory wording.
+An isolated legacy-complete Stage5 raw trail now rebuilds all 68,298 BEVCalib effect labels with zero mismatch against Stage23B. The frozen policy table, pose matrices, Stage10.19 lock/hash, and historical development exposure remain missing. P1 is therefore stronger at the effect-label layer but still blocked for confirmatory wording.
 
 ## Reconstructed aggregates
 
@@ -15,6 +15,7 @@ The surviving Stage23B table independently reconstructs the aggregate BEVCalib d
 - 10,000 observed-scene bootstrap replicates keep zero observed contamination; accepted-row 95% range is 300–367. This does not estimate unseen contamination.
 - I2PNet rank0 direct writeback: 2521 beneficial / 3848 harmful / 27780 no-risk.
 - I2PNet frozen 186/0/0 cannot be reconstructed from the surviving table because the Stage18I accepted bucket is absent.
+- Recovered Stage5 effect trail ready: True; candidate overlap 68298; label mismatches 0.
 
 ## Primary evidence status
 
@@ -28,4 +29,4 @@ The scene splits in the surviving table were created for later diagnostics. They
 
 ## Paper use
 
-The reconstructed 332/0/0 may be cited only as secondary corroboration of the historical aggregate. It is not a replacement for Stage10.19 and cannot support an untouched or scene-disjoint confirmation claim. Stage24-A/B remain retrospective diagnostic evidence; Stage24-B2 and I2PNet 186/0/0 remain excluded until primary artifacts are restored.
+The recovered raw trail makes the BEVCalib downstream effect labels directly auditable, while 332/0/0 remains a retrospective controller composition reconstructed from the later Stage23B table. It is not a replacement for Stage10.19 and cannot support an untouched or scene-disjoint confirmation claim. Stage24-A/B remain retrospective diagnostic evidence; Stage24-B2 and I2PNet 186/0/0 remain excluded until their primary artifacts are restored.

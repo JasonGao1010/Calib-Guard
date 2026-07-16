@@ -1,10 +1,11 @@
 {
   "schema_version": "calibguard.aaai27.p1_evidence_recovery.v1",
   "phase": "P1_evidence_recovery",
-  "generated_at_utc": "2026-07-16T04:34:56.776594+00:00",
+  "generated_at_utc": "2026-07-16T05:11:52.479621+00:00",
   "ready": false,
-  "result_level": "DerivedAggregateRecoveryReadyPrimaryTrailBlocked",
+  "result_level": "PrimaryEffectTrailRecoveredPolicyTrailBlocked",
   "primary_recovery_complete": false,
+  "primary_effect_trail_recovered": true,
   "derived_aggregate_recovery_complete": true,
   "historical_development_provenance_available": false,
   "scene_disjoint_confirmation_established": false,
@@ -62,6 +63,53 @@
         "outputs/stage24b2_go_nogo_report.json"
       ]
     }
+  },
+  "recovered_stage5_effect_trail": {
+    "ready": true,
+    "file_status": {
+      "recovery/p1_stage5_raw/nuscenes_bevfusion_metric_harm_10sweep.legacy_complete.jsonl": {
+        "exists": true,
+        "expected_sha256": "b2beebeea8b2211333bf6aba18a63e97608fb18aeb4036c015e234e7b98c7152",
+        "observed_sha256": "b2beebeea8b2211333bf6aba18a63e97608fb18aeb4036c015e234e7b98c7152",
+        "hash_match": true
+      },
+      "recovery/p1_stage5_raw/nuscenes_bevfusion_metric_harm_10sweep_manifest.jsonl": {
+        "exists": true,
+        "expected_sha256": "d82f49ffaa543e2d8d0dbf9e807675fda4a9b88b4eedb33bafc8ef75b19af719",
+        "observed_sha256": "d82f49ffaa543e2d8d0dbf9e807675fda4a9b88b4eedb33bafc8ef75b19af719",
+        "hash_match": true
+      },
+      "recovery/p1_stage5_raw/stage5_risk_optimal_effect_labels.rebuilt.jsonl": {
+        "exists": true,
+        "expected_sha256": "26579132bdb4db2fa996a5f40a8b4ebf6fe3df147f88e132f63c7dc0dfb6e310",
+        "observed_sha256": "26579132bdb4db2fa996a5f40a8b4ebf6fe3df147f88e132f63c7dc0dfb6e310",
+        "hash_match": true
+      },
+      "recovery/p1_stage5_raw/stage5_risk_optimal_effect_labels_report.rebuilt.json": {
+        "exists": true,
+        "expected_sha256": "ae1919d4876fefaed3fc3166a2b0bacd113e2d622c4050546a12913a7850c45f",
+        "observed_sha256": "ae1919d4876fefaed3fc3166a2b0bacd113e2d622c4050546a12913a7850c45f",
+        "hash_match": true
+      }
+    },
+    "rebuilt_rows": 68298,
+    "current_bevcalib_rows": 68298,
+    "candidate_id_overlap": 68298,
+    "candidate_ids_only_rebuilt": 0,
+    "candidate_ids_only_current": 0,
+    "label_mismatches": 0,
+    "rebuilt_primary_label_counts": {
+      "harmful": 4334,
+      "beneficial": 5229,
+      "no_risk_change": 58735
+    },
+    "expected_primary_label_counts": {
+      "beneficial": 5229,
+      "harmful": 4334,
+      "no_risk_change": 58735,
+      "missing": 0
+    },
+    "boundary": "restores downstream effect-label provenance, not T_base/T_prop, the frozen policy table, Stage10.19 lock/hash, or historical development exposure"
   },
   "derived_reconstruction": {
     "total_rows": 136596,

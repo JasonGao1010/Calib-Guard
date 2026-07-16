@@ -2,6 +2,13 @@
 
 这个文件保留关键研究进展，不再记录每个脚本的流水账。详细脚本和产物入口见 `artifact_index.md`。
 
+## 2026-07-16 13:07 /03 P1 Stage5 raw-trail recovery
+
+- 从两个可能被 Git garbage collection 清除的 unreachable blobs 隔离恢复 68,298 行 downstream metric raw trail 和 68,298 行 manifest，并在 E 盘保存 34 MB 压缩镜像。
+- Stage5 label builder 在相对 CLI 输出路径下会写完文件后崩溃；已修复路径显示逻辑并重新运行成功。
+- 重建 R0 labels 为 5,229 beneficial / 4,334 harmful / 58,735 no-risk；与 Stage23B 的 68,298 个 BEVCalib candidate IDs 全重合，label mismatch 为 0。
+- P1 升级为 `PrimaryEffectTrailRecoveredPolicyTrailBlocked`。这恢复 effect-label provenance，但不恢复 frozen policy、candidate transforms、Stage10.19 lock/hash、I2PNet 186/0/0 或历史 scene confirmation。
+
 ## 2026-07-16 12:47 /03 P3 pre-run protocol freeze
 
 - P3 主池固定为 BEVCalib/I2PNet 共享且完整的 rank0 common-input pool：68,298 行、34,149 个 sample、850 个 scene；完整 top-m 池因 I2PNet rank1 标签和合法特征缺失而排除。

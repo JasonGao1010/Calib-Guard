@@ -17,6 +17,11 @@ PPT/
 data/
 logs/
 
+# Recovered large primary trails are kept locally and mirrored outside WSL.
+# Track their small README/report files, but never push the hundreds-of-MB JSONL.
+recovery/p1_stage5_raw/*.jsonl
+recovery/p1_stage5_raw/*.zst
+
 # LaTeX build products.
 paper/**/build/
 reports/build/

@@ -9,9 +9,10 @@
 - The frozen contribution set is: action-dependent update selection; empirical harmful-risk versus strict-utility observability; finite observed-clean subsets; candidate headroom versus executable utility identification.
 - RUDA, new selector design, and open-ended Stage expansion are not part of the active submission route.
 - The previously viewed Stage23–24 held-out split is retrospective audit evidence, not an untouched final test set.
-- Stage10.19, Stage18I, and Stage24-B2 machine families are absent from the current checkout. Their narrative results remain blocked from final confirmatory wording until restored.
+- A legacy-complete 68,298-row Stage5 downstream metric trail and manifest were recovered from unreachable Git blobs, mirrored outside WSL, and rebuilt in isolation. The rebuilt BEVCalib labels match all 68,298 surviving Stage23B candidate IDs with zero label mismatch.
+- Stage10.19 frozen-policy/transform/provenance artifacts, Stage18I, and Stage24-B2 machine families remain absent. Their controller or diagnostic results remain blocked from final confirmatory wording until restored.
 - Final controller wording depends on a development-visible / scene-overlapping / scene-disjoint / unresolved-provenance audit.
-- The P1 derived recovery independently reproduces BEVCalib direct 5,229 / 4,334 / 58,735 and frozen accept 332 / 0 / 0 from the tracked Stage23B table. It is secondary corroboration, not a reconstruction of the missing primary lock.
+- P1 now has a recovered primary effect-label trail for BEVCalib direct 5,229 / 4,334 / 58,735. Frozen accept 332 / 0 / 0 is still reconstructed from the later Stage23B table and is not a reconstruction of the missing Stage10 policy lock.
 - The 332 accepted rows span 193 observed scenes; the largest scene contributes 10 rows (3.01%). Candidate-level and scene-event one-sided 95% zero-contamination upper bounds are 0.8983% and 1.5402%, with explicit independence and retrospective-resampling caveats.
 - `paper/aaai2027/research_contract.md` and `paper/aaai2027/claim_evidence_map.md` define the current paper boundary.
 
