@@ -26,8 +26,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from calibguard.leakage import find_forbidden_prewriteback_keys
-from calibguard.schemas import UpstreamCandidateManifestRecord
+from calibguard.leakage import find_forbidden_prewriteback_keys  # noqa: E402
+from calibguard.schemas import UpstreamCandidateManifestRecord  # noqa: E402
 
 
 DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
@@ -431,14 +431,18 @@ def audit_contract(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], di
                 matrix_errors.append("K:invalid_3x3")
         except Exception as exc:  # noqa: BLE001
             matrix_errors.append(f"K:{type(exc).__name__}")
-        record = UpstreamCandidateManifestRecord.from_candidate_row(
-            row,
-            upstream_source="I2PNet",
-            protocol="I2PNet-natural",
-            reproduction_label="official_or_near_official_reproduction",
-            candidate_source_file=str(row.get("candidate_source_file") or I2PNET_RECOVERY_CANDIDATES),
-        )
-        leaks = find_forbidden_prewriteback_keys(record.policy_input_view())
+        record = None
+        try:
+            record = UpstreamCandidateManifestRecord.from_candidate_row(
+                row,
+                upstream_source="I2PNet",
+                protocol="I2PNet-natural",
+                reproduction_label="official_or_near_official_reproduction",
+                candidate_source_file=str(row.get("candidate_source_file") or I2PNET_RECOVERY_CANDIDATES),
+            )
+        except ValueError as exc:
+            matrix_errors.append(f"manifest_schema:{exc}")
+        leaks = find_forbidden_prewriteback_keys(record.policy_input_view()) if record is not None else []
         if missing:
             counts["missing_required_fields"] += 1
         if matrix_errors:

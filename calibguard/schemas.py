@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
@@ -28,6 +29,47 @@ ReproductionLabel = Literal[
     "not_reproduced",
     "pending",
 ]
+
+_REPRODUCTION_LABELS = {
+    "official_or_near_official_reproduction",
+    "engineering_reconstruction",
+    "recovery_benchmark_only",
+    "not_reproduced",
+    "pending",
+}
+
+
+def _validated_se3(value: Any, *, field_name: str) -> list[list[float]]:
+    if not isinstance(value, (list, tuple)) or len(value) != 4:
+        raise ValueError(f"{field_name} must be a 4x4 SE(3) matrix")
+    matrix: list[list[float]] = []
+    for row in value:
+        if not isinstance(row, (list, tuple)) or len(row) != 4:
+            raise ValueError(f"{field_name} must be a 4x4 SE(3) matrix")
+        numeric_row = [float(item) for item in row]
+        if not all(math.isfinite(item) for item in numeric_row):
+            raise ValueError(f"{field_name} contains a non-finite value")
+        matrix.append(numeric_row)
+
+    expected_bottom = (0.0, 0.0, 0.0, 1.0)
+    if max(abs(matrix[3][index] - expected_bottom[index]) for index in range(4)) > 1e-6:
+        raise ValueError(f"{field_name} has an invalid homogeneous bottom row")
+
+    rotation = [row[:3] for row in matrix[:3]]
+    for left in range(3):
+        for right in range(3):
+            dot = sum(rotation[index][left] * rotation[index][right] for index in range(3))
+            target = 1.0 if left == right else 0.0
+            if abs(dot - target) > 1e-4:
+                raise ValueError(f"{field_name} rotation is not orthonormal")
+    determinant = (
+        rotation[0][0] * (rotation[1][1] * rotation[2][2] - rotation[1][2] * rotation[2][1])
+        - rotation[0][1] * (rotation[1][0] * rotation[2][2] - rotation[1][2] * rotation[2][0])
+        + rotation[0][2] * (rotation[1][0] * rotation[2][1] - rotation[1][1] * rotation[2][0])
+    )
+    if abs(determinant - 1.0) > 1e-4:
+        raise ValueError(f"{field_name} rotation determinant is not +1")
+    return matrix
 
 
 @dataclass(frozen=True)
@@ -86,6 +128,17 @@ class UpstreamCandidateManifestRecord:
     labels_used_for_policy_execution: bool = False
     downstream_used_for_policy_execution: bool = False
     metadata: dict[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        for field_name in ("candidate_id", "sample_token", "upstream_source", "protocol"):
+            if not str(getattr(self, field_name)).strip():
+                raise ValueError(f"{field_name} must be non-empty")
+        if self.reproduction_label not in _REPRODUCTION_LABELS:
+            raise ValueError(f"invalid reproduction_label: {self.reproduction_label}")
+        if self.matrix_convention != "column_vector_lidar_to_camera_SE3":
+            raise ValueError(f"invalid matrix_convention: {self.matrix_convention}")
+        for field_name in ("T_base", "T_prop", "T_ref"):
+            _validated_se3(getattr(self, field_name), field_name=field_name)
 
     @classmethod
     def from_candidate_row(
