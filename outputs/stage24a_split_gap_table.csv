@@ -1,5 +1,0 @@
-task,calibration_auc,heldout_auc,auc_gap_calibration_minus_heldout,calibration_ap,heldout_ap,ap_gap_calibration_minus_heldout,calibration_pairwise_accuracy,heldout_pairwise_accuracy,labels_used_for_policy_execution,policy_action
-T1_harmful_vs_safe,0.9806012156,0.9804063086,0.0001949069549,0.9172830623,0.917977236,-0.0006941736958,0.9806012156,0.9804063086,false,diagnostic_probe_audit_only
-T2_beneficial_vs_no_risk,0.6729990445,0.6861380269,-0.01313898243,0.1440209282,0.1456768991,-0.001655970827,0.6729990445,0.6861380269,false,diagnostic_probe_audit_only
-T3_beneficial_vs_harmful,0.98370067,0.9844448573,-0.0007441872275,0.982880032,0.9843141257,-0.00143409371,0.98370067,0.9844448573,false,diagnostic_probe_audit_only
-T4_no_risk_vs_harmful,0.9806447051,0.9804149354,0.0002297697414,0.9978923045,0.9980077383,-0.0001154337222,0.9806447051,0.9804149354,false,diagnostic_probe_audit_only

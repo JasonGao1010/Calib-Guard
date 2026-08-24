@@ -1,8 +1,0 @@
-name: calibguard-aaai-analysis
-channels:
-  - conda-forge
-dependencies:
-  - python=3.13.12
-  - pip=26.0
-  - pip:
-      - -r requirements-aaai-analysis-lock.txt

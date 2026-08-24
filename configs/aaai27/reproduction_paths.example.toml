@@ -1,7 +1,0 @@
-# Copy this file outside Git or pass the equivalent CLI flags.
-# Paths are deliberately not tied to one username or workstation.
-
-nuscenes_root = "/path/to/nuScenes"
-bevfusion_checkpoint = "/path/to/bevfusion_lidar-cam_nuscenes.pth"
-candidate_cache_root = "/path/to/CalibGuard/cache/candidates"
-external_repo_root = "external"

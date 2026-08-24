@@ -1,9 +1,0 @@
-check,observed,expected,passed,source_file,labels_used_for_policy_execution,policy_action
-stage22c_report_topm_bank_oracle,6280/0/0,6280/0/0,true,outputs/stage22c_i2pnet_topm_label_materialization_report.json,false,audit_reproduction_only
-stage22c_method_table_topm_bank_oracle,6280/0/0,6280/0/0,true,outputs/stage22c_topm_oracle_method_table.csv,false,audit_reproduction_only
-stage23c_full_top500,500/0/0,500/0/0,true,outputs/stage23c_rank0_source_arbitration.csv,false,audit_reproduction_only
-stage23c_heldout_top500,77/0/423,77/0/423,true,outputs/stage23c_rank0_source_arbitration.csv,false,audit_reproduction_only
-stage23c3_heldout_top500,80/1/419,80/1/419,true,outputs/stage23c3_split_stable_arbitration.csv,false,audit_reproduction_only
-stage23c4_best_heldout_clean_prefix,36,36,true,outputs/stage23c4_representation_bottleneck_report.json,false,audit_reproduction_only
-stage23l_stage23c_safe_prefix,603,603,true,outputs/stage23l_label_objective_sensitivity_report.json,false,audit_reproduction_only
-stage23l_stage23c_first_harmful_rank,604,604,true,outputs/stage23l_label_objective_sensitivity_report.json,false,audit_reproduction_only

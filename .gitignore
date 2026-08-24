@@ -1,36 +1,8 @@
-.venvs/
-.vscode/
+out/
+*.pkl
+*.joblib
 __pycache__/
 .pytest_cache/
+.ruff_cache/
+.venv/
 *.py[cod]
-*.threshold_backup
-*.bak
-*.log
-*.tmp
-*:Zone.Identifier
-
-# Generated evidence, cloned upstream repos, and local caches are indexed in
-# artifact_index.md but should not become source-control noise.
-outputs/
-external/
-PPT/
-data/
-logs/
-
-# Recovered large primary trails are kept locally and mirrored outside WSL.
-# Track their small README/report files, but never push the hundreds-of-MB JSONL.
-recovery/p1_stage5_raw/*.jsonl
-recovery/p1_stage5_raw/*.zst
-
-# LaTeX build products.
-paper/**/build/
-reports/build/
-reports/cyberppt_calibguard_topic/node_modules/
-*.aux
-*.bbl
-*.blg
-*.fls
-*.fdb_latexmk
-*.out
-*.toc
-*.synctex.gz
