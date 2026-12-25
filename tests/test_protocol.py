@@ -987,3 +987,16 @@ def test_noop_update_and_projection_preserve_point_identity() -> None:
     projection = project_points(points, IDENTITY, intrinsic, (10, 10))
     assert projection.indices.tolist() == [0]
     np.testing.assert_allclose(projection.pixels, [[5.0, 5.0]])
+
+
+def test_projection_uses_visible_original_indices_and_half_open_image_bounds():
+    # A 4 by 3 image accepts its top-left corner and excludes right and bottom edges.
+    xyz = np.array([[np.inf, 0, 1], [0, 0, 1], [4, 0, 1], [0, 3, 1],
+                    [2, 1, 1], [0, 0, 0.5], [np.nan, 1, 1], [1, 1, -1]])
+    with np.errstate(invalid="raise", divide="raise"):
+        projection = project_points(xyz, IDENTITY, np.eye(3), (3, 4), min_depth=0.5)
+    assert projection.indices.tolist() == [1, 4]
+    np.testing.assert_array_equal(projection.pixels, [[0., 0.], [2., 1.]])
+    for invalid in (np.nan, np.inf, -0.1):
+        with pytest.raises(ValueError, match="min_depth"):
+            project_points(xyz, IDENTITY, np.eye(3), (3, 4), min_depth=invalid)

@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+type: software
+title: "Calib-Guard: Evaluating candidate camera–LiDAR updates before writeback"
+message: "Please cite the software revision used in your experiments."
+authors:
+  - given-names: Jinze
+    family-names: Gao
+repository-code: "https://github.com/JasonGao1010/Calib-Guard"

@@ -164,12 +164,16 @@ def project_points(
     min_depth: float = 1e-3,
 ) -> Projection:
     """Project visible LiDAR points into an image without changing point identity."""
+    if not np.isfinite(min_depth) or min_depth < 0:
+        raise ValueError("min_depth must be finite and nonnegative")
     xyz = np.asarray(points, dtype=np.float64)
     if xyz.ndim != 2 or xyz.shape[1] < 3:
         raise ValueError(f"points must have shape (N, >=3), got {xyz.shape}")
     xyz = xyz[:, :3]
     transform = as_se3(lidar_to_camera)
-    camera_points = xyz @ transform[:3, :3].T + transform[:3, 3]
+    # Keep indices in the original cloud even when sensor slots contain NaN or infinity.
+    source = np.flatnonzero(np.isfinite(xyz).all(axis=1))
+    camera_points = xyz[source] @ transform[:3, :3].T + transform[:3, 3]
 
     height, width = image_size
     if height <= 0 or width <= 0:
@@ -203,7 +207,7 @@ def project_points(
         & (pixels[:, 1] < height)
     )
     return Projection(
-        indices=eligible_indices[inside],
+        indices=source[eligible_indices[inside]],
         pixels=pixels[inside],
         depths=visible_camera[inside, 2],
     )
