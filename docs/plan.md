@@ -11,5 +11,3 @@
 9. Prepare confirmation evidence and run `apply` before constructing or inspecting confirmation effects. Preserve the recorded decisions.
 10. Construct confirmation effects, then run `confirm` with the same evidence. Recompute the frozen decisions, require exact agreement, and report scene-level uncertainty.
 11. Run formal dataset-level evaluation for selected confirmation transforms. Evaluate another detector, backend, or dataset before making the corresponding transfer claim.
-
-The repository implements the method contracts and local execution path. External data, calibration backends, detector assets, real replays, formal metrics, and confirmation evidence are not included.
