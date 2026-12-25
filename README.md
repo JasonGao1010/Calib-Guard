@@ -2,6 +2,8 @@
 
 A calibration backend proposes a new camera–LiDAR transform. Should the perception system accept it? Calib-Guard compares the proposal with the current transform on the same frame, then chooses `keep_current` or `write_candidate`.
 
+**Partial implementation.** The code projects nuScenes keyframes, scores candidate transforms and evaluates the update decision. The [reproduction guide](docs/reproduction.md) lists the external calibration and detector inputs.
+
 [Decision rule](theory.md) · [Real keyframe](results.md) · [Reproduction guide](docs/reproduction.md) · [Citation](CITATION.cff)
 
 ## Try the geometry check
@@ -28,3 +30,7 @@ The final command uses nuScenes trainval metadata and a LiDAR scan. On the first
 The [reproduction guide](docs/reproduction.md) includes the file formats and commands for both detector arms. See the [input boundary](docs/bound.md) and [experimental sequence](docs/plan.md) for the separation between fitting and confirmation.
 
 [Calib-Trigger](https://github.com/JasonGao1010/Calib-Trigger) studies the earlier decision of when to run calibration.
+
+## License and citation
+
+[MIT](LICENSE) covers the original code in this release. The [nuScenes dataset](https://www.nuscenes.org/terms-of-use), third-party models, checkpoints and partner materials retain their own terms. See [CITATION.cff](CITATION.cff) to cite the software.
